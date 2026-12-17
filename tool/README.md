@@ -10,7 +10,8 @@ node tool/build.js
 ```
 
 - 작업 프로세스마다 `.bpmn`과 `.svg`를 만든다.
-- 편집기 `work_process_editor.html`과 Confluence에 넣는 `confluence_macro.html`을 만든다.
+- PC에서 여는 편집기 `work_process_editor.html`을 만든다.
+- Confluence에 첨부하는 `work_process_editor.js`와 HTML Macro에 넣는 `confluence_macro.html`을 만든다.
 - 시점의 링크가 깨졌거나 시점, 입력, 출력이 빠진 작업 항목을 오류로 알린다. 영문 이름이 겹쳐도 알린다.
 
 push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
@@ -29,16 +30,17 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 
 ## Confluence에서 고치기
 
-1. 페이지를 만들고 HTML Macro를 넣는다.
-2. `confluence_macro.html`의 내용을 HTML Macro 본문에 그대로 붙여 넣는다. CSS와 스크립트는 base64로 실려 있어 붙여 넣을 때 글자가 바뀌지 않는다.
+1. 페이지를 만들고 `work_process_editor.js`를 그 페이지에 첨부한다.
+2. 페이지에 HTML Macro를 넣고 `confluence_macro.html`의 내용을 본문에 그대로 붙여 넣는다. 첨부 파일을 불러오는 몇 줄이다.
 3. 페이지를 열어 `내장된 작업 프로세스 올리기`를 누르고 `저장`을 누른다. 하위 페이지가 생긴다.
 4. 고친 뒤에는 `저장`을 누르고 변경 설명을 적는다. 변경 설명은 페이지 버전에 남는다.
 
 - 하위 페이지의 깊이가 종류를 정한다. 차례로 작업 프로세스, 작업 단계, 작업 유형, 작업 항목이다.
 - 페이지 제목은 영문 이름이다. 맨 위 페이지 제목이 `[ABC]`로 시작하면 하위 페이지 제목에도 `[ABC]`를 붙인다.
 - 저장할 때 페이지를 다시 읽는다. 읽은 뒤에 다른 사람이 고친 페이지는 저장하지 않고 알린다.
-- 본문에 페이지 ID를 적지 않는다. 그래서 페이지 트리를 복사한 곳에서도 그대로 쓸 수 있다.
-- 편집기를 새 버전으로 바꾸려면 맨 위 페이지를 고르고 `편집기 업데이트`를 누른다.
+- 본문에 페이지 ID를 적지 않는다. 그래서 페이지 트리를 복사한 곳에서도 그대로 쓸 수 있다. 복사할 때 첨부 파일도 함께 복사한다.
+- 편집기를 새 버전으로 바꾸려면 `work_process_editor.js`를 같은 이름으로 다시 첨부한다.
+- `X01`이 보이면 첨부 파일이 없는 것이다.
 
 ## PC와 Confluence 사이에 옮기기
 

@@ -40,30 +40,32 @@ console.log(`밖에서 받는 입력: ${WP.externals(ix).join(', ')}`);
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 /* Confluence에는 AMD(define)가 있어서 라이브러리가 전역으로 나오지 않을 수 있다. define을 가린 채로 실행한다. */
 const scoped = src => `(function (define, exports, module) {\n${src}\n}).call(window);`;
-const version = /const VER = '([^']+)'/.exec(read('app.js'))[1];
-const json = JSON.stringify(data, (k, v) => (k === 'doc' ? undefined : v));
-/* Confluence가 붙여 넣은 글자를 바꾸지 못하도록 CSS와 스크립트를 base64로 싣고, 짧은 로더가 풀어서 실행한다. */
-const payload = Buffer.from(JSON.stringify({
-  css: read('vendor/diagram-js.css') + read('vendor/bpmn-js.css') + read('app.css'),
-  js: [scoped(read('vendor/bpmn-navigated-viewer.production.min.js')), scoped(read('core.js')), read('app.js').replace('/*DATA*/null', () => json)],
-}), 'utf8').toString('base64');
+const json = JSON.stringify(data, (k, v) => (k === 'doc' ? undefined : v)).replace(/</g, '\\u003c');
+/* 편집기 본체. Confluence에서는 페이지에 첨부하고, HTML Macro에는 이것을 불러오는 짧은 로더만 넣는다. */
+const FILE = 'work_process_editor.js';
+const css = read('vendor/diagram-js.css') + read('vendor/bpmn-js.css') + read('app.css');
+const bundle = [
+  `(function () { var s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.appendChild(s); })();`,
+  scoped(read('vendor/bpmn-navigated-viewer.production.min.js')), scoped(read('core.js')),
+  `(function () {\n${read('app.js').replace('/*DATA*/null', () => json)}\n})();`,
+].join('\n').replace(/<\/script/gi, '<\\/script') + '\n';
+const box = '<div id="wp" class="wp auto">X00 FSW Work Process Editor: script did not run.</div>';
 const loader = `(function () {
-  var box = document.getElementById('wp'), step = 'X01 base64';
-  try {
-    var raw = atob('${payload}'), bytes = new Uint8Array(raw.length);
-    for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-    step = 'X02 JSON';
-    var p = JSON.parse(new TextDecoder('utf-8').decode(bytes));
-    step = 'X03 CSS';
-    var style = document.createElement('style'); style.textContent = p.css; document.head.appendChild(style);
-    for (var k = 0; k < p.js.length; k++) { step = 'X1' + k + ' script'; new Function(p.js[k])(); }
-  } catch (e) { box.textContent = step + ': ' + e.message; }
+  var box = document.getElementById('wp'), A = window.AJS, base = '', id = '';
+  var meta = function (n) { var e = document.querySelector('meta[name="' + n + '"]'); return e ? e.getAttribute('content') || '' : ''; };
+  try { if (A && typeof A.contextPath === 'function') base = A.contextPath() || ''; } catch (e) { base = ''; }
+  if (!base) base = meta('ajs-context-path');
+  try { if (A && A.params && A.params.pageId) id = String(A.params.pageId); } catch (e) { id = ''; }
+  if (!id) id = meta('ajs-page-id');
+  if (!id) { var q = /[?&]pageId=(\\d+)/.exec(location.search); if (q) id = q[1]; }
+  var url = base + '/download/attachments/' + id + '/${FILE}';
+  box.textContent = 'FSW Work Process Editor: loading...';
+  fetch(url, { credentials: 'same-origin', cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('X01 attachment ${FILE} not found (' + r.status + ')'); return r.text(); })
+    .then(function (t) { try { new Function(t)(); } catch (e) { throw new Error('X02 ' + e.message); } })
+    .catch(function (e) { box.textContent = 'FSW Work Process Editor: ' + e.message; });
 })();`;
-const macro = [
-  `<!-- FSW Work Process Editor v${version}. Confluence HTML Macro 본문에 그대로 붙여 넣는다. -->`,
-  `<div id="wp" class="wp auto">X00 FSW Work Process Editor ${version}: 스크립트가 실행되지 않았다.</div>`,
-  `<script data-wp-src>${loader}</script>`,
-].join('\n') + '\n';
-fs.writeFileSync(path.join(ROOT, 'work_process_editor.html'), read('page.html').replace('/*MACRO*/', () => macro));
-fs.writeFileSync(path.join(ROOT, 'confluence_macro.html'), macro);
+fs.writeFileSync(path.join(ROOT, FILE), bundle);
+fs.writeFileSync(path.join(ROOT, 'confluence_macro.html'), `<!-- FSW Work Process Editor loader -->\n${box}\n<script data-wp-src>${loader}</script>\n`);
+fs.writeFileSync(path.join(ROOT, 'work_process_editor.html'), read('page.html').replace('/*MACRO*/', () => `${box}\n<script>${bundle}</script>`));
 process.exit(found.length ? 1 : 0);
