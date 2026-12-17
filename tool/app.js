@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.3.0', NAME = 'FSW Work Process Editor';
+const VER = '0.3.1', NAME = 'FSW Work Process Editor';
 const EMBEDDED = /*DATA*/null;
 const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
 const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 단계', type: '작업 유형', item: '작업 항목' };
@@ -522,6 +522,42 @@ function confluenceStore(env) {
       for (const r of removed.slice()) await run(r.title + ' 지우기', () => api('DELETE', `/${r.id}`), () => removed.splice(removed.indexOf(r), 1));
       return log;
     },
+    /* 이 편집기를 다른 페이지의 것으로 바꾼다. 첨부 파일과 HTML Macro만 바꾸고 나머지 본문은 그대로 둔다. */
+    async update(source) {
+      const FILE = 'work_process_editor.js', MARK = NAME + ' loader', end = '</ac:structured-macro>';
+      const find = body => {
+        const i = body.indexOf(MARK);
+        if (i < 0) return null;
+        const a = body.lastIndexOf('<ac:structured-macro', i), b = body.indexOf(end, i);
+        return a < 0 || b < 0 ? null : { a, b: b + end.length };
+      };
+      const m = /^\d+$/.test(source) ? [0, source] : /[?&]pageId=(\d+)/.exec(source) || /\/pages\/(\d+)/.exec(source);
+      if (!m) throw new Error('페이지 ID나 페이지 주소를 적어야 한다.');
+      if (m[1] === String(env.id)) throw new Error('이 페이지 자신이다.');
+      const get = id => fetch(`${env.base}/download/attachments/${id}/${FILE}`, { credentials: 'same-origin', cache: 'no-cache' });
+      const theirs = await get(m[1]);
+      if (!theirs.ok) throw new Error(`그 페이지에는 첨부 파일 ${FILE}이 없다.`);
+      const blob = await theirs.blob(), text = await blob.text(), ver = (/const VER = '([^']+)'/.exec(text) || [])[1] || '', note = `${NAME} ${ver} (page ${m[1]})`;
+      const src = (await fresh(m[1])).body.storage.value, from = find(src);
+      if (!from) throw new Error('그 페이지에는 편집기의 HTML Macro가 없다.');
+      const done = [], ours = await get(env.id);
+      if (!ours.ok || (await ours.text()) !== text) {
+        const list = await api('GET', `/${env.id}/child/attachment?filename=${encodeURIComponent(FILE)}`), old = ((list && list.results) || [])[0];
+        const form = new FormData();
+        form.append('file', blob, FILE); form.append('minorEdit', 'true'); form.append('comment', note);
+        const up = await fetch(`${env.base}/rest/api/content/${env.id}/child/attachment${old ? `/${old.id}/data` : ''}`, { method: 'POST', credentials: 'same-origin', headers: { 'X-Atlassian-Token': 'nocheck' }, body: form });
+        if (!up.ok) throw new Error(`${up.status} 첨부 파일을 올리지 못했다.`);
+        done.push('첨부 파일');
+      }
+      const d = await fresh(env.id), now = d.body.storage.value, to = find(now);
+      if (!to) throw new Error('이 페이지에서 편집기의 HTML Macro를 찾지 못했다.');
+      const out = now.slice(0, to.a) + src.slice(from.a, from.b).replace(/\sac:macro-id="[^"]*"/, '') + now.slice(to.b);
+      if (out !== now) {
+        await api('PUT', `/${env.id}`, { id: String(env.id), type: d.type || 'page', title: d.title, version: { number: d.version.number + 1, message: note }, body: { storage: { value: out, representation: 'storage' } } });
+        done.push('HTML Macro');
+      }
+      return done.length ? `${ver}로 바꿨다 (${done.join(', ')}). 페이지를 새로 고치면 적용된다.` : '이미 같은 편집기다.';
+    },
   };
 }
 function detect() {
@@ -564,6 +600,18 @@ async function saveAll() {
 async function reload() {
   if (store.count(ix) && !(await ask('다시 읽기', [], '버리고 다시 읽기', `저장하지 않은 변경 ${store.count(ix)}개를 버린다.`))) return;
   if (await mount(store)) toast('다시 읽었다.');
+}
+async function updateApp() {
+  let saved = '';
+  try { saved = localStorage.getItem('wp-update-from') || ''; } catch (e) { saved = ''; }
+  const v = await ask('편집기 업데이트', [{ name: 'src', label: '새 편집기가 있는 페이지의 ID나 주소', value: saved }], '바꾸기',
+    '이 페이지의 첨부 파일과 HTML Macro를 그 페이지의 것으로 바꾼다. 나머지 본문은 그대로 둔다.' + (store.count(ix) ? ' 저장하지 않은 변경은 새로 고칠 때 사라진다.' : ''));
+  if (!v || !v.src) return;
+  try {
+    const msg = await store.update(v.src);
+    try { localStorage.setItem('wp-update-from', v.src); } catch (e) { /* 저장소를 못 써도 된다 */ }
+    toast(msg);
+  } catch (e) { toast('바꾸지 못했다. ' + e.message); }
 }
 function appSource() {
   const parts = [...document.querySelectorAll('[data-wp-src]')].map(e => e.outerHTML);
@@ -776,7 +824,7 @@ function renderProps() {
     add('문서', where());
     if (store && store.deferred) dl.append(el('dt', {}, '편집기'), el('dd', {}, `${NAME} ${VER}`), el('dd', {},
       el('button', { class: 'btn', onclick: async () => toast((await copyText(appSource())) ? '편집기를 복사했다. 다른 페이지의 HTML Macro에 붙여 넣는다.' : '복사하지 못했다.') }, '편집기 복사'), ' ',
-      el('button', { class: 'btn', onclick: reload }, '다시 읽기')));
+      el('button', { class: 'btn', onclick: updateApp }, '편집기 업데이트'), ' ', el('button', { class: 'btn', onclick: reload }, '다시 읽기')));
     return box.replaceChildren(dl);
   }
   const field = (key, label) => add(label, el('input', { value: n[key] || '', 'aria-label': label, onchange: e => setField(n, key, e.target.value) }));
