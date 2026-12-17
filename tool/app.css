@@ -225,3 +225,5 @@
 .wp .lanes .lane.c1 { left: 26px; }
 .wp .lanes .lane:hover, .wp .lanes .lane.on { background: var(--hover); }
 .wp .lanes .lane span { writing-mode: vertical-rl; white-space: nowrap; }
+.wp .issues .when { font-weight: 600; padding: 0 4px; border: 1px solid var(--line2); border-radius: 3px; background: var(--bg); cursor: pointer; }
+.wp .issues .when:hover { background: var(--hover); }

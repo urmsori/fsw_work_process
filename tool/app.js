@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.5.1';
+const VER = '0.5.2';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -845,7 +845,11 @@ function renderPanel() {
   box.hidden = !DATA;
   if (!DATA) return;
   const found = WP.issues(ix), ext = WP.externals(ix);
-  const tabs = [['issues', '문제', found.length], ['ext', '밖에서 받는 입력', ext.length], ['log', '변경 내역', changes.length]];
+  /* 시점은 순서와 다른 축이다. 적힌 글 그대로 묶는다. 글자가 같으면 같은 시점이다. */
+  const timed = ix.all.filter(linkable), whens = {};
+  timed.forEach(n => (n.when || []).forEach(w => (whens[w.text] = whens[w.text] || []).push(n)));
+  const whenKeys = Object.keys(whens).sort((x, y) => x.localeCompare(y, 'ko')), bare = timed.filter(n => n.kind === 'item' && !(n.when || []).length);
+  const tabs = [['issues', '문제', found.length], ['when', '시점', whenKeys.length], ['ext', '밖에서 받는 입력', ext.length], ['log', '변경 내역', changes.length]];
   const head = el('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, label, k]) => el('button', { role: 'tab', class: panelOn && panelTab === id ? 'on' : '', 'aria-selected': String(panelOn && panelTab === id),
     onclick: () => { const was = panelOn; if (panelOn && panelTab === id) panelOn = false; else { panelOn = true; panelTab = id; } render(true); if (was !== panelOn && viewer) viewer.get('canvas').resized(); } }, label, el('span', { class: 'n' + (id === 'issues' && k ? ' warn' : '') }, String(k)))),
     el('span', { class: 'grow' }), el('button', { class: 'ic', title: panelOn ? '아래 창 접기 (Ctrl+J)' : '아래 창 펴기 (Ctrl+J)', 'aria-label': '아래 창 여닫기', onclick: () => run('panel') }, panelOn ? '\u25BE' : '\u25B4'));
@@ -853,6 +857,13 @@ function renderPanel() {
   if (!panelOn) return box.replaceChildren(head);
   let body;
   if (panelTab === 'issues') body = found.length ? el('ul', { class: 'issues' }, found.map(i => el('li', {}, ix.byId[i.id] ? link(i.id) : i.id, el('span', {}, i.msg)))) : el('p', { class: 'empty' }, '고칠 것이 없다.');
+  else if (panelTab === 'when') {
+    const pick = list => { picked = new Set(list.map(n => n.id)); anchor = list[0].id; go(list[0].id); };
+    body = whenKeys.length ? el('ul', { class: 'issues' }, whenKeys.map(k => el('li', {},
+      el('button', { class: 'when', title: '이 시점의 것을 그림에서 모두 고른다', onclick: () => pick(whens[k]) }, k), el('span', {}, String(whens[k].length)), whens[k].map(n => link(n.id)))),
+      bare.length ? el('li', {}, el('strong', {}, '시점 없음'), el('span', {}, `작업 항목 ${bare.length}개`)) : '')
+      : el('p', { class: 'empty' }, '시점을 적은 것이 없다. 시점은 PDR 이후처럼 순서와 다른 때를 글로 적는다.');
+  }
   else if (panelTab === 'ext') body = ext.length ? el('ul', { class: 'issues' }, ext.map(x => el('li', {}, el('strong', {}, x), el('span', {}, '받는 곳'), ix.items.filter(n => n.inputs.includes(x)).map(n => link(n.id)))))
     : el('p', { class: 'empty' }, '없다. 모든 입력이 어느 작업 항목의 출력이다.');
   else body = changes.length ? el('ol', { class: 'log' }, changes.map(c => el('li', {}, c))) : el('p', { class: 'empty' }, '연 뒤로 고친 것이 없다. 되돌리기는 없다. git이나 페이지 이력으로 되돌린다.');
@@ -990,7 +1001,8 @@ function renderProps() {
       row.addEventListener('drop', e => { e.preventDefault(); row.classList.remove('over'); if (dragRow && dragRow.key === L.key && dragRow.i !== i) swap(dragRow.i, i); dragRow = null; });
       return row;
     });
-    const options = L.key === 'inputs' ? [...new Set(ix.items.flatMap(x => x.outputs))].sort().filter(v => !rows.includes(v)) : [];
+    const options = L.key === 'inputs' ? [...new Set(ix.items.flatMap(x => x.outputs))].sort().filter(v => !rows.includes(v))
+      : L.key === 'when' ? [...new Set(ix.all.flatMap(x => (x.when || []).map(w => w.text)))].sort().filter(v => !rows.some(r => r.text === v)) : [];
     const id = 'wp-opts-' + L.key, adder = el('input', { class: 'adder', placeholder: '+ ' + L.add, 'aria-label': L.add, list: options.length ? id : false, 'data-add': L.key });
     const push = () => { const v = adder.value.trim(); if (!v) return; if (clash(v, -1)) { adder.value = ''; return toast('같은 것이 이미 있다.'); } set([...rows, wrap(v)], { mode: 'add' }); };
     adder.addEventListener('change', push);
