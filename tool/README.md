@@ -11,4 +11,12 @@
 python3 tool/bpmn.py
 ```
 
-push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
+## explorer.py
+
+같은 문서를 읽어 작업 프로세스 탐색기 `work_process_explorer.html`을 만든다. 탐색기의 틀은 `explorer.html`이다.
+
+```
+python3 tool/explorer.py
+```
+
+push하면 GitHub Actions가 두 도구를 대신 실행하고 결과를 커밋한다.

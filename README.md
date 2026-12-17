@@ -6,6 +6,8 @@ FSW 작업 프로세스를 모아 둔다.
 [협업 규칙](collaboration_rule.md)을 따른다.
 [한국어 쓰기](korean_writing.md)를 참고한다.
 
+[작업 프로세스 탐색기](work_process_explorer.html)를 내려받아 브라우저로 열면 전체를 둘러볼 수 있다.
+
 ## 디렉토리
 
 - 디렉토리마다 `README.md`가 그 디렉토리를 정의한다.
