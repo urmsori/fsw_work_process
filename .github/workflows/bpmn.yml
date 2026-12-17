@@ -1,0 +1,26 @@
+name: bpmn
+
+on:
+  push:
+    paths:
+      - 'work_process/**'
+      - 'tool/**'
+      - '.github/workflows/bpmn.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  bpmn:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tool/bpmn.py
+      - run: |
+          git add -A work_process
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Regenerate BPMN"
+            git push
+          fi
