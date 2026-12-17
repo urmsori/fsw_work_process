@@ -1,13 +1,13 @@
-# FSW Work 프로세스
+# FSW 작업 프로세스
 
-FSW Work 프로세스의 정의를 형상관리한다.
+FSW 작업 프로세스의 정의를 형상관리한다.
 
 - 규칙을 만드는 원칙: [rule.md](rule.md)
 - 용어: [glossary.md](glossary.md)
 
 ## 디렉토리 규칙
 
-1. 경로는 용어집의 정의 구조다: `{process}/{model}/{level}/{activity}/`. 없는 깊이는 건너뛴다.
+1. 경로는 용어집의 정의 구조다: `{work_process}/{level}/{activity}/`.
 2. 이름은 용어집의 English를 snake_case 단수로 쓴다.
 3. 디렉토리마다 정의 문서가 하나 있다: `{depth_n}_{depth_n-1}_..._{depth_1}.md`.
 4. 정의 문서는 선택지다. 과제가 고른 것만 그 과제에 적용된다.
@@ -22,51 +22,48 @@ FSW Work 프로세스의 정의를 형상관리한다.
 README.md
 rule.md
 glossary.md
-{process}/
-  {process}.md
-  {model}/
-    {model}_{process}.md
-    {level}/
-      {level}_{model}_{process}.md
-      {activity}/
-        {activity}_{level}_{model}_{process}.md
+{work_process}/
+  {work_process}.md
+  {level}/
+    {level}_{work_process}.md
+    {activity}/
+      {activity}_{level}_{work_process}.md
 project/
   {project}/
     {project}_project.md
-    {process}/...
+    {work_process}/...
 ```
 
-예: V 모델의 코드 설계, 레벨이 없는 유지보수, 과제 `sat_a`.
+예: `foo_work_process`의 코드 설계와 문제 분석, 과제 `sat_a`.
 
 ```
-development/
-  development.md
-  v_model/
-    v_model_development.md
-    code/
-      code_v_model_development.md
-      design/
-        design_code_v_model_development.md
-maintenance/
-  maintenance.md
-  problem_analysis/
-    problem_analysis_maintenance.md
+foo_work_process/
+  foo_work_process.md
+  code/
+    code_foo_work_process.md
+    design/
+      design_code_foo_work_process.md
+  maintenance/
+    maintenance_foo_work_process.md
+    analysis/
+      analysis_maintenance_foo_work_process.md
 project/
   sat_a/
     sat_a_project.md
-    development/
-      v_model/
-        code/
-          design/
-            design_code_v_model_development_sat_a_project.md
+    foo_work_process/
+      code/
+        design/
+          design_code_foo_work_process_sat_a_project.md
 ```
 
-`sat_a_project.md`의 예: V 모델 전체를 하고, 유지보수는 두 활동만 한다.
+`sat_a_project.md`의 예: 사양, 인터페이스, 코드 레벨을 모두 하고, 유지보수 레벨은 두 활동만 한다.
 
 ```
-- development/v_model
-- maintenance/problem_analysis
-- maintenance/change
+- foo_work_process/specification
+- foo_work_process/interface
+- foo_work_process/code
+- foo_work_process/maintenance/analysis
+- foo_work_process/maintenance/design
 ```
 
-과제 `sat_a`의 프로세스를 보려면 `project/sat_a/`와, 거기 적힌 경로의 정의 문서만 읽는다.
+과제 `sat_a`의 작업 프로세스를 보려면 `project/sat_a/`와, 거기 적힌 경로의 정의 문서만 읽는다.
