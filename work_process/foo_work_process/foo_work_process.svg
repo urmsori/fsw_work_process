@@ -140,9 +140,11 @@
 <polyline points="5460,2525 5485,2525 5485,2905 5500,2905" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="5160,2525 5172,2525 5172,2478 5485,2478 5485,2905 5500,2905" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="5160,2715 5172,2715 5172,2668 5485,2668 5485,2905 5500,2905" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5348,2905 5500,2905" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="5460,2525 5485,2525 5485,3095 5500,3095" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="5160,2525 5172,2525 5172,2478 5485,2478 5485,3095 5500,3095" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="5160,2715 5172,2715 5172,2668 5485,2668 5485,3095 5500,3095" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5348,3095 5500,3095" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="5690,3095 5785,3095 5785,2905 5870,2905" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="5990,2905 6085,2905 6085,3285 6100,3285" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="5690,2905 5702,2905 5702,2858 6085,2858 6085,3285 6100,3285" fill="none" stroke="#333" marker-end="url(#arrow)"/>
@@ -168,6 +170,7 @@
 <polyline points="7560,4615 7585,4615 7585,2525 7670,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="7790,2525 7885,2525 7885,1005 7900,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="2990,815 3002,815 3002,768 7885,768 7885,1005 7900,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7748,1005 7900,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="8090,1005 8185,1005 8185,815 8270,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="8390,815 8612,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <line x1="498" y1="4840" x2="498" y2="4860" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
@@ -484,8 +487,12 @@
 <text x="5030" y="2715" text-anchor="middle" dominant-baseline="middle" font-size="12">사양 누락 확인</text>
 <rect x="5270" y="2490" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
 <text x="5330" y="2525" text-anchor="middle" dominant-baseline="middle" font-size="12">인터페이스 리뷰</text>
+<circle cx="5330" cy="2905" r="18" fill="#fff" stroke="#333" stroke-width="1"/>
+<text x="5330" y="2935" text-anchor="middle" dominant-baseline="middle" font-size="11">PDR 이후</text>
 <rect x="5570" y="2870" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
 <text x="5630" y="2905" text-anchor="middle" dominant-baseline="middle" font-size="12">제약 확인</text>
+<circle cx="5330" cy="3095" r="18" fill="#fff" stroke="#333" stroke-width="1"/>
+<text x="5330" y="3125" text-anchor="middle" dominant-baseline="middle" font-size="11">PDR 이후</text>
 <rect x="5570" y="3060" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
 <text x="5630" y="3095" text-anchor="middle" dominant-baseline="middle" font-size="12">구현 범위</text>
 <rect x="5870" y="2870" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
@@ -521,6 +528,8 @@
 <circle cx="8030" cy="4235" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
 <rect x="7670" y="2490" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
 <text x="7730" y="2525" text-anchor="middle" dominant-baseline="middle" font-size="12">통합 테스트</text>
+<circle cx="7730" cy="1005" r="18" fill="#fff" stroke="#333" stroke-width="1"/>
+<text x="7730" y="1035" text-anchor="middle" dominant-baseline="middle" font-size="11">CDR 이후</text>
 <rect x="7970" y="970" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
 <text x="8030" y="998" text-anchor="middle" dominant-baseline="middle" font-size="12">사양 기반</text>
 <text x="8030" y="1012" text-anchor="middle" dominant-baseline="middle" font-size="12">테스트</text>

@@ -672,7 +672,7 @@ function renderProps() {
     return box.replaceChildren(el('h2', {}, '검사'), el('p', {}, found.length ? `고칠 것이 ${found.length}개 있다.` : '고칠 것이 없다.'),
       el('ul', { class: 'issues' }, found.map(i => el('li', {}, link(i.id), i.msg))),
       el('h2', { style: 'margin-top:16px' }, '밖에서 받는 입력'), el('p', {}, ext.length ? ext.join(', ') : '없다'),
-      el('p', { class: 'hint' }, '어느 작업 항목의 출력에도 없는 입력이다. 이름이 어긋난 것이 아닌지 확인한다.'));
+      el('p', { class: 'hint' }, '어느 작업 항목의 출력도 아닌 입력이다. 밖에서 받는 자료가 여기에 나온다.'));
   }
   const { byId, succs, producer, consumers, parent } = ix;
   const from = i => el('span', {}, i, ' ', producer[i] && producer[i] !== current ? link(producer[i]) : '');

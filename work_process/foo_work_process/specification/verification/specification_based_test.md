@@ -7,6 +7,7 @@ FSW를 타깃에서 실행해 사양대로 동작하는지 확인한다.
 
 - [통합 테스트](../../interface/verification/integration_test.md)
 - [STP 작성](../authoring/stp_authoring.md)
+- CDR 이후
 
 ## 입력
 
