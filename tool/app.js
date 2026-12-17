@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.9.0';
+const VER = '0.10.0';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -100,8 +100,8 @@ function ask(heading, fields, ok, text) {
       const id = 'wp-f-' + f.name;
       inputs[f.name] = f.options ? el('select', { id }, f.options.map(o => el('option', { value: o.value, selected: o.value === f.value ? 'selected' : false }, o.label)))
         : f.area ? el('textarea', { id, rows: 2, placeholder: f.placeholder || '' }, f.value || '')
-        : el('input', { id, type: f.type || 'text', placeholder: f.placeholder || '', value: f.value || '', autocomplete: 'off' });
-      form.append(el('label', { for: id }, f.label), inputs[f.name]);
+        : el('input', { id, type: f.type || 'text', placeholder: f.placeholder || '', value: f.value || '', autocomplete: 'off', list: f.list ? id + '-list' : false });
+      form.append(el('label', { for: id }, f.label), inputs[f.name], f.list ? el('datalist', { id: id + '-list' }, f.list.map(v => el('option', { value: v }))) : '');
       if (!i) setTimeout(() => { inputs[f.name].focus(); if (inputs[f.name].select) inputs[f.name].select(); }, 0);
     });
     form.append(el('div', { class: 'actions' },
@@ -215,7 +215,7 @@ const NAME_OK = /^[a-z][a-z0-9_]*$/;
 async function makeNode(parent, kind, f) {
   const name = f.name || slug(f.en), id = `${parent.id}/${name}`;
   if (!name || !f.ko || !f.en) { toast('영문 이름과 국문 이름을 적어야 한다.'); return null; }
-  if (!store.titled && !NAME_OK.test(name)) { toast('영문 이름은 영문자로 시작하고 영문자와 숫자로 적는다.'); return null; }
+  if (!store.titled && !NAME_OK.test(name)) { toast(f.name ? '디렉토리 이름은 영문 소문자로 시작하고 영문 소문자, 숫자, 밑줄로 적는다.' : '영문 이름은 영문자로 시작하고 영문자와 숫자로 적는다.'); return null; }
   const proc = kind === 'process' ? '' : ix.processOf(parent.id);
   if (ix.byId[id] || ix.all.some(x => x.kind !== 'root' && (kind === 'process' ? x.kind === 'process' : ix.processOf(x.id) === proc) && slug(x.en) === slug(f.en))) { toast('같은 영문 이름이 이미 있다.'); return null; }
   try {
@@ -235,12 +235,13 @@ async function makeNode(parent, kind, f) {
 }
 /* 고른 것 아래에 만든다. 작업 항목을 골랐으면 같은 작업 유형에 만든다. */
 const spot = n => (!n ? null : n.kind === 'item' ? { parent: ix.byId[ix.parent[n.id]], kind: 'item' } : { parent: n, kind: CHILD[n.kind] });
-const missing = phase => TYPE_ORDER.filter(t => !phase.children.some(c => c.name === t));
+/* 작업 유형은 작업 프로세스마다 정한다. 같은 작업 프로세스에서 쓴 종류를 먼저 권한다. */
+const missing = phase => { const proc = ix.byId[ix.processOf(phase.id)], used = [...new Set(proc.children.flatMap(ph => ph.children.map(t => t.name)))]; return (used.length ? used : TYPE_ORDER).filter(t => !phase.children.some(c => c.name === t)); };
 const HINT = { item: ['Code Review', '코드 리뷰', '코드를 읽고 인터페이스를 충족하는지 확인한다.'], type: ['Code Verification', '코드 검증', '코드가 인터페이스를 충족하는지 확인한다.'],
   phase: ['Code', '코드', '인터페이스를 충족하는 코드를 만든다.'], process: ['Bar Work Process', 'Bar 작업 프로세스', '무엇을 위한 작업 프로세스인지 적는다.'] };
 async function createNode(parent, kind, extra) {
   const fields = [], hint = HINT[kind];
-  if (kind === 'type' && !store.titled) fields.push({ name: 'name', label: '종류', options: missing(parent).map(t => ({ value: t, label: `${TYPE_KO[t]} (${t})` })) });
+  if (kind === 'type' && !store.titled) fields.push({ name: 'name', label: '종류 (디렉토리 이름, 비우면 영문 이름으로 짓는다)', placeholder: 'analysis', list: missing(parent) });
   fields.push({ name: 'en', label: '영문 이름', placeholder: hint[0] }, { name: 'ko', label: '국문 이름', placeholder: hint[1] }, { name: 'desc', label: '설명 한 문장', placeholder: hint[2] });
   const v = await ask(`${parent.ko}에 새 ${KIND[kind]}`, fields, '만들기');
   if (!v) return null;
@@ -388,7 +389,7 @@ const levelNow = () => {
   return all('phase') && all('type') ? 3 : all('phase') && none('type') ? 2 : none('phase') ? 1 : 0;
 };
 /* 작업 유형이 네 가지 가운데 어느 것인지 이름으로 안다. */
-const columnOf = t => TYPE_ORDER.find(c => t.name === c || String(t.en).toLowerCase().endsWith(c) || String(t.ko).endsWith(TYPE_KO[c])) || '';
+const columnOf = t => TYPE_ORDER.find(c => t.name === c || String(t.en).toLowerCase().endsWith(c) || String(t.ko).endsWith(TYPE_KO[c])) || t.name;
 
 /* 내보내기와 가져오기. 폴더와 Confluence가 같은 파일을 주고받는다. */
 const exportTree = () => JSON.stringify(WPModel.exportTree(DATA), null, 1) + '\n';
@@ -603,9 +604,8 @@ const AI_DO = {
     canWrite();
     const parent = need(a.parent), kind = CHILD[parent.kind];
     if (!kind) throw new Error('작업 항목 아래에는 만들 수 없다.');
-    if (kind === 'type' && !store.titled && !TYPE_ORDER.includes(a.name)) throw new Error('작업 유형은 name에 analysis, design, authoring, verification 가운데 하나를 적는다.');
     if (!String(a.desc || '').trim()) throw new Error('설명을 적어야 한다.');
-    const f = Object.assign({ en: String(a.en || '').trim(), ko: String(a.ko || '').trim(), desc: String(a.desc).trim() }, kind === 'type' && a.name ? { name: a.name } : {}, listsOf(a, kind));
+    const f = Object.assign({ en: String(a.en || '').trim(), ko: String(a.ko || '').trim(), desc: String(a.desc).trim() }, kind === 'type' && a.name ? { name: String(a.name).trim() } : {}, listsOf(a, kind));
     const { r, said } = await heard(() => makeNode(parent, kind, f));
     if (!r) throw new Error(said || '만들지 못했다.');
     return { ok: true, id: r.id, problems: problemsOf(r.id) };
@@ -736,7 +736,7 @@ const zoomBy = step => viewer && viewer.get('zoomScroll').stepZoom(step);
 const CMD = {
   rename: { label: '이름 바꾸기', key: 'F2', why: () => lock() || (one() ? (one().kind === 'root' || fixed(one()) ? '이 페이지의 이름은 Confluence에서 바꾼다.' : '') : '하나만 골라야 한다.'), run: () => rename(one()) },
   create: { label: () => { const s = spot(one()); return s && s.kind ? `여기에 새 ${KIND[s.kind]}` : '여기에 새로 만들기'; }, key: 'A',
-    why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? '하나만 골라야 한다.' : s.kind === 'type' && !store.titled && !missing(s.parent).length ? '이 작업 페이즈에는 작업 유형 네 가지가 모두 있다.' : ''); },
+    why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? '하나만 골라야 한다.' : ''); },
     run: () => { const s = spot(one()); return createNode(s.parent, s.kind); } },
   next: { label: '다음 작업 항목 만들어 잇기', why: () => lock() || (one() && one().kind === 'item' ? '' : '작업 항목 하나를 골라야 한다.'), run: () => { const n = one(); if (!(n.outputs || []).length) return toast(`${n.ko}에 출력이 없다. 출력을 먼저 적는다.`); return createNode(ix.byId[ix.parent[n.id]], 'item', { inputs: n.outputs.slice() }); } },
   dup: { label: () => n_('복제'), key: 'Ctrl+D', why: () => lock() || some() || (targets().length === 1 && targets()[0].kind === 'process' ? '' : targets().every(n => n.kind === 'item') ? '' : '작업 항목이나 작업 프로세스 하나만 된다.'), run: () => duplicate(targets()) },
@@ -924,14 +924,18 @@ function renderSide() {
     const lv = levelNow();
     kids.push(el('div', { class: 'seg', role: 'group', 'aria-label': '펼침' }, el('span', { class: 'cap' }, '펼침'),
       [['페이즈', 1], ['유형', 2], ['항목', 3]].map(([label, k]) => el('button', { class: lv === k ? 'on' : '', 'aria-pressed': String(lv === k), title: `${label}까지 펼친다 (${k})`, onclick: () => setLevel(k) }, label))));
-    const cols = TYPE_ORDER.filter(c => proc.children.some(ph => ph.children.some(t => columnOf(t) === c)));
+    /* 작업 유형이 작업 페이즈마다 같으면 표로, 다르면 작업 페이즈마다 한 줄로 보인다. */
+    const all = proc.children.flatMap(ph => ph.children), cols = [...new Set(all.map(columnOf))].sort((a, b) => (TYPE_ORDER.indexOf(a) + 1 || 99) - (TYPE_ORDER.indexOf(b) + 1 || 99));
+    const shared = cols.length <= 6 && cols.some(c => all.filter(t => columnOf(t) === c).length > 1);
+    const colKo = c => { if (TYPE_KO[c]) return TYPE_KO[c]; const ks = [...new Set(all.filter(t => columnOf(t) === c).map(t => t.ko))]; return ks.length === 1 ? ks[0] : c; };
     if (cols.length) {
       const cell = (ph, c) => {
         const t = ph.children.find(x => columnOf(x) === c);
         if (!t) return el('span', { class: 'cell none', title: '없다' });
         const off = isHidden(t.id);
-        return el('button', { class: 'cell' + (off ? ' off' : ''), 'aria-pressed': String(!off), title: `${ph.ko} ${TYPE_KO[c]} ${off ? '보이기' : '숨기기'}`, 'aria-label': `${ph.ko} ${TYPE_KO[c]} ${off ? '보이기' : '숨기기'}`, onclick: () => gridToggle([t]) });
+        return el('button', { class: 'cell' + (off ? ' off' : ''), 'aria-pressed': String(!off), title: `${ph.ko} ${colKo(c)} ${off ? '보이기' : '숨기기'}`, 'aria-label': `${ph.ko} ${colKo(c)} ${off ? '보이기' : '숨기기'}`, onclick: () => gridToggle([t]) });
       };
+      const own = t => { const off = isHidden(t.id); return el('button', { class: 'cell' + (off ? ' off' : ''), 'aria-pressed': String(!off), title: `${t.ko} ${off ? '보이기' : '숨기기'}`, 'aria-label': `${t.ko} ${off ? '보이기' : '숨기기'}`, onclick: () => gridToggle([t]) }); };
       const name = Object.keys(views).find(k => JSON.stringify(views[k].slice().sort()) === JSON.stringify([...hidden].sort())) || '';
       const pickView = el('select', { 'aria-label': '저장한 보기', title: '저장한 보기를 고른다', onchange: e => {
         const v = e.target.value;
@@ -943,9 +947,10 @@ function renderSide() {
         Object.keys(views).map(k => el('option', { value: k, selected: k === name ? 'selected' : false }, k)),
         el('option', { value: '!all' }, '모두 보이기'), el('option', { value: '!save' }, '지금 보기 저장…'), name ? el('option', { value: '!drop' }, `${name} 지우기`) : '');
       kids.push(el('div', { class: 'vis' }, el('div', { class: 'vis-head' }, el('span', { class: 'cap' }, '보이는 것'), pickView),
-        el('div', { class: 'grid', style: `grid-template-columns: 1fr repeat(${cols.length}, 30px)` },
-          el('span', {}), cols.map(c => el('button', { class: 'gh', title: `${TYPE_KO[c]} 줄을 한 번에 켜고 끈다`, onclick: () => gridToggle(proc.children.flatMap(ph => ph.children.filter(t => columnOf(t) === c))) }, TYPE_KO[c])),
-          proc.children.map(ph => [el('button', { class: 'gh row-h', title: `${ph.ko} 줄을 한 번에 켜고 끈다`, onclick: () => gridToggle(ph.children) }, ph.ko), cols.map(c => cell(ph, c))]))));
+        shared ? el('div', { class: 'grid', style: `grid-template-columns: 1fr repeat(${cols.length}, 30px)` },
+          el('span', {}), cols.map(c => el('button', { class: 'gh', title: `${colKo(c)} 줄을 한 번에 켜고 끈다`, onclick: () => gridToggle(all.filter(t => columnOf(t) === c)) }, colKo(c))),
+          proc.children.map(ph => [el('button', { class: 'gh row-h', title: `${ph.ko} 줄을 한 번에 켜고 끈다`, onclick: () => gridToggle(ph.children) }, ph.ko), cols.map(c => cell(ph, c))]))
+          : el('div', { class: 'grid own' }, proc.children.map(ph => [el('button', { class: 'gh row-h', title: `${ph.ko} 줄을 한 번에 켜고 끈다`, onclick: () => gridToggle(ph.children) }, ph.ko), el('span', { class: 'cells' }, ph.children.map(own))]))));
     }
   }
   tools.replaceChildren(...kids);

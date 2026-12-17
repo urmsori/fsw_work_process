@@ -105,6 +105,15 @@
       const first = p => { let m = Infinity; (function walk(n) { if (n.kind === 'item') m = Math.min(m, deep(n, [])); (n.children || []).forEach(walk); })(p); return m; };
       const key = p => [linked.has(p.id) ? 0 : 1, rank(p, []), first(p), p.id];
       proc.children.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || (x[3] < y[3] ? -1 : 1); });
+      /* 작업 유형의 순서는 작업 유형 사이의 흐름을 따른다. 앞 작업 유형의 출력을 받는 작업 유형이 뒤다. 흐름이 없으면 이름 순서다. */
+      proc.children.forEach(ph => {
+        const cnt = {}, tr = {};
+        ph.children.forEach(t => t.children.forEach(n => ix.refs(n).forEach(r => { const a = ix.typeOf(r); if (a && a !== t.id && ix.phaseOf(r) === ph.id) cnt[a + '>' + t.id] = (cnt[a + '>' + t.id] || 0) + 1; })));
+        const before = t => ph.children.filter(a => (cnt[a.id + '>' + t.id] || 0) > (cnt[t.id + '>' + a.id] || 0));
+        const trank = (t, seen) => (tr[t.id] !== undefined ? tr[t.id] : seen.includes(t.id) ? 0 : (tr[t.id] = Math.max(-1, ...before(t).map(a => trank(a, seen.concat(t.id)))) + 1));
+        const tk = t => { const k = TYPE_ORDER.indexOf(t.name); return [trank(t, []), k < 0 ? 99 : k, t.id]; };
+        ph.children.sort((a, b) => { const x = tk(a), y = tk(b); return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : 1); });
+      });
     });
     ix.items = ix.all.filter(n => n.kind === 'item');
     ix.all.forEach(n => ix.refs(n).forEach(p => (ix.succs[p] = ix.succs[p] || []).push(n.id)));

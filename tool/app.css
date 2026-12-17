@@ -273,4 +273,6 @@
 .wp.mobile dialog { min-width: 0; width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; }
 .wp.mobile .cmdbox { width: calc(100% - 12px); }
 .wp.mobile .status .st { padding: 0 5px; }
-
+.wp .grid.own { grid-template-columns: minmax(0, 1fr) auto; }
+.wp .grid.own .cells { display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-end; }
+.wp .grid.own .cell { width: 16px; }
