@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.8.0';
+const VER = '0.9.0';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -50,6 +50,7 @@ rootEl.innerHTML = `
     </main>
     <aside class="props" data-id="props" aria-label="속성"></aside>
   </div>
+  <nav class="mnav" data-id="mnav" aria-label="화면 고르기"></nav>
   <div class="status" data-id="status"></div>
   <div class="toast" data-id="toast" role="status"></div>
   <dialog data-id="dialog"></dialog>
@@ -62,7 +63,10 @@ const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 let DATA = EMBEDDED, store = null, ix = WP.index(DATA);
 const expanded = new Set();
 let current = '', sel = '', seen = null, picked = new Set(), anchor = '', selFlow = null;
-let focusOn = false, showData = true, showMarks = true, query = '', follow = true, sideOn = true, propsOn = true, panelOn = true, panelTab = 'issues';
+/* 좁은 화면에서는 트리, 그림, 속성, AI를 하나씩 본다. */
+const MOBILE = matchMedia('(max-width: 700px)');
+let mtab = 'flow';
+let focusOn = false, showData = true, showMarks = true, query = '', follow = true, sideOn = true, propsOn = true, panelOn = !MOBILE.matches, panelTab = 'issues';
 let pendingEdit = null, busy = '', sync = null;
 const changed = new Set(), created = new Set(), changes = [];
 /* 숨긴 것. 그림에서만 빠지고 문서는 그대로다. */
@@ -769,7 +773,7 @@ const CMD = {
   updateApp: { label: '편집기 업데이트', why: () => (store && store.update ? '' : 'Confluence에서만 된다.'), run: updateApp },
   full: { label: '넓게 보기', run: () => { rootEl.classList.toggle('full'); $('full').textContent = rootEl.classList.contains('full') ? '되돌리기' : '넓게'; if (viewer) viewer.get('canvas').resized(); } },
   side: { label: '트리 여닫기', key: 'Ctrl+B', on: () => sideOn, run: () => { sideOn = !sideOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
-  ai: { label: 'AI 여닫기', key: 'I', on: () => aiOn, run: () => { aiOn = !aiOn; render(true); if (viewer) viewer.get('canvas').resized(); if (aiOn) setTimeout(() => aiBox().querySelector('textarea').focus(), 0); } },
+  ai: { label: 'AI 여닫기', key: 'I', on: () => aiOn, run: () => { if (MOBILE.matches) mtab = mtab === 'ai' ? 'flow' : 'ai'; else aiOn = !aiOn; render(true); if (viewer) viewer.get('canvas').resized(); if (aiOn && !MOBILE.matches) setTimeout(() => aiBox().querySelector('textarea').focus(), 0); } },
   props: { label: '속성 여닫기', on: () => propsOn, run: () => { propsOn = !propsOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
   panel: { label: '아래 창 여닫기', key: 'Ctrl+J', on: () => panelOn, run: () => { panelOn = !panelOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
 };
@@ -905,8 +909,8 @@ function gridToggle(types) {
   saveHidden(); render(true);
 }
 function renderSide() {
-  $('side').hidden = !sideOn;
-  if (!sideOn) return;
+  $('side').hidden = MOBILE.matches ? mtab !== 'tree' : !sideOn;
+  if ($('side').hidden) return;
   const proc = procOf(), can = !CMD.create.why();
   $('sidehead').replaceChildren(el('span', { class: 'cap' }, '탐색'),
     icon(ICON.plus, can ? labelOf(CMD.create) + ' (A)' : CMD.create.why(), () => run('create'), undefined, { class: 'ic' + (can ? '' : ' off') }),
@@ -993,6 +997,7 @@ $('tree').addEventListener('click', e => {
     picked = new Set(treeRows.slice(Math.min(a, b), Math.max(a, b) + 1)); selFlow = null;
     return go(n.id);
   }
+  if (MOBILE.matches) mtab = n.kind === 'item' ? 'props' : 'flow';
   pick(n.id);
 });
 $('tree').addEventListener('dblclick', e => { const n = rowOf(e); if (n && !e.target.closest('.eye, .caret')) { if ((n.children || []).length) toggle(n.id); else if (store) run('rename'); } });
@@ -1114,10 +1119,12 @@ const LISTS = [
 let dragRow = null;
 function renderProps() {
   const box = $('props');
-  box.classList.toggle('chat', aiOn);
-  $('aibtn').classList.toggle('on', aiOn);
-  if (aiOn) { box.hidden = false; if (box.firstChild !== aiBox() || box.childNodes.length !== 1) box.replaceChildren(aiBox()); return undefined; }
-  box.hidden = !propsOn || !DATA;
+  const mob = MOBILE.matches, chat = mob ? mtab === 'ai' : aiOn;
+  box.classList.toggle('chat', chat);
+  $('aibtn').classList.toggle('on', chat);
+  if (mob && mtab !== 'props' && mtab !== 'ai') { box.hidden = true; return undefined; }
+  if (chat) { box.hidden = false; if (box.firstChild !== aiBox() || box.childNodes.length !== 1) box.replaceChildren(aiBox()); return undefined; }
+  box.hidden = mob ? false : !propsOn || !DATA;
   if (box.hidden) return box.replaceChildren();
   const { byId, succs, parent } = ix, n = byId[sel], { producer, consumers } = ix.io(n ? ix.processOf(n.id) : '');
   if (!n) return box.replaceChildren();
@@ -1426,6 +1433,34 @@ function strip() {
 }
 
 /* 그리기 */
+function renderNav() {
+  const mob = MOBILE.matches;
+  rootEl.classList.toggle('mobile', mob);
+  $('mnav').replaceChildren(...(mob ? [['tree', '트리'], ['flow', '그림'], ['props', '속성'], ['ai', 'AI']].map(([k, label]) => el('button', { type: 'button', class: mtab === k ? 'on' : '', 'aria-pressed': String(mtab === k),
+    onclick: () => { mtab = k; render(true); if (viewer) viewer.get('canvas').resized(); } }, label)) : []));
+}
+/* 손가락 하나로 그림을 밀고, 둘로 크기를 바꾼다. */
+function touchNav(box) {
+  const at = new Map();
+  const span = () => { const [a, b] = [...at.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  let last = null;
+  box.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; at.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = at.size === 2 ? span() : null; });
+  box.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'touch' || !at.has(e.pointerId) || !viewer) return;
+    const was = at.get(e.pointerId), c = viewer.get('canvas');
+    at.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (at.size === 1) c.scroll({ dx: e.clientX - was.x, dy: e.clientY - was.y });
+    else if (at.size === 2 && last) {
+      const now = span(), r = box.getBoundingClientRect();
+      c.zoom(Math.min(4, Math.max(0.05, c.zoom() * now.d / last.d)), { x: now.x - r.left, y: now.y - r.top });
+      c.scroll({ dx: now.x - last.x, dy: now.y - last.y });
+      last = now;
+    }
+  });
+  ['pointerup', 'pointercancel'].forEach(t => box.addEventListener(t, e => { at.delete(e.pointerId); last = null; }));
+}
+touchNav($('flow'));
+MOBILE.addEventListener('change', () => { render(true); if (viewer) viewer.get('canvas').resized(); });
 function render(keepView) {
   /* 다시 그리며 포커스를 가진 단추가 사라지면 단축키가 죽는다. 편집기 안에 있던 포커스는 편집기 안에 둔다. */
   const had = rootEl.contains(document.activeElement);
@@ -1438,7 +1473,7 @@ function render(keepView) {
   if (selFlow && !(ix.byId[selFlow.a] && ix.byId[selFlow.b])) selFlow = null;
   if (DATA && current !== seen) ix.ancestors(current).slice(0, -1).forEach(a => expanded.add(a));
   seen = current;
-  renderTop(); renderAct(); renderSide(); renderTools(); renderPanel(); renderStatus(); renderProps();
+  renderNav(); renderTop(); renderAct(); renderSide(); renderTools(); renderPanel(); renderStatus(); renderProps();
   if (DATA) draw(keepView === true);
   const r = $('tree').querySelector('.row.current');
   if (r && follow) r.scrollIntoView({ block: 'nearest' });

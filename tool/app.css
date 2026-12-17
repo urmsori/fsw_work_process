@@ -251,3 +251,26 @@
 .wp .chatform textarea { flex: 1; min-width: 0; resize: vertical; font: inherit; padding: 4px 6px; border: 1px solid var(--line2); border-radius: 3px; background: var(--bg); color: var(--text); }
 .wp dialog textarea { width: 100%; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 4px 6px; border: 1px solid var(--line2); border-radius: 3px; background: var(--bg); color: var(--text); }
 @media (max-width: 1200px) { .wp .props.chat { width: 300px; } }
+.wp .mnav { display: none; }
+.wp.mobile { min-height: 0; }
+.wp.mobile .mnav { display: flex; flex: none; border-top: 1px solid var(--line); background: var(--barbg); }
+.wp.mobile .mnav button { flex: 1; height: 44px; color: var(--muted); }
+.wp.mobile .mnav button.on { color: var(--accent); font-weight: 600; box-shadow: inset 0 2px 0 var(--accent); }
+.wp.mobile .act, .wp.mobile .palette, .wp.mobile .top .name, .wp.mobile .top kbd, .wp.mobile [data-id="aibtn"], .wp.mobile [data-id="full"], .wp.mobile .side-foot { display: none; }
+.wp.mobile .top { height: 44px; }
+.wp.mobile .top .cmd { flex: 1 1 auto; margin: 0; height: 32px; }
+.wp.mobile .body { position: relative; }
+.wp.mobile .side, .wp.mobile .props { position: absolute; inset: 0; width: auto; z-index: 110; border: 0; }
+.wp.mobile .menu, .wp.mobile .cmdbox { z-index: 200; }
+.wp.mobile .props { display: block; }
+.wp.mobile .props.chat { display: flex; width: auto; }
+.wp.mobile .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.wp.mobile .tools .crumbs { flex: none; }
+.wp.mobile .flow { touch-action: none; }
+.wp.mobile .row { height: 34px; }
+.wp.mobile .btn { padding: 6px 10px; }
+.wp.mobile input, .wp.mobile select, .wp.mobile textarea { font-size: 16px; }
+.wp.mobile dialog { min-width: 0; width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; }
+.wp.mobile .cmdbox { width: calc(100% - 12px); }
+.wp.mobile .status .st { padding: 0 5px; }
+

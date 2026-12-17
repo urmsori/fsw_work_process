@@ -26,6 +26,8 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 - `work_process_editor.html`은 PC에서 여는 편집기다.
 - `example_work_process.json`은 예시 작업 프로세스다. 편집기에 들어 있지 않으므로 필요하면 `가져오기`로 넣는다.
 
+GitHub Actions는 편집기를 GitHub Pages에도 올린다. 주소는 `https://urmsori.github.io/fsw_work_process/`이다. 저장소의 Settings > Pages > Source를 GitHub Actions로 한 번 정해야 한다.
+
 ## 파일
 
 - `core.js`는 문서를 읽고 BPMN을 만든다.
@@ -84,6 +86,8 @@ PC에서 Confluence에 접속할 수 없으면 파일로 옮긴다. 편집기의
 작업 프로세스를 고르고 `Ctrl+D`를 누르면 통째로 복사한다. 판을 나눠 고쳐 볼 때 쓴다.
 
 트리의 눈 아이콘을 누르면 작업 페이즈, 작업 유형, 작업 항목을 그림에서 숨긴다. 문서는 바뀌지 않는다.
+
+화면이 좁으면 `트리`, `그림`, `속성`, `AI`를 아래 단추로 하나씩 본다. 그림은 손가락 하나로 밀고, 둘로 크기를 바꾼다.
 
 ## 고치기
 

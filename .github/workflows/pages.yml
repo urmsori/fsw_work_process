@@ -1,0 +1,38 @@
+name: pages
+
+# 편집기를 GitHub Pages에 올린다. 저장소의 Settings > Pages > Source를 GitHub Actions로 한 번 정해야 한다.
+on:
+  push:
+    paths:
+      - 'tool/**'
+      - 'work_process/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tool/build.js
+      - run: |
+          mkdir site
+          cp work_process_editor.html site/index.html
+          cp work_process.json site/example_work_process.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
