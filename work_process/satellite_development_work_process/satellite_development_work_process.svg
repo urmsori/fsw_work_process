@@ -1,0 +1,402 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9090 2660" width="9090" height="2660" font-family="sans-serif" font-size="12">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+<rect width="9090" height="2660" fill="#fff"/>
+<rect x="0" y="0" width="9090" height="2660" fill="none" stroke="#333"/>
+<text transform="translate(15,1330) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">위성 개발 작업 프로세스</text>
+<line x1="7740" y1="0" x2="7740" y2="2660" stroke="#b9741a" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="7724" y="4" width="32" height="20" rx="10" fill="#fdebd3" stroke="#b9741a"/>
+<text x="7740" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#6b3f05">QR</text>
+<line x1="8340" y1="0" x2="8340" y2="2660" stroke="#b9741a" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="8324" y="4" width="32" height="20" rx="10" fill="#fdebd3" stroke="#b9741a"/>
+<text x="8340" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#6b3f05">AR</text>
+<line x1="2340" y1="0" x2="2340" y2="2660" stroke="#8d4aa3" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="2320" y="4" width="40" height="20" rx="10" fill="#f4e6f7" stroke="#8d4aa3"/>
+<text x="2340" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#532063">MDR</text>
+<line x1="4740" y1="0" x2="4740" y2="2660" stroke="#8a7d1f" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="4720" y="4" width="40" height="20" rx="10" fill="#f3f0d8" stroke="#8a7d1f"/>
+<text x="4740" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#4d4508">PDR</text>
+<line x1="6240" y1="0" x2="6240" y2="2660" stroke="#b9741a" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="6220" y="4" width="40" height="20" rx="10" fill="#fdebd3" stroke="#b9741a"/>
+<text x="6240" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#6b3f05">CDR</text>
+<line x1="3540" y1="0" x2="3540" y2="2660" stroke="#8d4aa3" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="3520" y="4" width="40" height="20" rx="10" fill="#f4e6f7" stroke="#8d4aa3"/>
+<text x="3540" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#532063">SRR</text>
+<rect x="30" y="0" width="9060" height="760" fill="none" stroke="#333"/>
+<text transform="translate(45,380) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">임무</text>
+<rect x="60" y="0" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,95) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">임무 분석</text>
+<rect x="60" y="190" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,285) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">임무 설계</text>
+<rect x="60" y="380" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,475) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">임무 작성</text>
+<rect x="60" y="570" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,665) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">임무 검증</text>
+<rect x="30" y="760" width="9060" height="950" fill="none" stroke="#333"/>
+<text transform="translate(45,1235) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">시스템</text>
+<rect x="60" y="760" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,855) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">시스템 분석</text>
+<rect x="60" y="950" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,1045) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">시스템 설계</text>
+<rect x="60" y="1140" width="9030" height="380" fill="none" stroke="#333"/>
+<text transform="translate(75,1330) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">시스템 작성</text>
+<rect x="60" y="1520" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,1615) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">시스템 검증</text>
+<rect x="30" y="1710" width="9060" height="760" fill="none" stroke="#333"/>
+<text transform="translate(45,2090) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">서브시스템</text>
+<rect x="60" y="1710" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,1805) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">서브시스템 분석</text>
+<rect x="60" y="1900" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,1995) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">서브시스템 설계</text>
+<rect x="60" y="2090" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,2185) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">서브시스템 제작</text>
+<rect x="60" y="2280" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,2375) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">서브시스템 검증</text>
+<rect x="30" y="2470" width="9060" height="190" fill="none" stroke="#333"/>
+<text transform="translate(45,2565) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">납품</text>
+<rect x="60" y="2470" width="9030" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,2565) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">납품 검증</text>
+<polyline points="590,55 620,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="890,55 920,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1040,245 1070,245" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1190,245 1220,245" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1340,435 1370,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1490,435 1520,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1640,625 1670,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2690,815 2720,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2840,815 2870,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2990,815 3020,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2840,1005 2870,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2840,1575 2870,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3140,1005 3170,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3290,1005 3320,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3890,1195 3920,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3740,1385 3770,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3890,1385 3920,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4040,1575 4070,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4940,1765 4970,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5090,1765 5120,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5390,1955 5420,1955" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5840,2335 5870,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6740,2145 6770,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6890,2145 6920,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7040,2335 7070,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7340,2525 7370,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7490,2525 7520,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7940,2525 7970,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="8540,2525 8570,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="248,55 470,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="660,55 770,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="660,55 672,55 672,8 985,8 985,245 1000,245" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 985,55 985,245 1000,245" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="660,55 672,55 672,8 1285,8 1285,435 1300,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,245 1285,245 1285,435 1300,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 972,55 972,8 1285,8 1285,435 1300,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,435 1585,435 1585,625 1600,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="660,55 672,55 672,8 1585,8 1585,625 1600,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1790,625 2012,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,435 1572,435 1572,388 2485,388 2485,815 2570,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,815 2800,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 972,55 972,8 2785,8 2785,815 2800,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,245 1272,245 1272,198 2785,198 2785,1005 2800,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,815 2785,815 2785,1005 2800,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,815 2785,815 2785,1575 2800,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,435 1572,435 1572,388 2785,388 2785,1575 2800,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2990,1575 3212,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,815 2772,815 2772,768 3085,768 3085,1005 3100,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3060,815 3085,815 3085,1005 3100,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3360,1005 3372,1005 3372,958 3685,958 3685,1195 3770,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,815 2772,815 2772,768 3685,768 3685,1385 3700,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3360,1005 3372,1005 3372,958 3685,958 3685,1385 3700,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2990,1005 3002,1005 3002,958 3685,958 3685,1385 3700,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3060,815 3072,815 3072,768 3685,768 3685,1385 3700,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3960,1385 3985,1385 3985,1575 4000,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3960,1195 3985,1195 3985,1575 4000,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4190,1575 4412,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3960,1385 3972,1385 3972,1338 4885,1338 4885,1765 4900,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3960,1195 3972,1195 3972,1148 4885,1148 4885,1765 4900,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5160,1765 5185,1765 5185,1955 5270,1955" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5460,1955 5570,1955" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5690,1955 5912,1955" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5460,1955 5485,1955 5485,2145 5570,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5690,2145 5785,2145 5785,2335 5800,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5160,1765 5172,1765 5172,1718 5785,1718 5785,2335 5800,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5460,1955 5472,1955 5472,1908 6385,1908 6385,2145 6470,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5460,1955 5472,1955 5472,1908 6685,1908 6685,2145 6700,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6590,2145 6700,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5990,2335 6002,2335 6002,2288 6685,2288 6685,2145 6700,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6960,2145 6985,2145 6985,2335 7000,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5160,1765 5172,1765 5172,1718 6985,1718 6985,2335 7000,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6960,2145 6972,2145 6972,2098 7285,2098 7285,2525 7300,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7190,2335 7285,2335 7285,2525 7300,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3960,1195 3972,1195 3972,1148 7285,1148 7285,2525 7300,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7560,2525 7572,2525 7572,2478 7885,2478 7885,2525 7900,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3960,1385 3972,1385 3972,1338 7885,1338 7885,2525 7900,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7560,2525 7572,2525 7572,2478 8485,2478 8485,2525 8500,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="8090,2525 8102,2525 8102,2478 8485,2478 8485,2525 8500,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="8690,2525 8912,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5950,2300 5950,2281.5 5396,2281.5 5396,1901.5 5382,1901.5 5382,1920" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="5350,1920 5350,1903.1 2996,1903.1 2996,761.5 2982,761.5 2982,780" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<text x="5401" y="1913.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="3001" y="773.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<line x1="498" y1="90" x2="498" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M480,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="498" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">사용자 요구</text>
+<text x="498" y="179" text-anchor="middle" dominant-baseline="middle" font-size="11">목록</text>
+<line x1="798" y1="90" x2="798" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M780,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="798" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">궤도 후보</text>
+<line x1="1098" y1="280" x2="1098" y2="300" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1080,300 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1098" y="356" text-anchor="middle" dominant-baseline="middle" font-size="11">운용 개념</text>
+<line x1="1398" y1="470" x2="1398" y2="490" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1380,490 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1398" y="546" text-anchor="middle" dominant-baseline="middle" font-size="11">임무 요구사항</text>
+<line x1="1698" y1="660" x2="1698" y2="680" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1680,680 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1698" y="736" text-anchor="middle" dominant-baseline="middle" font-size="11">임무 정의</text>
+<text x="1698" y="749" text-anchor="middle" dominant-baseline="middle" font-size="11">검토 결과</text>
+<line x1="2598" y1="850" x2="2598" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2580,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2598" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">시스템</text>
+<text x="2598" y="939" text-anchor="middle" dominant-baseline="middle" font-size="11">요구사항</text>
+<line x1="2664" y1="850" x2="2664" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2646,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2664" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">할당표</text>
+<line x1="2898" y1="850" x2="2898" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2880,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2898" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">질량 예산</text>
+<line x1="2964" y1="850" x2="2964" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2946,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2964" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">전력 예산</text>
+<line x1="3030" y1="850" x2="3030" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3012,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3030" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">링크 예산</text>
+<line x1="2898" y1="1040" x2="2898" y2="1060" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2880,1060 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2898" y="1116" text-anchor="middle" dominant-baseline="middle" font-size="11">모드 정의</text>
+<line x1="2898" y1="1610" x2="2898" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2880,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2898" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">시스템</text>
+<text x="2898" y="1699" text-anchor="middle" dominant-baseline="middle" font-size="11">요구사항 검토</text>
+<text x="2898" y="1712" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="3198" y1="1040" x2="3198" y2="1060" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3180,1060 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3198" y="1116" text-anchor="middle" dominant-baseline="middle" font-size="11">시스템 설계</text>
+<line x1="3264" y1="1040" x2="3264" y2="1060" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3246,1060 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3264" y="1116" text-anchor="middle" dominant-baseline="middle" font-size="11">인터페이스</text>
+<text x="3264" y="1129" text-anchor="middle" dominant-baseline="middle" font-size="11">목록</text>
+<line x1="3798" y1="1230" x2="3798" y2="1250" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3780,1250 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3798" y="1306" text-anchor="middle" dominant-baseline="middle" font-size="11">인터페이스</text>
+<text x="3798" y="1319" text-anchor="middle" dominant-baseline="middle" font-size="11">통제 문서</text>
+<line x1="3798" y1="1420" x2="3798" y2="1440" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3780,1440 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3798" y="1496" text-anchor="middle" dominant-baseline="middle" font-size="11">시스템 사양</text>
+<line x1="4098" y1="1610" x2="4098" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4080,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4098" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">예비 설계</text>
+<text x="4098" y="1699" text-anchor="middle" dominant-baseline="middle" font-size="11">검토 결과</text>
+<line x1="4998" y1="1800" x2="4998" y2="1820" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4980,1820 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4998" y="1876" text-anchor="middle" dominant-baseline="middle" font-size="11">서브시스템</text>
+<text x="4998" y="1889" text-anchor="middle" dominant-baseline="middle" font-size="11">요구사항</text>
+<line x1="5298" y1="1990" x2="5298" y2="2010" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5280,2010 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5298" y="2066" text-anchor="middle" dominant-baseline="middle" font-size="11">서브시스템</text>
+<text x="5298" y="2079" text-anchor="middle" dominant-baseline="middle" font-size="11">설계</text>
+<line x1="5364" y1="1990" x2="5364" y2="2010" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5346,2010 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5364" y="2066" text-anchor="middle" dominant-baseline="middle" font-size="11">부품 목록</text>
+<line x1="5598" y1="1990" x2="5598" y2="2010" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5580,2010 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5598" y="2066" text-anchor="middle" dominant-baseline="middle" font-size="11">상세 설계</text>
+<text x="5598" y="2079" text-anchor="middle" dominant-baseline="middle" font-size="11">검토 결과</text>
+<line x1="5598" y1="2180" x2="5598" y2="2200" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5580,2200 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5598" y="2256" text-anchor="middle" dominant-baseline="middle" font-size="11">공학 모델</text>
+<line x1="5898" y1="2370" x2="5898" y2="2390" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5880,2390 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5898" y="2446" text-anchor="middle" dominant-baseline="middle" font-size="11">공학 모델</text>
+<text x="5898" y="2459" text-anchor="middle" dominant-baseline="middle" font-size="11">시험 결과</text>
+<line x1="5964" y1="2370" x2="5964" y2="2390" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5946,2390 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5964" y="2446" text-anchor="middle" dominant-baseline="middle" font-size="11">설계 변경</text>
+<text x="5964" y="2459" text-anchor="middle" dominant-baseline="middle" font-size="11">요청</text>
+<line x1="6498" y1="2180" x2="6498" y2="2200" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6480,2200 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6498" y="2256" text-anchor="middle" dominant-baseline="middle" font-size="11">부품</text>
+<line x1="6798" y1="2180" x2="6798" y2="2200" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6780,2200 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6798" y="2256" text-anchor="middle" dominant-baseline="middle" font-size="11">비행 모델</text>
+<text x="6798" y="2269" text-anchor="middle" dominant-baseline="middle" font-size="11">장치</text>
+<line x1="7098" y1="2370" x2="7098" y2="2390" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7080,2390 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7098" y="2446" text-anchor="middle" dominant-baseline="middle" font-size="11">장치 수락</text>
+<text x="7098" y="2459" text-anchor="middle" dominant-baseline="middle" font-size="11">시험 결과</text>
+<line x1="7398" y1="2560" x2="7398" y2="2580" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7380,2580 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7398" y="2636" text-anchor="middle" dominant-baseline="middle" font-size="11">시험을 마친</text>
+<text x="7398" y="2649" text-anchor="middle" dominant-baseline="middle" font-size="11">위성</text>
+<line x1="7464" y1="2560" x2="7464" y2="2580" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7446,2580 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7464" y="2636" text-anchor="middle" dominant-baseline="middle" font-size="11">시스템 시험</text>
+<text x="7464" y="2649" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="7998" y1="2560" x2="7998" y2="2580" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7980,2580 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7998" y="2636" text-anchor="middle" dominant-baseline="middle" font-size="11">수락 검토</text>
+<text x="7998" y="2649" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="8598" y1="2560" x2="8598" y2="2580" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M8580,2580 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="8598" y="2636" text-anchor="middle" dominant-baseline="middle" font-size="11">발사 준비가</text>
+<text x="8598" y="2649" text-anchor="middle" dominant-baseline="middle" font-size="11">된 위성</text>
+<circle cx="230" cy="55" r="18" fill="#fff" stroke="#333" stroke-width="1"/>
+<rect x="470" y="20" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="530" y="48" text-anchor="middle" dominant-baseline="middle" font-size="12">사용자 요구</text>
+<text x="530" y="62" text-anchor="middle" dominant-baseline="middle" font-size="12">수집</text>
+<rect x="470" y="4" width="118" height="14" rx="7" fill="#f3f0d8" stroke="#8a7d1f"/>
+<text x="529" y="14.5" font-size="9.5" text-anchor="middle" fill="#4d4508">임무 요청을 받았을 때</text>
+<rect x="770" y="20" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="830" y="55" text-anchor="middle" dominant-baseline="middle" font-size="12">궤도 분석</text>
+<rect x="1070" y="210" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1130" y="245" text-anchor="middle" dominant-baseline="middle" font-size="12">운용 개념 설계</text>
+<rect x="1370" y="400" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1430" y="428" text-anchor="middle" dominant-baseline="middle" font-size="12">임무 요구사항</text>
+<text x="1430" y="442" text-anchor="middle" dominant-baseline="middle" font-size="12">작성</text>
+<rect x="1670" y="590" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1730" y="625" text-anchor="middle" dominant-baseline="middle" font-size="12">임무 정의 검토</text>
+<rect x="1670" y="574" width="48" height="14" rx="7" fill="#e9e9ee" stroke="#5d5d75"/>
+<text x="1694" y="584.5" font-size="9.5" text-anchor="middle" fill="#2c2c3d">MDR까지</text>
+<circle cx="2030" cy="625" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<rect x="2570" y="780" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2630" y="815" text-anchor="middle" dominant-baseline="middle" font-size="12">요구사항 할당</text>
+<rect x="2570" y="764" width="48" height="14" rx="7" fill="#f4e6f7" stroke="#8d4aa3"/>
+<text x="2594" y="774.5" font-size="9.5" text-anchor="middle" fill="#532063">MDR부터</text>
+<rect x="2870" y="780" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2930" y="815" text-anchor="middle" dominant-baseline="middle" font-size="12">예산 분석</text>
+<rect x="2870" y="970" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2930" y="1005" text-anchor="middle" dominant-baseline="middle" font-size="12">모드 설계</text>
+<rect x="2870" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2930" y="1568" text-anchor="middle" dominant-baseline="middle" font-size="12">시스템 요구사항</text>
+<text x="2930" y="1582" text-anchor="middle" dominant-baseline="middle" font-size="12">검토</text>
+<rect x="2870" y="1524" width="48" height="14" rx="7" fill="#e9e9ee" stroke="#5d5d75"/>
+<text x="2894" y="1534.5" font-size="9.5" text-anchor="middle" fill="#2c2c3d">SRR까지</text>
+<circle cx="3230" cy="1575" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<rect x="3170" y="970" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="3230" y="1005" text-anchor="middle" dominant-baseline="middle" font-size="12">구성 설계</text>
+<rect x="3770" y="1160" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="3830" y="1188" text-anchor="middle" dominant-baseline="middle" font-size="12">인터페이스 통제</text>
+<text x="3830" y="1202" text-anchor="middle" dominant-baseline="middle" font-size="12">문서 작성</text>
+<rect x="3770" y="1350" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="3830" y="1378" text-anchor="middle" dominant-baseline="middle" font-size="12">시스템 사양</text>
+<text x="3830" y="1392" text-anchor="middle" dominant-baseline="middle" font-size="12">작성</text>
+<rect x="4070" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="4130" y="1575" text-anchor="middle" dominant-baseline="middle" font-size="12">예비 설계 검토</text>
+<rect x="4070" y="1524" width="48" height="14" rx="7" fill="#f4e6f7" stroke="#8d4aa3"/>
+<text x="4094" y="1534.5" font-size="9.5" text-anchor="middle" fill="#532063">SRR부터</text>
+<rect x="4121" y="1524" width="48" height="14" rx="7" fill="#e3f4e6" stroke="#3b8f4a"/>
+<text x="4145" y="1534.5" font-size="9.5" text-anchor="middle" fill="#1c5127">PDR까지</text>
+<circle cx="4430" cy="1575" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<rect x="4970" y="1730" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5030" y="1758" text-anchor="middle" dominant-baseline="middle" font-size="12">서브시스템</text>
+<text x="5030" y="1772" text-anchor="middle" dominant-baseline="middle" font-size="12">요구사항 분석</text>
+<rect x="4970" y="1714" width="48" height="14" rx="7" fill="#f3f0d8" stroke="#8a7d1f"/>
+<text x="4994" y="1724.5" font-size="9.5" text-anchor="middle" fill="#4d4508">PDR부터</text>
+<rect x="5270" y="1920" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5330" y="1955" text-anchor="middle" dominant-baseline="middle" font-size="12">상세 설계</text>
+<rect x="5570" y="1920" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5630" y="1955" text-anchor="middle" dominant-baseline="middle" font-size="12">상세 설계 검토</text>
+<rect x="5570" y="1904" width="48" height="14" rx="7" fill="#e2f3f3" stroke="#2f8a8a"/>
+<text x="5594" y="1914.5" font-size="9.5" text-anchor="middle" fill="#104f4f">CDR까지</text>
+<circle cx="5930" cy="1955" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<rect x="5570" y="2110" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5630" y="2145" text-anchor="middle" dominant-baseline="middle" font-size="12">공학 모델 제작</text>
+<rect x="5870" y="2300" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5930" y="2335" text-anchor="middle" dominant-baseline="middle" font-size="12">공학 모델 시험</text>
+<rect x="6470" y="2110" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="6530" y="2145" text-anchor="middle" dominant-baseline="middle" font-size="12">부품 조달</text>
+<rect x="6470" y="2094" width="48" height="14" rx="7" fill="#fdebd3" stroke="#b9741a"/>
+<text x="6494" y="2104.5" font-size="9.5" text-anchor="middle" fill="#6b3f05">CDR부터</text>
+<rect x="6521" y="2094" width="120" height="14" rx="7" fill="#fdebd3" stroke="#b9741a"/>
+<text x="6581" y="2104.5" font-size="9.5" text-anchor="middle" fill="#6b3f05">납기가 긴 부품은 PDR 뒤에 먼저 주문한다</text>
+<rect x="6770" y="2110" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="6830" y="2145" text-anchor="middle" dominant-baseline="middle" font-size="12">비행 모델 제작</text>
+<rect x="6770" y="2094" width="48" height="14" rx="7" fill="#fdebd3" stroke="#b9741a"/>
+<text x="6794" y="2104.5" font-size="9.5" text-anchor="middle" fill="#6b3f05">CDR부터</text>
+<rect x="7070" y="2300" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="7130" y="2335" text-anchor="middle" dominant-baseline="middle" font-size="12">장치 수락 시험</text>
+<rect x="7370" y="2490" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="7430" y="2518" text-anchor="middle" dominant-baseline="middle" font-size="12">위성 조립과</text>
+<text x="7430" y="2532" text-anchor="middle" dominant-baseline="middle" font-size="12">시험</text>
+<rect x="7370" y="2474" width="42" height="14" rx="7" fill="#e2f3f3" stroke="#2f8a8a"/>
+<text x="7391" y="2484.5" font-size="9.5" text-anchor="middle" fill="#104f4f">QR까지</text>
+<rect x="7970" y="2490" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="8030" y="2525" text-anchor="middle" dominant-baseline="middle" font-size="12">수락 검토</text>
+<rect x="7970" y="2474" width="42" height="14" rx="7" fill="#fdebd3" stroke="#b9741a"/>
+<text x="7991" y="2484.5" font-size="9.5" text-anchor="middle" fill="#6b3f05">QR부터</text>
+<rect x="8015" y="2474" width="42" height="14" rx="7" fill="#e2f3f3" stroke="#2f8a8a"/>
+<text x="8036" y="2484.5" font-size="9.5" text-anchor="middle" fill="#104f4f">AR까지</text>
+<rect x="8570" y="2490" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="8630" y="2525" text-anchor="middle" dominant-baseline="middle" font-size="12">발사장 운송</text>
+<rect x="8570" y="2474" width="42" height="14" rx="7" fill="#fdebd3" stroke="#b9741a"/>
+<text x="8591" y="2484.5" font-size="9.5" text-anchor="middle" fill="#6b3f05">AR부터</text>
+<circle cx="8930" cy="2525" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<path d="M640,35 L660,55 L640,75 L620,55 z" fill="#fff" stroke="#333"/>
+<path d="M631,55 h18 M640,46 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M940,35 L960,55 L940,75 L920,55 z" fill="#fff" stroke="#333"/>
+<path d="M931,55 h18 M940,46 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1020,225 L1040,245 L1020,265 L1000,245 z" fill="#fff" stroke="#333"/>
+<path d="M1011,245 h18 M1020,236 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1240,225 L1260,245 L1240,265 L1220,245 z" fill="#fff" stroke="#333"/>
+<path d="M1231,245 h18 M1240,236 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1320,415 L1340,435 L1320,455 L1300,435 z" fill="#fff" stroke="#333"/>
+<path d="M1311,435 h18 M1320,426 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1540,415 L1560,435 L1540,455 L1520,435 z" fill="#fff" stroke="#333"/>
+<path d="M1531,435 h18 M1540,426 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1620,605 L1640,625 L1620,645 L1600,625 z" fill="#fff" stroke="#333"/>
+<path d="M1611,625 h18 M1620,616 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2740,795 L2760,815 L2740,835 L2720,815 z" fill="#fff" stroke="#333"/>
+<path d="M2731,815 h18 M2740,806 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2820,795 L2840,815 L2820,835 L2800,815 z" fill="#fff" stroke="#333"/>
+<path d="M2811,815 h18 M2820,806 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3040,795 L3060,815 L3040,835 L3020,815 z" fill="#fff" stroke="#333"/>
+<path d="M3031,815 h18 M3040,806 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2820,985 L2840,1005 L2820,1025 L2800,1005 z" fill="#fff" stroke="#333"/>
+<path d="M2811,1005 h18 M2820,996 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2820,1555 L2840,1575 L2820,1595 L2800,1575 z" fill="#fff" stroke="#333"/>
+<path d="M2811,1575 h18 M2820,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3120,985 L3140,1005 L3120,1025 L3100,1005 z" fill="#fff" stroke="#333"/>
+<path d="M3111,1005 h18 M3120,996 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3340,985 L3360,1005 L3340,1025 L3320,1005 z" fill="#fff" stroke="#333"/>
+<path d="M3331,1005 h18 M3340,996 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3940,1175 L3960,1195 L3940,1215 L3920,1195 z" fill="#fff" stroke="#333"/>
+<path d="M3931,1195 h18 M3940,1186 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3720,1365 L3740,1385 L3720,1405 L3700,1385 z" fill="#fff" stroke="#333"/>
+<path d="M3711,1385 h18 M3720,1376 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3940,1365 L3960,1385 L3940,1405 L3920,1385 z" fill="#fff" stroke="#333"/>
+<path d="M3931,1385 h18 M3940,1376 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M4020,1555 L4040,1575 L4020,1595 L4000,1575 z" fill="#fff" stroke="#333"/>
+<path d="M4011,1575 h18 M4020,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M4920,1745 L4940,1765 L4920,1785 L4900,1765 z" fill="#fff" stroke="#333"/>
+<path d="M4911,1765 h18 M4920,1756 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5140,1745 L5160,1765 L5140,1785 L5120,1765 z" fill="#fff" stroke="#333"/>
+<path d="M5131,1765 h18 M5140,1756 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5440,1935 L5460,1955 L5440,1975 L5420,1955 z" fill="#fff" stroke="#333"/>
+<path d="M5431,1955 h18 M5440,1946 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5820,2315 L5840,2335 L5820,2355 L5800,2335 z" fill="#fff" stroke="#333"/>
+<path d="M5811,2335 h18 M5820,2326 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6720,2125 L6740,2145 L6720,2165 L6700,2145 z" fill="#fff" stroke="#333"/>
+<path d="M6711,2145 h18 M6720,2136 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6940,2125 L6960,2145 L6940,2165 L6920,2145 z" fill="#fff" stroke="#333"/>
+<path d="M6931,2145 h18 M6940,2136 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7020,2315 L7040,2335 L7020,2355 L7000,2335 z" fill="#fff" stroke="#333"/>
+<path d="M7011,2335 h18 M7020,2326 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7320,2505 L7340,2525 L7320,2545 L7300,2525 z" fill="#fff" stroke="#333"/>
+<path d="M7311,2525 h18 M7320,2516 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7540,2505 L7560,2525 L7540,2545 L7520,2525 z" fill="#fff" stroke="#333"/>
+<path d="M7531,2525 h18 M7540,2516 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7920,2505 L7940,2525 L7920,2545 L7900,2525 z" fill="#fff" stroke="#333"/>
+<path d="M7911,2525 h18 M7920,2516 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M8520,2505 L8540,2525 L8520,2545 L8500,2525 z" fill="#fff" stroke="#333"/>
+<path d="M8511,2525 h18 M8520,2516 v18" stroke="#333" stroke-width="2.5"/>
+</svg>

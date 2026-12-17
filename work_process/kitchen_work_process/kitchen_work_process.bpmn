@@ -69,12 +69,6 @@
     <bpmn:dataObjectReference id="Data_Task_preparation_prep_cutting_0" name="손질한 재료" dataObjectRef="Data_Task_preparation_prep_cutting_0_Object" />
     <bpmn:dataObject id="Data_Task_preparation_prep_sauce_0_Object" name="소스" />
     <bpmn:dataObjectReference id="Data_Task_preparation_prep_sauce_0" name="소스" dataObjectRef="Data_Task_preparation_prep_sauce_0_Object" />
-    <bpmn:dataObject id="Data_Task_closing_inventory_stock_count_0_Object" name="남은 재료 기록" />
-    <bpmn:dataObjectReference id="Data_Task_closing_inventory_stock_count_0" name="남은 재료 기록" dataObjectRef="Data_Task_closing_inventory_stock_count_0_Object" />
-    <bpmn:dataObject id="Data_Task_closing_cleaning_station_clean_0_Object" name="위생 기록" />
-    <bpmn:dataObjectReference id="Data_Task_closing_cleaning_station_clean_0" name="위생 기록" dataObjectRef="Data_Task_closing_cleaning_station_clean_0_Object" />
-    <bpmn:dataObject id="Data_Task_closing_inventory_ordering_next_0_Object" name="다음 날 발주서" />
-    <bpmn:dataObjectReference id="Data_Task_closing_inventory_ordering_next_0" name="다음 날 발주서" dataObjectRef="Data_Task_closing_inventory_ordering_next_0_Object" />
     <bpmn:dataObject id="Data_Task_service_ordering_order_taking_0_Object" name="주문서" />
     <bpmn:dataObjectReference id="Data_Task_service_ordering_order_taking_0" name="주문서" dataObjectRef="Data_Task_service_ordering_order_taking_0_Object" />
     <bpmn:dataObject id="Data_Task_service_cooking_cold_0_Object" name="찬 음식" />
@@ -87,21 +81,28 @@
     <bpmn:dataObjectReference id="Data_Task_service_plating_plate_0" name="담은 접시" dataObjectRef="Data_Task_service_plating_plate_0_Object" />
     <bpmn:dataObject id="Data_Task_service_plating_pass_check_0_Object" name="음식" />
     <bpmn:dataObjectReference id="Data_Task_service_plating_pass_check_0" name="음식" dataObjectRef="Data_Task_service_plating_pass_check_0_Object" />
+    <bpmn:dataObject id="Data_Task_closing_inventory_stock_count_0_Object" name="남은 재료 기록" />
+    <bpmn:dataObjectReference id="Data_Task_closing_inventory_stock_count_0" name="남은 재료 기록" dataObjectRef="Data_Task_closing_inventory_stock_count_0_Object" />
+    <bpmn:dataObject id="Data_Task_closing_cleaning_station_clean_0_Object" name="위생 기록" />
+    <bpmn:dataObjectReference id="Data_Task_closing_cleaning_station_clean_0" name="위생 기록" dataObjectRef="Data_Task_closing_cleaning_station_clean_0_Object" />
+    <bpmn:dataObject id="Data_Task_closing_inventory_ordering_next_0_Object" name="발주서" />
+    <bpmn:dataObjectReference id="Data_Task_closing_inventory_ordering_next_0" name="발주서" dataObjectRef="Data_Task_closing_inventory_ordering_next_0_Object" />
     <bpmn:startEvent id="Start_Task_preparation_receiving_delivery_check_0" name="">
       <bpmn:outgoing>Flow_11</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:task id="Task_preparation_receiving_delivery_check" name="입고 확인">
       <bpmn:documentation>들어온 재료를 발주서와 맞춘다.
 시점: 영업 전까지
-입력: 발주서
+입력: 발주서 (되풀이)
 출력: 입고한 재료
 1. 수량을 센다.
 2. 온도와 유통기한을 본다.
 3. 모자란 것을 적는다.</bpmn:documentation>
       <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:incoming>Flow_37</bpmn:incoming>
       <bpmn:outgoing>Flow_12</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_preparation_receiving_delivery_check_Io">
-        <bpmn:dataInput id="Task_preparation_receiving_delivery_check_In_0" name="발주서" />
+        <bpmn:dataInput id="Task_preparation_receiving_delivery_check_In_0" name="발주서 (되풀이)" />
         <bpmn:dataOutput id="Task_preparation_receiving_delivery_check_Out_0" name="입고한 재료" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_preparation_receiving_delivery_check_In_0</bpmn:dataInputRefs>
@@ -188,89 +189,8 @@
         <bpmn:targetRef>Data_Task_preparation_prep_sauce_0</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
     </bpmn:task>
-    <bpmn:task id="Task_closing_inventory_stock_count" name="재고 세기">
-      <bpmn:documentation>남은 재료와 소스를 센다.
-시점: 영업 후부터
-입력: 손질한 재료, 소스
-출력: 남은 재료 기록
-1. 남은 것을 센다.
-2. 버릴 것을 버리고 적는다.</bpmn:documentation>
-      <bpmn:incoming>Flow_3</bpmn:incoming>
-      <bpmn:outgoing>Flow_4</bpmn:outgoing>
-      <bpmn:ioSpecification id="Task_closing_inventory_stock_count_Io">
-        <bpmn:dataInput id="Task_closing_inventory_stock_count_In_0" name="손질한 재료" />
-        <bpmn:dataInput id="Task_closing_inventory_stock_count_In_1" name="소스" />
-        <bpmn:dataOutput id="Task_closing_inventory_stock_count_Out_0" name="남은 재료 기록" />
-        <bpmn:inputSet>
-          <bpmn:dataInputRefs>Task_closing_inventory_stock_count_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_closing_inventory_stock_count_In_1</bpmn:dataInputRefs>
-        </bpmn:inputSet>
-        <bpmn:outputSet>
-          <bpmn:dataOutputRefs>Task_closing_inventory_stock_count_Out_0</bpmn:dataOutputRefs>
-        </bpmn:outputSet>
-      </bpmn:ioSpecification>
-      <bpmn:dataOutputAssociation id="Data_Task_closing_inventory_stock_count_0_Association">
-        <bpmn:sourceRef>Task_closing_inventory_stock_count_Out_0</bpmn:sourceRef>
-        <bpmn:targetRef>Data_Task_closing_inventory_stock_count_0</bpmn:targetRef>
-      </bpmn:dataOutputAssociation>
-    </bpmn:task>
-    <bpmn:task id="Task_closing_cleaning_station_clean" name="자리 청소">
-      <bpmn:documentation>각자 자리를 닦는다.
-시점: 영업 후부터
-입력: 남은 재료 기록
-출력: 위생 기록
-1. 도마와 칼을 씻는다.
-2. 바닥을 닦는다.
-3. 기록에 서명한다.</bpmn:documentation>
-      <bpmn:incoming>Flow_17</bpmn:incoming>
-      <bpmn:outgoing>Flow_18</bpmn:outgoing>
-      <bpmn:ioSpecification id="Task_closing_cleaning_station_clean_Io">
-        <bpmn:dataInput id="Task_closing_cleaning_station_clean_In_0" name="남은 재료 기록" />
-        <bpmn:dataOutput id="Task_closing_cleaning_station_clean_Out_0" name="위생 기록" />
-        <bpmn:inputSet>
-          <bpmn:dataInputRefs>Task_closing_cleaning_station_clean_In_0</bpmn:dataInputRefs>
-        </bpmn:inputSet>
-        <bpmn:outputSet>
-          <bpmn:dataOutputRefs>Task_closing_cleaning_station_clean_Out_0</bpmn:dataOutputRefs>
-        </bpmn:outputSet>
-      </bpmn:ioSpecification>
-      <bpmn:dataOutputAssociation id="Data_Task_closing_cleaning_station_clean_0_Association">
-        <bpmn:sourceRef>Task_closing_cleaning_station_clean_Out_0</bpmn:sourceRef>
-        <bpmn:targetRef>Data_Task_closing_cleaning_station_clean_0</bpmn:targetRef>
-      </bpmn:dataOutputAssociation>
-    </bpmn:task>
-    <bpmn:endEvent id="End_Task_closing_cleaning_station_clean">
-      <bpmn:incoming>Flow_18</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:task id="Task_closing_inventory_ordering_next" name="다음 날 발주">
-      <bpmn:documentation>다음 날 쓸 재료를 주문한다.
-입력: 남은 재료 기록
-출력: 다음 날 발주서
-1. 예약을 본다.
-2. 모자란 것을 적는다.
-3. 업체에 보낸다.</bpmn:documentation>
-      <bpmn:incoming>Flow_19</bpmn:incoming>
-      <bpmn:outgoing>Flow_20</bpmn:outgoing>
-      <bpmn:ioSpecification id="Task_closing_inventory_ordering_next_Io">
-        <bpmn:dataInput id="Task_closing_inventory_ordering_next_In_0" name="남은 재료 기록" />
-        <bpmn:dataOutput id="Task_closing_inventory_ordering_next_Out_0" name="다음 날 발주서" />
-        <bpmn:inputSet>
-          <bpmn:dataInputRefs>Task_closing_inventory_ordering_next_In_0</bpmn:dataInputRefs>
-        </bpmn:inputSet>
-        <bpmn:outputSet>
-          <bpmn:dataOutputRefs>Task_closing_inventory_ordering_next_Out_0</bpmn:dataOutputRefs>
-        </bpmn:outputSet>
-      </bpmn:ioSpecification>
-      <bpmn:dataOutputAssociation id="Data_Task_closing_inventory_ordering_next_0_Association">
-        <bpmn:sourceRef>Task_closing_inventory_ordering_next_Out_0</bpmn:sourceRef>
-        <bpmn:targetRef>Data_Task_closing_inventory_ordering_next_0</bpmn:targetRef>
-      </bpmn:dataOutputAssociation>
-    </bpmn:task>
-    <bpmn:endEvent id="End_Task_closing_inventory_ordering_next">
-      <bpmn:incoming>Flow_20</bpmn:incoming>
-    </bpmn:endEvent>
     <bpmn:startEvent id="Start_Task_service_ordering_order_taking_0" name="">
-      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:task id="Task_service_ordering_order_taking" name="주문 받기">
       <bpmn:documentation>손님에게 주문을 받는다.
@@ -280,8 +200,8 @@
 1. 메뉴와 수량을 적는다.
 2. 알레르기를 묻는다.
 3. 주방에 넘긴다.</bpmn:documentation>
-      <bpmn:incoming>Flow_21</bpmn:incoming>
-      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_service_ordering_order_taking_Io">
         <bpmn:dataInput id="Task_service_ordering_order_taking_In_0" name="주문" />
         <bpmn:dataOutput id="Task_service_ordering_order_taking_Out_0" name="주문서" />
@@ -303,8 +223,8 @@
 출력: 찬 음식
 1. 담는다.
 2. 소스를 뿌린다.</bpmn:documentation>
-      <bpmn:incoming>Flow_6</bpmn:incoming>
-      <bpmn:outgoing>Flow_32</bpmn:outgoing>
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_service_cooking_cold_Io">
         <bpmn:dataInput id="Task_service_cooking_cold_In_0" name="주문서" />
         <bpmn:dataInput id="Task_service_cooking_cold_In_1" name="손질한 재료" />
@@ -331,8 +251,8 @@
 1. 주문서의 굽기를 본다.
 2. 굽는다.
 3. 쉬게 둔다.</bpmn:documentation>
-      <bpmn:incoming>Flow_7</bpmn:incoming>
-      <bpmn:outgoing>Flow_30</bpmn:outgoing>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_service_cooking_grill_Io">
         <bpmn:dataInput id="Task_service_cooking_grill_In_0" name="주문서" />
         <bpmn:dataInput id="Task_service_cooking_grill_In_1" name="손질한 재료" />
@@ -357,8 +277,8 @@
 1. 팬을 달군다.
 2. 볶는다.
 3. 간을 본다.</bpmn:documentation>
-      <bpmn:incoming>Flow_8</bpmn:incoming>
-      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_service_cooking_saute_Io">
         <bpmn:dataInput id="Task_service_cooking_saute_In_0" name="주문서" />
         <bpmn:dataInput id="Task_service_cooking_saute_In_1" name="손질한 재료" />
@@ -385,8 +305,8 @@
 1. 주문서의 한 상을 모은다.
 2. 담는다.
 3. 가장자리를 닦는다.</bpmn:documentation>
-      <bpmn:incoming>Flow_9</bpmn:incoming>
-      <bpmn:outgoing>Flow_34</bpmn:outgoing>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_service_plating_plate_Io">
         <bpmn:dataInput id="Task_service_plating_plate_In_0" name="구운 것" />
         <bpmn:dataInput id="Task_service_plating_plate_In_1" name="볶은 것" />
@@ -410,13 +330,14 @@
     </bpmn:task>
     <bpmn:task id="Task_service_plating_pass_check" name="내기 전 확인">
       <bpmn:documentation>나가기 전에 주문서와 맞춘다.
+시점: 영업 후까지
 입력: 담은 접시, 주문서
 출력: 음식
 1. 빠진 것이 없는지 본다.
 2. 온도를 본다.
 3. 홀에 넘긴다.</bpmn:documentation>
-      <bpmn:incoming>Flow_10</bpmn:incoming>
-      <bpmn:outgoing>Flow_36</bpmn:outgoing>
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_30</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_service_plating_pass_check_Io">
         <bpmn:dataInput id="Task_service_plating_pass_check_In_0" name="담은 접시" />
         <bpmn:dataInput id="Task_service_plating_pass_check_In_1" name="주문서" />
@@ -435,6 +356,88 @@
       </bpmn:dataOutputAssociation>
     </bpmn:task>
     <bpmn:endEvent id="End_Task_service_plating_pass_check">
+      <bpmn:incoming>Flow_30</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_closing_inventory_stock_count" name="재고 세기">
+      <bpmn:documentation>남은 재료와 소스를 센다.
+시점: 영업 후부터
+입력: 손질한 재료, 소스
+출력: 남은 재료 기록
+1. 남은 것을 센다.
+2. 버릴 것을 버리고 적는다.</bpmn:documentation>
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_closing_inventory_stock_count_Io">
+        <bpmn:dataInput id="Task_closing_inventory_stock_count_In_0" name="손질한 재료" />
+        <bpmn:dataInput id="Task_closing_inventory_stock_count_In_1" name="소스" />
+        <bpmn:dataOutput id="Task_closing_inventory_stock_count_Out_0" name="남은 재료 기록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_closing_inventory_stock_count_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_closing_inventory_stock_count_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_closing_inventory_stock_count_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_closing_inventory_stock_count_0_Association">
+        <bpmn:sourceRef>Task_closing_inventory_stock_count_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_closing_inventory_stock_count_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_closing_cleaning_station_clean" name="자리 청소">
+      <bpmn:documentation>각자 자리를 닦는다.
+시점: 영업 후부터
+입력: 남은 재료 기록
+출력: 위생 기록
+1. 도마와 칼을 씻는다.
+2. 바닥을 닦는다.
+3. 기록에 서명한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_33</bpmn:incoming>
+      <bpmn:outgoing>Flow_34</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_closing_cleaning_station_clean_Io">
+        <bpmn:dataInput id="Task_closing_cleaning_station_clean_In_0" name="남은 재료 기록" />
+        <bpmn:dataOutput id="Task_closing_cleaning_station_clean_Out_0" name="위생 기록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_closing_cleaning_station_clean_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_closing_cleaning_station_clean_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_closing_cleaning_station_clean_0_Association">
+        <bpmn:sourceRef>Task_closing_cleaning_station_clean_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_closing_cleaning_station_clean_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Task_closing_cleaning_station_clean">
+      <bpmn:incoming>Flow_34</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_closing_inventory_ordering_next" name="다음 날 발주">
+      <bpmn:documentation>다음 날 쓸 재료를 주문한다.
+입력: 남은 재료 기록
+출력: 발주서
+1. 예약을 본다.
+2. 모자란 것을 적는다.
+3. 업체에 보낸다.</bpmn:documentation>
+      <bpmn:incoming>Flow_35</bpmn:incoming>
+      <bpmn:outgoing>Flow_36</bpmn:outgoing>
+      <bpmn:outgoing>Flow_37</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_closing_inventory_ordering_next_Io">
+        <bpmn:dataInput id="Task_closing_inventory_ordering_next_In_0" name="남은 재료 기록" />
+        <bpmn:dataOutput id="Task_closing_inventory_ordering_next_Out_0" name="발주서" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_closing_inventory_ordering_next_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_closing_inventory_ordering_next_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_closing_inventory_ordering_next_0_Association">
+        <bpmn:sourceRef>Task_closing_inventory_ordering_next_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_closing_inventory_ordering_next_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Task_closing_inventory_ordering_next">
       <bpmn:incoming>Flow_36</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:parallelGateway id="Split_Task_preparation_receiving_storage">
@@ -444,136 +447,137 @@
     </bpmn:parallelGateway>
     <bpmn:parallelGateway id="Split_Task_preparation_prep_cutting">
       <bpmn:incoming>Flow_1</bpmn:incoming>
-      <bpmn:outgoing>Flow_15</bpmn:outgoing>
-      <bpmn:outgoing>Flow_23</bpmn:outgoing>
-      <bpmn:outgoing>Flow_26</bpmn:outgoing>
-      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
     </bpmn:parallelGateway>
     <bpmn:parallelGateway id="Split_Task_preparation_prep_sauce">
       <bpmn:incoming>Flow_2</bpmn:incoming>
-      <bpmn:outgoing>Flow_16</bpmn:outgoing>
-      <bpmn:outgoing>Flow_24</bpmn:outgoing>
-      <bpmn:outgoing>Flow_29</bpmn:outgoing>
-    </bpmn:parallelGateway>
-    <bpmn:parallelGateway id="Join_Task_closing_inventory_stock_count">
-      <bpmn:incoming>Flow_15</bpmn:incoming>
-      <bpmn:incoming>Flow_16</bpmn:incoming>
-      <bpmn:outgoing>Flow_3</bpmn:outgoing>
-    </bpmn:parallelGateway>
-    <bpmn:parallelGateway id="Split_Task_closing_inventory_stock_count">
-      <bpmn:incoming>Flow_4</bpmn:incoming>
-      <bpmn:outgoing>Flow_17</bpmn:outgoing>
-      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+      <bpmn:outgoing>Flow_32</bpmn:outgoing>
     </bpmn:parallelGateway>
     <bpmn:parallelGateway id="Split_Task_service_ordering_order_taking">
-      <bpmn:incoming>Flow_5</bpmn:incoming>
-      <bpmn:outgoing>Flow_22</bpmn:outgoing>
-      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
       <bpmn:outgoing>Flow_27</bpmn:outgoing>
-      <bpmn:outgoing>Flow_33</bpmn:outgoing>
-      <bpmn:outgoing>Flow_35</bpmn:outgoing>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
     </bpmn:parallelGateway>
     <bpmn:parallelGateway id="Join_Task_service_cooking_cold">
-      <bpmn:incoming>Flow_22</bpmn:incoming>
-      <bpmn:incoming>Flow_23</bpmn:incoming>
-      <bpmn:incoming>Flow_24</bpmn:incoming>
-      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
     </bpmn:parallelGateway>
     <bpmn:parallelGateway id="Join_Task_service_cooking_grill">
-      <bpmn:incoming>Flow_25</bpmn:incoming>
-      <bpmn:incoming>Flow_26</bpmn:incoming>
-      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
     </bpmn:parallelGateway>
     <bpmn:parallelGateway id="Join_Task_service_cooking_saute">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_service_plating_plate">
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:incoming>Flow_26</bpmn:incoming>
       <bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_service_plating_pass_check">
       <bpmn:incoming>Flow_28</bpmn:incoming>
       <bpmn:incoming>Flow_29</bpmn:incoming>
       <bpmn:outgoing>Flow_8</bpmn:outgoing>
     </bpmn:parallelGateway>
-    <bpmn:parallelGateway id="Join_Task_service_plating_plate">
-      <bpmn:incoming>Flow_30</bpmn:incoming>
+    <bpmn:parallelGateway id="Join_Task_closing_inventory_stock_count">
       <bpmn:incoming>Flow_31</bpmn:incoming>
       <bpmn:incoming>Flow_32</bpmn:incoming>
-      <bpmn:incoming>Flow_33</bpmn:incoming>
       <bpmn:outgoing>Flow_9</bpmn:outgoing>
     </bpmn:parallelGateway>
-    <bpmn:parallelGateway id="Join_Task_service_plating_pass_check">
-      <bpmn:incoming>Flow_34</bpmn:incoming>
-      <bpmn:incoming>Flow_35</bpmn:incoming>
-      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    <bpmn:parallelGateway id="Split_Task_closing_inventory_stock_count">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
+      <bpmn:outgoing>Flow_35</bpmn:outgoing>
     </bpmn:parallelGateway>
     <bpmn:sequenceFlow id="Flow_0" sourceRef="Task_preparation_receiving_storage" targetRef="Split_Task_preparation_receiving_storage" />
     <bpmn:sequenceFlow id="Flow_1" sourceRef="Task_preparation_prep_cutting" targetRef="Split_Task_preparation_prep_cutting" />
     <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_preparation_prep_sauce" targetRef="Split_Task_preparation_prep_sauce" />
-    <bpmn:sequenceFlow id="Flow_3" sourceRef="Join_Task_closing_inventory_stock_count" targetRef="Task_closing_inventory_stock_count" />
-    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_closing_inventory_stock_count" targetRef="Split_Task_closing_inventory_stock_count" />
-    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_service_ordering_order_taking" targetRef="Split_Task_service_ordering_order_taking" />
-    <bpmn:sequenceFlow id="Flow_6" sourceRef="Join_Task_service_cooking_cold" targetRef="Task_service_cooking_cold" />
-    <bpmn:sequenceFlow id="Flow_7" sourceRef="Join_Task_service_cooking_grill" targetRef="Task_service_cooking_grill" />
-    <bpmn:sequenceFlow id="Flow_8" sourceRef="Join_Task_service_cooking_saute" targetRef="Task_service_cooking_saute" />
-    <bpmn:sequenceFlow id="Flow_9" sourceRef="Join_Task_service_plating_plate" targetRef="Task_service_plating_plate" />
-    <bpmn:sequenceFlow id="Flow_10" sourceRef="Join_Task_service_plating_pass_check" targetRef="Task_service_plating_pass_check" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_service_ordering_order_taking" targetRef="Split_Task_service_ordering_order_taking" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Join_Task_service_cooking_cold" targetRef="Task_service_cooking_cold" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Join_Task_service_cooking_grill" targetRef="Task_service_cooking_grill" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Join_Task_service_cooking_saute" targetRef="Task_service_cooking_saute" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Join_Task_service_plating_plate" targetRef="Task_service_plating_plate" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Join_Task_service_plating_pass_check" targetRef="Task_service_plating_pass_check" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Join_Task_closing_inventory_stock_count" targetRef="Task_closing_inventory_stock_count" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_closing_inventory_stock_count" targetRef="Split_Task_closing_inventory_stock_count" />
     <bpmn:sequenceFlow id="Flow_11" sourceRef="Start_Task_preparation_receiving_delivery_check_0" targetRef="Task_preparation_receiving_delivery_check" />
     <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_preparation_receiving_delivery_check" targetRef="Task_preparation_receiving_storage" />
     <bpmn:sequenceFlow id="Flow_13" sourceRef="Split_Task_preparation_receiving_storage" targetRef="Task_preparation_prep_cutting" />
     <bpmn:sequenceFlow id="Flow_14" sourceRef="Split_Task_preparation_receiving_storage" targetRef="Task_preparation_prep_sauce" />
-    <bpmn:sequenceFlow id="Flow_15" sourceRef="Split_Task_preparation_prep_cutting" targetRef="Join_Task_closing_inventory_stock_count" />
-    <bpmn:sequenceFlow id="Flow_16" sourceRef="Split_Task_preparation_prep_sauce" targetRef="Join_Task_closing_inventory_stock_count" />
-    <bpmn:sequenceFlow id="Flow_17" sourceRef="Split_Task_closing_inventory_stock_count" targetRef="Task_closing_cleaning_station_clean" />
-    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_closing_cleaning_station_clean" targetRef="End_Task_closing_cleaning_station_clean" />
-    <bpmn:sequenceFlow id="Flow_19" sourceRef="Split_Task_closing_inventory_stock_count" targetRef="Task_closing_inventory_ordering_next" />
-    <bpmn:sequenceFlow id="Flow_20" sourceRef="Task_closing_inventory_ordering_next" targetRef="End_Task_closing_inventory_ordering_next" />
-    <bpmn:sequenceFlow id="Flow_21" sourceRef="Start_Task_service_ordering_order_taking_0" targetRef="Task_service_ordering_order_taking" />
-    <bpmn:sequenceFlow id="Flow_22" sourceRef="Split_Task_service_ordering_order_taking" targetRef="Join_Task_service_cooking_cold" />
-    <bpmn:sequenceFlow id="Flow_23" sourceRef="Split_Task_preparation_prep_cutting" targetRef="Join_Task_service_cooking_cold" />
-    <bpmn:sequenceFlow id="Flow_24" sourceRef="Split_Task_preparation_prep_sauce" targetRef="Join_Task_service_cooking_cold" />
-    <bpmn:sequenceFlow id="Flow_25" sourceRef="Split_Task_service_ordering_order_taking" targetRef="Join_Task_service_cooking_grill" />
-    <bpmn:sequenceFlow id="Flow_26" sourceRef="Split_Task_preparation_prep_cutting" targetRef="Join_Task_service_cooking_grill" />
-    <bpmn:sequenceFlow id="Flow_27" sourceRef="Split_Task_service_ordering_order_taking" targetRef="Join_Task_service_cooking_saute" />
-    <bpmn:sequenceFlow id="Flow_28" sourceRef="Split_Task_preparation_prep_cutting" targetRef="Join_Task_service_cooking_saute" />
-    <bpmn:sequenceFlow id="Flow_29" sourceRef="Split_Task_preparation_prep_sauce" targetRef="Join_Task_service_cooking_saute" />
-    <bpmn:sequenceFlow id="Flow_30" sourceRef="Task_service_cooking_grill" targetRef="Join_Task_service_plating_plate" />
-    <bpmn:sequenceFlow id="Flow_31" sourceRef="Task_service_cooking_saute" targetRef="Join_Task_service_plating_plate" />
-    <bpmn:sequenceFlow id="Flow_32" sourceRef="Task_service_cooking_cold" targetRef="Join_Task_service_plating_plate" />
-    <bpmn:sequenceFlow id="Flow_33" sourceRef="Split_Task_service_ordering_order_taking" targetRef="Join_Task_service_plating_plate" />
-    <bpmn:sequenceFlow id="Flow_34" sourceRef="Task_service_plating_plate" targetRef="Join_Task_service_plating_pass_check" />
-    <bpmn:sequenceFlow id="Flow_35" sourceRef="Split_Task_service_ordering_order_taking" targetRef="Join_Task_service_plating_pass_check" />
-    <bpmn:sequenceFlow id="Flow_36" sourceRef="Task_service_plating_pass_check" targetRef="End_Task_service_plating_pass_check" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Start_Task_service_ordering_order_taking_0" targetRef="Task_service_ordering_order_taking" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Split_Task_service_ordering_order_taking" targetRef="Join_Task_service_cooking_cold" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Split_Task_preparation_prep_cutting" targetRef="Join_Task_service_cooking_cold" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Split_Task_preparation_prep_sauce" targetRef="Join_Task_service_cooking_cold" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Split_Task_service_ordering_order_taking" targetRef="Join_Task_service_cooking_grill" />
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Split_Task_preparation_prep_cutting" targetRef="Join_Task_service_cooking_grill" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Split_Task_service_ordering_order_taking" targetRef="Join_Task_service_cooking_saute" />
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="Split_Task_preparation_prep_cutting" targetRef="Join_Task_service_cooking_saute" />
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="Split_Task_preparation_prep_sauce" targetRef="Join_Task_service_cooking_saute" />
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="Task_service_cooking_grill" targetRef="Join_Task_service_plating_plate" />
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="Task_service_cooking_saute" targetRef="Join_Task_service_plating_plate" />
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="Task_service_cooking_cold" targetRef="Join_Task_service_plating_plate" />
+    <bpmn:sequenceFlow id="Flow_27" sourceRef="Split_Task_service_ordering_order_taking" targetRef="Join_Task_service_plating_plate" />
+    <bpmn:sequenceFlow id="Flow_28" sourceRef="Task_service_plating_plate" targetRef="Join_Task_service_plating_pass_check" />
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="Split_Task_service_ordering_order_taking" targetRef="Join_Task_service_plating_pass_check" />
+    <bpmn:sequenceFlow id="Flow_30" sourceRef="Task_service_plating_pass_check" targetRef="End_Task_service_plating_pass_check" />
+    <bpmn:sequenceFlow id="Flow_31" sourceRef="Split_Task_preparation_prep_cutting" targetRef="Join_Task_closing_inventory_stock_count" />
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="Split_Task_preparation_prep_sauce" targetRef="Join_Task_closing_inventory_stock_count" />
+    <bpmn:sequenceFlow id="Flow_33" sourceRef="Split_Task_closing_inventory_stock_count" targetRef="Task_closing_cleaning_station_clean" />
+    <bpmn:sequenceFlow id="Flow_34" sourceRef="Task_closing_cleaning_station_clean" targetRef="End_Task_closing_cleaning_station_clean" />
+    <bpmn:sequenceFlow id="Flow_35" sourceRef="Split_Task_closing_inventory_stock_count" targetRef="Task_closing_inventory_ordering_next" />
+    <bpmn:sequenceFlow id="Flow_36" sourceRef="Task_closing_inventory_ordering_next" targetRef="End_Task_closing_inventory_ordering_next" />
+    <bpmn:sequenceFlow id="Flow_37" name="되풀이" sourceRef="Task_closing_inventory_ordering_next" targetRef="Task_preparation_receiving_delivery_check" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_kitchen_work_process">
     <bpmndi:BPMNPlane id="Plane_kitchen_work_process" bpmnElement="Collaboration_kitchen_work_process">
       <bpmndi:BPMNShape id="Participant_kitchen_work_process_di" bpmnElement="Participant_kitchen_work_process" isHorizontal="true">
-        <dc:Bounds x="0" y="0" width="3990" height="1900" />
+        <dc:Bounds x="0" y="0" width="4590" height="1900" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_preparation_di" bpmnElement="Lane_preparation" isHorizontal="true">
-        <dc:Bounds x="30" y="0" width="3960" height="570" />
+        <dc:Bounds x="30" y="0" width="4560" height="570" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_preparation_receiving_di" bpmnElement="Lane_preparation_receiving" isHorizontal="true">
-        <dc:Bounds x="60" y="0" width="3930" height="190" />
+        <dc:Bounds x="60" y="0" width="4530" height="190" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_preparation_prep_di" bpmnElement="Lane_preparation_prep" isHorizontal="true">
-        <dc:Bounds x="60" y="190" width="3930" height="380" />
+        <dc:Bounds x="60" y="190" width="4530" height="380" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_service_di" bpmnElement="Lane_service" isHorizontal="true">
-        <dc:Bounds x="30" y="570" width="3960" height="950" />
+        <dc:Bounds x="30" y="570" width="4560" height="950" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_service_ordering_di" bpmnElement="Lane_service_ordering" isHorizontal="true">
-        <dc:Bounds x="60" y="570" width="3930" height="190" />
+        <dc:Bounds x="60" y="570" width="4530" height="190" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_service_cooking_di" bpmnElement="Lane_service_cooking" isHorizontal="true">
-        <dc:Bounds x="60" y="760" width="3930" height="570" />
+        <dc:Bounds x="60" y="760" width="4530" height="570" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_service_plating_di" bpmnElement="Lane_service_plating" isHorizontal="true">
-        <dc:Bounds x="60" y="1330" width="3930" height="190" />
+        <dc:Bounds x="60" y="1330" width="4530" height="190" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_closing_di" bpmnElement="Lane_closing" isHorizontal="true">
-        <dc:Bounds x="30" y="1520" width="3960" height="380" />
+        <dc:Bounds x="30" y="1520" width="4560" height="380" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_closing_inventory_di" bpmnElement="Lane_closing_inventory" isHorizontal="true">
-        <dc:Bounds x="60" y="1520" width="3930" height="190" />
+        <dc:Bounds x="60" y="1520" width="4530" height="190" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_closing_cleaning_di" bpmnElement="Lane_closing_cleaning" isHorizontal="true">
-        <dc:Bounds x="60" y="1710" width="3930" height="190" />
+        <dc:Bounds x="60" y="1710" width="4530" height="190" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Start_Task_preparation_receiving_delivery_check_0_di" bpmnElement="Start_Task_preparation_receiving_delivery_check_0">
         <dc:Bounds x="212" y="37" width="36" height="36" />
@@ -590,44 +594,44 @@
       <bpmndi:BPMNShape id="Task_preparation_prep_sauce_di" bpmnElement="Task_preparation_prep_sauce">
         <dc:Bounds x="1070" y="400" width="120" height="70" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_closing_inventory_stock_count_di" bpmnElement="Task_closing_inventory_stock_count">
-        <dc:Bounds x="1670" y="1540" width="120" height="70" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_closing_cleaning_station_clean_di" bpmnElement="Task_closing_cleaning_station_clean">
-        <dc:Bounds x="2270" y="1730" width="120" height="70" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="End_Task_closing_cleaning_station_clean_di" bpmnElement="End_Task_closing_cleaning_station_clean">
-        <dc:Bounds x="2612" y="1747" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_closing_inventory_ordering_next_di" bpmnElement="Task_closing_inventory_ordering_next">
-        <dc:Bounds x="2270" y="1540" width="120" height="70" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="End_Task_closing_inventory_ordering_next_di" bpmnElement="End_Task_closing_inventory_ordering_next">
-        <dc:Bounds x="2612" y="1557" width="36" height="36" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Start_Task_service_ordering_order_taking_0_di" bpmnElement="Start_Task_service_ordering_order_taking_0">
-        <dc:Bounds x="2312" y="607" width="36" height="36" />
+        <dc:Bounds x="1712" y="607" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_service_ordering_order_taking_di" bpmnElement="Task_service_ordering_order_taking">
-        <dc:Bounds x="2570" y="590" width="120" height="70" />
+        <dc:Bounds x="1970" y="590" width="120" height="70" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_service_cooking_cold_di" bpmnElement="Task_service_cooking_cold">
-        <dc:Bounds x="2870" y="780" width="120" height="70" />
+        <dc:Bounds x="2270" y="780" width="120" height="70" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_service_cooking_grill_di" bpmnElement="Task_service_cooking_grill">
-        <dc:Bounds x="2870" y="970" width="120" height="70" />
+        <dc:Bounds x="2270" y="970" width="120" height="70" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_service_cooking_saute_di" bpmnElement="Task_service_cooking_saute">
-        <dc:Bounds x="2870" y="1160" width="120" height="70" />
+        <dc:Bounds x="2270" y="1160" width="120" height="70" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_service_plating_plate_di" bpmnElement="Task_service_plating_plate">
-        <dc:Bounds x="3170" y="1350" width="120" height="70" />
+        <dc:Bounds x="2570" y="1350" width="120" height="70" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_service_plating_pass_check_di" bpmnElement="Task_service_plating_pass_check">
-        <dc:Bounds x="3470" y="1350" width="120" height="70" />
+        <dc:Bounds x="2870" y="1350" width="120" height="70" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="End_Task_service_plating_pass_check_di" bpmnElement="End_Task_service_plating_pass_check">
-        <dc:Bounds x="3812" y="1367" width="36" height="36" />
+        <dc:Bounds x="3212" y="1367" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_closing_inventory_stock_count_di" bpmnElement="Task_closing_inventory_stock_count">
+        <dc:Bounds x="3770" y="1540" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_closing_cleaning_station_clean_di" bpmnElement="Task_closing_cleaning_station_clean">
+        <dc:Bounds x="4070" y="1730" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Task_closing_cleaning_station_clean_di" bpmnElement="End_Task_closing_cleaning_station_clean">
+        <dc:Bounds x="4412" y="1747" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_closing_inventory_ordering_next_di" bpmnElement="Task_closing_inventory_ordering_next">
+        <dc:Bounds x="4070" y="1540" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Task_closing_inventory_ordering_next_di" bpmnElement="End_Task_closing_inventory_ordering_next">
+        <dc:Bounds x="4412" y="1557" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Split_Task_preparation_receiving_storage_di" bpmnElement="Split_Task_preparation_receiving_storage">
         <dc:Bounds x="920" y="35" width="40" height="40" />
@@ -638,29 +642,29 @@
       <bpmndi:BPMNShape id="Split_Task_preparation_prep_sauce_di" bpmnElement="Split_Task_preparation_prep_sauce">
         <dc:Bounds x="1220" y="415" width="40" height="40" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Join_Task_closing_inventory_stock_count_di" bpmnElement="Join_Task_closing_inventory_stock_count">
-        <dc:Bounds x="1600" y="1555" width="40" height="40" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Split_Task_closing_inventory_stock_count_di" bpmnElement="Split_Task_closing_inventory_stock_count">
-        <dc:Bounds x="1820" y="1555" width="40" height="40" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Split_Task_service_ordering_order_taking_di" bpmnElement="Split_Task_service_ordering_order_taking">
-        <dc:Bounds x="2720" y="605" width="40" height="40" />
+        <dc:Bounds x="2120" y="605" width="40" height="40" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Join_Task_service_cooking_cold_di" bpmnElement="Join_Task_service_cooking_cold">
-        <dc:Bounds x="2800" y="795" width="40" height="40" />
+        <dc:Bounds x="2200" y="795" width="40" height="40" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Join_Task_service_cooking_grill_di" bpmnElement="Join_Task_service_cooking_grill">
-        <dc:Bounds x="2800" y="985" width="40" height="40" />
+        <dc:Bounds x="2200" y="985" width="40" height="40" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Join_Task_service_cooking_saute_di" bpmnElement="Join_Task_service_cooking_saute">
-        <dc:Bounds x="2800" y="1175" width="40" height="40" />
+        <dc:Bounds x="2200" y="1175" width="40" height="40" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Join_Task_service_plating_plate_di" bpmnElement="Join_Task_service_plating_plate">
-        <dc:Bounds x="3100" y="1365" width="40" height="40" />
+        <dc:Bounds x="2500" y="1365" width="40" height="40" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Join_Task_service_plating_pass_check_di" bpmnElement="Join_Task_service_plating_pass_check">
-        <dc:Bounds x="3400" y="1365" width="40" height="40" />
+        <dc:Bounds x="2800" y="1365" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_closing_inventory_stock_count_di" bpmnElement="Join_Task_closing_inventory_stock_count">
+        <dc:Bounds x="3700" y="1555" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_closing_inventory_stock_count_di" bpmnElement="Split_Task_closing_inventory_stock_count">
+        <dc:Bounds x="3920" y="1555" width="40" height="40" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Data_Task_preparation_receiving_delivery_check_0_di" bpmnElement="Data_Task_preparation_receiving_delivery_check_0">
         <dc:Bounds x="480" y="110" width="36" height="46" />
@@ -690,68 +694,68 @@
         <di:waypoint x="1098" y="470" />
         <di:waypoint x="1098" y="490" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="Data_Task_closing_inventory_stock_count_0_di" bpmnElement="Data_Task_closing_inventory_stock_count_0">
-        <dc:Bounds x="1680" y="1630" width="36" height="46" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Data_Task_closing_inventory_stock_count_0_Association_di" bpmnElement="Data_Task_closing_inventory_stock_count_0_Association">
-        <di:waypoint x="1698" y="1610" />
-        <di:waypoint x="1698" y="1630" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="Data_Task_closing_cleaning_station_clean_0_di" bpmnElement="Data_Task_closing_cleaning_station_clean_0">
-        <dc:Bounds x="2280" y="1820" width="36" height="46" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Data_Task_closing_cleaning_station_clean_0_Association_di" bpmnElement="Data_Task_closing_cleaning_station_clean_0_Association">
-        <di:waypoint x="2298" y="1800" />
-        <di:waypoint x="2298" y="1820" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="Data_Task_closing_inventory_ordering_next_0_di" bpmnElement="Data_Task_closing_inventory_ordering_next_0">
-        <dc:Bounds x="2280" y="1630" width="36" height="46" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Data_Task_closing_inventory_ordering_next_0_Association_di" bpmnElement="Data_Task_closing_inventory_ordering_next_0_Association">
-        <di:waypoint x="2298" y="1610" />
-        <di:waypoint x="2298" y="1630" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_service_ordering_order_taking_0_di" bpmnElement="Data_Task_service_ordering_order_taking_0">
-        <dc:Bounds x="2580" y="680" width="36" height="46" />
+        <dc:Bounds x="1980" y="680" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_service_ordering_order_taking_0_Association_di" bpmnElement="Data_Task_service_ordering_order_taking_0_Association">
-        <di:waypoint x="2598" y="660" />
-        <di:waypoint x="2598" y="680" />
+        <di:waypoint x="1998" y="660" />
+        <di:waypoint x="1998" y="680" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_service_cooking_cold_0_di" bpmnElement="Data_Task_service_cooking_cold_0">
-        <dc:Bounds x="2880" y="870" width="36" height="46" />
+        <dc:Bounds x="2280" y="870" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_service_cooking_cold_0_Association_di" bpmnElement="Data_Task_service_cooking_cold_0_Association">
-        <di:waypoint x="2898" y="850" />
-        <di:waypoint x="2898" y="870" />
+        <di:waypoint x="2298" y="850" />
+        <di:waypoint x="2298" y="870" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_service_cooking_grill_0_di" bpmnElement="Data_Task_service_cooking_grill_0">
-        <dc:Bounds x="2880" y="1060" width="36" height="46" />
+        <dc:Bounds x="2280" y="1060" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_service_cooking_grill_0_Association_di" bpmnElement="Data_Task_service_cooking_grill_0_Association">
-        <di:waypoint x="2898" y="1040" />
-        <di:waypoint x="2898" y="1060" />
+        <di:waypoint x="2298" y="1040" />
+        <di:waypoint x="2298" y="1060" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_service_cooking_saute_0_di" bpmnElement="Data_Task_service_cooking_saute_0">
-        <dc:Bounds x="2880" y="1250" width="36" height="46" />
+        <dc:Bounds x="2280" y="1250" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_service_cooking_saute_0_Association_di" bpmnElement="Data_Task_service_cooking_saute_0_Association">
-        <di:waypoint x="2898" y="1230" />
-        <di:waypoint x="2898" y="1250" />
+        <di:waypoint x="2298" y="1230" />
+        <di:waypoint x="2298" y="1250" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_service_plating_plate_0_di" bpmnElement="Data_Task_service_plating_plate_0">
-        <dc:Bounds x="3180" y="1440" width="36" height="46" />
+        <dc:Bounds x="2580" y="1440" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_service_plating_plate_0_Association_di" bpmnElement="Data_Task_service_plating_plate_0_Association">
-        <di:waypoint x="3198" y="1420" />
-        <di:waypoint x="3198" y="1440" />
+        <di:waypoint x="2598" y="1420" />
+        <di:waypoint x="2598" y="1440" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_service_plating_pass_check_0_di" bpmnElement="Data_Task_service_plating_pass_check_0">
-        <dc:Bounds x="3480" y="1440" width="36" height="46" />
+        <dc:Bounds x="2880" y="1440" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_service_plating_pass_check_0_Association_di" bpmnElement="Data_Task_service_plating_pass_check_0_Association">
-        <di:waypoint x="3498" y="1420" />
-        <di:waypoint x="3498" y="1440" />
+        <di:waypoint x="2898" y="1420" />
+        <di:waypoint x="2898" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_closing_inventory_stock_count_0_di" bpmnElement="Data_Task_closing_inventory_stock_count_0">
+        <dc:Bounds x="3780" y="1630" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_closing_inventory_stock_count_0_Association_di" bpmnElement="Data_Task_closing_inventory_stock_count_0_Association">
+        <di:waypoint x="3798" y="1610" />
+        <di:waypoint x="3798" y="1630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_closing_cleaning_station_clean_0_di" bpmnElement="Data_Task_closing_cleaning_station_clean_0">
+        <dc:Bounds x="4080" y="1820" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_closing_cleaning_station_clean_0_Association_di" bpmnElement="Data_Task_closing_cleaning_station_clean_0_Association">
+        <di:waypoint x="4098" y="1800" />
+        <di:waypoint x="4098" y="1820" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_closing_inventory_ordering_next_0_di" bpmnElement="Data_Task_closing_inventory_ordering_next_0">
+        <dc:Bounds x="4080" y="1630" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_closing_inventory_ordering_next_0_Association_di" bpmnElement="Data_Task_closing_inventory_ordering_next_0_Association">
+        <di:waypoint x="4098" y="1610" />
+        <di:waypoint x="4098" y="1630" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0_di" bpmnElement="Flow_0">
         <di:waypoint x="890" y="55" />
@@ -766,36 +770,36 @@
         <di:waypoint x="1220" y="435" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
-        <di:waypoint x="1640" y="1575" />
-        <di:waypoint x="1670" y="1575" />
+        <di:waypoint x="2090" y="625" />
+        <di:waypoint x="2120" y="625" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
-        <di:waypoint x="1790" y="1575" />
-        <di:waypoint x="1820" y="1575" />
+        <di:waypoint x="2240" y="815" />
+        <di:waypoint x="2270" y="815" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
-        <di:waypoint x="2690" y="625" />
-        <di:waypoint x="2720" y="625" />
+        <di:waypoint x="2240" y="1005" />
+        <di:waypoint x="2270" y="1005" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
-        <di:waypoint x="2840" y="815" />
-        <di:waypoint x="2870" y="815" />
+        <di:waypoint x="2240" y="1195" />
+        <di:waypoint x="2270" y="1195" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
-        <di:waypoint x="2840" y="1005" />
-        <di:waypoint x="2870" y="1005" />
+        <di:waypoint x="2540" y="1385" />
+        <di:waypoint x="2570" y="1385" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
-        <di:waypoint x="2840" y="1195" />
-        <di:waypoint x="2870" y="1195" />
+        <di:waypoint x="2840" y="1385" />
+        <di:waypoint x="2870" y="1385" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
-        <di:waypoint x="3140" y="1385" />
-        <di:waypoint x="3170" y="1385" />
+        <di:waypoint x="3740" y="1575" />
+        <di:waypoint x="3770" y="1575" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
-        <di:waypoint x="3440" y="1385" />
-        <di:waypoint x="3470" y="1385" />
+        <di:waypoint x="3890" y="1575" />
+        <di:waypoint x="3920" y="1575" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
         <di:waypoint x="248" y="55" />
@@ -818,148 +822,150 @@
         <di:waypoint x="1070" y="435" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
-        <di:waypoint x="1260" y="245" />
-        <di:waypoint x="1272" y="245" />
-        <di:waypoint x="1272" y="198" />
-        <di:waypoint x="1585" y="198" />
-        <di:waypoint x="1585" y="1575" />
-        <di:waypoint x="1600" y="1575" />
+        <di:waypoint x="1748" y="625" />
+        <di:waypoint x="1970" y="625" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
-        <di:waypoint x="1260" y="435" />
-        <di:waypoint x="1272" y="435" />
-        <di:waypoint x="1272" y="388" />
-        <di:waypoint x="1585" y="388" />
-        <di:waypoint x="1585" y="1575" />
-        <di:waypoint x="1600" y="1575" />
+        <di:waypoint x="2160" y="625" />
+        <di:waypoint x="2185" y="625" />
+        <di:waypoint x="2185" y="815" />
+        <di:waypoint x="2200" y="815" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
-        <di:waypoint x="1860" y="1575" />
-        <di:waypoint x="1872" y="1575" />
-        <di:waypoint x="1872" y="1528" />
-        <di:waypoint x="2185" y="1528" />
-        <di:waypoint x="2185" y="1765" />
-        <di:waypoint x="2270" y="1765" />
+        <di:waypoint x="1260" y="245" />
+        <di:waypoint x="1272" y="245" />
+        <di:waypoint x="1272" y="198" />
+        <di:waypoint x="2185" y="198" />
+        <di:waypoint x="2185" y="815" />
+        <di:waypoint x="2200" y="815" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
-        <di:waypoint x="2390" y="1765" />
-        <di:waypoint x="2612" y="1765" />
+        <di:waypoint x="1260" y="435" />
+        <di:waypoint x="1272" y="435" />
+        <di:waypoint x="1272" y="388" />
+        <di:waypoint x="2185" y="388" />
+        <di:waypoint x="2185" y="815" />
+        <di:waypoint x="2200" y="815" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
-        <di:waypoint x="1860" y="1575" />
-        <di:waypoint x="1872" y="1575" />
-        <di:waypoint x="1872" y="1528" />
-        <di:waypoint x="2185" y="1528" />
-        <di:waypoint x="2185" y="1575" />
-        <di:waypoint x="2270" y="1575" />
+        <di:waypoint x="2160" y="625" />
+        <di:waypoint x="2185" y="625" />
+        <di:waypoint x="2185" y="1005" />
+        <di:waypoint x="2200" y="1005" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
-        <di:waypoint x="2390" y="1575" />
-        <di:waypoint x="2612" y="1575" />
+        <di:waypoint x="1260" y="245" />
+        <di:waypoint x="1272" y="245" />
+        <di:waypoint x="1272" y="198" />
+        <di:waypoint x="2185" y="198" />
+        <di:waypoint x="2185" y="1005" />
+        <di:waypoint x="2200" y="1005" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
-        <di:waypoint x="2348" y="625" />
-        <di:waypoint x="2570" y="625" />
+        <di:waypoint x="2160" y="625" />
+        <di:waypoint x="2185" y="625" />
+        <di:waypoint x="2185" y="1195" />
+        <di:waypoint x="2200" y="1195" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
-        <di:waypoint x="2760" y="625" />
-        <di:waypoint x="2785" y="625" />
-        <di:waypoint x="2785" y="815" />
-        <di:waypoint x="2800" y="815" />
+        <di:waypoint x="1260" y="245" />
+        <di:waypoint x="1272" y="245" />
+        <di:waypoint x="1272" y="198" />
+        <di:waypoint x="2185" y="198" />
+        <di:waypoint x="2185" y="1195" />
+        <di:waypoint x="2200" y="1195" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
-        <di:waypoint x="1260" y="245" />
-        <di:waypoint x="1272" y="245" />
-        <di:waypoint x="1272" y="198" />
-        <di:waypoint x="2785" y="198" />
-        <di:waypoint x="2785" y="815" />
-        <di:waypoint x="2800" y="815" />
+        <di:waypoint x="1260" y="435" />
+        <di:waypoint x="1272" y="435" />
+        <di:waypoint x="1272" y="388" />
+        <di:waypoint x="2185" y="388" />
+        <di:waypoint x="2185" y="1195" />
+        <di:waypoint x="2200" y="1195" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24">
-        <di:waypoint x="1260" y="435" />
-        <di:waypoint x="1272" y="435" />
-        <di:waypoint x="1272" y="388" />
-        <di:waypoint x="2785" y="388" />
-        <di:waypoint x="2785" y="815" />
-        <di:waypoint x="2800" y="815" />
+        <di:waypoint x="2390" y="1005" />
+        <di:waypoint x="2485" y="1005" />
+        <di:waypoint x="2485" y="1385" />
+        <di:waypoint x="2500" y="1385" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25">
-        <di:waypoint x="2760" y="625" />
-        <di:waypoint x="2785" y="625" />
-        <di:waypoint x="2785" y="1005" />
-        <di:waypoint x="2800" y="1005" />
+        <di:waypoint x="2390" y="1195" />
+        <di:waypoint x="2485" y="1195" />
+        <di:waypoint x="2485" y="1385" />
+        <di:waypoint x="2500" y="1385" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26">
-        <di:waypoint x="1260" y="245" />
-        <di:waypoint x="1272" y="245" />
-        <di:waypoint x="1272" y="198" />
-        <di:waypoint x="2785" y="198" />
-        <di:waypoint x="2785" y="1005" />
-        <di:waypoint x="2800" y="1005" />
+        <di:waypoint x="2390" y="815" />
+        <di:waypoint x="2485" y="815" />
+        <di:waypoint x="2485" y="1385" />
+        <di:waypoint x="2500" y="1385" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27">
-        <di:waypoint x="2760" y="625" />
-        <di:waypoint x="2785" y="625" />
-        <di:waypoint x="2785" y="1195" />
-        <di:waypoint x="2800" y="1195" />
+        <di:waypoint x="2160" y="625" />
+        <di:waypoint x="2172" y="625" />
+        <di:waypoint x="2172" y="578" />
+        <di:waypoint x="2485" y="578" />
+        <di:waypoint x="2485" y="1385" />
+        <di:waypoint x="2500" y="1385" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_28_di" bpmnElement="Flow_28">
+        <di:waypoint x="2690" y="1385" />
+        <di:waypoint x="2800" y="1385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29">
+        <di:waypoint x="2160" y="625" />
+        <di:waypoint x="2172" y="625" />
+        <di:waypoint x="2172" y="578" />
+        <di:waypoint x="2785" y="578" />
+        <di:waypoint x="2785" y="1385" />
+        <di:waypoint x="2800" y="1385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_30_di" bpmnElement="Flow_30">
+        <di:waypoint x="2990" y="1385" />
+        <di:waypoint x="3212" y="1385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_31_di" bpmnElement="Flow_31">
         <di:waypoint x="1260" y="245" />
         <di:waypoint x="1272" y="245" />
         <di:waypoint x="1272" y="198" />
-        <di:waypoint x="2785" y="198" />
-        <di:waypoint x="2785" y="1195" />
-        <di:waypoint x="2800" y="1195" />
+        <di:waypoint x="3685" y="198" />
+        <di:waypoint x="3685" y="1575" />
+        <di:waypoint x="3700" y="1575" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29">
+      <bpmndi:BPMNEdge id="Flow_32_di" bpmnElement="Flow_32">
         <di:waypoint x="1260" y="435" />
         <di:waypoint x="1272" y="435" />
         <di:waypoint x="1272" y="388" />
-        <di:waypoint x="2785" y="388" />
-        <di:waypoint x="2785" y="1195" />
-        <di:waypoint x="2800" y="1195" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_30_di" bpmnElement="Flow_30">
-        <di:waypoint x="2990" y="1005" />
-        <di:waypoint x="3085" y="1005" />
-        <di:waypoint x="3085" y="1385" />
-        <di:waypoint x="3100" y="1385" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_31_di" bpmnElement="Flow_31">
-        <di:waypoint x="2990" y="1195" />
-        <di:waypoint x="3085" y="1195" />
-        <di:waypoint x="3085" y="1385" />
-        <di:waypoint x="3100" y="1385" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_32_di" bpmnElement="Flow_32">
-        <di:waypoint x="2990" y="815" />
-        <di:waypoint x="3085" y="815" />
-        <di:waypoint x="3085" y="1385" />
-        <di:waypoint x="3100" y="1385" />
+        <di:waypoint x="3685" y="388" />
+        <di:waypoint x="3685" y="1575" />
+        <di:waypoint x="3700" y="1575" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_33_di" bpmnElement="Flow_33">
-        <di:waypoint x="2760" y="625" />
-        <di:waypoint x="2772" y="625" />
-        <di:waypoint x="2772" y="578" />
-        <di:waypoint x="3085" y="578" />
-        <di:waypoint x="3085" y="1385" />
-        <di:waypoint x="3100" y="1385" />
+        <di:waypoint x="3960" y="1575" />
+        <di:waypoint x="3985" y="1575" />
+        <di:waypoint x="3985" y="1765" />
+        <di:waypoint x="4070" y="1765" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_34_di" bpmnElement="Flow_34">
-        <di:waypoint x="3290" y="1385" />
-        <di:waypoint x="3400" y="1385" />
+        <di:waypoint x="4190" y="1765" />
+        <di:waypoint x="4412" y="1765" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_35_di" bpmnElement="Flow_35">
-        <di:waypoint x="2760" y="625" />
-        <di:waypoint x="2772" y="625" />
-        <di:waypoint x="2772" y="578" />
-        <di:waypoint x="3385" y="578" />
-        <di:waypoint x="3385" y="1385" />
-        <di:waypoint x="3400" y="1385" />
+        <di:waypoint x="3960" y="1575" />
+        <di:waypoint x="4070" y="1575" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_36_di" bpmnElement="Flow_36">
-        <di:waypoint x="3590" y="1385" />
-        <di:waypoint x="3812" y="1385" />
+        <di:waypoint x="4190" y="1575" />
+        <di:waypoint x="4412" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_37_di" bpmnElement="Flow_37">
+        <di:waypoint x="4150" y="1540" />
+        <di:waypoint x="4150" y="1521.5" />
+        <di:waypoint x="596" y="1521.5" />
+        <di:waypoint x="596" y="1.5" />
+        <di:waypoint x="582" y="1.5" />
+        <di:waypoint x="582" y="20" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

@@ -629,19 +629,19 @@
     ]
    },
    {
-    "id": "work_process/foo_work_process",
+    "id": "work_process/fsw_development_work_process",
     "kind": "process",
-    "name": "foo_work_process",
-    "en": "Foo Work Process",
-    "ko": "Foo 작업 프로세스",
-    "desc": "예시로 둔 작업 프로세스다. 지워도 된다.",
+    "name": "fsw_development_work_process",
+    "en": "FSW Development Work Process",
+    "ko": "FSW 개발 작업 프로세스",
+    "desc": "FSW를 사양부터 인도와 유지보수까지 개발하는 일을 정한다.",
     "when": [],
     "inputs": [],
     "outputs": [],
     "steps": [],
     "children": [
      {
-      "id": "work_process/foo_work_process/specification",
+      "id": "work_process/fsw_development_work_process/specification",
       "kind": "phase",
       "name": "specification",
       "en": "Specification",
@@ -653,7 +653,8 @@
        }
       ],
       "inputs": [
-       "요구사항"
+       "요구사항",
+       "변경 요청 (되풀이)"
       ],
       "outputs": [
        "사양"
@@ -661,7 +662,7 @@
       "steps": [],
       "children": [
        {
-        "id": "work_process/foo_work_process/specification/analysis",
+        "id": "work_process/fsw_development_work_process/specification/analysis",
         "kind": "type",
         "name": "analysis",
         "en": "Requirements Analysis",
@@ -673,7 +674,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/specification/analysis/feasibility_check",
+          "id": "work_process/fsw_development_work_process/specification/analysis/feasibility_check",
           "kind": "item",
           "name": "feasibility_check",
           "en": "Feasibility Check",
@@ -691,7 +692,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/analysis/requirement_classification",
+          "id": "work_process/fsw_development_work_process/specification/analysis/requirement_classification",
           "kind": "item",
           "name": "requirement_classification",
           "en": "Requirement Classification",
@@ -708,7 +709,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/analysis/requirement_collection",
+          "id": "work_process/fsw_development_work_process/specification/analysis/requirement_collection",
           "kind": "item",
           "name": "requirement_collection",
           "en": "Requirement Collection",
@@ -720,7 +721,8 @@
            }
           ],
           "inputs": [
-           "요구사항"
+           "요구사항",
+           "변경 요청 (되풀이)"
           ],
           "outputs": [
            "요구사항 목록"
@@ -729,7 +731,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/analysis/requirement_question",
+          "id": "work_process/fsw_development_work_process/specification/analysis/requirement_question",
           "kind": "item",
           "name": "requirement_question",
           "en": "Requirement Question",
@@ -748,7 +750,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/specification/design",
+        "id": "work_process/fsw_development_work_process/specification/design",
         "kind": "type",
         "name": "design",
         "en": "Specification Design",
@@ -760,7 +762,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/specification/design/function_design",
+          "id": "work_process/fsw_development_work_process/specification/design/function_design",
           "kind": "item",
           "name": "function_design",
           "en": "Function Design",
@@ -781,7 +783,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/design/quality_target",
+          "id": "work_process/fsw_development_work_process/specification/design/quality_target",
           "kind": "item",
           "name": "quality_target",
           "en": "Quality Target",
@@ -800,7 +802,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/specification/authoring",
+        "id": "work_process/fsw_development_work_process/specification/authoring",
         "kind": "type",
         "name": "authoring",
         "en": "Specification Authoring",
@@ -812,7 +814,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/specification/authoring/function_specification",
+          "id": "work_process/fsw_development_work_process/specification/authoring/function_specification",
           "kind": "item",
           "name": "function_specification",
           "en": "Function Specification",
@@ -830,7 +832,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/authoring/quality_specification",
+          "id": "work_process/fsw_development_work_process/specification/authoring/quality_specification",
           "kind": "item",
           "name": "quality_specification",
           "en": "Quality Specification",
@@ -847,7 +849,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/authoring/requirement_trace",
+          "id": "work_process/fsw_development_work_process/specification/authoring/requirement_trace",
           "kind": "item",
           "name": "requirement_trace",
           "en": "Requirement Trace",
@@ -866,7 +868,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/authoring/srs_authoring",
+          "id": "work_process/fsw_development_work_process/specification/authoring/srs_authoring",
           "kind": "item",
           "name": "srs_authoring",
           "en": "SRS Authoring",
@@ -885,7 +887,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/authoring/stp_authoring",
+          "id": "work_process/fsw_development_work_process/specification/authoring/stp_authoring",
           "kind": "item",
           "name": "stp_authoring",
           "en": "STP Authoring",
@@ -902,7 +904,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/authoring/str_authoring",
+          "id": "work_process/fsw_development_work_process/specification/authoring/str_authoring",
           "kind": "item",
           "name": "str_authoring",
           "en": "STR Authoring",
@@ -922,7 +924,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/specification/verification",
+        "id": "work_process/fsw_development_work_process/specification/verification",
         "kind": "type",
         "name": "verification",
         "en": "Specification Verification",
@@ -934,7 +936,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/specification/verification/requirement_coverage_check",
+          "id": "work_process/fsw_development_work_process/specification/verification/requirement_coverage_check",
           "kind": "item",
           "name": "requirement_coverage_check",
           "en": "Requirement Coverage Check",
@@ -951,7 +953,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/verification/specification_based_test",
+          "id": "work_process/fsw_development_work_process/specification/verification/specification_based_test",
           "kind": "item",
           "name": "specification_based_test",
           "en": "Specification Based Test",
@@ -975,13 +977,17 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/verification/specification_review",
+          "id": "work_process/fsw_development_work_process/specification/verification/specification_review",
           "kind": "item",
           "name": "specification_review",
           "en": "Specification Review",
           "ko": "사양 리뷰",
           "desc": "SRS를 읽고 요구사항을 충족하는지 확인한다.",
-          "when": [],
+          "when": [
+           {
+            "text": "SRR까지"
+           }
+          ],
           "inputs": [
            "요구사항 목록",
            "SRS"
@@ -993,7 +999,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/verification/specification_simulation",
+          "id": "work_process/fsw_development_work_process/specification/verification/specification_simulation",
           "kind": "item",
           "name": "specification_simulation",
           "en": "Specification Simulation",
@@ -1014,7 +1020,7 @@
       ]
      },
      {
-      "id": "work_process/foo_work_process/interface",
+      "id": "work_process/fsw_development_work_process/interface",
       "kind": "phase",
       "name": "interface",
       "en": "Interface",
@@ -1030,7 +1036,7 @@
       "steps": [],
       "children": [
        {
-        "id": "work_process/foo_work_process/interface/analysis",
+        "id": "work_process/fsw_development_work_process/interface/analysis",
         "kind": "type",
         "name": "analysis",
         "en": "Specification Analysis",
@@ -1042,7 +1048,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/interface/analysis/external_interface_identification",
+          "id": "work_process/fsw_development_work_process/interface/analysis/external_interface_identification",
           "kind": "item",
           "name": "external_interface_identification",
           "en": "External Interface Identification",
@@ -1059,7 +1065,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/analysis/function_decomposition",
+          "id": "work_process/fsw_development_work_process/interface/analysis/function_decomposition",
           "kind": "item",
           "name": "function_decomposition",
           "en": "Function Decomposition",
@@ -1082,7 +1088,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/interface/design",
+        "id": "work_process/fsw_development_work_process/interface/design",
         "kind": "type",
         "name": "design",
         "en": "Interface Design",
@@ -1094,7 +1100,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/interface/design/component_division",
+          "id": "work_process/fsw_development_work_process/interface/design/component_division",
           "kind": "item",
           "name": "component_division",
           "en": "Component Division",
@@ -1112,7 +1118,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/design/data_design",
+          "id": "work_process/fsw_development_work_process/interface/design/data_design",
           "kind": "item",
           "name": "data_design",
           "en": "Data Design",
@@ -1130,7 +1136,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/design/task_design",
+          "id": "work_process/fsw_development_work_process/interface/design/task_design",
           "kind": "item",
           "name": "task_design",
           "en": "Task Design",
@@ -1150,7 +1156,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/interface/authoring",
+        "id": "work_process/fsw_development_work_process/interface/authoring",
         "kind": "type",
         "name": "authoring",
         "en": "Interface Authoring",
@@ -1162,7 +1168,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/interface/authoring/component_interface_definition",
+          "id": "work_process/fsw_development_work_process/interface/authoring/component_interface_definition",
           "kind": "item",
           "name": "component_interface_definition",
           "en": "Component Interface Definition",
@@ -1181,7 +1187,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/authoring/hardware_interface_definition",
+          "id": "work_process/fsw_development_work_process/interface/authoring/hardware_interface_definition",
           "kind": "item",
           "name": "hardware_interface_definition",
           "en": "Hardware Interface Definition",
@@ -1198,7 +1204,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/authoring/sdd_authoring",
+          "id": "work_process/fsw_development_work_process/interface/authoring/sdd_authoring",
           "kind": "item",
           "name": "sdd_authoring",
           "en": "SDD Authoring",
@@ -1220,7 +1226,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/authoring/specification_trace",
+          "id": "work_process/fsw_development_work_process/interface/authoring/specification_trace",
           "kind": "item",
           "name": "specification_trace",
           "en": "Specification Trace",
@@ -1242,7 +1248,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/authoring/telecommand_definition",
+          "id": "work_process/fsw_development_work_process/interface/authoring/telecommand_definition",
           "kind": "item",
           "name": "telecommand_definition",
           "en": "Telecommand Definition",
@@ -1260,7 +1266,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/authoring/telemetry_definition",
+          "id": "work_process/fsw_development_work_process/interface/authoring/telemetry_definition",
           "kind": "item",
           "name": "telemetry_definition",
           "en": "Telemetry Definition",
@@ -1280,7 +1286,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/interface/verification",
+        "id": "work_process/fsw_development_work_process/interface/verification",
         "kind": "type",
         "name": "verification",
         "en": "Interface Verification",
@@ -1292,7 +1298,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/interface/verification/integration_test",
+          "id": "work_process/fsw_development_work_process/interface/verification/integration_test",
           "kind": "item",
           "name": "integration_test",
           "en": "Integration Test",
@@ -1311,7 +1317,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/verification/interface_consistency_check",
+          "id": "work_process/fsw_development_work_process/interface/verification/interface_consistency_check",
           "kind": "item",
           "name": "interface_consistency_check",
           "en": "Interface Consistency Check",
@@ -1331,13 +1337,17 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/verification/interface_review",
+          "id": "work_process/fsw_development_work_process/interface/verification/interface_review",
           "kind": "item",
           "name": "interface_review",
           "en": "Interface Review",
           "ko": "인터페이스 리뷰",
           "desc": "SDD를 읽고 사양을 충족하는지 확인한다.",
-          "when": [],
+          "when": [
+           {
+            "text": "PDR까지"
+           }
+          ],
           "inputs": [
            "SRS",
            "SDD"
@@ -1349,7 +1359,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/interface/verification/specification_coverage_check",
+          "id": "work_process/fsw_development_work_process/interface/verification/specification_coverage_check",
           "kind": "item",
           "name": "specification_coverage_check",
           "en": "Specification Coverage Check",
@@ -1370,7 +1380,7 @@
       ]
      },
      {
-      "id": "work_process/foo_work_process/code",
+      "id": "work_process/fsw_development_work_process/code",
       "kind": "phase",
       "name": "code",
       "en": "Code",
@@ -1386,7 +1396,7 @@
       "steps": [],
       "children": [
        {
-        "id": "work_process/foo_work_process/code/analysis",
+        "id": "work_process/fsw_development_work_process/code/analysis",
         "kind": "type",
         "name": "analysis",
         "en": "Interface Analysis",
@@ -1398,7 +1408,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/code/analysis/constraint_check",
+          "id": "work_process/fsw_development_work_process/code/analysis/constraint_check",
           "kind": "item",
           "name": "constraint_check",
           "en": "Constraint Check",
@@ -1420,7 +1430,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/analysis/implementation_scope",
+          "id": "work_process/fsw_development_work_process/code/analysis/implementation_scope",
           "kind": "item",
           "name": "implementation_scope",
           "en": "Implementation Scope",
@@ -1447,7 +1457,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/code/design",
+        "id": "work_process/fsw_development_work_process/code/design",
         "kind": "type",
         "name": "design",
         "en": "Code Design",
@@ -1459,7 +1469,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/code/design/algorithm_selection",
+          "id": "work_process/fsw_development_work_process/code/design/algorithm_selection",
           "kind": "item",
           "name": "algorithm_selection",
           "en": "Algorithm Selection",
@@ -1477,7 +1487,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/design/data_structure",
+          "id": "work_process/fsw_development_work_process/code/design/data_structure",
           "kind": "item",
           "name": "data_structure",
           "en": "Data Structure",
@@ -1495,7 +1505,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/design/error_handling_design",
+          "id": "work_process/fsw_development_work_process/code/design/error_handling_design",
           "kind": "item",
           "name": "error_handling_design",
           "en": "Error Handling Design",
@@ -1512,7 +1522,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/design/module_structure",
+          "id": "work_process/fsw_development_work_process/code/design/module_structure",
           "kind": "item",
           "name": "module_structure",
           "en": "Module Structure",
@@ -1533,7 +1543,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/code/authoring",
+        "id": "work_process/fsw_development_work_process/code/authoring",
         "kind": "type",
         "name": "authoring",
         "en": "Code Authoring",
@@ -1545,7 +1555,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/code/authoring/build_configuration",
+          "id": "work_process/fsw_development_work_process/code/authoring/build_configuration",
           "kind": "item",
           "name": "build_configuration",
           "en": "Build Configuration",
@@ -1562,7 +1572,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/authoring/coding",
+          "id": "work_process/fsw_development_work_process/code/authoring/coding",
           "kind": "item",
           "name": "coding",
           "en": "Coding",
@@ -1573,7 +1583,8 @@
            "모듈 구조",
            "자료구조",
            "알고리즘",
-           "오류 처리 설계"
+           "오류 처리 설계",
+           "코드 리뷰 결과 (되풀이)"
           ],
           "outputs": [
            "코드"
@@ -1582,7 +1593,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/authoring/interface_trace",
+          "id": "work_process/fsw_development_work_process/code/authoring/interface_trace",
           "kind": "item",
           "name": "interface_trace",
           "en": "Interface Trace",
@@ -1600,7 +1611,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/authoring/unit_test_authoring",
+          "id": "work_process/fsw_development_work_process/code/authoring/unit_test_authoring",
           "kind": "item",
           "name": "unit_test_authoring",
           "en": "Unit Test Authoring",
@@ -1620,7 +1631,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/code/verification",
+        "id": "work_process/fsw_development_work_process/code/verification",
         "kind": "type",
         "name": "verification",
         "en": "Code Verification",
@@ -1632,13 +1643,17 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/code/verification/code_review",
+          "id": "work_process/fsw_development_work_process/code/verification/code_review",
           "kind": "item",
           "name": "code_review",
           "en": "Code Review",
           "ko": "코드 리뷰",
           "desc": "코드를 읽고 인터페이스를 충족하는지 확인한다.",
-          "when": [],
+          "when": [
+           {
+            "text": "CDR까지"
+           }
+          ],
           "inputs": [
            "코드"
           ],
@@ -1649,7 +1664,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/verification/coverage_measurement",
+          "id": "work_process/fsw_development_work_process/code/verification/coverage_measurement",
           "kind": "item",
           "name": "coverage_measurement",
           "en": "Coverage Measurement",
@@ -1666,7 +1681,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/verification/static_analysis",
+          "id": "work_process/fsw_development_work_process/code/verification/static_analysis",
           "kind": "item",
           "name": "static_analysis",
           "en": "Static Analysis",
@@ -1684,7 +1699,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/verification/unit_test",
+          "id": "work_process/fsw_development_work_process/code/verification/unit_test",
           "kind": "item",
           "name": "unit_test",
           "en": "Unit Test",
@@ -1707,7 +1722,663 @@
       ]
      },
      {
-      "id": "work_process/foo_work_process/maintenance",
+      "id": "work_process/fsw_development_work_process/integration",
+      "kind": "phase",
+      "name": "integration",
+      "en": "Integration",
+      "ko": "통합",
+      "desc": "코드를 모아 탑재 컴퓨터에서 도는 FSW로 만든다.",
+      "when": [],
+      "inputs": [
+       "코드",
+       "인터페이스"
+      ],
+      "outputs": [
+       "FSW 이미지"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/fsw_development_work_process/integration/analysis",
+        "kind": "type",
+        "name": "analysis",
+        "en": "Integration Analysis",
+        "ko": "통합 분석",
+        "desc": "무엇을 어떤 순서로 합칠지 찾는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/integration/analysis/integration_order",
+          "kind": "item",
+          "name": "integration_order",
+          "en": "Integration Order",
+          "ko": "통합 순서",
+          "desc": "컴포넌트를 합칠 순서를 정한다.",
+          "when": [],
+          "inputs": [
+           "컴포넌트 목록",
+           "인터페이스 추적표"
+          ],
+          "outputs": [
+           "통합 순서"
+          ],
+          "steps": [
+           "컴포넌트 사이의 의존을 본다.",
+           "의존이 적은 것부터 순서를 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/fsw_development_work_process/integration/design",
+        "kind": "type",
+        "name": "design",
+        "en": "Integration Design",
+        "ko": "통합 설계",
+        "desc": "합쳐서 시험할 환경을 정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/integration/design/test_bench_design",
+          "kind": "item",
+          "name": "test_bench_design",
+          "en": "Test Bench Design",
+          "ko": "시험 환경 설계",
+          "desc": "탑재 컴퓨터와 시뮬레이터를 어떻게 엮을지 정한다.",
+          "when": [
+           {
+            "text": "PDR부터"
+           }
+          ],
+          "inputs": [
+           "하드웨어 인터페이스 정의",
+           "통합 순서"
+          ],
+          "outputs": [
+           "시험 환경 구성"
+          ],
+          "steps": [
+           "실물을 쓸 장치와 흉내 낼 장치를 나눈다.",
+           "연결을 그린다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/fsw_development_work_process/integration/authoring",
+        "kind": "type",
+        "name": "authoring",
+        "en": "Integration Authoring",
+        "ko": "통합 작성",
+        "desc": "합쳐서 이미지를 만든다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/integration/authoring/integration_test_procedure",
+          "kind": "item",
+          "name": "integration_test_procedure",
+          "en": "Integration Test Procedure",
+          "ko": "통합 테스트 절차",
+          "desc": "합친 것을 시험할 절차를 쓴다.",
+          "when": [],
+          "inputs": [
+           "SDD",
+           "통합 순서",
+           "시험 환경 구성"
+          ],
+          "outputs": [
+           "통합 테스트 절차"
+          ],
+          "steps": [
+           "인터페이스마다 확인할 것을 적는다.",
+           "절차로 쓴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/fsw_development_work_process/integration/authoring/software_build",
+          "kind": "item",
+          "name": "software_build",
+          "en": "Software Build",
+          "ko": "소프트웨어 빌드",
+          "desc": "코드를 모아 탑재 컴퓨터용 이미지를 만든다.",
+          "when": [],
+          "inputs": [
+           "코드",
+           "빌드 설정",
+           "통합 순서"
+          ],
+          "outputs": [
+           "FSW 이미지"
+          ],
+          "steps": [
+           "통합 순서대로 코드를 합친다.",
+           "빌드한다.",
+           "이미지에 버전을 붙인다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/fsw_development_work_process/integration/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "Integration Verification",
+        "ko": "통합 검증",
+        "desc": "합친 것이 하드웨어에서 도는지 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/integration/verification/hardware_software_integration_test",
+          "kind": "item",
+          "name": "hardware_software_integration_test",
+          "en": "Hardware Software Integration Test",
+          "ko": "하드웨어 소프트웨어 통합 테스트",
+          "desc": "이미지를 탑재 컴퓨터에 올려 인터페이스를 확인한다.",
+          "when": [
+           {
+            "text": "CDR까지"
+           }
+          ],
+          "inputs": [
+           "FSW 이미지",
+           "시험 환경 구성",
+           "통합 테스트 절차"
+          ],
+          "outputs": [
+           "하드웨어 소프트웨어 통합 테스트 결과"
+          ],
+          "steps": [
+           "이미지를 올린다.",
+           "절차대로 시험한다.",
+           "어긋난 것을 문제로 적는다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/fsw_development_work_process/qualification",
+      "kind": "phase",
+      "name": "qualification",
+      "en": "Qualification",
+      "ko": "인증",
+      "desc": "FSW가 사양을 충족하는지 끝까지 확인한다.",
+      "when": [],
+      "inputs": [
+       "FSW 이미지",
+       "사양"
+      ],
+      "outputs": [
+       "인증 결과"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/fsw_development_work_process/qualification/analysis",
+        "kind": "type",
+        "name": "analysis",
+        "en": "Qualification Analysis",
+        "ko": "인증 분석",
+        "desc": "무엇을 시험으로 확인할지 찾는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/qualification/analysis/validation_scope",
+          "kind": "item",
+          "name": "validation_scope",
+          "en": "Validation Scope",
+          "ko": "확인 범위",
+          "desc": "사양마다 확인할 방법을 정한다.",
+          "when": [],
+          "inputs": [
+           "SRS",
+           "STP"
+          ],
+          "outputs": [
+           "확인 범위"
+          ],
+          "steps": [
+           "사양마다 시험, 분석, 검사, 리뷰 가운데 고른다.",
+           "시험할 것을 모은다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/fsw_development_work_process/qualification/design",
+        "kind": "type",
+        "name": "design",
+        "en": "Qualification Design",
+        "ko": "인증 설계",
+        "desc": "시험을 설계한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/qualification/design/test_case_design",
+          "kind": "item",
+          "name": "test_case_design",
+          "en": "Test Case Design",
+          "ko": "테스트 케이스 설계",
+          "desc": "시험할 것을 테스트 케이스로 만든다.",
+          "when": [],
+          "inputs": [
+           "확인 범위",
+           "SRS"
+          ],
+          "outputs": [
+           "테스트 케이스"
+          ],
+          "steps": [
+           "정상 경우를 적는다.",
+           "경계와 고장 경우를 적는다.",
+           "기대 결과를 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/fsw_development_work_process/qualification/authoring",
+        "kind": "type",
+        "name": "authoring",
+        "en": "Qualification Authoring",
+        "ko": "인증 작성",
+        "desc": "시험을 자동으로 돌릴 것을 만든다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/qualification/authoring/test_script",
+          "kind": "item",
+          "name": "test_script",
+          "en": "Test Script",
+          "ko": "테스트 스크립트",
+          "desc": "테스트 케이스를 스크립트로 쓴다.",
+          "when": [],
+          "inputs": [
+           "테스트 케이스",
+           "텔레커맨드 정의",
+           "텔레메트리 정의"
+          ],
+          "outputs": [
+           "테스트 스크립트"
+          ],
+          "steps": [
+           "명령을 보내는 부분을 쓴다.",
+           "텔레메트리를 판정하는 부분을 쓴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/fsw_development_work_process/qualification/authoring/verification_matrix",
+          "kind": "item",
+          "name": "verification_matrix",
+          "en": "Verification Matrix",
+          "ko": "검증 매트릭스",
+          "desc": "사양과 테스트 케이스를 잇는다.",
+          "when": [],
+          "inputs": [
+           "확인 범위",
+           "테스트 케이스"
+          ],
+          "outputs": [
+           "검증 매트릭스"
+          ],
+          "steps": [
+           "사양마다 테스트 케이스를 적는다.",
+           "빈 곳을 찾는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/fsw_development_work_process/qualification/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "Qualification Verification",
+        "ko": "인증 검증",
+        "desc": "시험을 돌려 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/qualification/verification/endurance_test",
+          "kind": "item",
+          "name": "endurance_test",
+          "en": "Endurance Test",
+          "ko": "장기 운용 테스트",
+          "desc": "오래 돌려 메모리와 시간 문제를 찾는다.",
+          "when": [
+           {
+            "text": "CDR부터"
+           },
+           {
+            "text": "QR까지"
+           }
+          ],
+          "inputs": [
+           "FSW 이미지",
+           "시험 환경 구성"
+          ],
+          "outputs": [
+           "장기 운용 테스트 결과"
+          ],
+          "steps": [
+           "운용 시나리오를 며칠 돌린다.",
+           "메모리와 처리 시간을 본다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/fsw_development_work_process/qualification/verification/qualification_review",
+          "kind": "item",
+          "name": "qualification_review",
+          "en": "Qualification Review",
+          "ko": "인증 리뷰",
+          "desc": "시험 결과가 사양을 모두 덮는지 확인한다.",
+          "when": [
+           {
+            "text": "QR까지"
+           }
+          ],
+          "inputs": [
+           "시스템 테스트 결과",
+           "장기 운용 테스트 결과",
+           "검증 매트릭스",
+           "STR"
+          ],
+          "outputs": [
+           "인증 결과"
+          ],
+          "steps": [
+           "매트릭스의 빈 곳을 본다.",
+           "남은 문제를 판정한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/fsw_development_work_process/qualification/verification/system_test",
+          "kind": "item",
+          "name": "system_test",
+          "en": "System Test",
+          "ko": "시스템 테스트",
+          "desc": "이미지를 시험 환경에서 처음부터 끝까지 시험한다.",
+          "when": [
+           {
+            "text": "CDR부터"
+           },
+           {
+            "text": "QR까지"
+           }
+          ],
+          "inputs": [
+           "FSW 이미지",
+           "테스트 스크립트",
+           "시험 환경 구성"
+          ],
+          "outputs": [
+           "시스템 테스트 결과"
+          ],
+          "steps": [
+           "스크립트를 돌린다.",
+           "실패를 문제로 적는다.",
+           "고친 뒤 다시 돌린다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/fsw_development_work_process/release",
+      "kind": "phase",
+      "name": "release",
+      "en": "Release",
+      "ko": "인도",
+      "desc": "인증한 FSW를 위성에 싣도록 넘긴다.",
+      "when": [],
+      "inputs": [
+       "FSW 이미지",
+       "인증 결과"
+      ],
+      "outputs": [
+       "인도한 FSW"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/fsw_development_work_process/release/analysis",
+        "kind": "type",
+        "name": "analysis",
+        "en": "Release Analysis",
+        "ko": "인도 분석",
+        "desc": "넘길 것을 찾는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/release/analysis/release_scope",
+          "kind": "item",
+          "name": "release_scope",
+          "en": "Release Scope",
+          "ko": "인도 범위",
+          "desc": "넘길 이미지와 문서를 정한다.",
+          "when": [
+           {
+            "text": "QR부터"
+           }
+          ],
+          "inputs": [
+           "인증 결과",
+           "FSW 이미지"
+          ],
+          "outputs": [
+           "인도 범위"
+          ],
+          "steps": [
+           "넘길 것을 적는다.",
+           "남은 문제 가운데 알릴 것을 고른다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/fsw_development_work_process/release/design",
+        "kind": "type",
+        "name": "design",
+        "en": "Release Design",
+        "ko": "인도 설계",
+        "desc": "넘길 것의 형상을 정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/release/design/configuration_identification",
+          "kind": "item",
+          "name": "configuration_identification",
+          "en": "Configuration Identification",
+          "ko": "형상 식별",
+          "desc": "넘길 것마다 버전을 붙인다.",
+          "when": [],
+          "inputs": [
+           "인도 범위"
+          ],
+          "outputs": [
+           "형상 목록"
+          ],
+          "steps": [
+           "이미지와 문서의 버전을 적는다.",
+           "체크섬을 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/fsw_development_work_process/release/authoring",
+        "kind": "type",
+        "name": "authoring",
+        "en": "Release Authoring",
+        "ko": "인도 작성",
+        "desc": "넘길 문서를 쓴다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/release/authoring/user_manual",
+          "kind": "item",
+          "name": "user_manual",
+          "en": "User Manual",
+          "ko": "사용자 매뉴얼",
+          "desc": "운용자가 FSW를 쓰는 법을 쓴다.",
+          "when": [],
+          "inputs": [
+           "텔레커맨드 정의",
+           "텔레메트리 정의",
+           "모드 정의"
+          ],
+          "outputs": [
+           "사용자 매뉴얼"
+          ],
+          "steps": [
+           "모드마다 쓸 수 있는 명령을 쓴다.",
+           "올리는 법과 되돌리는 법을 쓴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/fsw_development_work_process/release/authoring/version_description",
+          "kind": "item",
+          "name": "version_description",
+          "en": "Version Description",
+          "ko": "버전 기술서",
+          "desc": "이 버전에 든 것과 알려진 문제를 쓴다.",
+          "when": [],
+          "inputs": [
+           "형상 목록",
+           "인도 범위"
+          ],
+          "outputs": [
+           "버전 기술서"
+          ],
+          "steps": [
+           "든 것을 쓴다.",
+           "알려진 문제와 피하는 법을 쓴다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/fsw_development_work_process/release/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "Release Verification",
+        "ko": "인도 검증",
+        "desc": "넘긴 것이 위성에서 도는지 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/fsw_development_work_process/release/verification/acceptance_test",
+          "kind": "item",
+          "name": "acceptance_test",
+          "en": "Acceptance Test",
+          "ko": "인수 테스트",
+          "desc": "위성에 올려 받는 쪽과 함께 확인한다.",
+          "when": [
+           {
+            "text": "QR부터"
+           },
+           {
+            "text": "AR까지"
+           }
+          ],
+          "inputs": [
+           "FSW 이미지",
+           "버전 기술서",
+           "사용자 매뉴얼"
+          ],
+          "outputs": [
+           "인수 테스트 결과"
+          ],
+          "steps": [
+           "위성의 탑재 컴퓨터에 올린다.",
+           "받는 쪽이 고른 시험을 돌린다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/fsw_development_work_process/release/verification/delivery",
+          "kind": "item",
+          "name": "delivery",
+          "en": "Delivery",
+          "ko": "인도",
+          "desc": "받는 쪽에 넘기고 기록한다.",
+          "when": [
+           {
+            "text": "AR부터"
+           }
+          ],
+          "inputs": [
+           "인수 테스트 결과",
+           "형상 목록"
+          ],
+          "outputs": [
+           "인도한 FSW"
+          ],
+          "steps": [
+           "넘긴다.",
+           "넘긴 날짜와 버전을 적는다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/fsw_development_work_process/maintenance",
       "kind": "phase",
       "name": "maintenance",
       "en": "Maintenance",
@@ -1722,12 +2393,13 @@
        "문제"
       ],
       "outputs": [
-       "해결방안"
+       "해결방안",
+       "변경 요청"
       ],
       "steps": [],
       "children": [
        {
-        "id": "work_process/foo_work_process/maintenance/analysis",
+        "id": "work_process/fsw_development_work_process/maintenance/analysis",
         "kind": "type",
         "name": "analysis",
         "en": "Problem Analysis",
@@ -1739,7 +2411,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/maintenance/analysis/cause_analysis",
+          "id": "work_process/fsw_development_work_process/maintenance/analysis/cause_analysis",
           "kind": "item",
           "name": "cause_analysis",
           "en": "Cause Analysis",
@@ -1770,7 +2442,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/maintenance/design",
+        "id": "work_process/fsw_development_work_process/maintenance/design",
         "kind": "type",
         "name": "design",
         "en": "Solution Design",
@@ -1782,7 +2454,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/maintenance/design/change_design",
+          "id": "work_process/fsw_development_work_process/maintenance/design/change_design",
           "kind": "item",
           "name": "change_design",
           "en": "Change Design",
@@ -1795,7 +2467,8 @@
           ],
           "outputs": [
            "해결방안",
-           "변경 범위"
+           "변경 범위",
+           "변경 요청"
           ],
           "steps": [
            "문제를 해결할 수 있는 방법을 나열한다.",
@@ -1807,7 +2480,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/maintenance/authoring",
+        "id": "work_process/fsw_development_work_process/maintenance/authoring",
         "kind": "type",
         "name": "authoring",
         "en": "Solution Authoring",
@@ -1819,7 +2492,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/maintenance/authoring/change_application",
+          "id": "work_process/fsw_development_work_process/maintenance/authoring/change_application",
           "kind": "item",
           "name": "change_application",
           "en": "Change Application",
@@ -1837,7 +2510,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/maintenance/authoring/release_note",
+          "id": "work_process/fsw_development_work_process/maintenance/authoring/release_note",
           "kind": "item",
           "name": "release_note",
           "en": "Release Note",
@@ -1857,7 +2530,7 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/maintenance/verification",
+        "id": "work_process/fsw_development_work_process/maintenance/verification",
         "kind": "type",
         "name": "verification",
         "en": "Solution Verification",
@@ -1869,7 +2542,7 @@
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/maintenance/verification/deployment",
+          "id": "work_process/fsw_development_work_process/maintenance/verification/deployment",
           "kind": "item",
           "name": "deployment",
           "en": "Deployment",
@@ -1892,7 +2565,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/maintenance/verification/regression_test",
+          "id": "work_process/fsw_development_work_process/maintenance/verification/regression_test",
           "kind": "item",
           "name": "regression_test",
           "en": "Regression Test",
@@ -1909,7 +2582,7 @@
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/maintenance/verification/solution_review",
+          "id": "work_process/fsw_development_work_process/maintenance/verification/solution_review",
           "kind": "item",
           "name": "solution_review",
           "en": "Solution Review",
@@ -1924,6 +2597,237 @@
            "해결방안 리뷰 결과"
           ],
           "steps": [],
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "work_process/hiring_work_process",
+    "kind": "process",
+    "name": "hiring_work_process",
+    "en": "Hiring Work Process",
+    "ko": "채용 작업 프로세스",
+    "desc": "예시로 둔 작업 프로세스다. 사람을 뽑는 일을 정한다. 작업 페이즈가 하나뿐인 작은 예다. 지워도 된다.",
+    "when": [],
+    "inputs": [],
+    "outputs": [],
+    "steps": [],
+    "children": [
+     {
+      "id": "work_process/hiring_work_process/hiring",
+      "kind": "phase",
+      "name": "hiring",
+      "en": "Hiring",
+      "ko": "채용",
+      "desc": "자리에 맞는 사람을 뽑는다.",
+      "when": [],
+      "inputs": [
+       "충원 요청"
+      ],
+      "outputs": [
+       "입사자"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/hiring_work_process/hiring/posting",
+        "kind": "type",
+        "name": "posting",
+        "en": "Posting",
+        "ko": "공고",
+        "desc": "뽑을 자리를 알린다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/hiring_work_process/hiring/posting/job_description",
+          "kind": "item",
+          "name": "job_description",
+          "en": "Job Description",
+          "ko": "직무 기술서 작성",
+          "desc": "할 일과 바라는 것을 쓴다.",
+          "when": [],
+          "inputs": [
+           "충원 요청"
+          ],
+          "outputs": [
+           "직무 기술서"
+          ],
+          "steps": [
+           "팀에 할 일을 묻는다.",
+           "쓴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/hiring_work_process/hiring/posting/job_posting",
+          "kind": "item",
+          "name": "job_posting",
+          "en": "Job Posting",
+          "ko": "공고 게시",
+          "desc": "공고를 올린다.",
+          "when": [
+           {
+            "text": "마감일까지"
+           }
+          ],
+          "inputs": [
+           "직무 기술서"
+          ],
+          "outputs": [
+           "지원서"
+          ],
+          "steps": [
+           "채용 사이트에 올린다.",
+           "지원서를 모은다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/hiring_work_process/hiring/screening",
+        "kind": "type",
+        "name": "screening",
+        "en": "Screening",
+        "ko": "심사",
+        "desc": "지원자를 고른다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/hiring_work_process/hiring/screening/interview",
+          "kind": "item",
+          "name": "interview",
+          "en": "Interview",
+          "ko": "면접",
+          "desc": "만나서 묻는다.",
+          "when": [],
+          "inputs": [
+           "면접 대상자",
+           "직무 기술서"
+          ],
+          "outputs": [
+           "면접 평가"
+          ],
+          "steps": [
+           "질문을 나눠 맡는다.",
+           "면접한다.",
+           "그날 평가를 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/hiring_work_process/hiring/screening/reference_check",
+          "kind": "item",
+          "name": "reference_check",
+          "en": "Reference Check",
+          "ko": "평판 확인",
+          "desc": "같이 일한 사람에게 묻는다.",
+          "when": [
+           {
+            "text": "최종 후보가 정해졌을 때"
+           }
+          ],
+          "inputs": [
+           "면접 평가"
+          ],
+          "outputs": [
+           "평판 확인 결과"
+          ],
+          "steps": [
+           "지원자의 동의를 받는다.",
+           "전화로 묻는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/hiring_work_process/hiring/screening/resume_screening",
+          "kind": "item",
+          "name": "resume_screening",
+          "en": "Resume Screening",
+          "ko": "서류 심사",
+          "desc": "지원서를 읽고 면접할 사람을 고른다.",
+          "when": [
+           {
+            "text": "마감일부터"
+           }
+          ],
+          "inputs": [
+           "지원서",
+           "직무 기술서"
+          ],
+          "outputs": [
+           "면접 대상자"
+          ],
+          "steps": [
+           "기준을 정한다.",
+           "둘이 따로 읽고 맞춘다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/hiring_work_process/hiring/offer",
+        "kind": "type",
+        "name": "offer",
+        "en": "Offer",
+        "ko": "제안",
+        "desc": "뽑을 사람에게 제안한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/hiring_work_process/hiring/offer/offer_decision",
+          "kind": "item",
+          "name": "offer_decision",
+          "en": "Offer Decision",
+          "ko": "합격 결정",
+          "desc": "뽑을 사람과 조건을 정한다.",
+          "when": [],
+          "inputs": [
+           "면접 평가",
+           "평판 확인 결과"
+          ],
+          "outputs": [
+           "제안서"
+          ],
+          "steps": [
+           "평가를 모아 정한다.",
+           "조건을 승인받는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/hiring_work_process/hiring/offer/onboarding",
+          "kind": "item",
+          "name": "onboarding",
+          "en": "Onboarding",
+          "ko": "입사 준비",
+          "desc": "첫날을 준비한다.",
+          "when": [],
+          "inputs": [
+           "제안서"
+          ],
+          "outputs": [
+           "입사자"
+          ],
+          "steps": [
+           "수락을 받는다.",
+           "장비와 계정을 준비한다.",
+           "첫 주 일정을 보낸다."
+          ],
           "children": []
          }
         ]
@@ -1953,7 +2857,7 @@
       "desc": "영업 전에 재료를 갖춘다.",
       "when": [],
       "inputs": [
-       "발주서"
+       "발주서 (되풀이)"
       ],
       "outputs": [
        "손질한 재료",
@@ -1986,7 +2890,7 @@
            }
           ],
           "inputs": [
-           "발주서"
+           "발주서 (되풀이)"
           ],
           "outputs": [
            "입고한 재료"
@@ -2243,7 +3147,11 @@
           "en": "Pass Check",
           "ko": "내기 전 확인",
           "desc": "나가기 전에 주문서와 맞춘다.",
-          "when": [],
+          "when": [
+           {
+            "text": "영업 후까지"
+           }
+          ],
           "inputs": [
            "담은 접시",
            "주문서"
@@ -2299,7 +3207,7 @@
        "소스"
       ],
       "outputs": [
-       "다음 날 발주서",
+       "발주서",
        "위생 기록"
       ],
       "steps": [],
@@ -2328,7 +3236,7 @@
            "남은 재료 기록"
           ],
           "outputs": [
-           "다음 날 발주서"
+           "발주서"
           ],
           "steps": [
            "예약을 본다.",
@@ -2398,6 +3306,4407 @@
            "도마와 칼을 씻는다.",
            "바닥을 닦는다.",
            "기록에 서명한다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "work_process/satellite_ait_work_process",
+    "kind": "process",
+    "name": "satellite_ait_work_process",
+    "en": "Satellite AIT Work Process",
+    "ko": "위성 AIT 작업 프로세스",
+    "desc": "예시로 둔 작업 프로세스다. 장치를 위성으로 조립하고 통합하고 시험하는 일을 정한다. 지워도 된다.",
+    "when": [],
+    "inputs": [],
+    "outputs": [],
+    "steps": [],
+    "children": [
+     {
+      "id": "work_process/satellite_ait_work_process/integration",
+      "kind": "phase",
+      "name": "integration",
+      "en": "Integration",
+      "ko": "조립 통합",
+      "desc": "장치를 위성에 달고 연결한다.",
+      "when": [],
+      "inputs": [
+       "비행 모델 장치",
+       "인터페이스 통제 문서"
+      ],
+      "outputs": [
+       "통합한 위성"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_ait_work_process/integration/preparation",
+        "kind": "type",
+        "name": "preparation",
+        "en": "Integration Preparation",
+        "ko": "조립 준비",
+        "desc": "조립할 준비를 한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/integration/preparation/incoming_inspection",
+          "kind": "item",
+          "name": "incoming_inspection",
+          "en": "Incoming Inspection",
+          "ko": "입고 검사",
+          "desc": "들어온 장치를 검사한다.",
+          "when": [],
+          "inputs": [
+           "비행 모델 장치"
+          ],
+          "outputs": [
+           "검사한 장치"
+          ],
+          "steps": [
+           "포장을 풀고 겉을 본다.",
+           "서류와 일련번호를 맞춘다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_ait_work_process/integration/preparation/integration_procedure",
+          "kind": "item",
+          "name": "integration_procedure",
+          "en": "Integration Procedure",
+          "ko": "조립 절차 작성",
+          "desc": "조립할 순서를 절차로 쓴다.",
+          "when": [],
+          "inputs": [
+           "인터페이스 통제 문서"
+          ],
+          "outputs": [
+           "조립 절차"
+          ],
+          "steps": [
+           "장치를 다는 순서를 정한다.",
+           "조임 값과 주의할 것을 쓴다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_ait_work_process/integration/execution",
+        "kind": "type",
+        "name": "execution",
+        "en": "Integration Execution",
+        "ko": "조립 수행",
+        "desc": "조립한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/integration/execution/electrical_integration",
+          "kind": "item",
+          "name": "electrical_integration",
+          "en": "Electrical Integration",
+          "ko": "전기 통합",
+          "desc": "하네스를 연결하고 처음 전원을 넣는다.",
+          "when": [],
+          "inputs": [
+           "조립한 위성",
+           "조립 절차"
+          ],
+          "outputs": [
+           "통합한 위성"
+          ],
+          "steps": [
+           "하네스를 연결한다.",
+           "도통을 잰다.",
+           "전원을 넣고 전류를 본다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_ait_work_process/integration/execution/mechanical_integration",
+          "kind": "item",
+          "name": "mechanical_integration",
+          "en": "Mechanical Integration",
+          "ko": "기계 조립",
+          "desc": "장치를 구조체에 단다.",
+          "when": [],
+          "inputs": [
+           "검사한 장치",
+           "조립 절차"
+          ],
+          "outputs": [
+           "조립한 위성"
+          ],
+          "steps": [
+           "절차대로 단다.",
+           "조임 값을 기록한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_ait_work_process/integration/review",
+        "kind": "type",
+        "name": "review",
+        "en": "Integration Review",
+        "ko": "조립 검토",
+        "desc": "조립한 것을 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/integration/review/integration_record_review",
+          "kind": "item",
+          "name": "integration_record_review",
+          "en": "Integration Record Review",
+          "ko": "조립 기록 검토",
+          "desc": "조립 기록에 빠진 것이 없는지 본다.",
+          "when": [],
+          "inputs": [
+           "통합한 위성"
+          ],
+          "outputs": [
+           "조립 기록 검토 결과"
+          ],
+          "steps": [
+           "절차의 서명을 본다.",
+           "열린 문제를 모은다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_ait_work_process/functional",
+      "kind": "phase",
+      "name": "functional",
+      "en": "Functional Test",
+      "ko": "기능 시험",
+      "desc": "위성이 기능하는지 시험한다.",
+      "when": [],
+      "inputs": [
+       "통합한 위성"
+      ],
+      "outputs": [
+       "기준 기능 시험 결과"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_ait_work_process/functional/preparation",
+        "kind": "type",
+        "name": "preparation",
+        "en": "Functional Test Preparation",
+        "ko": "기능 시험 준비",
+        "desc": "기능 시험을 준비한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/functional/preparation/test_procedure",
+          "kind": "item",
+          "name": "test_procedure",
+          "en": "Test Procedure",
+          "ko": "시험 절차 작성",
+          "desc": "기능 시험의 절차를 쓴다.",
+          "when": [],
+          "inputs": [
+           "인터페이스 통제 문서",
+           "통합한 위성"
+          ],
+          "outputs": [
+           "기능 시험 절차"
+          ],
+          "steps": [
+           "서브시스템마다 볼 것을 적는다.",
+           "합격 기준을 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_ait_work_process/functional/preparation/test_readiness_review",
+          "kind": "item",
+          "name": "test_readiness_review",
+          "en": "Test Readiness Review",
+          "ko": "시험 준비 검토",
+          "desc": "시험할 준비가 되었는지 확인한다.",
+          "when": [
+           {
+            "text": "TRR까지"
+           }
+          ],
+          "inputs": [
+           "기능 시험 절차",
+           "조립 기록 검토 결과"
+          ],
+          "outputs": [
+           "시험 준비 검토 결과"
+          ],
+          "steps": [
+           "위성과 장비와 절차와 사람을 본다.",
+           "시작해도 되는지 정한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_ait_work_process/functional/execution",
+        "kind": "type",
+        "name": "execution",
+        "en": "Functional Test Execution",
+        "ko": "기능 시험 수행",
+        "desc": "기능을 시험한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/functional/execution/baseline_functional_test",
+          "kind": "item",
+          "name": "baseline_functional_test",
+          "en": "Baseline Functional Test",
+          "ko": "기준 기능 시험",
+          "desc": "환경 시험 전에 기능의 기준을 잡는다.",
+          "when": [
+           {
+            "text": "TRR부터"
+           }
+          ],
+          "inputs": [
+           "통합한 위성",
+           "기능 시험 절차",
+           "시험 준비 검토 결과",
+           "수리한 위성 (되풀이)"
+          ],
+          "outputs": [
+           "기준 기능 시험 결과",
+           "비적합 보고"
+          ],
+          "steps": [
+           "절차대로 시험한다.",
+           "값을 기준으로 남긴다.",
+           "어긋난 것은 비적합으로 보고한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_ait_work_process/functional/review",
+        "kind": "type",
+        "name": "review",
+        "en": "Functional Test Review",
+        "ko": "기능 시험 검토",
+        "desc": "기능 시험의 결과를 판정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/functional/review/nonconformance_handling",
+          "kind": "item",
+          "name": "nonconformance_handling",
+          "en": "Nonconformance Handling",
+          "ko": "비적합 처리",
+          "desc": "비적합을 고칠지 그대로 쓸지 정한다.",
+          "when": [
+           {
+            "text": "비적합이 보고될 때마다"
+           }
+          ],
+          "inputs": [
+           "비적합 보고"
+          ],
+          "outputs": [
+           "비적합 처리 결과",
+           "수리한 위성"
+          ],
+          "steps": [
+           "원인을 찾는다.",
+           "고치거나 그대로 쓰기로 판정한다.",
+           "고쳤으면 다시 시험하게 한다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_ait_work_process/environmental",
+      "kind": "phase",
+      "name": "environmental",
+      "en": "Environmental Test",
+      "ko": "환경 시험",
+      "desc": "발사와 우주의 환경을 견디는지 시험한다.",
+      "when": [],
+      "inputs": [
+       "통합한 위성",
+       "기준 기능 시험 결과"
+      ],
+      "outputs": [
+       "환경 시험 결과"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_ait_work_process/environmental/preparation",
+        "kind": "type",
+        "name": "preparation",
+        "en": "Environmental Test Preparation",
+        "ko": "환경 시험 준비",
+        "desc": "환경 시험을 준비한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/environmental/preparation/pre_environmental_review",
+          "kind": "item",
+          "name": "pre_environmental_review",
+          "en": "Pre Environmental Review",
+          "ko": "환경 시험 전 검토",
+          "desc": "환경 시험에 들어가도 되는지 확인한다.",
+          "when": [
+           {
+            "text": "PER까지"
+           }
+          ],
+          "inputs": [
+           "기준 기능 시험 결과",
+           "비적합 처리 결과"
+          ],
+          "outputs": [
+           "환경 시험 전 검토 결과"
+          ],
+          "steps": [
+           "열린 비적합을 본다.",
+           "시험 순서와 수준을 확인한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_ait_work_process/environmental/execution",
+        "kind": "type",
+        "name": "execution",
+        "en": "Environmental Test Execution",
+        "ko": "환경 시험 수행",
+        "desc": "환경 시험을 한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/environmental/execution/emc_test",
+          "kind": "item",
+          "name": "emc_test",
+          "en": "EMC Test",
+          "ko": "전자파 시험",
+          "desc": "전자파를 내거나 받아도 문제없는지 시험한다.",
+          "when": [
+           {
+            "text": "PER부터"
+           }
+          ],
+          "inputs": [
+           "통합한 위성",
+           "환경 시험 전 검토 결과"
+          ],
+          "outputs": [
+           "전자파 시험 결과"
+          ],
+          "steps": [
+           "방사와 전도를 잰다.",
+           "자기 호환을 본다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_ait_work_process/environmental/execution/post_environmental_functional_test",
+          "kind": "item",
+          "name": "post_environmental_functional_test",
+          "en": "Post Environmental Functional Test",
+          "ko": "환경 시험 후 기능 시험",
+          "desc": "환경 시험 뒤에 기능이 그대로인지 시험한다.",
+          "when": [],
+          "inputs": [
+           "통합한 위성",
+           "기준 기능 시험 결과",
+           "전자파 시험 결과",
+           "진동 시험 결과",
+           "열진공 시험 결과"
+          ],
+          "outputs": [
+           "환경 시험 결과"
+          ],
+          "steps": [
+           "기준 기능 시험과 같은 절차로 시험한다.",
+           "기준과 비교한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_ait_work_process/environmental/execution/thermal_vacuum_test",
+          "kind": "item",
+          "name": "thermal_vacuum_test",
+          "en": "Thermal Vacuum Test",
+          "ko": "열진공 시험",
+          "desc": "진공에서 덥고 추울 때 기능하는지 시험한다.",
+          "when": [],
+          "inputs": [
+           "통합한 위성",
+           "진동 시험 결과"
+          ],
+          "outputs": [
+           "열진공 시험 결과"
+          ],
+          "steps": [
+           "챔버에 넣고 진공을 만든다.",
+           "고온과 저온을 되풀이한다.",
+           "온도마다 기능을 시험한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_ait_work_process/environmental/execution/vibration_test",
+          "kind": "item",
+          "name": "vibration_test",
+          "en": "Vibration Test",
+          "ko": "진동 시험",
+          "desc": "발사의 진동을 견디는지 시험한다.",
+          "when": [
+           {
+            "text": "PER부터"
+           }
+          ],
+          "inputs": [
+           "통합한 위성",
+           "환경 시험 전 검토 결과"
+          ],
+          "outputs": [
+           "진동 시험 결과"
+          ],
+          "steps": [
+           "가진기에 올린다.",
+           "축마다 흔든다.",
+           "앞뒤로 공진을 비교한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_ait_work_process/environmental/review",
+        "kind": "type",
+        "name": "review",
+        "en": "Environmental Test Review",
+        "ko": "환경 시험 검토",
+        "desc": "환경 시험의 결과를 판정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/environmental/review/test_review_board",
+          "kind": "item",
+          "name": "test_review_board",
+          "en": "Test Review Board",
+          "ko": "시험 결과 검토",
+          "desc": "시험 결과가 합격인지 판정한다.",
+          "when": [],
+          "inputs": [
+           "환경 시험 결과"
+          ],
+          "outputs": [
+           "시험 결과 판정"
+          ],
+          "steps": [
+           "시험마다 합격 기준과 비교한다.",
+           "남은 문제를 판정한다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_ait_work_process/shipment",
+      "kind": "phase",
+      "name": "shipment",
+      "en": "Shipment",
+      "ko": "출하",
+      "desc": "위성을 내보낸다.",
+      "when": [],
+      "inputs": [
+       "환경 시험 결과"
+      ],
+      "outputs": [
+       "출하한 위성"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_ait_work_process/shipment/preparation",
+        "kind": "type",
+        "name": "preparation",
+        "en": "Shipment Preparation",
+        "ko": "출하 준비",
+        "desc": "내보낼 준비를 한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/shipment/preparation/mass_property_measurement",
+          "kind": "item",
+          "name": "mass_property_measurement",
+          "en": "Mass Property Measurement",
+          "ko": "질량 특성 측정",
+          "desc": "질량과 무게중심을 잰다.",
+          "when": [],
+          "inputs": [
+           "통합한 위성",
+           "시험 결과 판정"
+          ],
+          "outputs": [
+           "질량 특성 기록"
+          ],
+          "steps": [
+           "질량을 잰다.",
+           "무게중심과 관성을 잰다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_ait_work_process/shipment/review",
+        "kind": "type",
+        "name": "review",
+        "en": "Shipment Review",
+        "ko": "출하 검토",
+        "desc": "내보내도 되는지 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_ait_work_process/shipment/review/pre_shipment_review",
+          "kind": "item",
+          "name": "pre_shipment_review",
+          "en": "Pre Shipment Review",
+          "ko": "출하 전 검토",
+          "desc": "위성을 내보내도 되는지 확인한다.",
+          "when": [
+           {
+            "text": "PSR까지"
+           }
+          ],
+          "inputs": [
+           "시험 결과 판정",
+           "질량 특성 기록",
+           "비적합 처리 결과"
+          ],
+          "outputs": [
+           "출하한 위성"
+          ],
+          "steps": [
+           "열린 문제가 없는지 본다.",
+           "서류를 모은다.",
+           "출하를 승인한다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "work_process/satellite_development_work_process",
+    "kind": "process",
+    "name": "satellite_development_work_process",
+    "en": "Satellite Development Work Process",
+    "ko": "위성 개발 작업 프로세스",
+    "desc": "예시로 둔 작업 프로세스다. 임무를 받아 위성을 설계하고 만들어 발사장으로 보내는 일을 정한다. 지워도 된다.",
+    "when": [],
+    "inputs": [],
+    "outputs": [],
+    "steps": [],
+    "children": [
+     {
+      "id": "work_process/satellite_development_work_process/mission",
+      "kind": "phase",
+      "name": "mission",
+      "en": "Mission",
+      "ko": "임무",
+      "desc": "위성이 할 일을 정한다.",
+      "when": [],
+      "inputs": [
+       "임무 요청"
+      ],
+      "outputs": [
+       "임무 요구사항",
+       "운용 개념"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_development_work_process/mission/analysis",
+        "kind": "type",
+        "name": "analysis",
+        "en": "Mission Analysis",
+        "ko": "임무 분석",
+        "desc": "임무가 요구하는 것을 찾는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/mission/analysis/orbit_analysis",
+          "kind": "item",
+          "name": "orbit_analysis",
+          "en": "Orbit Analysis",
+          "ko": "궤도 분석",
+          "desc": "임무에 맞는 궤도를 찾는다.",
+          "when": [],
+          "inputs": [
+           "사용자 요구 목록"
+          ],
+          "outputs": [
+           "궤도 후보"
+          ],
+          "steps": [
+           "관측 주기와 해상도를 본다.",
+           "궤도 후보를 계산한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/mission/analysis/user_need_collection",
+          "kind": "item",
+          "name": "user_need_collection",
+          "en": "User Need Collection",
+          "ko": "사용자 요구 수집",
+          "desc": "위성을 쓸 쪽이 바라는 것을 모은다.",
+          "when": [
+           {
+            "text": "임무 요청을 받았을 때"
+           }
+          ],
+          "inputs": [
+           "임무 요청"
+          ],
+          "outputs": [
+           "사용자 요구 목록"
+          ],
+          "steps": [
+           "쓸 쪽을 만난다.",
+           "바라는 것을 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_development_work_process/mission/design",
+        "kind": "type",
+        "name": "design",
+        "en": "Mission Design",
+        "ko": "임무 설계",
+        "desc": "임무를 어떻게 해낼지 정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/mission/design/operation_concept",
+          "kind": "item",
+          "name": "operation_concept",
+          "en": "Operation Concept",
+          "ko": "운용 개념 설계",
+          "desc": "발사부터 폐기까지 위성을 어떻게 쓸지 정한다.",
+          "when": [],
+          "inputs": [
+           "사용자 요구 목록",
+           "궤도 후보"
+          ],
+          "outputs": [
+           "운용 개념"
+          ],
+          "steps": [
+           "운용 단계를 나눈다.",
+           "단계마다 위성과 지상이 할 일을 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_development_work_process/mission/authoring",
+        "kind": "type",
+        "name": "authoring",
+        "en": "Mission Authoring",
+        "ko": "임무 작성",
+        "desc": "임무 요구사항을 쓴다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/mission/authoring/mission_requirement",
+          "kind": "item",
+          "name": "mission_requirement",
+          "en": "Mission Requirement",
+          "ko": "임무 요구사항 작성",
+          "desc": "임무가 지킬 것을 요구사항으로 쓴다.",
+          "when": [],
+          "inputs": [
+           "사용자 요구 목록",
+           "운용 개념",
+           "궤도 후보"
+          ],
+          "outputs": [
+           "임무 요구사항"
+          ],
+          "steps": [
+           "요구사항을 쓴다.",
+           "확인할 방법을 붙인다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_development_work_process/mission/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "Mission Verification",
+        "ko": "임무 검증",
+        "desc": "임무 요구사항이 맞는지 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/mission/verification/mission_definition_review",
+          "kind": "item",
+          "name": "mission_definition_review",
+          "en": "Mission Definition Review",
+          "ko": "임무 정의 검토",
+          "desc": "임무 요구사항이 사용자 요구를 덮는지 확인한다.",
+          "when": [
+           {
+            "text": "MDR까지"
+           }
+          ],
+          "inputs": [
+           "임무 요구사항",
+           "사용자 요구 목록"
+          ],
+          "outputs": [
+           "임무 정의 검토 결과"
+          ],
+          "steps": [
+           "요구마다 요구사항이 있는지 본다.",
+           "빠진 것을 적는다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_development_work_process/system",
+      "kind": "phase",
+      "name": "system",
+      "en": "System",
+      "ko": "시스템",
+      "desc": "위성 전체를 설계한다.",
+      "when": [],
+      "inputs": [
+       "임무 요구사항",
+       "운용 개념"
+      ],
+      "outputs": [
+       "시스템 사양",
+       "시스템 설계"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_development_work_process/system/analysis",
+        "kind": "type",
+        "name": "analysis",
+        "en": "System Analysis",
+        "ko": "시스템 분석",
+        "desc": "위성 전체가 충족할 것을 찾는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/system/analysis/budget_analysis",
+          "kind": "item",
+          "name": "budget_analysis",
+          "en": "Budget Analysis",
+          "ko": "예산 분석",
+          "desc": "질량과 전력과 통신량의 예산을 계산한다.",
+          "when": [],
+          "inputs": [
+           "시스템 요구사항",
+           "궤도 후보",
+           "서브시스템 설계 (되풀이)"
+          ],
+          "outputs": [
+           "질량 예산",
+           "전력 예산",
+           "링크 예산"
+          ],
+          "steps": [
+           "서브시스템의 값을 모은다.",
+           "여유를 계산한다.",
+           "모자라면 설계 변경을 요청한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/system/analysis/requirement_allocation",
+          "kind": "item",
+          "name": "requirement_allocation",
+          "en": "Requirement Allocation",
+          "ko": "요구사항 할당",
+          "desc": "임무 요구사항을 서브시스템에 나눈다.",
+          "when": [
+           {
+            "text": "MDR부터"
+           }
+          ],
+          "inputs": [
+           "임무 요구사항"
+          ],
+          "outputs": [
+           "시스템 요구사항",
+           "할당표"
+          ],
+          "steps": [
+           "요구사항을 쪼갠다.",
+           "맡을 서브시스템을 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_development_work_process/system/design",
+        "kind": "type",
+        "name": "design",
+        "en": "System Design",
+        "ko": "시스템 설계",
+        "desc": "위성의 구조를 정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/system/design/architecture_design",
+          "kind": "item",
+          "name": "architecture_design",
+          "en": "Architecture Design",
+          "ko": "구성 설계",
+          "desc": "위성을 서브시스템으로 나누고 연결을 정한다.",
+          "when": [],
+          "inputs": [
+           "시스템 요구사항",
+           "할당표",
+           "질량 예산",
+           "전력 예산"
+          ],
+          "outputs": [
+           "시스템 설계",
+           "인터페이스 목록"
+          ],
+          "steps": [
+           "서브시스템을 나눈다.",
+           "전기와 기계와 데이터 연결을 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/system/design/mode_design",
+          "kind": "item",
+          "name": "mode_design",
+          "en": "Mode Design",
+          "ko": "모드 설계",
+          "desc": "위성의 운용 모드를 정한다.",
+          "when": [],
+          "inputs": [
+           "운용 개념",
+           "시스템 요구사항"
+          ],
+          "outputs": [
+           "모드 정의"
+          ],
+          "steps": [
+           "모드를 적는다.",
+           "모드 사이의 조건을 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_development_work_process/system/authoring",
+        "kind": "type",
+        "name": "authoring",
+        "en": "System Authoring",
+        "ko": "시스템 작성",
+        "desc": "시스템 사양을 쓴다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/system/authoring/interface_control_document",
+          "kind": "item",
+          "name": "interface_control_document",
+          "en": "Interface Control Document",
+          "ko": "인터페이스 통제 문서 작성",
+          "desc": "서브시스템 사이의 약속을 쓴다.",
+          "when": [],
+          "inputs": [
+           "인터페이스 목록",
+           "시스템 설계"
+          ],
+          "outputs": [
+           "인터페이스 통제 문서"
+          ],
+          "steps": [
+           "연결마다 신호와 커넥터를 쓴다.",
+           "양쪽 담당이 서명한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/system/authoring/system_specification",
+          "kind": "item",
+          "name": "system_specification",
+          "en": "System Specification",
+          "ko": "시스템 사양 작성",
+          "desc": "시스템 요구사항과 설계를 사양으로 쓴다.",
+          "when": [],
+          "inputs": [
+           "시스템 요구사항",
+           "시스템 설계",
+           "모드 정의",
+           "링크 예산"
+          ],
+          "outputs": [
+           "시스템 사양"
+          ],
+          "steps": [
+           "사양을 쓴다.",
+           "추적표를 붙인다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_development_work_process/system/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "System Verification",
+        "ko": "시스템 검증",
+        "desc": "시스템 설계를 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/system/verification/preliminary_design_review",
+          "kind": "item",
+          "name": "preliminary_design_review",
+          "en": "Preliminary Design Review",
+          "ko": "예비 설계 검토",
+          "desc": "시스템 설계가 사양을 충족할 수 있는지 확인한다.",
+          "when": [
+           {
+            "text": "SRR부터"
+           },
+           {
+            "text": "PDR까지"
+           }
+          ],
+          "inputs": [
+           "시스템 사양",
+           "인터페이스 통제 문서"
+          ],
+          "outputs": [
+           "예비 설계 검토 결과"
+          ],
+          "steps": [
+           "설계를 발표한다.",
+           "지적 사항을 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/system/verification/system_requirement_review",
+          "kind": "item",
+          "name": "system_requirement_review",
+          "en": "System Requirement Review",
+          "ko": "시스템 요구사항 검토",
+          "desc": "시스템 요구사항이 임무 요구사항을 덮는지 확인한다.",
+          "when": [
+           {
+            "text": "SRR까지"
+           }
+          ],
+          "inputs": [
+           "시스템 요구사항",
+           "임무 요구사항",
+           "할당표"
+          ],
+          "outputs": [
+           "시스템 요구사항 검토 결과"
+          ],
+          "steps": [
+           "덮지 못한 요구사항을 찾는다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_development_work_process/subsystem",
+      "kind": "phase",
+      "name": "subsystem",
+      "en": "Subsystem",
+      "ko": "서브시스템",
+      "desc": "서브시스템을 설계하고 만든다.",
+      "when": [],
+      "inputs": [
+       "시스템 사양",
+       "시스템 설계"
+      ],
+      "outputs": [
+       "비행 모델 장치"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_development_work_process/subsystem/analysis",
+        "kind": "type",
+        "name": "analysis",
+        "en": "Subsystem Analysis",
+        "ko": "서브시스템 분석",
+        "desc": "서브시스템이 충족할 것을 찾는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/subsystem/analysis/subsystem_requirement",
+          "kind": "item",
+          "name": "subsystem_requirement",
+          "en": "Subsystem Requirement",
+          "ko": "서브시스템 요구사항 분석",
+          "desc": "시스템 사양에서 서브시스템이 맡을 것을 찾는다.",
+          "when": [
+           {
+            "text": "PDR부터"
+           }
+          ],
+          "inputs": [
+           "시스템 사양",
+           "인터페이스 통제 문서"
+          ],
+          "outputs": [
+           "서브시스템 요구사항"
+          ],
+          "steps": [
+           "맡은 요구사항을 모은다.",
+           "모호한 것을 질의한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_development_work_process/subsystem/design",
+        "kind": "type",
+        "name": "design",
+        "en": "Subsystem Design",
+        "ko": "서브시스템 설계",
+        "desc": "서브시스템을 설계한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/subsystem/design/critical_design_review",
+          "kind": "item",
+          "name": "critical_design_review",
+          "en": "Critical Design Review",
+          "ko": "상세 설계 검토",
+          "desc": "만들기 전에 설계를 확정한다.",
+          "when": [
+           {
+            "text": "CDR까지"
+           }
+          ],
+          "inputs": [
+           "서브시스템 설계",
+           "부품 목록"
+          ],
+          "outputs": [
+           "상세 설계 검토 결과"
+          ],
+          "steps": [
+           "설계를 발표한다.",
+           "지적 사항을 닫는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/subsystem/design/detailed_design",
+          "kind": "item",
+          "name": "detailed_design",
+          "en": "Detailed Design",
+          "ko": "상세 설계",
+          "desc": "부품과 회로와 구조를 정한다.",
+          "when": [],
+          "inputs": [
+           "서브시스템 요구사항",
+           "설계 변경 요청 (되풀이)"
+          ],
+          "outputs": [
+           "서브시스템 설계",
+           "부품 목록"
+          ],
+          "steps": [
+           "부품을 고른다.",
+           "회로와 구조를 그린다.",
+           "변경 요청이 오면 고친다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_development_work_process/subsystem/manufacturing",
+        "kind": "type",
+        "name": "manufacturing",
+        "en": "Subsystem Manufacturing",
+        "ko": "서브시스템 제작",
+        "desc": "서브시스템을 만든다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/subsystem/manufacturing/engineering_model_build",
+          "kind": "item",
+          "name": "engineering_model_build",
+          "en": "Engineering Model Build",
+          "ko": "공학 모델 제작",
+          "desc": "설계를 확인할 공학 모델을 만든다.",
+          "when": [],
+          "inputs": [
+           "서브시스템 설계"
+          ],
+          "outputs": [
+           "공학 모델"
+          ],
+          "steps": [
+           "상용 부품으로 만든다.",
+           "기능을 확인한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/subsystem/manufacturing/flight_model_build",
+          "kind": "item",
+          "name": "flight_model_build",
+          "en": "Flight Model Build",
+          "ko": "비행 모델 제작",
+          "desc": "위성에 실을 비행 모델을 만든다.",
+          "when": [
+           {
+            "text": "CDR부터"
+           }
+          ],
+          "inputs": [
+           "서브시스템 설계",
+           "부품",
+           "공학 모델 시험 결과"
+          ],
+          "outputs": [
+           "비행 모델 장치"
+          ],
+          "steps": [
+           "청정실에서 조립한다.",
+           "제작 기록을 남긴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/subsystem/manufacturing/parts_procurement",
+          "kind": "item",
+          "name": "parts_procurement",
+          "en": "Parts Procurement",
+          "ko": "부품 조달",
+          "desc": "우주급 부품을 산다.",
+          "when": [
+           {
+            "text": "CDR부터"
+           },
+           {
+            "text": "납기가 긴 부품은 PDR 뒤에 먼저 주문한다"
+           }
+          ],
+          "inputs": [
+           "부품 목록"
+          ],
+          "outputs": [
+           "부품"
+          ],
+          "steps": [
+           "견적을 받는다.",
+           "주문한다.",
+           "들어온 부품을 검사한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_development_work_process/subsystem/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "Subsystem Verification",
+        "ko": "서브시스템 검증",
+        "desc": "만든 것을 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/subsystem/verification/engineering_model_test",
+          "kind": "item",
+          "name": "engineering_model_test",
+          "en": "Engineering Model Test",
+          "ko": "공학 모델 시험",
+          "desc": "공학 모델로 설계를 확인한다.",
+          "when": [],
+          "inputs": [
+           "공학 모델",
+           "서브시스템 요구사항"
+          ],
+          "outputs": [
+           "공학 모델 시험 결과",
+           "설계 변경 요청"
+          ],
+          "steps": [
+           "기능을 시험한다.",
+           "요구사항에 못 미치면 설계 변경을 요청한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/subsystem/verification/unit_acceptance_test",
+          "kind": "item",
+          "name": "unit_acceptance_test",
+          "en": "Unit Acceptance Test",
+          "ko": "장치 수락 시험",
+          "desc": "비행 모델 장치를 하나씩 시험한다.",
+          "when": [],
+          "inputs": [
+           "비행 모델 장치",
+           "서브시스템 요구사항"
+          ],
+          "outputs": [
+           "장치 수락 시험 결과"
+          ],
+          "steps": [
+           "기능을 시험한다.",
+           "진동과 열 시험을 한다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_development_work_process/delivery",
+      "kind": "phase",
+      "name": "delivery",
+      "en": "Delivery",
+      "ko": "납품",
+      "desc": "위성을 조립해 발사장으로 보낸다.",
+      "when": [],
+      "inputs": [
+       "비행 모델 장치",
+       "시스템 사양"
+      ],
+      "outputs": [
+       "발사 준비가 된 위성"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_development_work_process/delivery/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "Delivery Verification",
+        "ko": "납품 검증",
+        "desc": "조립한 위성을 확인하고 넘긴다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_development_work_process/delivery/verification/acceptance_review",
+          "kind": "item",
+          "name": "acceptance_review",
+          "en": "Acceptance Review",
+          "ko": "수락 검토",
+          "desc": "위성이 시스템 사양을 충족하는지 확인한다.",
+          "when": [
+           {
+            "text": "QR부터"
+           },
+           {
+            "text": "AR까지"
+           }
+          ],
+          "inputs": [
+           "시험을 마친 위성",
+           "시스템 시험 결과",
+           "시스템 사양"
+          ],
+          "outputs": [
+           "수락 검토 결과"
+          ],
+          "steps": [
+           "사양마다 증거를 본다.",
+           "남은 문제를 판정한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/delivery/verification/launch_site_shipment",
+          "kind": "item",
+          "name": "launch_site_shipment",
+          "en": "Launch Site Shipment",
+          "ko": "발사장 운송",
+          "desc": "위성을 발사장으로 보낸다.",
+          "when": [
+           {
+            "text": "AR부터"
+           }
+          ],
+          "inputs": [
+           "시험을 마친 위성",
+           "수락 검토 결과"
+          ],
+          "outputs": [
+           "발사 준비가 된 위성"
+          ],
+          "steps": [
+           "컨테이너에 싣는다.",
+           "충격과 온도를 기록하며 옮긴다.",
+           "도착해서 상태를 확인한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_development_work_process/delivery/verification/satellite_integration_and_test",
+          "kind": "item",
+          "name": "satellite_integration_and_test",
+          "en": "Satellite Integration And Test",
+          "ko": "위성 조립과 시험",
+          "desc": "장치를 위성으로 조립하고 환경 시험을 한다. 자세한 것은 위성 AIT 작업 프로세스에 있다.",
+          "when": [
+           {
+            "text": "QR까지"
+           }
+          ],
+          "inputs": [
+           "비행 모델 장치",
+           "장치 수락 시험 결과",
+           "인터페이스 통제 문서"
+          ],
+          "outputs": [
+           "시험을 마친 위성",
+           "시스템 시험 결과"
+          ],
+          "steps": [
+           "조립한다.",
+           "기능과 환경을 시험한다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "work_process/satellite_operation_work_process",
+    "kind": "process",
+    "name": "satellite_operation_work_process",
+    "en": "Satellite Operation Work Process",
+    "ko": "위성 운영 작업 프로세스",
+    "desc": "예시로 둔 작업 프로세스다. 발사한 위성을 지상에서 운영하는 일을 정한다. 발사 전 운영 준비부터 초기 운영, 궤도상 시험, 정상 운영, 이상 대응, 임무 연장, 폐기까지 다룬다. 날마다, 주마다, 교신할 때마다 되풀이하는 일이 들어 있다. 지워도 된다.",
+    "when": [],
+    "inputs": [],
+    "outputs": [],
+    "steps": [],
+    "children": [
+     {
+      "id": "work_process/satellite_operation_work_process/operation_preparation",
+      "kind": "phase",
+      "name": "operation_preparation",
+      "en": "Operation Preparation",
+      "ko": "운영 준비",
+      "desc": "발사 전에 절차와 지상 시스템과 사람을 준비하고 검증한다.",
+      "when": [],
+      "inputs": [
+       "임무 요구사항",
+       "위성 사용자 매뉴얼",
+       "발사 임무 분석서",
+       "데이터베이스 변경 요청 (되풀이)",
+       "발사 전 위성"
+      ],
+      "outputs": [
+       "임무 운영 계획서",
+       "지상국 지원 협약",
+       "초기 운영 타임라인",
+       "임무 데이터베이스",
+       "비행 운영 절차",
+       "비상 복구 절차",
+       "운영 제약 목록",
+       "설정한 임무 관제 시스템",
+       "설정한 비행 역학 시스템",
+       "운영 시뮬레이터",
+       "운영 요원 자격 인증서",
+       "지상 준비 완료 선언"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_operation_work_process/operation_preparation/planning",
+        "kind": "type",
+        "name": "planning",
+        "en": "Operation Preparation Planning",
+        "ko": "운영 준비 계획",
+        "desc": "위성을 어떻게 운영할지 계획한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/planning/ground_station_network_plan",
+          "kind": "item",
+          "name": "ground_station_network_plan",
+          "en": "Ground Station Network Plan",
+          "ko": "지상국 망 계획",
+          "desc": "어느 지상국을 언제 쓸지 정하고 지원을 약속받는다.",
+          "when": [],
+          "inputs": [
+           "임무 운영 계획서",
+           "발사 임무 분석서"
+          ],
+          "outputs": [
+           "지상국 망 계획",
+           "지상국 지원 협약"
+          ],
+          "steps": [
+           "예정 궤도로 지상국마다 가시 시간을 계산한다.",
+           "초기 운영에 쓸 지상국과 정상 운영에 쓸 지상국을 고른다.",
+           "링크 여유를 계산한다.",
+           "지상국 운영 기관과 지원 시간과 인터페이스를 협약으로 정한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/planning/leop_timeline",
+          "kind": "item",
+          "name": "leop_timeline",
+          "en": "LEOP Timeline",
+          "ko": "초기 운영 타임라인 작성",
+          "desc": "분리부터 임무 궤도 진입까지 할 일을 시각 순서로 적는다.",
+          "when": [],
+          "inputs": [
+           "발사 임무 분석서",
+           "지상국 망 계획",
+           "비행 운영 절차"
+          ],
+          "outputs": [
+           "초기 운영 타임라인"
+          ],
+          "steps": [
+           "분리 시각과 분리 궤도를 발사 임무 분석서에서 가져온다.",
+           "교신마다 수행할 절차를 배정한다.",
+           "교신을 놓쳤을 때 쓸 대안 경로를 적는다.",
+           "결정 지점마다 진행 기준을 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/planning/mission_operations_plan",
+          "kind": "item",
+          "name": "mission_operations_plan",
+          "en": "Mission Operations Plan",
+          "ko": "임무 운영 계획 수립",
+          "desc": "임무 단계마다 누가 무엇을 어떻게 운영할지 정한다.",
+          "when": [],
+          "inputs": [
+           "임무 요구사항",
+           "위성 사용자 매뉴얼"
+          ],
+          "outputs": [
+           "임무 운영 계획서",
+           "운영 조직표"
+          ],
+          "steps": [
+           "임무 요구사항에서 운영이 충족할 것을 뽑는다.",
+           "초기 운영, 궤도상 시험, 정상 운영, 폐기로 단계를 나눈다.",
+           "단계마다 운영 방식과 궤도 허용 범위를 적는다.",
+           "관제, 비행 역학, 임무 계획, 지상국의 자리와 교대 근무를 정한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/operation_preparation/authoring",
+        "kind": "type",
+        "name": "authoring",
+        "en": "Operation Preparation Authoring",
+        "ko": "운영 준비 작성",
+        "desc": "운영에 쓸 절차와 데이터베이스와 시스템을 만든다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/authoring/flight_operations_procedure_authoring",
+          "kind": "item",
+          "name": "flight_operations_procedure_authoring",
+          "en": "Flight Operations Procedure Authoring",
+          "ko": "비행 운영 절차 작성",
+          "desc": "정상 절차와 비상 복구 절차와 운영 제약을 쓴다.",
+          "when": [],
+          "inputs": [
+           "위성 사용자 매뉴얼",
+           "임무 운영 계획서",
+           "임무 데이터베이스",
+           "절차 수정 요구 (되풀이)"
+          ],
+          "outputs": [
+           "비행 운영 절차",
+           "비상 복구 절차",
+           "운영 제약 목록"
+          ],
+          "steps": [
+           "서브시스템마다 필요한 절차를 나열한다.",
+           "절차마다 사전 조건, 보낼 명령, 확인할 텔레메트리를 적는다.",
+           "고장 경우마다 비상 복구 절차를 쓴다.",
+           "어기면 안 되는 운영 제약을 목록으로 모은다.",
+           "수정 요구를 반영한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/authoring/ground_system_configuration",
+          "kind": "item",
+          "name": "ground_system_configuration",
+          "en": "Ground System Configuration",
+          "ko": "지상 시스템 설정",
+          "desc": "임무 관제 시스템과 비행 역학 시스템을 이 위성에 맞게 설정한다.",
+          "when": [],
+          "inputs": [
+           "임무 데이터베이스",
+           "지상국 망 계획"
+          ],
+          "outputs": [
+           "설정한 임무 관제 시스템",
+           "설정한 비행 역학 시스템"
+          ],
+          "steps": [
+           "임무 관제 시스템에 임무 데이터베이스를 싣는다.",
+           "화면과 경보를 서브시스템마다 꾸민다.",
+           "비행 역학 시스템에 위성 질량, 단면적, 지상국 좌표를 넣는다.",
+           "지상국과 잇는 회선을 설정한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/authoring/mission_database_build",
+          "kind": "item",
+          "name": "mission_database_build",
+          "en": "Mission Database Build",
+          "ko": "임무 데이터베이스 구축",
+          "desc": "텔레메트리와 명령의 정의를 지상 시스템이 읽는 데이터베이스로 만든다.",
+          "when": [],
+          "inputs": [
+           "위성 사용자 매뉴얼",
+           "데이터베이스 불일치 보고 (되풀이)",
+           "데이터베이스 변경 요청 (되풀이)"
+          ],
+          "outputs": [
+           "임무 데이터베이스"
+          ],
+          "steps": [
+           "텔레메트리 항목마다 위치, 변환식, 한계값을 넣는다.",
+           "명령마다 인자와 허용 범위와 실행 확인 조건을 넣는다.",
+           "불일치 보고와 변경 요청을 반영한다.",
+           "버전을 올리고 바뀐 것을 기록한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/authoring/operational_simulator_setup",
+          "kind": "item",
+          "name": "operational_simulator_setup",
+          "en": "Operational Simulator Setup",
+          "ko": "운영 시뮬레이터 구성",
+          "desc": "위성을 흉내 내는 시뮬레이터를 준비한다.",
+          "when": [],
+          "inputs": [
+           "위성 사용자 매뉴얼",
+           "임무 데이터베이스"
+          ],
+          "outputs": [
+           "운영 시뮬레이터"
+          ],
+          "steps": [
+           "비행 소프트웨어를 시뮬레이터에 올린다.",
+           "궤도, 자세, 전력, 열 모델을 설계값에 맞춘다.",
+           "고장을 넣는 기능을 확인한다.",
+           "임무 관제 시스템과 연결해 명령과 텔레메트리가 오가는지 본다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/operation_preparation/training",
+        "kind": "type",
+        "name": "training",
+        "en": "Operation Preparation Training",
+        "ko": "운영 요원 훈련",
+        "desc": "운영 요원을 가르치고 자격을 준다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/training/launch_dress_rehearsal",
+          "kind": "item",
+          "name": "launch_dress_rehearsal",
+          "en": "Launch Dress Rehearsal",
+          "ko": "발사 리허설",
+          "desc": "발사 날과 같은 사람과 지상국으로 카운트다운부터 첫 교신까지 연습한다.",
+          "when": [
+           {
+            "text": "ORR부터"
+           },
+           {
+            "text": "발사까지"
+           }
+          ],
+          "inputs": [
+           "운영 준비 검토 결과",
+           "초기 운영 타임라인",
+           "운영 요원 자격 인증서"
+          ],
+          "outputs": [
+           "발사 리허설 결과"
+          ],
+          "steps": [
+           "발사장, 관제실, 지상국을 음성망으로 잇는다.",
+           "카운트다운 절차대로 준비 상태를 보고한다.",
+           "분리 뒤 첫 교신을 시뮬레이터로 수행한다.",
+           "어긋난 곳을 적고 조치한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/training/operator_certification",
+          "kind": "item",
+          "name": "operator_certification",
+          "en": "Operator Certification",
+          "ko": "운영 요원 자격 인증",
+          "desc": "자리마다 운영 요원이 혼자 일할 수 있는지 판정한다.",
+          "when": [],
+          "inputs": [
+           "교육 이수 기록",
+           "모의 운영 결과"
+          ],
+          "outputs": [
+           "운영 요원 자격 인증서"
+          ],
+          "steps": [
+           "자리마다 인증 기준을 확인한다.",
+           "모의 운영에서 한 일을 평가한다.",
+           "기준을 넘은 사람에게 인증서를 준다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/training/operator_training",
+          "kind": "item",
+          "name": "operator_training",
+          "en": "Operator Training",
+          "ko": "운영 요원 교육",
+          "desc": "운영 요원에게 위성과 절차와 지상 시스템을 가르친다.",
+          "when": [],
+          "inputs": [
+           "운영 조직표",
+           "비행 운영 절차",
+           "위성 사용자 매뉴얼"
+          ],
+          "outputs": [
+           "교육 이수 기록"
+          ],
+          "steps": [
+           "자리마다 알아야 할 것을 정한다.",
+           "위성 서브시스템과 절차를 강의한다.",
+           "임무 관제 시스템을 다루는 법을 실습한다.",
+           "이수한 사람과 과목을 기록한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/training/simulation_campaign",
+          "kind": "item",
+          "name": "simulation_campaign",
+          "en": "Simulation Campaign",
+          "ko": "모의 운영 훈련",
+          "desc": "시뮬레이터로 초기 운영을 정상 경우와 고장 경우로 연습한다.",
+          "when": [],
+          "inputs": [
+           "운영 시뮬레이터",
+           "초기 운영 타임라인",
+           "비상 복구 절차",
+           "교육 이수 기록"
+          ],
+          "outputs": [
+           "모의 운영 결과",
+           "절차 수정 요구"
+          ],
+          "steps": [
+           "훈련 감독이 요원 몰래 넣을 고장을 정한다.",
+           "운영 팀이 타임라인대로 교신을 수행한다.",
+           "고장이 나면 비상 복구 절차로 대응한다.",
+           "끝난 뒤 함께 돌아보고 절차에서 고칠 곳을 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/operation_preparation/validation",
+        "kind": "type",
+        "name": "validation",
+        "en": "Operation Preparation Validation",
+        "ko": "운영 준비 검증",
+        "desc": "만든 것이 실제 위성과 맞는지 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/validation/mission_database_validation",
+          "kind": "item",
+          "name": "mission_database_validation",
+          "en": "Mission Database Validation",
+          "ko": "임무 데이터베이스 검증",
+          "desc": "데이터베이스의 텔레메트리와 명령을 하나씩 확인한다.",
+          "when": [],
+          "inputs": [
+           "임무 데이터베이스",
+           "운영 시뮬레이터"
+          ],
+          "outputs": [
+           "임무 데이터베이스 검증 결과"
+          ],
+          "steps": [
+           "명령을 하나씩 시뮬레이터에 보내 실행을 확인한다.",
+           "텔레메트리 변환값을 기대값과 비교한다.",
+           "한계값을 넘겨 경보가 뜨는지 본다.",
+           "확인하지 못한 항목을 목록으로 남긴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/validation/procedure_validation",
+          "kind": "item",
+          "name": "procedure_validation",
+          "en": "Procedure Validation",
+          "ko": "절차 검증",
+          "desc": "절차를 시뮬레이터에서 끝까지 수행해 본다.",
+          "when": [],
+          "inputs": [
+           "비행 운영 절차",
+           "비상 복구 절차",
+           "운영 시뮬레이터"
+          ],
+          "outputs": [
+           "절차 검증 결과"
+          ],
+          "steps": [
+           "절차마다 사전 조건을 시뮬레이터에 만든다.",
+           "절차대로 수행하고 기대한 텔레메트리가 나오는지 본다.",
+           "비상 복구 절차는 고장을 넣고 수행한다.",
+           "절차마다 검증 상태를 기록한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/validation/rf_compatibility_test",
+          "kind": "item",
+          "name": "rf_compatibility_test",
+          "en": "RF Compatibility Test",
+          "ko": "RF 적합성 시험",
+          "desc": "위성의 송수신기와 지상국 장비가 서로 통하는지 시험한다.",
+          "when": [],
+          "inputs": [
+           "발사 전 위성",
+           "지상국 망 계획"
+          ],
+          "outputs": [
+           "RF 적합성 시험 결과"
+          ],
+          "steps": [
+           "위성의 송수신기를 지상국 장비와 연결한다.",
+           "상향 링크의 획득 한계와 명령 수신을 잰다.",
+           "하향 링크의 변조와 부호화를 지상국이 푸는지 본다.",
+           "거리 측정과 도플러 측정을 확인한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/validation/system_validation_test",
+          "kind": "item",
+          "name": "system_validation_test",
+          "en": "System Validation Test",
+          "ko": "시스템 검증 시험",
+          "desc": "실제 위성을 임무 관제 시스템에 연결해 운영하듯 시험한다.",
+          "when": [
+           {
+            "text": "ORR까지"
+           }
+          ],
+          "inputs": [
+           "발사 전 위성",
+           "설정한 임무 관제 시스템",
+           "비행 운영 절차"
+          ],
+          "outputs": [
+           "시스템 검증 시험 결과",
+           "데이터베이스 불일치 보고"
+          ],
+          "steps": [
+           "조립 시험장의 위성과 관제실을 회선으로 잇는다.",
+           "기본 명령부터 탑재체 운영까지 절차대로 수행한다.",
+           "위성의 응답이 데이터베이스와 다른 곳을 찾는다.",
+           "다른 곳을 불일치로 보고한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/operation_preparation/review",
+        "kind": "type",
+        "name": "review",
+        "en": "Operation Preparation Review",
+        "ko": "운영 준비 검토",
+        "desc": "운영할 준비가 되었는지 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/review/launch_go_no_go_poll",
+          "kind": "item",
+          "name": "launch_go_no_go_poll",
+          "en": "Launch Go No Go Poll",
+          "ko": "발사 전 준비 확인",
+          "desc": "발사 직전에 지상이 준비되었는지 자리마다 확인한다.",
+          "when": [
+           {
+            "text": "발사까지"
+           }
+          ],
+          "inputs": [
+           "발사 리허설 결과",
+           "운영 준비 검토 결과",
+           "지상국 지원 협약"
+          ],
+          "outputs": [
+           "지상 준비 완료 선언"
+          ],
+          "steps": [
+           "관제 시스템과 회선의 상태를 확인한다.",
+           "지상국마다 준비 상태를 보고받는다.",
+           "자리마다 진행 여부를 묻는다.",
+           "운영 책임자가 발사 책임자에게 준비 완료를 알린다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/operation_preparation/review/operational_readiness_review",
+          "kind": "item",
+          "name": "operational_readiness_review",
+          "en": "Operational Readiness Review",
+          "ko": "운영 준비 검토 회의",
+          "desc": "절차와 지상 시스템과 사람이 준비되었는지 판정한다.",
+          "when": [
+           {
+            "text": "ORR까지"
+           }
+          ],
+          "inputs": [
+           "시스템 검증 시험 결과",
+           "RF 적합성 시험 결과",
+           "임무 데이터베이스 검증 결과",
+           "절차 검증 결과",
+           "운영 요원 자격 인증서"
+          ],
+          "outputs": [
+           "운영 준비 검토 결과"
+          ],
+          "steps": [
+           "검증 결과마다 열린 문제를 모은다.",
+           "검증하지 못한 절차와 명령의 위험을 평가한다.",
+           "자리마다 인증받은 사람이 있는지 본다.",
+           "발사 전에 닫을 조치를 정한다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_operation_work_process/leop",
+      "kind": "phase",
+      "name": "leop",
+      "en": "Launch And Early Orbit Phase",
+      "ko": "발사 및 초기 궤도 운영",
+      "desc": "분리한 위성을 찾아 안정시키고 임무 궤도에 올린다.",
+      "when": [],
+      "inputs": [
+       "지상 준비 완료 선언",
+       "초기 운영 타임라인",
+       "발사체 분리 벡터",
+       "임무 데이터베이스",
+       "비행 운영 절차",
+       "설정한 비행 역학 시스템",
+       "공개 궤도 요소",
+       "임무 운영 계획서"
+      ],
+      "outputs": [
+       "위성 목록 번호",
+       "초기 운영 종료 보고"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_operation_work_process/leop/flight_dynamics",
+        "kind": "type",
+        "name": "flight_dynamics",
+        "en": "LEOP Flight Dynamics",
+        "ko": "초기 운영 비행 역학",
+        "desc": "분리한 위성의 궤도를 정하고 기동을 계획한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/leop/flight_dynamics/catalog_object_identification",
+          "kind": "item",
+          "name": "catalog_object_identification",
+          "en": "Catalog Object Identification",
+          "ko": "위성 목록 식별",
+          "desc": "공개 궤도 요소 가운데 어느 것이 우리 위성인지 찾는다.",
+          "when": [],
+          "inputs": [
+           "초기 궤도 결정 결과",
+           "공개 궤도 요소"
+          ],
+          "outputs": [
+           "위성 목록 번호"
+          ],
+          "steps": [
+           "같은 발사에서 나온 물체의 궤도 요소를 모은다.",
+           "우리 궤도 결정 결과와 가장 가까운 것을 고른다.",
+           "며칠 동안 맞는지 지켜본다.",
+           "우주 감시 기관에 식별 결과를 알린다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/leop/flight_dynamics/initial_orbit_determination",
+          "kind": "item",
+          "name": "initial_orbit_determination",
+          "en": "Initial Orbit Determination",
+          "ko": "초기 궤도 결정",
+          "desc": "첫 추적 자료로 실제 궤도를 정한다.",
+          "when": [],
+          "inputs": [
+           "초기 추적 자료",
+           "발사체 분리 벡터",
+           "설정한 비행 역학 시스템"
+          ],
+          "outputs": [
+           "초기 궤도 결정 결과"
+          ],
+          "steps": [
+           "분리 벡터를 처음 값으로 넣는다.",
+           "교신마다 쌓이는 거리와 도플러 자료로 궤도를 맞춘다.",
+           "다음 교신의 안테나 지향 자료를 다시 만든다.",
+           "예정 궤도와 다른 정도를 보고한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/leop/flight_dynamics/orbit_acquisition_manoeuvre_plan",
+          "kind": "item",
+          "name": "orbit_acquisition_manoeuvre_plan",
+          "en": "Orbit Acquisition Manoeuvre Plan",
+          "ko": "임무 궤도 진입 기동 계획",
+          "desc": "분리 궤도와 임무 궤도의 차이를 없앨 기동을 계획한다.",
+          "when": [],
+          "inputs": [
+           "초기 궤도 결정 결과",
+           "임무 운영 계획서"
+          ],
+          "outputs": [
+           "임무 궤도 진입 기동 계획"
+          ],
+          "steps": [
+           "고도, 경사각, 승교점 지방시의 차이를 계산한다.",
+           "기동 횟수와 기동마다 속도 변화량을 정한다.",
+           "기동 시각을 교신이 있는 때에 맞춘다.",
+           "쓸 추진제를 계산한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/leop/execution",
+        "kind": "type",
+        "name": "execution",
+        "en": "LEOP Execution",
+        "ko": "초기 운영 수행",
+        "desc": "타임라인대로 위성을 안정시킨다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/leop/execution/detumbling_and_sun_acquisition",
+          "kind": "item",
+          "name": "detumbling_and_sun_acquisition",
+          "en": "Detumbling And Sun Acquisition",
+          "ko": "자세 안정화와 태양 지향 확인",
+          "desc": "위성이 회전을 줄이고 태양을 향하는지 확인한다.",
+          "when": [],
+          "inputs": [
+           "초기 상태 점검 결과",
+           "비행 운영 절차"
+          ],
+          "outputs": [
+           "태양 지향 확인 기록"
+          ],
+          "steps": [
+           "각속도가 줄어드는지 교신마다 본다.",
+           "태양 센서 값과 태양전지판 전류로 태양 지향을 확인한다.",
+           "배터리가 충전되는지 본다.",
+           "늦어지면 절차에 따라 제어 이득이나 모드를 바꾼다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/leop/execution/first_acquisition",
+          "kind": "item",
+          "name": "first_acquisition",
+          "en": "First Acquisition",
+          "ko": "첫 교신",
+          "desc": "첫 지상국에서 위성의 신호를 처음 잡는다.",
+          "when": [],
+          "inputs": [
+           "초기 안테나 지향 자료",
+           "초기 운영 타임라인"
+          ],
+          "outputs": [
+           "첫 교신 텔레메트리",
+           "초기 추적 자료"
+          ],
+          "steps": [
+           "안테나를 예상 지점에 맞추고 기다린다.",
+           "신호가 안 잡히면 주변을 훑는다.",
+           "반송파를 잡고 텔레메트리를 받는다.",
+           "거리와 도플러를 재서 추적 자료로 남긴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/leop/execution/initial_health_check",
+          "kind": "item",
+          "name": "initial_health_check",
+          "en": "Initial Health Check",
+          "ko": "초기 상태 확인",
+          "desc": "첫 텔레메트리로 위성이 살아 있는지 확인한다.",
+          "when": [],
+          "inputs": [
+           "첫 교신 텔레메트리",
+           "임무 데이터베이스"
+          ],
+          "outputs": [
+           "초기 상태 점검 결과"
+          ],
+          "steps": [
+           "분리 뒤 자동 순서가 어디까지 갔는지 본다.",
+           "버스 전압, 배터리 충전량, 온도를 확인한다.",
+           "각속도와 자세 모드를 확인한다.",
+           "한계를 넘은 것이 있으면 비상 절차로 넘긴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/leop/execution/normal_mode_transition",
+          "kind": "item",
+          "name": "normal_mode_transition",
+          "en": "Normal Mode Transition",
+          "ko": "정상 자세 모드 전환",
+          "desc": "별 추적기와 반작용 휠을 켜고 지구 지향으로 바꾼다.",
+          "when": [],
+          "inputs": [
+           "전개 확인 기록",
+           "초기 궤도 결정 결과"
+          ],
+          "outputs": [
+           "정상 모드 전환 기록"
+          ],
+          "steps": [
+           "위성에 궤도 요소와 시각을 올린다.",
+           "별 추적기, GNSS 수신기, 반작용 휠을 켠다.",
+           "정상 모드로 바꾸는 명령을 보낸다.",
+           "지향 오차가 기준 안으로 들어오는지 본다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/leop/execution/orbit_acquisition_manoeuvre",
+          "kind": "item",
+          "name": "orbit_acquisition_manoeuvre",
+          "en": "Orbit Acquisition Manoeuvre",
+          "ko": "임무 궤도 진입 기동",
+          "desc": "추력기를 써서 분리 궤도에서 임무 궤도로 옮긴다.",
+          "when": [],
+          "inputs": [
+           "정상 모드 전환 기록",
+           "임무 궤도 진입 기동 계획"
+          ],
+          "outputs": [
+           "임무 궤도 진입 기록"
+          ],
+          "steps": [
+           "추진계 밸브를 열고 압력과 온도를 확인한다.",
+           "짧은 시험 분사로 추력 방향을 확인한다.",
+           "계획대로 기동을 나누어 수행한다.",
+           "기동마다 궤도를 다시 재서 남은 차이를 본다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/leop/execution/separation_monitoring",
+          "kind": "item",
+          "name": "separation_monitoring",
+          "en": "Separation Monitoring",
+          "ko": "분리 확인",
+          "desc": "발사체에서 위성이 분리되었는지 확인하고 첫 교신을 준비한다.",
+          "when": [
+           {
+            "text": "발사부터"
+           }
+          ],
+          "inputs": [
+           "지상 준비 완료 선언",
+           "초기 운영 타임라인",
+           "발사체 분리 벡터"
+          ],
+          "outputs": [
+           "분리 확인 기록",
+           "초기 안테나 지향 자료"
+          ],
+          "steps": [
+           "발사체 쪽에서 분리 시각과 분리 벡터를 받는다.",
+           "예정 궤도와 얼마나 다른지 본다.",
+           "분리 벡터로 첫 지상국의 안테나 지향 자료를 만든다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/leop/execution/solar_array_deployment",
+          "kind": "item",
+          "name": "solar_array_deployment",
+          "en": "Solar Array Deployment",
+          "ko": "태양전지판 전개",
+          "desc": "태양전지판과 안테나를 펴고 확인한다.",
+          "when": [],
+          "inputs": [
+           "태양 지향 확인 기록",
+           "비행 운영 절차"
+          ],
+          "outputs": [
+           "전개 확인 기록"
+          ],
+          "steps": [
+           "전개 사전 조건인 각속도와 온도를 확인한다.",
+           "전개 명령을 보낸다.",
+           "전개 스위치와 전류 증가로 펴진 것을 확인한다.",
+           "안 펴졌으면 예비 회로로 다시 시도한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/leop/evaluation",
+        "kind": "type",
+        "name": "evaluation",
+        "en": "LEOP Evaluation",
+        "ko": "초기 운영 평가",
+        "desc": "초기 운영을 끝내도 되는지 판정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/leop/evaluation/leop_completion_review",
+          "kind": "item",
+          "name": "leop_completion_review",
+          "en": "LEOP Completion Review",
+          "ko": "초기 운영 종료 검토",
+          "desc": "위성이 안정되어 궤도상 시험으로 넘어가도 되는지 판정한다.",
+          "when": [],
+          "inputs": [
+           "분리 확인 기록",
+           "초기 상태 점검 결과",
+           "임무 궤도 진입 기록"
+          ],
+          "outputs": [
+           "초기 운영 종료 보고"
+          ],
+          "steps": [
+           "타임라인에서 끝낸 것과 못 끝낸 것을 나눈다.",
+           "초기 운영에서 생긴 이상을 모은다.",
+           "초기 운영 지상국의 지원을 끝낸다.",
+           "교대 근무를 정상 편성으로 바꾼다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_operation_work_process/commissioning",
+      "kind": "phase",
+      "name": "commissioning",
+      "en": "Commissioning",
+      "ko": "궤도상 시험",
+      "desc": "궤도에서 본체와 탑재체의 기능과 성능을 확인한다.",
+      "when": [],
+      "inputs": [
+       "초기 운영 종료 보고",
+       "임무 운영 계획서",
+       "비행 운영 절차",
+       "설정한 임무 관제 시스템"
+      ],
+      "outputs": [
+       "복사 보정 계수",
+       "기하 보정 계수",
+       "영상 품질 평가 결과",
+       "운영 기준값",
+       "정상 운영 승인"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_operation_work_process/commissioning/planning",
+        "kind": "type",
+        "name": "planning",
+        "en": "Commissioning Planning",
+        "ko": "궤도상 시험 계획",
+        "desc": "궤도상 시험의 순서를 정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/planning/commissioning_plan",
+          "kind": "item",
+          "name": "commissioning_plan",
+          "en": "Commissioning Plan",
+          "ko": "궤도상 시험 계획 수립",
+          "desc": "초기 운영 결과에 맞추어 시험 순서와 날짜를 정한다.",
+          "when": [],
+          "inputs": [
+           "초기 운영 종료 보고",
+           "임무 운영 계획서"
+          ],
+          "outputs": [
+           "궤도상 시험 계획"
+          ],
+          "steps": [
+           "시험할 항목과 합격 기준을 나열한다.",
+           "초기 운영에서 생긴 이상을 반영해 순서를 고친다.",
+           "항목마다 필요한 교신과 촬영 대상을 정한다.",
+           "날짜마다 할 시험을 배정한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/commissioning/execution",
+        "kind": "type",
+        "name": "execution",
+        "en": "Commissioning Execution",
+        "ko": "궤도상 시험 수행",
+        "desc": "본체를 점검하고 탑재체를 보정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/execution/attitude_control_checkout",
+          "kind": "item",
+          "name": "attitude_control_checkout",
+          "en": "Attitude Control Checkout",
+          "ko": "자세 제어 점검",
+          "desc": "센서와 구동기를 점검하고 지향 성능을 잰다.",
+          "when": [],
+          "inputs": [
+           "궤도상 시험 계획",
+           "비행 운영 절차"
+          ],
+          "outputs": [
+           "자세 제어 점검 결과",
+           "자세 센서 정렬 보정값"
+          ],
+          "steps": [
+           "별 추적기와 자이로의 출력을 서로 비교한다.",
+           "센서 사이의 정렬 오차를 추정한다.",
+           "반작용 휠과 자기 토커를 하나씩 구동한다.",
+           "기동한 뒤 지향 정확도와 안정도를 잰다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/execution/geometric_calibration",
+          "kind": "item",
+          "name": "geometric_calibration",
+          "en": "Geometric Calibration",
+          "ko": "기하 보정",
+          "desc": "영상의 위치가 땅의 위치와 맞도록 보정한다.",
+          "when": [],
+          "inputs": [
+           "첫 영상",
+           "자세 센서 정렬 보정값"
+          ],
+          "outputs": [
+           "기하 보정 계수"
+          ],
+          "steps": [
+           "지상 기준점이 있는 지역을 찍는다.",
+           "영상에서 기준점을 찾아 위치 오차를 잰다.",
+           "탑재체와 별 추적기 사이의 정렬각을 추정한다.",
+           "밴드 사이의 어긋남을 맞춘다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/execution/image_quality_assessment",
+          "kind": "item",
+          "name": "image_quality_assessment",
+          "en": "Image Quality Assessment",
+          "ko": "영상 품질 평가",
+          "desc": "보정한 영상이 요구 성능을 충족하는지 잰다.",
+          "when": [],
+          "inputs": [
+           "복사 보정 계수",
+           "기하 보정 계수"
+          ],
+          "outputs": [
+           "영상 품질 평가 결과"
+          ],
+          "steps": [
+           "경계가 뚜렷한 표적을 찍어 MTF를 잰다.",
+           "균일한 지역에서 신호 대 잡음비를 잰다.",
+           "기준점으로 위치 정확도를 잰다.",
+           "요구 성능과 비교한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/execution/operational_chain_validation",
+          "kind": "item",
+          "name": "operational_chain_validation",
+          "en": "Operational Chain Validation",
+          "ko": "운영 체계 종합 확인",
+          "desc": "촬영 요청부터 제품 전달까지 한 번에 돌려 본다.",
+          "when": [],
+          "inputs": [
+           "궤도상 시험 계획",
+           "영상 품질 평가 결과",
+           "설정한 임무 관제 시스템"
+          ],
+          "outputs": [
+           "종합 운영 시험 결과"
+          ],
+          "steps": [
+           "시험용 촬영 요청을 넣는다.",
+           "계획, 명령 생성, 송신, 수신, 처리를 정상 운영 절차대로 한다.",
+           "요청부터 전달까지 걸린 시간을 잰다.",
+           "막힌 곳을 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/execution/payload_activation",
+          "kind": "item",
+          "name": "payload_activation",
+          "en": "Payload Activation",
+          "ko": "탑재체 첫 가동",
+          "desc": "탑재체를 처음 켜고 첫 영상을 받는다.",
+          "when": [],
+          "inputs": [
+           "전력 열 점검 결과",
+           "자세 제어 점검 결과"
+          ],
+          "outputs": [
+           "첫 영상",
+           "초점 설정값"
+          ],
+          "steps": [
+           "오염을 막으려고 정한 기간이 지났는지 확인한다.",
+           "탑재체 전원을 넣고 상태를 본다.",
+           "첫 영상을 찍어 내려받는다.",
+           "초점을 바꾸어 가며 찍고 가장 선명한 값을 고른다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/execution/power_and_thermal_checkout",
+          "kind": "item",
+          "name": "power_and_thermal_checkout",
+          "en": "Power And Thermal Checkout",
+          "ko": "전력 열 점검",
+          "desc": "전력계와 열제어계가 궤도에서 설계대로 일하는지 확인한다.",
+          "when": [],
+          "inputs": [
+           "궤도상 시험 계획",
+           "비행 운영 절차"
+          ],
+          "outputs": [
+           "전력 열 점검 결과"
+          ],
+          "steps": [
+           "궤도 한 바퀴의 발전량과 소비 전력을 잰다.",
+           "식 구간에서 배터리 방전 깊이를 잰다.",
+           "히터가 켜지고 꺼지는 온도를 확인한다.",
+           "온도 분포를 열 해석 예측과 비교한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/execution/radiometric_calibration",
+          "kind": "item",
+          "name": "radiometric_calibration",
+          "en": "Radiometric Calibration",
+          "ko": "복사 보정",
+          "desc": "검출기의 밝기 응답을 궤도에서 다시 잰다.",
+          "when": [],
+          "inputs": [
+           "첫 영상",
+           "초점 설정값"
+          ],
+          "outputs": [
+           "복사 보정 계수"
+          ],
+          "steps": [
+           "어두운 바다와 밤 쪽을 찍어 암전류를 잰다.",
+           "균일한 사막이나 눈밭을 찍어 화소마다 응답 차이를 구한다.",
+           "기준 지역이나 달을 찍어 절대 값을 맞춘다.",
+           "보정 계수를 처리 시스템에 넣을 형식으로 만든다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/execution/redundant_unit_checkout",
+          "kind": "item",
+          "name": "redundant_unit_checkout",
+          "en": "Redundant Unit Checkout",
+          "ko": "예비 장치 점검",
+          "desc": "예비 장치로 바꾸어도 일하는지 확인한다.",
+          "when": [],
+          "inputs": [
+           "궤도상 시험 계획",
+           "전력 열 점검 결과"
+          ],
+          "outputs": [
+           "예비 장치 점검 결과"
+          ],
+          "steps": [
+           "바꾸어도 안전한 장치부터 순서를 정한다.",
+           "예비 장치로 바꾸고 기능을 확인한다.",
+           "주 장치로 되돌린다.",
+           "바꾸지 않기로 한 장치는 이유를 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/commissioning/evaluation",
+        "kind": "type",
+        "name": "evaluation",
+        "en": "Commissioning Evaluation",
+        "ko": "궤도상 시험 평가",
+        "desc": "시험 결과를 모아 정상 운영에 넘길지 판정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/evaluation/in_orbit_acceptance_review",
+          "kind": "item",
+          "name": "in_orbit_acceptance_review",
+          "en": "In Orbit Acceptance Review",
+          "ko": "궤도상 인수 검토",
+          "desc": "위성을 정상 운영에 넘겨도 되는지 판정한다.",
+          "when": [
+           {
+            "text": "IOAR까지"
+           }
+          ],
+          "inputs": [
+           "궤도상 시험 보고서",
+           "종합 운영 시험 결과"
+          ],
+          "outputs": [
+           "정상 운영 승인"
+          ],
+          "steps": [
+           "요구 성능을 충족하지 못한 것을 판정한다.",
+           "열린 이상과 운영 제한을 확인한다.",
+           "제작한 쪽에서 운영하는 쪽으로 책임을 넘긴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/commissioning/evaluation/in_orbit_performance_report",
+          "kind": "item",
+          "name": "in_orbit_performance_report",
+          "en": "In Orbit Performance Report",
+          "ko": "궤도상 성능 보고",
+          "desc": "점검 결과를 모으고 정상 운영에서 쓸 기준값을 정한다.",
+          "when": [],
+          "inputs": [
+           "전력 열 점검 결과",
+           "자세 제어 점검 결과",
+           "예비 장치 점검 결과",
+           "영상 품질 평가 결과"
+          ],
+          "outputs": [
+           "궤도상 시험 보고서",
+           "운영 기준값"
+          ],
+          "steps": [
+           "항목마다 요구 성능과 잰 값을 표로 만든다.",
+           "지상 시험 값과 달라진 것을 설명한다.",
+           "궤도에서 잰 값으로 텔레메트리 한계값을 다시 정한다.",
+           "추세를 볼 때 쓸 기준값을 남긴다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_operation_work_process/routine_operation",
+      "kind": "phase",
+      "name": "routine_operation",
+      "en": "Routine Operation",
+      "ko": "정상 운영",
+      "desc": "날마다 위성에 일을 시키고 자료를 받아 전달한다.",
+      "when": [],
+      "inputs": [
+       "촬영 요청",
+       "정상 운영 승인",
+       "지상국 지원 협약",
+       "운영 제약 목록",
+       "기상 예보",
+       "임무 복귀 선언 (되풀이)",
+       "임무 데이터베이스",
+       "비행 운영 절차",
+       "개정한 비행 운영 절차 (되풀이)",
+       "운영 시뮬레이터",
+       "운영 기준값",
+       "복사 보정 계수",
+       "기하 보정 계수",
+       "설정한 비행 역학 시스템",
+       "우주 날씨 예보",
+       "임무 운영 계획서",
+       "충돌 경보",
+       "위성 목록 번호",
+       "한계값 변경 요청 (되풀이)",
+       "이상 종결 보고 (되풀이)",
+       "임무 연장 검토 결과 (되풀이)",
+       "소프트웨어 변경 요청 (되풀이)",
+       "영상 품질 평가 결과",
+       "운영 요원 자격 인증서",
+       "교훈 목록 (되풀이)"
+      ],
+      "outputs": [
+       "이상 보고",
+       "전달한 영상 제품",
+       "궤도 결정 결과",
+       "추진제 잔량 기록",
+       "추세 분석 보고",
+       "추세 경고",
+       "연간 운영 보고"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_operation_work_process/routine_operation/flight_dynamics",
+        "kind": "type",
+        "name": "flight_dynamics",
+        "en": "Routine Operation Flight Dynamics",
+        "ko": "정상 운영 비행 역학",
+        "desc": "궤도를 정하고 예측하고 기동을 계획한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/flight_dynamics/collision_avoidance_manoeuvre_plan",
+          "kind": "item",
+          "name": "collision_avoidance_manoeuvre_plan",
+          "en": "Collision Avoidance Manoeuvre Plan",
+          "ko": "회피 기동 계획",
+          "desc": "충돌 확률을 기준 아래로 낮출 기동을 계획한다.",
+          "when": [
+           {
+            "text": "충돌 경보를 받았을 때"
+           }
+          ],
+          "inputs": [
+           "충돌 위험 평가 결과",
+           "추력기 보정 계수 (되풀이)"
+          ],
+          "outputs": [
+           "회피 기동 계획"
+          ],
+          "steps": [
+           "기동 시각과 크기를 바꾸어 가며 충돌 확률을 계산한다.",
+           "기동 뒤 궤도가 다른 물체와 가까워지지 않는지 본다.",
+           "기동을 올릴 수 있는 마지막 교신을 확인한다.",
+           "운영 책임자가 수행할지 정한다.",
+           "상대가 운영 중인 위성이면 그 운영자와 조정한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/flight_dynamics/conjunction_assessment",
+          "kind": "item",
+          "name": "conjunction_assessment",
+          "en": "Conjunction Assessment",
+          "ko": "충돌 위험 평가",
+          "desc": "충돌 경보를 받으면 실제로 위험한지 평가한다.",
+          "when": [
+           {
+            "text": "충돌 경보를 받았을 때"
+           }
+          ],
+          "inputs": [
+           "충돌 경보",
+           "위성 목록 번호",
+           "궤도 결정 결과"
+          ],
+          "outputs": [
+           "충돌 위험 평가 결과"
+          ],
+          "steps": [
+           "경보에서 최근접 시각, 거리, 상대 물체의 공분산을 읽는다.",
+           "우리 궤도는 우리가 정한 값으로 바꾸어 충돌 확률을 다시 계산한다.",
+           "새 경보가 올 때마다 확률이 어떻게 바뀌는지 본다.",
+           "확률이 기준을 넘으면 회피 기동을 준비하게 한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/flight_dynamics/manoeuvre_calibration",
+          "kind": "item",
+          "name": "manoeuvre_calibration",
+          "en": "Manoeuvre Calibration",
+          "ko": "기동 평가",
+          "desc": "기동한 결과를 계획과 비교해 추력기 성능을 구한다.",
+          "when": [],
+          "inputs": [
+           "기동 수행 기록",
+           "궤도 결정 결과"
+          ],
+          "outputs": [
+           "추력기 보정 계수",
+           "추진제 잔량 기록"
+          ],
+          "steps": [
+           "기동 앞뒤의 궤도로 실제 속도 변화량을 구한다.",
+           "계획한 값과 비교해 추력기 보정 계수를 고친다.",
+           "압력과 온도와 분사 시간으로 남은 추진제를 계산한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/flight_dynamics/onboard_time_correlation",
+          "kind": "item",
+          "name": "onboard_time_correlation",
+          "en": "Onboard Time Correlation",
+          "ko": "온보드 시각 상관",
+          "desc": "위성 시계와 UTC의 차이를 재고 보정한다.",
+          "when": [
+           {
+            "text": "주마다"
+           }
+          ],
+          "inputs": [
+           "저장 텔레메트리"
+          ],
+          "outputs": [
+           "시각 상관 계수",
+           "시각 보정 요청"
+          ],
+          "steps": [
+           "시각 패킷이 지상국에 닿은 시각과 패킷 안의 위성 시각을 짝짓는다.",
+           "전파 지연과 장비 지연을 뺀다.",
+           "차이와 표류율을 구해 시각 상관 계수로 남긴다.",
+           "차이가 기준을 넘으면 시각 보정을 요청한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/flight_dynamics/orbit_determination",
+          "kind": "item",
+          "name": "orbit_determination",
+          "en": "Orbit Determination",
+          "ko": "궤도 결정",
+          "desc": "추적 자료로 위성의 궤도를 정한다.",
+          "when": [
+           {
+            "text": "날마다"
+           }
+          ],
+          "inputs": [
+           "추적 자료",
+           "설정한 비행 역학 시스템",
+           "기동 수행 기록 (되풀이)"
+          ],
+          "outputs": [
+           "궤도 결정 결과"
+          ],
+          "steps": [
+           "GNSS 항법 자료와 거리 자료에서 튀는 값을 버린다.",
+           "어제 기동이 있었으면 기동을 넣어 궤도를 맞춘다.",
+           "잔차와 어제 예측과의 차이를 본다.",
+           "궤도 요소와 공분산을 남긴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/flight_dynamics/orbit_maintenance_manoeuvre_plan",
+          "kind": "item",
+          "name": "orbit_maintenance_manoeuvre_plan",
+          "en": "Orbit Maintenance Manoeuvre Plan",
+          "ko": "궤도 유지 기동 계획",
+          "desc": "궤도가 허용 범위를 벗어나기 전에 되돌릴 기동을 계획한다.",
+          "when": [
+           {
+            "text": "궤도가 허용 범위를 벗어나기 전에"
+           }
+          ],
+          "inputs": [
+           "궤도 결정 결과",
+           "임무 운영 계획서",
+           "추력기 보정 계수 (되풀이)"
+          ],
+          "outputs": [
+           "궤도 유지 기동 계획"
+          ],
+          "steps": [
+           "지상 궤적과 고도와 지방시가 허용 범위에서 얼마나 남았는지 본다.",
+           "범위를 벗어날 날짜를 예측한다.",
+           "기동 시각과 속도 변화량을 정한다.",
+           "추력기 보정 계수로 분사 시간을 계산한다.",
+           "기동 뒤 궤도를 충돌 감시 기관에 미리 알린다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/flight_dynamics/orbit_product_generation",
+          "kind": "item",
+          "name": "orbit_product_generation",
+          "en": "Orbit Product Generation",
+          "ko": "궤도 예측 자료 생성",
+          "desc": "정한 궤도를 앞으로 전파해 운영에 쓸 자료를 만든다.",
+          "when": [
+           {
+            "text": "날마다"
+           }
+          ],
+          "inputs": [
+           "궤도 결정 결과",
+           "우주 날씨 예보"
+          ],
+          "outputs": [
+           "궤도 예측 자료",
+           "지상국 가시 시간표",
+           "안테나 지향 자료",
+           "식 예보"
+          ],
+          "steps": [
+           "태양 활동 예보로 대기 밀도를 정한다.",
+           "궤도를 이레 앞까지 전파한다.",
+           "지상국마다 가시 시간과 안테나 지향 자료를 계산한다.",
+           "식에 들어가고 나오는 시각을 계산한다.",
+           "위성에 올릴 궤도 요소를 만든다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/routine_operation/planning",
+        "kind": "type",
+        "name": "planning",
+        "en": "Routine Operation Planning",
+        "ko": "정상 운영 계획",
+        "desc": "위성에 시킬 일을 정하고 명령으로 만든다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/planning/command_stack_generation",
+          "kind": "item",
+          "name": "command_stack_generation",
+          "en": "Command Stack Generation",
+          "ko": "명령 스택 생성",
+          "desc": "타임라인을 위성에 올릴 명령으로 바꾼다.",
+          "when": [
+           {
+            "text": "날마다"
+           }
+          ],
+          "inputs": [
+           "일일 임무 타임라인",
+           "임무 데이터베이스",
+           "비행 운영 절차",
+           "개정한 비행 운영 절차 (되풀이)",
+           "명령 스택 반려 사유 (되풀이)"
+          ],
+          "outputs": [
+           "명령 스택"
+          ],
+          "steps": [
+           "타임라인의 활동마다 절차에서 명령 순서를 가져온다.",
+           "명령마다 실행 시각과 인자를 넣는다.",
+           "교신 중에 바로 실행할 명령과 시각이 되면 실행할 명령을 나눈다.",
+           "반려 사유가 있으면 고친다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/planning/command_stack_verification",
+          "kind": "item",
+          "name": "command_stack_verification",
+          "en": "Command Stack Verification",
+          "ko": "명령 스택 검증",
+          "desc": "만든 명령을 보내기 전에 다른 사람이 확인한다.",
+          "when": [
+           {
+            "text": "날마다"
+           }
+          ],
+          "inputs": [
+           "명령 스택",
+           "운영 시뮬레이터",
+           "운영 제약 목록"
+          ],
+          "outputs": [
+           "검증한 명령 스택",
+           "명령 스택 반려 사유"
+          ],
+          "steps": [
+           "명령 스택을 운영 제약 목록과 대조한다.",
+           "시뮬레이터에서 돌려 전력과 자세와 저장 용량을 본다.",
+           "만든 사람과 다른 사람이 인자를 다시 읽는다.",
+           "문제가 없으면 서명하고 있으면 사유를 적어 돌려보낸다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/planning/daily_mission_planning",
+          "kind": "item",
+          "name": "daily_mission_planning",
+          "en": "Daily Mission Planning",
+          "ko": "일일 임무 계획",
+          "desc": "다음 하루 동안 위성이 할 일을 시각 순서로 정한다.",
+          "when": [
+           {
+            "text": "날마다"
+           }
+          ],
+          "inputs": [
+           "주간 운영 계획",
+           "교신 일정",
+           "운영 제약 목록",
+           "기상 예보",
+           "궤도 예측 자료 (되풀이)",
+           "위성 상태 평가 (되풀이)",
+           "회피 기동 계획 (되풀이)",
+           "임무 복귀 선언 (되풀이)"
+          ],
+          "outputs": [
+           "일일 임무 타임라인"
+          ],
+          "steps": [
+           "어제 정한 궤도로 촬영 시각과 자세를 다시 계산한다.",
+           "구름이 많을 지역의 촬영을 다른 요청으로 바꾼다.",
+           "전력, 저장 용량, 자세 기동 시간이 제약 안에 드는지 본다.",
+           "회피 기동이 있으면 겹치는 촬영을 뺀다.",
+           "위성 상태 평가에서 쓰지 말라고 한 기능을 뺀다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/planning/imaging_request_intake",
+          "kind": "item",
+          "name": "imaging_request_intake",
+          "en": "Imaging Request Intake",
+          "ko": "촬영 요청 접수",
+          "desc": "사용자의 촬영 요청을 받아 촬영할 수 있는지 본다.",
+          "when": [
+           {
+            "text": "IOAR부터"
+           },
+           {
+            "text": "요청이 들어올 때마다"
+           }
+          ],
+          "inputs": [
+           "촬영 요청",
+           "정상 운영 승인",
+           "재촬영 요청 (되풀이)",
+           "보정 촬영 요청 (되풀이)"
+          ],
+          "outputs": [
+           "접수한 촬영 요청"
+          ],
+          "steps": [
+           "요청한 지역, 기간, 촬영 조건을 확인한다.",
+           "위성이 그 기간에 그 지역을 지나는지 본다.",
+           "우선순위를 매긴다.",
+           "받을 수 없는 요청은 이유를 알린다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/planning/pass_plan",
+          "kind": "item",
+          "name": "pass_plan",
+          "en": "Pass Plan",
+          "ko": "교신 계획서 작성",
+          "desc": "교신마다 할 일을 한 장으로 적는다.",
+          "when": [],
+          "inputs": [
+           "검증한 명령 스택",
+           "교신 일정",
+           "교대 인계 기록 (되풀이)"
+          ],
+          "outputs": [
+           "교신 계획서"
+          ],
+          "steps": [
+           "교신의 시작 시각, 끝 시각, 지상국을 적는다.",
+           "보낼 명령 스택과 수행할 절차를 순서대로 적는다.",
+           "앞 교대에서 넘겨받은 주의할 것을 적는다.",
+           "교신이 실패했을 때 다음에 쓸 교신을 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/planning/pass_scheduling",
+          "kind": "item",
+          "name": "pass_scheduling",
+          "en": "Pass Scheduling",
+          "ko": "교신 일정 수립",
+          "desc": "지상국마다 쓸 교신을 예약한다.",
+          "when": [
+           {
+            "text": "주마다"
+           }
+          ],
+          "inputs": [
+           "주간 운영 계획",
+           "지상국 가시 시간표 (되풀이)",
+           "지상국 정비 일정 (되풀이)"
+          ],
+          "outputs": [
+           "교신 일정"
+          ],
+          "steps": [
+           "가시 시간표에서 고도각이 기준보다 높은 교신을 고른다.",
+           "명령 송신에 쓸 교신과 영상 수신에 쓸 교신을 나눈다.",
+           "다른 위성과 겹치는 시간을 지상국과 조정한다.",
+           "예약을 확정한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/planning/weekly_operations_plan",
+          "kind": "item",
+          "name": "weekly_operations_plan",
+          "en": "Weekly Operations Plan",
+          "ko": "주간 운영 계획",
+          "desc": "한 주 동안 할 촬영, 기동, 정비를 큰 틀로 배정한다.",
+          "when": [
+           {
+            "text": "주마다"
+           }
+          ],
+          "inputs": [
+           "접수한 촬영 요청",
+           "지상국 지원 협약",
+           "지상국 가시 시간표 (되풀이)",
+           "궤도 유지 기동 계획 (되풀이)",
+           "지상국 정비 일정 (되풀이)",
+           "검증한 소프트웨어 패치 (되풀이)",
+           "시각 보정 요청 (되풀이)",
+           "식 기간 운영 지침 (되풀이)"
+          ],
+          "outputs": [
+           "주간 운영 계획"
+          ],
+          "steps": [
+           "다음 주에 찍을 수 있는 요청을 고른다.",
+           "기동, 패치, 시각 보정처럼 촬영을 막는 일을 먼저 배정한다.",
+           "지상국 정비 일정과 겹치는 교신을 뺀다.",
+           "남는 시간에 촬영을 우선순위대로 넣는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/routine_operation/execution",
+        "kind": "type",
+        "name": "execution",
+        "en": "Routine Operation Execution",
+        "ko": "정상 운영 수행",
+        "desc": "교신해서 명령을 보내고 자료를 받는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/execution/command_uplink",
+          "kind": "item",
+          "name": "command_uplink",
+          "en": "Command Uplink",
+          "ko": "명령 송신",
+          "desc": "검증한 명령을 위성에 보내고 받았는지 확인한다.",
+          "when": [
+           {
+            "text": "교신할 때마다"
+           }
+          ],
+          "inputs": [
+           "지상국 준비 확인",
+           "검증한 명령 스택"
+          ],
+          "outputs": [
+           "명령 송신 기록"
+          ],
+          "steps": [
+           "상향 링크가 잡힌 것을 확인한다.",
+           "명령 스택을 순서대로 보낸다.",
+           "명령마다 수신 확인과 실행 확인을 본다.",
+           "시각 지정 명령이 위성에 다 실렸는지 대조한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/execution/manoeuvre_execution",
+          "kind": "item",
+          "name": "manoeuvre_execution",
+          "en": "Manoeuvre Execution",
+          "ko": "궤도 기동 수행",
+          "desc": "계획한 궤도 기동을 수행하고 확인한다.",
+          "when": [
+           {
+            "text": "기동을 계획했을 때"
+           }
+          ],
+          "inputs": [
+           "궤도 유지 기동 계획",
+           "회피 기동 계획",
+           "검증한 명령 스택"
+          ],
+          "outputs": [
+           "기동 수행 기록"
+          ],
+          "steps": [
+           "기동 전에 추진계 압력과 온도를 확인한다.",
+           "기동 명령이 위성에 실린 것을 확인한다.",
+           "기동 뒤 텔레메트리로 분사 시간과 자세를 본다.",
+           "실제 분사 시간과 추진제 사용량을 기록한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/execution/payload_data_downlink",
+          "kind": "item",
+          "name": "payload_data_downlink",
+          "en": "Payload Data Downlink",
+          "ko": "영상 자료 수신",
+          "desc": "위성이 찍은 영상 자료를 고속 링크로 받는다.",
+          "when": [
+           {
+            "text": "교신할 때마다"
+           }
+          ],
+          "inputs": [
+           "교신 계획서"
+          ],
+          "outputs": [
+           "원시 영상 자료"
+          ],
+          "steps": [
+           "고속 수신 안테나로 위성을 따라간다.",
+           "영상 자료를 받아 저장한다.",
+           "프레임 오류와 빠진 구간을 센다.",
+           "빠진 영상은 다시 내려받도록 요청한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/execution/payload_data_processing",
+          "kind": "item",
+          "name": "payload_data_processing",
+          "en": "Payload Data Processing",
+          "ko": "영상 자료 처리",
+          "desc": "원시 영상 자료를 보정해 표준 제품으로 만든다.",
+          "when": [],
+          "inputs": [
+           "원시 영상 자료",
+           "복사 보정 계수",
+           "기하 보정 계수",
+           "시각 상관 계수",
+           "갱신한 보정 계수 (되풀이)"
+          ],
+          "outputs": [
+           "표준 영상 제품"
+          ],
+          "steps": [
+           "원시 자료를 풀어 촬영 장면으로 나눈다.",
+           "복사 보정 계수를 적용한다.",
+           "궤도와 자세와 시각 자료로 위치를 입힌다.",
+           "구름 양과 품질 표시를 붙인다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/execution/post_pass_report",
+          "kind": "item",
+          "name": "post_pass_report",
+          "en": "Post Pass Report",
+          "ko": "교신 결과 보고",
+          "desc": "교신에서 한 일과 못 한 일을 적는다.",
+          "when": [
+           {
+            "text": "교신할 때마다"
+           }
+          ],
+          "inputs": [
+           "명령 송신 기록",
+           "교신 중 감시 기록"
+          ],
+          "outputs": [
+           "교신 결과 보고"
+          ],
+          "steps": [
+           "계획한 것 가운데 한 것과 못 한 것을 적는다.",
+           "지상국에서 생긴 문제를 적는다.",
+           "못 한 것을 다음 교신으로 넘긴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/execution/pre_pass_check",
+          "kind": "item",
+          "name": "pre_pass_check",
+          "en": "Pre Pass Check",
+          "ko": "교신 전 점검",
+          "desc": "교신을 시작하기 전에 지상국과 관제 시스템을 확인한다.",
+          "when": [
+           {
+            "text": "교신할 때마다"
+           }
+          ],
+          "inputs": [
+           "교신 계획서",
+           "안테나 지향 자료 (되풀이)"
+          ],
+          "outputs": [
+           "지상국 준비 확인"
+          ],
+          "steps": [
+           "최신 안테나 지향 자료가 지상국에 들어갔는지 본다.",
+           "지상국과 관제실 사이의 회선을 시험한다.",
+           "송신기와 수신기의 설정을 확인한다.",
+           "지상국 운영자와 교신 계획을 읽어 맞춘다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/execution/product_delivery",
+          "kind": "item",
+          "name": "product_delivery",
+          "en": "Product Delivery",
+          "ko": "영상 제품 전달",
+          "desc": "만든 제품을 요청한 사용자에게 전달한다.",
+          "when": [],
+          "inputs": [
+           "표준 영상 제품",
+           "접수한 촬영 요청"
+          ],
+          "outputs": [
+           "전달한 영상 제품",
+           "재촬영 요청"
+          ],
+          "steps": [
+           "제품이 요청한 지역과 조건을 충족하는지 본다.",
+           "충족하면 사용자에게 전달하고 목록에 올린다.",
+           "구름이나 품질 때문에 못 쓰면 재촬영을 요청한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/execution/real_time_monitoring",
+          "kind": "item",
+          "name": "real_time_monitoring",
+          "en": "Real Time Monitoring",
+          "ko": "실시간 감시",
+          "desc": "교신하는 동안 위성 상태를 본다.",
+          "when": [
+           {
+            "text": "교신할 때마다"
+           }
+          ],
+          "inputs": [
+           "실시간 텔레메트리",
+           "운영 기준값",
+           "갱신한 한계값 (되풀이)"
+          ],
+          "outputs": [
+           "교신 중 감시 기록",
+           "이상 보고"
+          ],
+          "steps": [
+           "위성 모드와 서브시스템 상태를 화면에서 확인한다.",
+           "한계값을 넘은 경보를 확인한다.",
+           "위성이 남긴 이벤트 기록을 읽는다.",
+           "기대와 다른 것은 이상으로 보고한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/execution/shift_handover",
+          "kind": "item",
+          "name": "shift_handover",
+          "en": "Shift Handover",
+          "ko": "교대 인계",
+          "desc": "다음 교대에게 지금 상태와 남은 일을 넘긴다.",
+          "when": [
+           {
+            "text": "교대할 때마다"
+           }
+          ],
+          "inputs": [
+           "교신 결과 보고",
+           "일일 임무 타임라인"
+          ],
+          "outputs": [
+           "교대 인계 기록",
+           "운영 일지"
+          ],
+          "steps": [
+           "교대 동안 한 일을 운영 일지에 시각과 함께 적는다.",
+           "위성과 지상 시스템의 지금 상태를 적는다.",
+           "열린 문제와 다음 교대가 할 일을 적는다.",
+           "다음 교대와 마주 앉아 읽고 서명한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/execution/telemetry_reception",
+          "kind": "item",
+          "name": "telemetry_reception",
+          "en": "Telemetry Reception",
+          "ko": "텔레메트리 수신",
+          "desc": "실시간 텔레메트리와 저장해 둔 텔레메트리를 받는다.",
+          "when": [
+           {
+            "text": "교신할 때마다"
+           }
+          ],
+          "inputs": [
+           "지상국 준비 확인"
+          ],
+          "outputs": [
+           "실시간 텔레메트리",
+           "저장 텔레메트리",
+           "추적 자료"
+          ],
+          "steps": [
+           "하향 링크가 잡히면 실시간 텔레메트리를 받는다.",
+           "지난 교신 뒤로 위성이 저장한 텔레메트리를 내려받는다.",
+           "빠진 구간이 있으면 다시 요청한다.",
+           "거리, 도플러, GNSS 항법 자료를 추적 자료로 모은다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/routine_operation/maintenance",
+        "kind": "type",
+        "name": "maintenance",
+        "en": "Routine Operation Maintenance",
+        "ko": "정상 운영 유지 관리",
+        "desc": "위성과 지상 시스템과 사람을 운영할 수 있는 상태로 유지한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/maintenance/eclipse_season_preparation",
+          "kind": "item",
+          "name": "eclipse_season_preparation",
+          "en": "Eclipse Season Preparation",
+          "ko": "식 기간 준비",
+          "desc": "식이 길어지는 기간에 전력과 열을 어떻게 운영할지 정한다.",
+          "when": [
+           {
+            "text": "식 기간 전에"
+           }
+          ],
+          "inputs": [
+           "식 예보",
+           "추세 분석 보고"
+          ],
+          "outputs": [
+           "식 기간 운영 지침"
+          ],
+          "steps": [
+           "가장 긴 식의 길이와 기간을 확인한다.",
+           "지금 배터리 용량으로 방전 깊이를 예측한다.",
+           "하루에 찍을 수 있는 시간과 히터 설정을 정한다.",
+           "배터리 충전 설정을 바꿀 날짜를 정한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/maintenance/ground_station_maintenance",
+          "kind": "item",
+          "name": "ground_station_maintenance",
+          "en": "Ground Station Maintenance",
+          "ko": "지상국 정비",
+          "desc": "지상국 장비를 점검하고 정비할 날짜를 정한다.",
+          "when": [
+           {
+            "text": "달마다"
+           }
+          ],
+          "inputs": [
+           "지상국 지원 협약",
+           "교신 결과 보고"
+          ],
+          "outputs": [
+           "지상국 정비 일정",
+           "지상국 정비 기록"
+          ],
+          "steps": [
+           "교신 결과 보고에서 지상국 문제를 모은다.",
+           "안테나 구동부와 송수신 장비를 점검한다.",
+           "시각과 주파수 기준을 교정한다.",
+           "다음 정비로 교신을 못 하는 시간을 알린다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/maintenance/onboard_memory_check",
+          "kind": "item",
+          "name": "onboard_memory_check",
+          "en": "Onboard Memory Check",
+          "ko": "온보드 메모리 점검",
+          "desc": "위성 메모리의 내용이 지상의 기준과 같은지 확인한다.",
+          "when": [
+           {
+            "text": "달마다"
+           }
+          ],
+          "inputs": [
+           "저장 텔레메트리"
+          ],
+          "outputs": [
+           "메모리 점검 결과"
+          ],
+          "steps": [
+           "비행 소프트웨어 영역의 체크섬을 내려받는다.",
+           "지상에 둔 기준 이미지와 비교한다.",
+           "다르면 그 영역을 덤프해 바뀐 곳을 찾는다.",
+           "오류 정정 횟수와 저장 장치의 불량 블록을 기록한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/maintenance/onboard_software_patch_preparation",
+          "kind": "item",
+          "name": "onboard_software_patch_preparation",
+          "en": "Onboard Software Patch Preparation",
+          "ko": "온보드 소프트웨어 패치 준비",
+          "desc": "비행 소프트웨어의 패치를 지상에서 검증하고 올릴 준비를 한다.",
+          "when": [
+           {
+            "text": "소프트웨어 변경을 승인했을 때"
+           }
+          ],
+          "inputs": [
+           "운영 시뮬레이터",
+           "메모리 점검 결과",
+           "소프트웨어 변경 요청 (되풀이)"
+          ],
+          "outputs": [
+           "검증한 소프트웨어 패치"
+          ],
+          "steps": [
+           "패치 이미지를 받아 체크섬을 확인한다.",
+           "시뮬레이터에 올려 기능과 되돌리는 절차를 시험한다.",
+           "올리는 데 필요한 교신 수를 계산한다.",
+           "적재, 덤프 대조, 활성화의 순서를 절차로 쓴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/maintenance/operator_recurrent_training",
+          "kind": "item",
+          "name": "operator_recurrent_training",
+          "en": "Operator Recurrent Training",
+          "ko": "운영 요원 보수 교육",
+          "desc": "운영 요원이 비상 대응을 잊지 않도록 다시 훈련한다.",
+          "when": [
+           {
+            "text": "해마다"
+           }
+          ],
+          "inputs": [
+           "운영 요원 자격 인증서",
+           "운영 시뮬레이터",
+           "교훈 목록 (되풀이)"
+          ],
+          "outputs": [
+           "갱신한 자격 인증서"
+          ],
+          "steps": [
+           "지난 이상에서 얻은 교훈으로 훈련 각본을 만든다.",
+           "시뮬레이터에 고장을 넣고 대응하게 한다.",
+           "새로 온 요원은 처음부터 인증한다.",
+           "인증서의 기한을 갱신한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/maintenance/periodic_recalibration",
+          "kind": "item",
+          "name": "periodic_recalibration",
+          "en": "Periodic Recalibration",
+          "ko": "정기 재보정",
+          "desc": "탑재체의 보정 계수를 다시 재서 고친다.",
+          "when": [
+           {
+            "text": "분기마다"
+           }
+          ],
+          "inputs": [
+           "표준 영상 제품",
+           "영상 품질 평가 결과"
+          ],
+          "outputs": [
+           "갱신한 보정 계수",
+           "보정 촬영 요청"
+          ],
+          "steps": [
+           "기준 지역을 찍은 제품에서 복사 값과 위치 오차의 추세를 본다.",
+           "궤도상 시험 때의 품질과 비교한다.",
+           "벗어났으면 보정 계수를 다시 구한다.",
+           "다음 보정에 쓸 촬영을 요청한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/routine_operation/evaluation",
+        "kind": "type",
+        "name": "evaluation",
+        "en": "Routine Operation Evaluation",
+        "ko": "정상 운영 평가",
+        "desc": "위성의 상태와 운영 실적을 평가한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/evaluation/annual_operations_review",
+          "kind": "item",
+          "name": "annual_operations_review",
+          "en": "Annual Operations Review",
+          "ko": "연간 운영 검토",
+          "desc": "한 해의 운영을 돌아보고 다음 해의 운영 방식을 정한다.",
+          "when": [
+           {
+            "text": "해마다"
+           }
+          ],
+          "inputs": [
+           "월간 운영 보고",
+           "추진제 잔량 기록",
+           "갱신한 자격 인증서",
+           "임무 연장 검토 결과 (되풀이)"
+          ],
+          "outputs": [
+           "연간 운영 보고"
+          ],
+          "steps": [
+           "월간 운영 보고를 모아 한 해의 실적을 낸다.",
+           "남은 추진제와 성능 저하로 남은 수명을 다시 계산한다.",
+           "운영 인력과 지상국 사용을 돌아본다.",
+           "다음 해에 바꿀 운영 방식을 정한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/evaluation/daily_health_assessment",
+          "kind": "item",
+          "name": "daily_health_assessment",
+          "en": "Daily Health Assessment",
+          "ko": "일일 상태 평가",
+          "desc": "하루치 텔레메트리로 위성의 상태를 서브시스템마다 평가한다.",
+          "when": [
+           {
+            "text": "날마다"
+           }
+          ],
+          "inputs": [
+           "저장 텔레메트리",
+           "운영 기준값",
+           "교신 결과 보고"
+          ],
+          "outputs": [
+           "위성 상태 평가"
+          ],
+          "steps": [
+           "서브시스템마다 하루의 최솟값, 최댓값, 평균을 뽑는다.",
+           "운영 기준값과 비교한다.",
+           "위성이 남긴 이벤트와 오류 계수를 읽는다.",
+           "내일 계획에서 피할 것을 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/evaluation/monthly_operations_report",
+          "kind": "item",
+          "name": "monthly_operations_report",
+          "en": "Monthly Operations Report",
+          "ko": "월간 운영 보고",
+          "desc": "한 달의 운영 실적을 모아 보고한다.",
+          "when": [
+           {
+            "text": "달마다"
+           }
+          ],
+          "inputs": [
+           "추세 분석 보고",
+           "운영 일지",
+           "전달한 영상 제품",
+           "지상국 정비 기록",
+           "이상 종결 보고 (되풀이)"
+          ],
+          "outputs": [
+           "월간 운영 보고"
+          ],
+          "steps": [
+           "교신 성공률과 명령 수행률을 계산한다.",
+           "촬영 요청 가운데 전달한 비율과 걸린 시간을 계산한다.",
+           "위성과 지상 시스템을 쓸 수 있었던 시간의 비율을 계산한다.",
+           "이상과 조치를 요약한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/routine_operation/evaluation/trend_analysis",
+          "kind": "item",
+          "name": "trend_analysis",
+          "en": "Trend Analysis",
+          "ko": "추세 분석",
+          "desc": "긴 기간의 텔레메트리에서 천천히 나빠지는 것을 찾는다.",
+          "when": [
+           {
+            "text": "달마다"
+           }
+          ],
+          "inputs": [
+           "위성 상태 평가",
+           "저장 텔레메트리",
+           "운영 기준값",
+           "한계값 변경 요청 (되풀이)"
+          ],
+          "outputs": [
+           "추세 분석 보고",
+           "추세 경고",
+           "갱신한 한계값"
+          ],
+          "steps": [
+           "배터리 방전 끝 전압과 태양전지판 발전량의 추세를 그린다.",
+           "반작용 휠의 전류와 온도와 마찰의 추세를 그린다.",
+           "메모리 오류 횟수와 장치 재시작 횟수를 센다.",
+           "한계에 닿을 날짜를 예측하고 가까우면 경고한다.",
+           "계절에 따라 바뀌는 값은 한계값을 고친다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_operation_work_process/anomaly",
+      "kind": "phase",
+      "name": "anomaly",
+      "en": "Anomaly",
+      "ko": "이상 대응",
+      "desc": "위성에 이상이 생기면 안전하게 하고 원인을 찾아 되돌린다.",
+      "when": [],
+      "inputs": [
+       "이상 보고",
+       "추세 경고",
+       "비상 복구 절차",
+       "위성 사용자 매뉴얼",
+       "운영 시뮬레이터",
+       "운영 기준값"
+      ],
+      "outputs": [
+       "임무 복귀 선언",
+       "개정한 비행 운영 절차",
+       "데이터베이스 변경 요청",
+       "소프트웨어 변경 요청",
+       "한계값 변경 요청",
+       "이상 종결 보고",
+       "교훈 목록"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_operation_work_process/anomaly/response",
+        "kind": "type",
+        "name": "response",
+        "en": "Anomaly Response",
+        "ko": "이상 초동 대응",
+        "desc": "이상을 등록하고 위성을 먼저 안전하게 한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/anomaly/response/anomaly_triage",
+          "kind": "item",
+          "name": "anomaly_triage",
+          "en": "Anomaly Triage",
+          "ko": "이상 분류",
+          "desc": "보고받은 이상을 등록하고 얼마나 급한지 정한다.",
+          "when": [
+           {
+            "text": "이상을 보고받았을 때"
+           }
+          ],
+          "inputs": [
+           "이상 보고",
+           "추세 경고"
+          ],
+          "outputs": [
+           "등록한 이상 보고서"
+          ],
+          "steps": [
+           "언제 무엇을 보았는지 이상 보고서에 적는다.",
+           "위성을 잃을 수 있는지, 임무가 멈추는지, 지켜보면 되는지로 등급을 매긴다.",
+           "같은 이상이 전에 있었는지 찾는다.",
+           "등급에 따라 부를 사람을 부른다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/anomaly/response/safe_mode_first_response",
+          "kind": "item",
+          "name": "safe_mode_first_response",
+          "en": "Safe Mode First Response",
+          "ko": "안전 모드 초동 조치",
+          "desc": "위성이 안전 모드에 들어갔을 때 전력과 통신부터 확보한다.",
+          "when": [
+           {
+            "text": "이상을 보고받았을 때"
+           }
+          ],
+          "inputs": [
+           "등록한 이상 보고서",
+           "비상 복구 절차"
+          ],
+          "outputs": [
+           "안전 확보 기록",
+           "이상 시점 텔레메트리"
+          ],
+          "steps": [
+           "교신을 더 잡고 태양 지향과 배터리 충전을 확인한다.",
+           "위성에 남은 시각 지정 명령을 멈춘다.",
+           "이상 앞뒤의 저장 텔레메트리와 이벤트 기록을 내려받는다.",
+           "원인을 알기 전에는 상태를 바꾸는 명령을 보내지 않는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/anomaly/investigation",
+        "kind": "type",
+        "name": "investigation",
+        "en": "Anomaly Investigation",
+        "ko": "이상 조사",
+        "desc": "이상의 원인을 찾는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/anomaly/investigation/anomaly_review_board",
+          "kind": "item",
+          "name": "anomaly_review_board",
+          "en": "Anomaly Review Board",
+          "ko": "이상 검토 회의",
+          "desc": "운영과 제작 쪽 전문가가 모여 조사할 방향을 정한다.",
+          "when": [],
+          "inputs": [
+           "등록한 이상 보고서",
+           "안전 확보 기록"
+          ],
+          "outputs": [
+           "조사 지시"
+          ],
+          "steps": [
+           "이상의 경과와 지금 위성 상태를 함께 본다.",
+           "임무에 주는 영향을 판정한다.",
+           "조사할 사람과 기한을 정한다.",
+           "조사하는 동안 지킬 운영 제한을 정한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/anomaly/investigation/ground_reproduction",
+          "kind": "item",
+          "name": "ground_reproduction",
+          "en": "Ground Reproduction",
+          "ko": "지상 재현 시험",
+          "desc": "남은 원인 후보를 지상에서 재현해 확정한다.",
+          "when": [],
+          "inputs": [
+           "원인 후보 목록",
+           "운영 시뮬레이터"
+          ],
+          "outputs": [
+           "원인 분석 보고서"
+          ],
+          "steps": [
+           "이상 때와 같은 상태와 명령 순서를 시뮬레이터나 지상 모델에 만든다.",
+           "후보마다 고장을 넣어 같은 텔레메트리가 나오는지 본다.",
+           "재현한 원인을 확정한다.",
+           "재현하지 못했으면 가장 그럴듯한 원인과 근거를 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/anomaly/investigation/root_cause_analysis",
+          "kind": "item",
+          "name": "root_cause_analysis",
+          "en": "Root Cause Analysis",
+          "ko": "원인 분석",
+          "desc": "텔레메트리와 설계 자료로 원인 후보를 좁힌다.",
+          "when": [],
+          "inputs": [
+           "조사 지시",
+           "이상 시점 텔레메트리",
+           "위성 사용자 매뉴얼"
+          ],
+          "outputs": [
+           "원인 후보 목록"
+          ],
+          "steps": [
+           "이상 앞뒤의 사건을 시각 순서로 늘어놓는다.",
+           "고장 나무를 그려 가능한 원인을 모두 적는다.",
+           "텔레메트리와 맞지 않는 원인을 지운다.",
+           "그때의 우주 날씨와 궤도 위치도 대조한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/anomaly/recovery",
+        "kind": "type",
+        "name": "recovery",
+        "en": "Anomaly Recovery",
+        "ko": "이상 복구",
+        "desc": "위성을 임무하던 상태로 되돌린다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/anomaly/recovery/recovery_execution",
+          "kind": "item",
+          "name": "recovery_execution",
+          "en": "Recovery Execution",
+          "ko": "복구 수행",
+          "desc": "승인한 절차로 위성을 되돌리고 임무에 복귀시킨다.",
+          "when": [],
+          "inputs": [
+           "승인한 복구 절차",
+           "운영 기준값"
+          ],
+          "outputs": [
+           "복구 수행 기록",
+           "임무 복귀 선언"
+          ],
+          "steps": [
+           "전문가가 관제실에 함께 앉는다.",
+           "절차의 단계마다 텔레메트리를 확인하고 다음으로 간다.",
+           "정상 모드로 돌아온 뒤 기준값과 비교한다.",
+           "탑재체를 다시 켜고 임무 복귀를 선언한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/anomaly/recovery/recovery_plan",
+          "kind": "item",
+          "name": "recovery_plan",
+          "en": "Recovery Plan",
+          "ko": "복구 계획",
+          "desc": "원인에 맞추어 복구할 순서를 정하고 승인받는다.",
+          "when": [],
+          "inputs": [
+           "원인 분석 보고서",
+           "비상 복구 절차",
+           "운영 시뮬레이터"
+          ],
+          "outputs": [
+           "승인한 복구 절차"
+          ],
+          "steps": [
+           "주 장치로 되돌릴지 예비 장치로 바꿀지 정한다.",
+           "복구 절차를 쓰고 단계마다 멈출 기준을 적는다.",
+           "시뮬레이터에서 복구 절차를 수행한다.",
+           "이상 검토 회의에서 승인받는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/anomaly/closure",
+        "kind": "type",
+        "name": "closure",
+        "en": "Anomaly Closure",
+        "ko": "이상 종결",
+        "desc": "다시 생기지 않게 고치고 이상을 닫는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/anomaly/closure/anomaly_closure_review",
+          "kind": "item",
+          "name": "anomaly_closure_review",
+          "en": "Anomaly Closure Review",
+          "ko": "이상 종결 검토",
+          "desc": "조치가 끝났는지 확인하고 이상 보고서를 닫는다.",
+          "when": [],
+          "inputs": [
+           "임무 복귀 선언",
+           "개정한 비행 운영 절차"
+          ],
+          "outputs": [
+           "이상 종결 보고"
+          ],
+          "steps": [
+           "원인, 복구, 시정 조치를 이상 보고서에 채운다.",
+           "시정 조치가 끝났는지 하나씩 확인한다.",
+           "남은 위험과 운영 제한을 적는다.",
+           "이상 검토 회의가 종결을 승인한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/anomaly/closure/corrective_action",
+          "kind": "item",
+          "name": "corrective_action",
+          "en": "Corrective Action",
+          "ko": "시정 조치",
+          "desc": "원인이 다시 이상을 일으키지 않게 절차와 데이터베이스와 소프트웨어를 고친다.",
+          "when": [],
+          "inputs": [
+           "원인 분석 보고서",
+           "복구 수행 기록"
+          ],
+          "outputs": [
+           "개정한 비행 운영 절차",
+           "데이터베이스 변경 요청",
+           "소프트웨어 변경 요청",
+           "한계값 변경 요청"
+          ],
+          "steps": [
+           "원인을 막을 방법을 운영 쪽과 위성 쪽으로 나눈다.",
+           "절차에 확인 단계나 금지 조건을 넣어 개정한다.",
+           "고칠 명령 정의와 한계값을 요청한다.",
+           "비행 소프트웨어를 고쳐야 하면 변경을 요청한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/anomaly/closure/lessons_learned",
+          "kind": "item",
+          "name": "lessons_learned",
+          "en": "Lessons Learned",
+          "ko": "교훈 정리",
+          "desc": "이상에서 배운 것을 다음 운영과 다음 위성에 남긴다.",
+          "when": [],
+          "inputs": [
+           "이상 종결 보고",
+           "원인 분석 보고서"
+          ],
+          "outputs": [
+           "교훈 목록"
+          ],
+          "steps": [
+           "빨리 알아챌 수 있었던 신호를 적는다.",
+           "대응에서 잘한 것과 늦은 것을 적는다.",
+           "다음 위성의 설계에 바랄 것을 적는다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_operation_work_process/mission_extension",
+      "kind": "phase",
+      "name": "mission_extension",
+      "en": "Mission Extension",
+      "ko": "임무 연장",
+      "desc": "설계 수명이 끝날 때 더 운영할지 정한다.",
+      "when": [],
+      "inputs": [
+       "추세 분석 보고",
+       "추진제 잔량 기록",
+       "연간 운영 보고"
+      ],
+      "outputs": [
+       "잔여 수명 평가서",
+       "임무 연장 검토 결과"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_operation_work_process/mission_extension/assessment",
+        "kind": "type",
+        "name": "assessment",
+        "en": "Mission Extension Assessment",
+        "ko": "임무 연장 평가",
+        "desc": "위성이 더 일할 수 있는지 평가하고 연장을 정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/mission_extension/assessment/mission_extension_review",
+          "kind": "item",
+          "name": "mission_extension_review",
+          "en": "Mission Extension Review",
+          "ko": "임무 연장 검토",
+          "desc": "임무를 연장할지 끝낼지 정한다.",
+          "when": [],
+          "inputs": [
+           "잔여 수명 평가서",
+           "연간 운영 보고"
+          ],
+          "outputs": [
+           "임무 연장 검토 결과"
+          ],
+          "steps": [
+           "연장하면 얻을 자료와 드는 운영 비용을 비교한다.",
+           "연장해도 폐기 규정을 지킬 수 있는지 본다.",
+           "연장 기간과 다음 검토 날짜를 정한다.",
+           "연장하지 않으면 폐기를 준비하게 한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/mission_extension/assessment/remaining_lifetime_assessment",
+          "kind": "item",
+          "name": "remaining_lifetime_assessment",
+          "en": "Remaining Lifetime Assessment",
+          "ko": "잔여 수명 평가",
+          "desc": "위성이 앞으로 얼마나 더 일할 수 있는지 평가한다.",
+          "when": [
+           {
+            "text": "설계 수명이 끝나기 한 해 전에"
+           }
+          ],
+          "inputs": [
+           "추세 분석 보고",
+           "추진제 잔량 기록",
+           "연간 운영 보고"
+          ],
+          "outputs": [
+           "잔여 수명 평가서"
+          ],
+          "steps": [
+           "폐기에 남길 추진제를 빼고 궤도 유지에 쓸 수 있는 햇수를 계산한다.",
+           "배터리와 태양전지판의 저하로 전력이 모자랄 때를 예측한다.",
+           "예비 장치가 남지 않은 기능을 나열한다.",
+           "폐기 기동을 못 하게 될 위험을 평가한다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/satellite_operation_work_process/end_of_life",
+      "kind": "phase",
+      "name": "end_of_life",
+      "en": "End Of Life",
+      "ko": "임무 종료",
+      "desc": "임무를 끝낸 위성을 궤도에서 치우고 안전하게 만든다.",
+      "when": [],
+      "inputs": [
+       "임무 연장 검토 결과",
+       "추진제 잔량 기록",
+       "궤도 결정 결과",
+       "잔여 수명 평가서",
+       "공개 궤도 요소",
+       "교훈 목록"
+      ],
+      "outputs": [
+       "최종 폐기 보고서",
+       "운영 종료 통보서"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/satellite_operation_work_process/end_of_life/planning",
+        "kind": "type",
+        "name": "planning",
+        "en": "End Of Life Planning",
+        "ko": "임무 종료 계획",
+        "desc": "위성을 어떻게 폐기할지 정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/end_of_life/planning/disposal_plan",
+          "kind": "item",
+          "name": "disposal_plan",
+          "en": "Disposal Plan",
+          "ko": "폐기 계획",
+          "desc": "궤도를 낮추고 남은 에너지를 없앨 순서를 정한다.",
+          "when": [],
+          "inputs": [
+           "임무 연장 검토 결과",
+           "추진제 잔량 기록",
+           "궤도 결정 결과"
+          ],
+          "outputs": [
+           "폐기 계획서"
+          ],
+          "steps": [
+           "남은 추진제로 낮출 수 있는 근지점 고도를 계산한다.",
+           "낮춘 궤도에서 재진입까지 걸리는 햇수를 계산한다.",
+           "적용받는 규정이 정한 기한인 25년이나 5년 안에 드는지 확인한다.",
+           "추진제, 배터리, 휠, 송신기를 끄는 순서를 정한다.",
+           "되돌릴 수 없는 명령을 표시한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/end_of_life/planning/end_of_life_review",
+          "kind": "item",
+          "name": "end_of_life_review",
+          "en": "End Of Life Review",
+          "ko": "임무 종료 검토",
+          "desc": "폐기를 시작해도 되는지 승인한다.",
+          "when": [
+           {
+            "text": "EOL까지"
+           }
+          ],
+          "inputs": [
+           "폐기 계획서",
+           "잔여 수명 평가서"
+          ],
+          "outputs": [
+           "폐기 승인"
+          ],
+          "steps": [
+           "폐기 계획이 우주 쓰레기 경감 규정을 충족하는지 본다.",
+           "마지막으로 내려받을 자료가 남았는지 확인한다.",
+           "허가 기관과 주파수 조정 기관에 알릴 것을 정한다.",
+           "폐기를 승인한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/end_of_life/execution",
+        "kind": "type",
+        "name": "execution",
+        "en": "End Of Life Execution",
+        "ko": "임무 종료 수행",
+        "desc": "위성을 폐기한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/end_of_life/execution/deorbit_manoeuvre",
+          "kind": "item",
+          "name": "deorbit_manoeuvre",
+          "en": "Deorbit Manoeuvre",
+          "ko": "궤도 이탈 기동",
+          "desc": "남은 추진제로 근지점을 낮춘다.",
+          "when": [
+           {
+            "text": "EOL부터"
+           }
+          ],
+          "inputs": [
+           "폐기 승인",
+           "폐기 계획서"
+          ],
+          "outputs": [
+           "궤도 이탈 기동 기록"
+          ],
+          "steps": [
+           "탑재체를 끄고 임무 자료를 마지막으로 내려받는다.",
+           "기동을 나누어 수행하고 기동마다 궤도를 다시 잰다.",
+           "기동마다 충돌 감시 기관에 예정 궤도를 알린다.",
+           "추진제가 바닥날 때까지 분사한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/end_of_life/execution/passivation",
+          "kind": "item",
+          "name": "passivation",
+          "en": "Passivation",
+          "ko": "패시베이션",
+          "desc": "위성에 남은 에너지를 모두 없애고 송신을 끈다.",
+          "when": [],
+          "inputs": [
+           "궤도 이탈 기동 기록",
+           "폐기 계획서"
+          ],
+          "outputs": [
+           "패시베이션 확인 기록"
+          ],
+          "steps": [
+           "추진제와 가압 기체를 배관에서 내보낸다.",
+           "위성이 스스로 복구하는 기능을 끈다.",
+           "배터리를 충전 회로에서 끊고 방전시킨다.",
+           "반작용 휠을 멈춘다.",
+           "마지막 명령으로 송신기를 끄고 신호가 사라진 것을 확인한다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/satellite_operation_work_process/end_of_life/evaluation",
+        "kind": "type",
+        "name": "evaluation",
+        "en": "End Of Life Evaluation",
+        "ko": "임무 종료 평가",
+        "desc": "폐기한 결과를 확인하고 보고한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/satellite_operation_work_process/end_of_life/evaluation/final_disposal_report",
+          "kind": "item",
+          "name": "final_disposal_report",
+          "en": "Final Disposal Report",
+          "ko": "최종 폐기 보고",
+          "desc": "폐기한 결과와 임무 전체를 정리해 보고한다.",
+          "when": [],
+          "inputs": [
+           "패시베이션 확인 기록",
+           "재진입 예측 보고",
+           "교훈 목록"
+          ],
+          "outputs": [
+           "최종 폐기 보고서",
+           "운영 종료 통보서"
+          ],
+          "steps": [
+           "폐기 기동과 패시베이션의 결과를 적는다.",
+           "규정을 충족했는지 적는다.",
+           "허가 기관과 주파수 조정 기관에 운영 종료를 알린다.",
+           "임무 동안 얻은 교훈을 묶는다.",
+           "임무 자료와 운영 기록을 보존한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/satellite_operation_work_process/end_of_life/evaluation/reentry_tracking",
+          "kind": "item",
+          "name": "reentry_tracking",
+          "en": "Reentry Tracking",
+          "ko": "재진입 추적",
+          "desc": "폐기한 위성이 대기에 들어올 때까지 궤도를 지켜본다.",
+          "when": [
+           {
+            "text": "재진입할 때까지 달마다"
+           }
+          ],
+          "inputs": [
+           "궤도 이탈 기동 기록",
+           "공개 궤도 요소"
+          ],
+          "outputs": [
+           "재진입 예측 보고"
+          ],
+          "steps": [
+           "공개 궤도 요소로 고도가 낮아지는 속도를 본다.",
+           "재진입 날짜를 예측한다.",
+           "예측이 폐기 계획과 다르면 이유를 적는다."
           ],
           "children": []
          }

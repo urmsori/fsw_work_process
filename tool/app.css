@@ -213,6 +213,7 @@
 .wp .djs-element.sel > .djs-visual > :first-child { stroke: var(--accent) !important; stroke-width: 3px !important; }
 .wp .djs-shape.sel:not(.lane) > .djs-visual > :first-child { fill: var(--accent-bg) !important; }
 .wp .djs-shape.multi > .djs-visual > :first-child { stroke: var(--accent) !important; stroke-width: 2px !important; stroke-dasharray: 5 3; fill: var(--accent-bg) !important; }
+.wp .djs-connection.loop > .djs-visual > path { stroke: #7a3fb5 !important; stroke-dasharray: 7 4; }
 .wp .djs-connection.hot > .djs-visual > path { stroke: var(--accent) !important; stroke-width: 2.5px !important; }
 .wp .djs-connection.cut > .djs-visual > path { stroke: var(--bad) !important; stroke-width: 3.5px !important; stroke-dasharray: 7 4; }
 .wp .djs-element.pick, .wp .djs-connection { cursor: pointer; }

@@ -1,0 +1,1361 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_satellite_ait_work_process" targetNamespace="https://github.com/urmsori/fsw_work_process">
+  <bpmn:collaboration id="Collaboration_satellite_ait_work_process">
+    <bpmn:participant id="Participant_satellite_ait_work_process" name="위성 AIT 작업 프로세스" processRef="Process_satellite_ait_work_process" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_satellite_ait_work_process" name="위성 AIT 작업 프로세스" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_satellite_ait_work_process">
+      <bpmn:lane id="Lane_integration" name="조립 통합">
+        <bpmn:childLaneSet id="LaneSet_Lane_integration">
+          <bpmn:lane id="Lane_integration_preparation" name="조립 준비">
+            <bpmn:flowNodeRef>Start_Task_integration_preparation_incoming_inspection_0</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_integration_preparation_incoming_inspection</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Start_Task_integration_preparation_integration_procedure_0</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_integration_preparation_integration_procedure</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_integration_preparation_integration_procedure</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_integration_execution" name="조립 수행">
+            <bpmn:flowNodeRef>Task_integration_execution_mechanical_integration</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_integration_execution_electrical_integration</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_integration_execution_mechanical_integration</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_integration_execution_electrical_integration</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_integration_execution_electrical_integration</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_integration_review" name="조립 검토">
+            <bpmn:flowNodeRef>Task_integration_review_integration_record_review</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_functional" name="기능 시험">
+        <bpmn:childLaneSet id="LaneSet_Lane_functional">
+          <bpmn:lane id="Lane_functional_preparation" name="기능 시험 준비">
+            <bpmn:flowNodeRef>Task_functional_preparation_test_procedure</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_functional_preparation_test_readiness_review</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_functional_preparation_test_procedure</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_functional_preparation_test_readiness_review</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_functional_execution" name="기능 시험 수행">
+            <bpmn:flowNodeRef>Task_functional_execution_baseline_functional_test</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_functional_execution_baseline_functional_test</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_functional_execution_baseline_functional_test</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_functional_review" name="기능 시험 검토">
+            <bpmn:flowNodeRef>Task_functional_review_nonconformance_handling</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_functional_review_nonconformance_handling</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_environmental" name="환경 시험">
+        <bpmn:childLaneSet id="LaneSet_Lane_environmental">
+          <bpmn:lane id="Lane_environmental_preparation" name="환경 시험 준비">
+            <bpmn:flowNodeRef>Task_environmental_preparation_pre_environmental_review</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_environmental_preparation_pre_environmental_review</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_environmental_preparation_pre_environmental_review</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_environmental_execution" name="환경 시험 수행">
+            <bpmn:flowNodeRef>Task_environmental_execution_emc_test</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_environmental_execution_vibration_test</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_environmental_execution_thermal_vacuum_test</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_environmental_execution_post_environmental_functional_test</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_environmental_execution_emc_test</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_environmental_execution_vibration_test</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_environmental_execution_vibration_test</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_environmental_execution_thermal_vacuum_test</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_environmental_execution_post_environmental_functional_test</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_environmental_review" name="환경 시험 검토">
+            <bpmn:flowNodeRef>Task_environmental_review_test_review_board</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_environmental_review_test_review_board</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_shipment" name="출하">
+        <bpmn:childLaneSet id="LaneSet_Lane_shipment">
+          <bpmn:lane id="Lane_shipment_preparation" name="출하 준비">
+            <bpmn:flowNodeRef>Task_shipment_preparation_mass_property_measurement</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_shipment_preparation_mass_property_measurement</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_shipment_review" name="출하 검토">
+            <bpmn:flowNodeRef>Task_shipment_review_pre_shipment_review</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>End_Task_shipment_review_pre_shipment_review</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_shipment_review_pre_shipment_review</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:dataObject id="Data_Task_integration_preparation_incoming_inspection_0_Object" name="검사한 장치" />
+    <bpmn:dataObjectReference id="Data_Task_integration_preparation_incoming_inspection_0" name="검사한 장치" dataObjectRef="Data_Task_integration_preparation_incoming_inspection_0_Object" />
+    <bpmn:dataObject id="Data_Task_integration_preparation_integration_procedure_0_Object" name="조립 절차" />
+    <bpmn:dataObjectReference id="Data_Task_integration_preparation_integration_procedure_0" name="조립 절차" dataObjectRef="Data_Task_integration_preparation_integration_procedure_0_Object" />
+    <bpmn:dataObject id="Data_Task_integration_execution_mechanical_integration_0_Object" name="조립한 위성" />
+    <bpmn:dataObjectReference id="Data_Task_integration_execution_mechanical_integration_0" name="조립한 위성" dataObjectRef="Data_Task_integration_execution_mechanical_integration_0_Object" />
+    <bpmn:dataObject id="Data_Task_integration_execution_electrical_integration_0_Object" name="통합한 위성" />
+    <bpmn:dataObjectReference id="Data_Task_integration_execution_electrical_integration_0" name="통합한 위성" dataObjectRef="Data_Task_integration_execution_electrical_integration_0_Object" />
+    <bpmn:dataObject id="Data_Task_functional_preparation_test_procedure_0_Object" name="기능 시험 절차" />
+    <bpmn:dataObjectReference id="Data_Task_functional_preparation_test_procedure_0" name="기능 시험 절차" dataObjectRef="Data_Task_functional_preparation_test_procedure_0_Object" />
+    <bpmn:dataObject id="Data_Task_integration_review_integration_record_review_0_Object" name="조립 기록 검토 결과" />
+    <bpmn:dataObjectReference id="Data_Task_integration_review_integration_record_review_0" name="조립 기록 검토 결과" dataObjectRef="Data_Task_integration_review_integration_record_review_0_Object" />
+    <bpmn:dataObject id="Data_Task_functional_preparation_test_readiness_review_0_Object" name="시험 준비 검토 결과" />
+    <bpmn:dataObjectReference id="Data_Task_functional_preparation_test_readiness_review_0" name="시험 준비 검토 결과" dataObjectRef="Data_Task_functional_preparation_test_readiness_review_0_Object" />
+    <bpmn:dataObject id="Data_Task_functional_execution_baseline_functional_test_0_Object" name="기준 기능 시험 결과" />
+    <bpmn:dataObjectReference id="Data_Task_functional_execution_baseline_functional_test_0" name="기준 기능 시험 결과" dataObjectRef="Data_Task_functional_execution_baseline_functional_test_0_Object" />
+    <bpmn:dataObject id="Data_Task_functional_execution_baseline_functional_test_1_Object" name="비적합 보고" />
+    <bpmn:dataObjectReference id="Data_Task_functional_execution_baseline_functional_test_1" name="비적합 보고" dataObjectRef="Data_Task_functional_execution_baseline_functional_test_1_Object" />
+    <bpmn:dataObject id="Data_Task_functional_review_nonconformance_handling_0_Object" name="비적합 처리 결과" />
+    <bpmn:dataObjectReference id="Data_Task_functional_review_nonconformance_handling_0" name="비적합 처리 결과" dataObjectRef="Data_Task_functional_review_nonconformance_handling_0_Object" />
+    <bpmn:dataObject id="Data_Task_functional_review_nonconformance_handling_1_Object" name="수리한 위성" />
+    <bpmn:dataObjectReference id="Data_Task_functional_review_nonconformance_handling_1" name="수리한 위성" dataObjectRef="Data_Task_functional_review_nonconformance_handling_1_Object" />
+    <bpmn:dataObject id="Data_Task_environmental_preparation_pre_environmental_review_0_Object" name="환경 시험 전 검토 결과" />
+    <bpmn:dataObjectReference id="Data_Task_environmental_preparation_pre_environmental_review_0" name="환경 시험 전 검토 결과" dataObjectRef="Data_Task_environmental_preparation_pre_environmental_review_0_Object" />
+    <bpmn:dataObject id="Data_Task_environmental_execution_emc_test_0_Object" name="전자파 시험 결과" />
+    <bpmn:dataObjectReference id="Data_Task_environmental_execution_emc_test_0" name="전자파 시험 결과" dataObjectRef="Data_Task_environmental_execution_emc_test_0_Object" />
+    <bpmn:dataObject id="Data_Task_environmental_execution_vibration_test_0_Object" name="진동 시험 결과" />
+    <bpmn:dataObjectReference id="Data_Task_environmental_execution_vibration_test_0" name="진동 시험 결과" dataObjectRef="Data_Task_environmental_execution_vibration_test_0_Object" />
+    <bpmn:dataObject id="Data_Task_environmental_execution_thermal_vacuum_test_0_Object" name="열진공 시험 결과" />
+    <bpmn:dataObjectReference id="Data_Task_environmental_execution_thermal_vacuum_test_0" name="열진공 시험 결과" dataObjectRef="Data_Task_environmental_execution_thermal_vacuum_test_0_Object" />
+    <bpmn:dataObject id="Data_Task_environmental_execution_post_environmental_functional_test_0_Object" name="환경 시험 결과" />
+    <bpmn:dataObjectReference id="Data_Task_environmental_execution_post_environmental_functional_test_0" name="환경 시험 결과" dataObjectRef="Data_Task_environmental_execution_post_environmental_functional_test_0_Object" />
+    <bpmn:dataObject id="Data_Task_environmental_review_test_review_board_0_Object" name="시험 결과 판정" />
+    <bpmn:dataObjectReference id="Data_Task_environmental_review_test_review_board_0" name="시험 결과 판정" dataObjectRef="Data_Task_environmental_review_test_review_board_0_Object" />
+    <bpmn:dataObject id="Data_Task_shipment_preparation_mass_property_measurement_0_Object" name="질량 특성 기록" />
+    <bpmn:dataObjectReference id="Data_Task_shipment_preparation_mass_property_measurement_0" name="질량 특성 기록" dataObjectRef="Data_Task_shipment_preparation_mass_property_measurement_0_Object" />
+    <bpmn:dataObject id="Data_Task_shipment_review_pre_shipment_review_0_Object" name="출하한 위성" />
+    <bpmn:dataObjectReference id="Data_Task_shipment_review_pre_shipment_review_0" name="출하한 위성" dataObjectRef="Data_Task_shipment_review_pre_shipment_review_0_Object" />
+    <bpmn:startEvent id="Start_Task_integration_preparation_incoming_inspection_0" name="">
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_integration_preparation_incoming_inspection" name="입고 검사">
+      <bpmn:documentation>들어온 장치를 검사한다.
+입력: 비행 모델 장치
+출력: 검사한 장치
+1. 포장을 풀고 겉을 본다.
+2. 서류와 일련번호를 맞춘다.</bpmn:documentation>
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_integration_preparation_incoming_inspection_Io">
+        <bpmn:dataInput id="Task_integration_preparation_incoming_inspection_In_0" name="비행 모델 장치" />
+        <bpmn:dataOutput id="Task_integration_preparation_incoming_inspection_Out_0" name="검사한 장치" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_integration_preparation_incoming_inspection_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_integration_preparation_incoming_inspection_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_integration_preparation_incoming_inspection_0_Association">
+        <bpmn:sourceRef>Task_integration_preparation_incoming_inspection_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_integration_preparation_incoming_inspection_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:startEvent id="Start_Task_integration_preparation_integration_procedure_0" name="">
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_integration_preparation_integration_procedure" name="조립 절차 작성">
+      <bpmn:documentation>조립할 순서를 절차로 쓴다.
+입력: 인터페이스 통제 문서
+출력: 조립 절차
+1. 장치를 다는 순서를 정한다.
+2. 조임 값과 주의할 것을 쓴다.</bpmn:documentation>
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_0</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_integration_preparation_integration_procedure_Io">
+        <bpmn:dataInput id="Task_integration_preparation_integration_procedure_In_0" name="인터페이스 통제 문서" />
+        <bpmn:dataOutput id="Task_integration_preparation_integration_procedure_Out_0" name="조립 절차" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_integration_preparation_integration_procedure_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_integration_preparation_integration_procedure_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_integration_preparation_integration_procedure_0_Association">
+        <bpmn:sourceRef>Task_integration_preparation_integration_procedure_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_integration_preparation_integration_procedure_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_integration_execution_mechanical_integration" name="기계 조립">
+      <bpmn:documentation>장치를 구조체에 단다.
+입력: 검사한 장치, 조립 절차
+출력: 조립한 위성
+1. 절차대로 단다.
+2. 조임 값을 기록한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_integration_execution_mechanical_integration_Io">
+        <bpmn:dataInput id="Task_integration_execution_mechanical_integration_In_0" name="검사한 장치" />
+        <bpmn:dataInput id="Task_integration_execution_mechanical_integration_In_1" name="조립 절차" />
+        <bpmn:dataOutput id="Task_integration_execution_mechanical_integration_Out_0" name="조립한 위성" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_integration_execution_mechanical_integration_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_integration_execution_mechanical_integration_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_integration_execution_mechanical_integration_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_integration_execution_mechanical_integration_0_Association">
+        <bpmn:sourceRef>Task_integration_execution_mechanical_integration_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_integration_execution_mechanical_integration_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_integration_execution_electrical_integration" name="전기 통합">
+      <bpmn:documentation>하네스를 연결하고 처음 전원을 넣는다.
+입력: 조립한 위성, 조립 절차
+출력: 통합한 위성
+1. 하네스를 연결한다.
+2. 도통을 잰다.
+3. 전원을 넣고 전류를 본다.</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_integration_execution_electrical_integration_Io">
+        <bpmn:dataInput id="Task_integration_execution_electrical_integration_In_0" name="조립한 위성" />
+        <bpmn:dataInput id="Task_integration_execution_electrical_integration_In_1" name="조립 절차" />
+        <bpmn:dataOutput id="Task_integration_execution_electrical_integration_Out_0" name="통합한 위성" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_integration_execution_electrical_integration_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_integration_execution_electrical_integration_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_integration_execution_electrical_integration_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_integration_execution_electrical_integration_0_Association">
+        <bpmn:sourceRef>Task_integration_execution_electrical_integration_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_integration_execution_electrical_integration_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_functional_preparation_test_procedure" name="시험 절차 작성">
+      <bpmn:documentation>기능 시험의 절차를 쓴다.
+입력: 인터페이스 통제 문서, 통합한 위성
+출력: 기능 시험 절차
+1. 서브시스템마다 볼 것을 적는다.
+2. 합격 기준을 적는다.</bpmn:documentation>
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_functional_preparation_test_procedure_Io">
+        <bpmn:dataInput id="Task_functional_preparation_test_procedure_In_0" name="인터페이스 통제 문서" />
+        <bpmn:dataInput id="Task_functional_preparation_test_procedure_In_1" name="통합한 위성" />
+        <bpmn:dataOutput id="Task_functional_preparation_test_procedure_Out_0" name="기능 시험 절차" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_functional_preparation_test_procedure_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_functional_preparation_test_procedure_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_functional_preparation_test_procedure_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_functional_preparation_test_procedure_0_Association">
+        <bpmn:sourceRef>Task_functional_preparation_test_procedure_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_functional_preparation_test_procedure_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_integration_review_integration_record_review" name="조립 기록 검토">
+      <bpmn:documentation>조립 기록에 빠진 것이 없는지 본다.
+입력: 통합한 위성
+출력: 조립 기록 검토 결과
+1. 절차의 서명을 본다.
+2. 열린 문제를 모은다.</bpmn:documentation>
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_integration_review_integration_record_review_Io">
+        <bpmn:dataInput id="Task_integration_review_integration_record_review_In_0" name="통합한 위성" />
+        <bpmn:dataOutput id="Task_integration_review_integration_record_review_Out_0" name="조립 기록 검토 결과" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_integration_review_integration_record_review_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_integration_review_integration_record_review_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_integration_review_integration_record_review_0_Association">
+        <bpmn:sourceRef>Task_integration_review_integration_record_review_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_integration_review_integration_record_review_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_functional_preparation_test_readiness_review" name="시험 준비 검토">
+      <bpmn:documentation>시험할 준비가 되었는지 확인한다.
+시점: TRR까지
+입력: 기능 시험 절차, 조립 기록 검토 결과
+출력: 시험 준비 검토 결과
+1. 위성과 장비와 절차와 사람을 본다.
+2. 시작해도 되는지 정한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_functional_preparation_test_readiness_review_Io">
+        <bpmn:dataInput id="Task_functional_preparation_test_readiness_review_In_0" name="기능 시험 절차" />
+        <bpmn:dataInput id="Task_functional_preparation_test_readiness_review_In_1" name="조립 기록 검토 결과" />
+        <bpmn:dataOutput id="Task_functional_preparation_test_readiness_review_Out_0" name="시험 준비 검토 결과" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_functional_preparation_test_readiness_review_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_functional_preparation_test_readiness_review_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_functional_preparation_test_readiness_review_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_functional_preparation_test_readiness_review_0_Association">
+        <bpmn:sourceRef>Task_functional_preparation_test_readiness_review_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_functional_preparation_test_readiness_review_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_functional_execution_baseline_functional_test" name="기준 기능 시험">
+      <bpmn:documentation>환경 시험 전에 기능의 기준을 잡는다.
+시점: TRR부터
+입력: 통합한 위성, 기능 시험 절차, 시험 준비 검토 결과, 수리한 위성 (되풀이)
+출력: 기준 기능 시험 결과, 비적합 보고
+1. 절차대로 시험한다.
+2. 값을 기준으로 남긴다.
+3. 어긋난 것은 비적합으로 보고한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:incoming>Flow_53</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_functional_execution_baseline_functional_test_Io">
+        <bpmn:dataInput id="Task_functional_execution_baseline_functional_test_In_0" name="통합한 위성" />
+        <bpmn:dataInput id="Task_functional_execution_baseline_functional_test_In_1" name="기능 시험 절차" />
+        <bpmn:dataInput id="Task_functional_execution_baseline_functional_test_In_2" name="시험 준비 검토 결과" />
+        <bpmn:dataInput id="Task_functional_execution_baseline_functional_test_In_3" name="수리한 위성 (되풀이)" />
+        <bpmn:dataOutput id="Task_functional_execution_baseline_functional_test_Out_0" name="기준 기능 시험 결과" />
+        <bpmn:dataOutput id="Task_functional_execution_baseline_functional_test_Out_1" name="비적합 보고" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_functional_execution_baseline_functional_test_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_functional_execution_baseline_functional_test_In_1</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_functional_execution_baseline_functional_test_In_2</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_functional_execution_baseline_functional_test_In_3</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_functional_execution_baseline_functional_test_Out_0</bpmn:dataOutputRefs>
+          <bpmn:dataOutputRefs>Task_functional_execution_baseline_functional_test_Out_1</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_functional_execution_baseline_functional_test_0_Association">
+        <bpmn:sourceRef>Task_functional_execution_baseline_functional_test_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_functional_execution_baseline_functional_test_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+      <bpmn:dataOutputAssociation id="Data_Task_functional_execution_baseline_functional_test_1_Association">
+        <bpmn:sourceRef>Task_functional_execution_baseline_functional_test_Out_1</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_functional_execution_baseline_functional_test_1</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_functional_review_nonconformance_handling" name="비적합 처리">
+      <bpmn:documentation>비적합을 고칠지 그대로 쓸지 정한다.
+시점: 비적합이 보고될 때마다
+입력: 비적합 보고
+출력: 비적합 처리 결과, 수리한 위성
+1. 원인을 찾는다.
+2. 고치거나 그대로 쓰기로 판정한다.
+3. 고쳤으면 다시 시험하게 한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_32</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_53</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_functional_review_nonconformance_handling_Io">
+        <bpmn:dataInput id="Task_functional_review_nonconformance_handling_In_0" name="비적합 보고" />
+        <bpmn:dataOutput id="Task_functional_review_nonconformance_handling_Out_0" name="비적합 처리 결과" />
+        <bpmn:dataOutput id="Task_functional_review_nonconformance_handling_Out_1" name="수리한 위성" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_functional_review_nonconformance_handling_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_functional_review_nonconformance_handling_Out_0</bpmn:dataOutputRefs>
+          <bpmn:dataOutputRefs>Task_functional_review_nonconformance_handling_Out_1</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_functional_review_nonconformance_handling_0_Association">
+        <bpmn:sourceRef>Task_functional_review_nonconformance_handling_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_functional_review_nonconformance_handling_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+      <bpmn:dataOutputAssociation id="Data_Task_functional_review_nonconformance_handling_1_Association">
+        <bpmn:sourceRef>Task_functional_review_nonconformance_handling_Out_1</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_functional_review_nonconformance_handling_1</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_environmental_preparation_pre_environmental_review" name="환경 시험 전 검토">
+      <bpmn:documentation>환경 시험에 들어가도 되는지 확인한다.
+시점: PER까지
+입력: 기준 기능 시험 결과, 비적합 처리 결과
+출력: 환경 시험 전 검토 결과
+1. 열린 비적합을 본다.
+2. 시험 순서와 수준을 확인한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_environmental_preparation_pre_environmental_review_Io">
+        <bpmn:dataInput id="Task_environmental_preparation_pre_environmental_review_In_0" name="기준 기능 시험 결과" />
+        <bpmn:dataInput id="Task_environmental_preparation_pre_environmental_review_In_1" name="비적합 처리 결과" />
+        <bpmn:dataOutput id="Task_environmental_preparation_pre_environmental_review_Out_0" name="환경 시험 전 검토 결과" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_environmental_preparation_pre_environmental_review_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_environmental_preparation_pre_environmental_review_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_environmental_preparation_pre_environmental_review_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_environmental_preparation_pre_environmental_review_0_Association">
+        <bpmn:sourceRef>Task_environmental_preparation_pre_environmental_review_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_environmental_preparation_pre_environmental_review_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_environmental_execution_emc_test" name="전자파 시험">
+      <bpmn:documentation>전자파를 내거나 받아도 문제없는지 시험한다.
+시점: PER부터
+입력: 통합한 위성, 환경 시험 전 검토 결과
+출력: 전자파 시험 결과
+1. 방사와 전도를 잰다.
+2. 자기 호환을 본다.</bpmn:documentation>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_43</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_environmental_execution_emc_test_Io">
+        <bpmn:dataInput id="Task_environmental_execution_emc_test_In_0" name="통합한 위성" />
+        <bpmn:dataInput id="Task_environmental_execution_emc_test_In_1" name="환경 시험 전 검토 결과" />
+        <bpmn:dataOutput id="Task_environmental_execution_emc_test_Out_0" name="전자파 시험 결과" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_environmental_execution_emc_test_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_environmental_execution_emc_test_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_environmental_execution_emc_test_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_environmental_execution_emc_test_0_Association">
+        <bpmn:sourceRef>Task_environmental_execution_emc_test_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_environmental_execution_emc_test_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_environmental_execution_vibration_test" name="진동 시험">
+      <bpmn:documentation>발사의 진동을 견디는지 시험한다.
+시점: PER부터
+입력: 통합한 위성, 환경 시험 전 검토 결과
+출력: 진동 시험 결과
+1. 가진기에 올린다.
+2. 축마다 흔든다.
+3. 앞뒤로 공진을 비교한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_environmental_execution_vibration_test_Io">
+        <bpmn:dataInput id="Task_environmental_execution_vibration_test_In_0" name="통합한 위성" />
+        <bpmn:dataInput id="Task_environmental_execution_vibration_test_In_1" name="환경 시험 전 검토 결과" />
+        <bpmn:dataOutput id="Task_environmental_execution_vibration_test_Out_0" name="진동 시험 결과" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_environmental_execution_vibration_test_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_environmental_execution_vibration_test_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_environmental_execution_vibration_test_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_environmental_execution_vibration_test_0_Association">
+        <bpmn:sourceRef>Task_environmental_execution_vibration_test_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_environmental_execution_vibration_test_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_environmental_execution_thermal_vacuum_test" name="열진공 시험">
+      <bpmn:documentation>진공에서 덥고 추울 때 기능하는지 시험한다.
+입력: 통합한 위성, 진동 시험 결과
+출력: 열진공 시험 결과
+1. 챔버에 넣고 진공을 만든다.
+2. 고온과 저온을 되풀이한다.
+3. 온도마다 기능을 시험한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_45</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_environmental_execution_thermal_vacuum_test_Io">
+        <bpmn:dataInput id="Task_environmental_execution_thermal_vacuum_test_In_0" name="통합한 위성" />
+        <bpmn:dataInput id="Task_environmental_execution_thermal_vacuum_test_In_1" name="진동 시험 결과" />
+        <bpmn:dataOutput id="Task_environmental_execution_thermal_vacuum_test_Out_0" name="열진공 시험 결과" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_environmental_execution_thermal_vacuum_test_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_environmental_execution_thermal_vacuum_test_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_environmental_execution_thermal_vacuum_test_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_environmental_execution_thermal_vacuum_test_0_Association">
+        <bpmn:sourceRef>Task_environmental_execution_thermal_vacuum_test_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_environmental_execution_thermal_vacuum_test_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_environmental_execution_post_environmental_functional_test" name="환경 시험 후 기능 시험">
+      <bpmn:documentation>환경 시험 뒤에 기능이 그대로인지 시험한다.
+입력: 통합한 위성, 기준 기능 시험 결과, 전자파 시험 결과, 진동 시험 결과, 열진공 시험 결과
+출력: 환경 시험 결과
+1. 기준 기능 시험과 같은 절차로 시험한다.
+2. 기준과 비교한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_46</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_environmental_execution_post_environmental_functional_test_Io">
+        <bpmn:dataInput id="Task_environmental_execution_post_environmental_functional_test_In_0" name="통합한 위성" />
+        <bpmn:dataInput id="Task_environmental_execution_post_environmental_functional_test_In_1" name="기준 기능 시험 결과" />
+        <bpmn:dataInput id="Task_environmental_execution_post_environmental_functional_test_In_2" name="전자파 시험 결과" />
+        <bpmn:dataInput id="Task_environmental_execution_post_environmental_functional_test_In_3" name="진동 시험 결과" />
+        <bpmn:dataInput id="Task_environmental_execution_post_environmental_functional_test_In_4" name="열진공 시험 결과" />
+        <bpmn:dataOutput id="Task_environmental_execution_post_environmental_functional_test_Out_0" name="환경 시험 결과" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_environmental_execution_post_environmental_functional_test_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_environmental_execution_post_environmental_functional_test_In_1</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_environmental_execution_post_environmental_functional_test_In_2</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_environmental_execution_post_environmental_functional_test_In_3</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_environmental_execution_post_environmental_functional_test_In_4</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_environmental_execution_post_environmental_functional_test_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_environmental_execution_post_environmental_functional_test_0_Association">
+        <bpmn:sourceRef>Task_environmental_execution_post_environmental_functional_test_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_environmental_execution_post_environmental_functional_test_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_environmental_review_test_review_board" name="시험 결과 검토">
+      <bpmn:documentation>시험 결과가 합격인지 판정한다.
+입력: 환경 시험 결과
+출력: 시험 결과 판정
+1. 시험마다 합격 기준과 비교한다.
+2. 남은 문제를 판정한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_46</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_environmental_review_test_review_board_Io">
+        <bpmn:dataInput id="Task_environmental_review_test_review_board_In_0" name="환경 시험 결과" />
+        <bpmn:dataOutput id="Task_environmental_review_test_review_board_Out_0" name="시험 결과 판정" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_environmental_review_test_review_board_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_environmental_review_test_review_board_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_environmental_review_test_review_board_0_Association">
+        <bpmn:sourceRef>Task_environmental_review_test_review_board_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_environmental_review_test_review_board_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_shipment_preparation_mass_property_measurement" name="질량 특성 측정">
+      <bpmn:documentation>질량과 무게중심을 잰다.
+입력: 통합한 위성, 시험 결과 판정
+출력: 질량 특성 기록
+1. 질량을 잰다.
+2. 무게중심과 관성을 잰다.</bpmn:documentation>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_50</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_shipment_preparation_mass_property_measurement_Io">
+        <bpmn:dataInput id="Task_shipment_preparation_mass_property_measurement_In_0" name="통합한 위성" />
+        <bpmn:dataInput id="Task_shipment_preparation_mass_property_measurement_In_1" name="시험 결과 판정" />
+        <bpmn:dataOutput id="Task_shipment_preparation_mass_property_measurement_Out_0" name="질량 특성 기록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_shipment_preparation_mass_property_measurement_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_shipment_preparation_mass_property_measurement_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_shipment_preparation_mass_property_measurement_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_shipment_preparation_mass_property_measurement_0_Association">
+        <bpmn:sourceRef>Task_shipment_preparation_mass_property_measurement_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_shipment_preparation_mass_property_measurement_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_shipment_review_pre_shipment_review" name="출하 전 검토">
+      <bpmn:documentation>위성을 내보내도 되는지 확인한다.
+시점: PSR까지
+입력: 시험 결과 판정, 질량 특성 기록, 비적합 처리 결과
+출력: 출하한 위성
+1. 열린 문제가 없는지 본다.
+2. 서류를 모은다.
+3. 출하를 승인한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_52</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_shipment_review_pre_shipment_review_Io">
+        <bpmn:dataInput id="Task_shipment_review_pre_shipment_review_In_0" name="시험 결과 판정" />
+        <bpmn:dataInput id="Task_shipment_review_pre_shipment_review_In_1" name="질량 특성 기록" />
+        <bpmn:dataInput id="Task_shipment_review_pre_shipment_review_In_2" name="비적합 처리 결과" />
+        <bpmn:dataOutput id="Task_shipment_review_pre_shipment_review_Out_0" name="출하한 위성" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_shipment_review_pre_shipment_review_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_shipment_review_pre_shipment_review_In_1</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_shipment_review_pre_shipment_review_In_2</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_shipment_review_pre_shipment_review_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_shipment_review_pre_shipment_review_0_Association">
+        <bpmn:sourceRef>Task_shipment_review_pre_shipment_review_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_shipment_review_pre_shipment_review_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Task_shipment_review_pre_shipment_review">
+      <bpmn:incoming>Flow_52</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:parallelGateway id="Split_Task_integration_preparation_integration_procedure">
+      <bpmn:incoming>Flow_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_integration_execution_mechanical_integration">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_integration_execution_electrical_integration">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_integration_execution_electrical_integration">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
+      <bpmn:outgoing>Flow_35</bpmn:outgoing>
+      <bpmn:outgoing>Flow_37</bpmn:outgoing>
+      <bpmn:outgoing>Flow_39</bpmn:outgoing>
+      <bpmn:outgoing>Flow_41</bpmn:outgoing>
+      <bpmn:outgoing>Flow_47</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_functional_preparation_test_procedure">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+      <bpmn:outgoing>Flow_30</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_functional_preparation_test_readiness_review">
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:incoming>Flow_28</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_functional_execution_baseline_functional_test">
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+      <bpmn:incoming>Flow_30</bpmn:incoming>
+      <bpmn:incoming>Flow_31</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_functional_execution_baseline_functional_test">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_32</bpmn:outgoing>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
+      <bpmn:outgoing>Flow_42</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_functional_review_nonconformance_handling">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_34</bpmn:outgoing>
+      <bpmn:outgoing>Flow_51</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_environmental_preparation_pre_environmental_review">
+      <bpmn:incoming>Flow_33</bpmn:incoming>
+      <bpmn:incoming>Flow_34</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_environmental_preparation_pre_environmental_review">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_36</bpmn:outgoing>
+      <bpmn:outgoing>Flow_38</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_environmental_execution_emc_test">
+      <bpmn:incoming>Flow_35</bpmn:incoming>
+      <bpmn:incoming>Flow_36</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_environmental_execution_vibration_test">
+      <bpmn:incoming>Flow_37</bpmn:incoming>
+      <bpmn:incoming>Flow_38</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_environmental_execution_vibration_test">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_40</bpmn:outgoing>
+      <bpmn:outgoing>Flow_44</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_environmental_execution_thermal_vacuum_test">
+      <bpmn:incoming>Flow_39</bpmn:incoming>
+      <bpmn:incoming>Flow_40</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_environmental_execution_post_environmental_functional_test">
+      <bpmn:incoming>Flow_41</bpmn:incoming>
+      <bpmn:incoming>Flow_42</bpmn:incoming>
+      <bpmn:incoming>Flow_43</bpmn:incoming>
+      <bpmn:incoming>Flow_44</bpmn:incoming>
+      <bpmn:incoming>Flow_45</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_environmental_review_test_review_board">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_48</bpmn:outgoing>
+      <bpmn:outgoing>Flow_49</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_shipment_preparation_mass_property_measurement">
+      <bpmn:incoming>Flow_47</bpmn:incoming>
+      <bpmn:incoming>Flow_48</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_shipment_review_pre_shipment_review">
+      <bpmn:incoming>Flow_49</bpmn:incoming>
+      <bpmn:incoming>Flow_50</bpmn:incoming>
+      <bpmn:incoming>Flow_51</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sequenceFlow id="Flow_0" sourceRef="Task_integration_preparation_integration_procedure" targetRef="Split_Task_integration_preparation_integration_procedure" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Join_Task_integration_execution_mechanical_integration" targetRef="Task_integration_execution_mechanical_integration" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Join_Task_integration_execution_electrical_integration" targetRef="Task_integration_execution_electrical_integration" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_integration_execution_electrical_integration" targetRef="Split_Task_integration_execution_electrical_integration" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_functional_preparation_test_procedure" targetRef="Split_Task_functional_preparation_test_procedure" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Join_Task_functional_preparation_test_readiness_review" targetRef="Task_functional_preparation_test_readiness_review" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Join_Task_functional_execution_baseline_functional_test" targetRef="Task_functional_execution_baseline_functional_test" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_functional_execution_baseline_functional_test" targetRef="Split_Task_functional_execution_baseline_functional_test" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_functional_review_nonconformance_handling" targetRef="Split_Task_functional_review_nonconformance_handling" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Join_Task_environmental_preparation_pre_environmental_review" targetRef="Task_environmental_preparation_pre_environmental_review" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_environmental_preparation_pre_environmental_review" targetRef="Split_Task_environmental_preparation_pre_environmental_review" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Join_Task_environmental_execution_emc_test" targetRef="Task_environmental_execution_emc_test" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Join_Task_environmental_execution_vibration_test" targetRef="Task_environmental_execution_vibration_test" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_environmental_execution_vibration_test" targetRef="Split_Task_environmental_execution_vibration_test" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Join_Task_environmental_execution_thermal_vacuum_test" targetRef="Task_environmental_execution_thermal_vacuum_test" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Join_Task_environmental_execution_post_environmental_functional_test" targetRef="Task_environmental_execution_post_environmental_functional_test" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_environmental_review_test_review_board" targetRef="Split_Task_environmental_review_test_review_board" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Join_Task_shipment_preparation_mass_property_measurement" targetRef="Task_shipment_preparation_mass_property_measurement" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Join_Task_shipment_review_pre_shipment_review" targetRef="Task_shipment_review_pre_shipment_review" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Start_Task_integration_preparation_incoming_inspection_0" targetRef="Task_integration_preparation_incoming_inspection" />
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Start_Task_integration_preparation_integration_procedure_0" targetRef="Task_integration_preparation_integration_procedure" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Task_integration_preparation_incoming_inspection" targetRef="Join_Task_integration_execution_mechanical_integration" />
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="Split_Task_integration_preparation_integration_procedure" targetRef="Join_Task_integration_execution_mechanical_integration" />
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="Task_integration_execution_mechanical_integration" targetRef="Join_Task_integration_execution_electrical_integration" />
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="Split_Task_integration_preparation_integration_procedure" targetRef="Join_Task_integration_execution_electrical_integration" />
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="Split_Task_integration_execution_electrical_integration" targetRef="Task_functional_preparation_test_procedure" />
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="Split_Task_integration_execution_electrical_integration" targetRef="Task_integration_review_integration_record_review" />
+    <bpmn:sequenceFlow id="Flow_27" sourceRef="Split_Task_functional_preparation_test_procedure" targetRef="Join_Task_functional_preparation_test_readiness_review" />
+    <bpmn:sequenceFlow id="Flow_28" sourceRef="Task_integration_review_integration_record_review" targetRef="Join_Task_functional_preparation_test_readiness_review" />
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="Split_Task_integration_execution_electrical_integration" targetRef="Join_Task_functional_execution_baseline_functional_test" />
+    <bpmn:sequenceFlow id="Flow_30" sourceRef="Split_Task_functional_preparation_test_procedure" targetRef="Join_Task_functional_execution_baseline_functional_test" />
+    <bpmn:sequenceFlow id="Flow_31" sourceRef="Task_functional_preparation_test_readiness_review" targetRef="Join_Task_functional_execution_baseline_functional_test" />
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="Split_Task_functional_execution_baseline_functional_test" targetRef="Task_functional_review_nonconformance_handling" />
+    <bpmn:sequenceFlow id="Flow_33" sourceRef="Split_Task_functional_execution_baseline_functional_test" targetRef="Join_Task_environmental_preparation_pre_environmental_review" />
+    <bpmn:sequenceFlow id="Flow_34" sourceRef="Split_Task_functional_review_nonconformance_handling" targetRef="Join_Task_environmental_preparation_pre_environmental_review" />
+    <bpmn:sequenceFlow id="Flow_35" sourceRef="Split_Task_integration_execution_electrical_integration" targetRef="Join_Task_environmental_execution_emc_test" />
+    <bpmn:sequenceFlow id="Flow_36" sourceRef="Split_Task_environmental_preparation_pre_environmental_review" targetRef="Join_Task_environmental_execution_emc_test" />
+    <bpmn:sequenceFlow id="Flow_37" sourceRef="Split_Task_integration_execution_electrical_integration" targetRef="Join_Task_environmental_execution_vibration_test" />
+    <bpmn:sequenceFlow id="Flow_38" sourceRef="Split_Task_environmental_preparation_pre_environmental_review" targetRef="Join_Task_environmental_execution_vibration_test" />
+    <bpmn:sequenceFlow id="Flow_39" sourceRef="Split_Task_integration_execution_electrical_integration" targetRef="Join_Task_environmental_execution_thermal_vacuum_test" />
+    <bpmn:sequenceFlow id="Flow_40" sourceRef="Split_Task_environmental_execution_vibration_test" targetRef="Join_Task_environmental_execution_thermal_vacuum_test" />
+    <bpmn:sequenceFlow id="Flow_41" sourceRef="Split_Task_integration_execution_electrical_integration" targetRef="Join_Task_environmental_execution_post_environmental_functional_test" />
+    <bpmn:sequenceFlow id="Flow_42" sourceRef="Split_Task_functional_execution_baseline_functional_test" targetRef="Join_Task_environmental_execution_post_environmental_functional_test" />
+    <bpmn:sequenceFlow id="Flow_43" sourceRef="Task_environmental_execution_emc_test" targetRef="Join_Task_environmental_execution_post_environmental_functional_test" />
+    <bpmn:sequenceFlow id="Flow_44" sourceRef="Split_Task_environmental_execution_vibration_test" targetRef="Join_Task_environmental_execution_post_environmental_functional_test" />
+    <bpmn:sequenceFlow id="Flow_45" sourceRef="Task_environmental_execution_thermal_vacuum_test" targetRef="Join_Task_environmental_execution_post_environmental_functional_test" />
+    <bpmn:sequenceFlow id="Flow_46" sourceRef="Task_environmental_execution_post_environmental_functional_test" targetRef="Task_environmental_review_test_review_board" />
+    <bpmn:sequenceFlow id="Flow_47" sourceRef="Split_Task_integration_execution_electrical_integration" targetRef="Join_Task_shipment_preparation_mass_property_measurement" />
+    <bpmn:sequenceFlow id="Flow_48" sourceRef="Split_Task_environmental_review_test_review_board" targetRef="Join_Task_shipment_preparation_mass_property_measurement" />
+    <bpmn:sequenceFlow id="Flow_49" sourceRef="Split_Task_environmental_review_test_review_board" targetRef="Join_Task_shipment_review_pre_shipment_review" />
+    <bpmn:sequenceFlow id="Flow_50" sourceRef="Task_shipment_preparation_mass_property_measurement" targetRef="Join_Task_shipment_review_pre_shipment_review" />
+    <bpmn:sequenceFlow id="Flow_51" sourceRef="Split_Task_functional_review_nonconformance_handling" targetRef="Join_Task_shipment_review_pre_shipment_review" />
+    <bpmn:sequenceFlow id="Flow_52" sourceRef="Task_shipment_review_pre_shipment_review" targetRef="End_Task_shipment_review_pre_shipment_review" />
+    <bpmn:sequenceFlow id="Flow_53" name="되풀이" sourceRef="Task_functional_review_nonconformance_handling" targetRef="Task_functional_execution_baseline_functional_test" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_satellite_ait_work_process">
+    <bpmndi:BPMNPlane id="Plane_satellite_ait_work_process" bpmnElement="Collaboration_satellite_ait_work_process">
+      <bpmndi:BPMNShape id="Participant_satellite_ait_work_process_di" bpmnElement="Participant_satellite_ait_work_process" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="5790" height="2470" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_integration_di" bpmnElement="Lane_integration" isHorizontal="true">
+        <dc:Bounds x="30" y="0" width="5760" height="760" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_integration_preparation_di" bpmnElement="Lane_integration_preparation" isHorizontal="true">
+        <dc:Bounds x="60" y="0" width="5730" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_integration_execution_di" bpmnElement="Lane_integration_execution" isHorizontal="true">
+        <dc:Bounds x="60" y="380" width="5730" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_integration_review_di" bpmnElement="Lane_integration_review" isHorizontal="true">
+        <dc:Bounds x="60" y="570" width="5730" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_functional_di" bpmnElement="Lane_functional" isHorizontal="true">
+        <dc:Bounds x="30" y="760" width="5760" height="570" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_functional_preparation_di" bpmnElement="Lane_functional_preparation" isHorizontal="true">
+        <dc:Bounds x="60" y="760" width="5730" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_functional_execution_di" bpmnElement="Lane_functional_execution" isHorizontal="true">
+        <dc:Bounds x="60" y="950" width="5730" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_functional_review_di" bpmnElement="Lane_functional_review" isHorizontal="true">
+        <dc:Bounds x="60" y="1140" width="5730" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_environmental_di" bpmnElement="Lane_environmental" isHorizontal="true">
+        <dc:Bounds x="30" y="1330" width="5760" height="760" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_environmental_preparation_di" bpmnElement="Lane_environmental_preparation" isHorizontal="true">
+        <dc:Bounds x="60" y="1330" width="5730" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_environmental_execution_di" bpmnElement="Lane_environmental_execution" isHorizontal="true">
+        <dc:Bounds x="60" y="1520" width="5730" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_environmental_review_di" bpmnElement="Lane_environmental_review" isHorizontal="true">
+        <dc:Bounds x="60" y="1900" width="5730" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_shipment_di" bpmnElement="Lane_shipment" isHorizontal="true">
+        <dc:Bounds x="30" y="2090" width="5760" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_shipment_preparation_di" bpmnElement="Lane_shipment_preparation" isHorizontal="true">
+        <dc:Bounds x="60" y="2090" width="5730" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_shipment_review_di" bpmnElement="Lane_shipment_review" isHorizontal="true">
+        <dc:Bounds x="60" y="2280" width="5730" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Task_integration_preparation_incoming_inspection_0_di" bpmnElement="Start_Task_integration_preparation_incoming_inspection_0">
+        <dc:Bounds x="212" y="37" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_integration_preparation_incoming_inspection_di" bpmnElement="Task_integration_preparation_incoming_inspection">
+        <dc:Bounds x="470" y="20" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Task_integration_preparation_integration_procedure_0_di" bpmnElement="Start_Task_integration_preparation_integration_procedure_0">
+        <dc:Bounds x="212" y="227" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_integration_preparation_integration_procedure_di" bpmnElement="Task_integration_preparation_integration_procedure">
+        <dc:Bounds x="470" y="210" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_integration_execution_mechanical_integration_di" bpmnElement="Task_integration_execution_mechanical_integration">
+        <dc:Bounds x="770" y="400" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_integration_execution_electrical_integration_di" bpmnElement="Task_integration_execution_electrical_integration">
+        <dc:Bounds x="1070" y="400" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_functional_preparation_test_procedure_di" bpmnElement="Task_functional_preparation_test_procedure">
+        <dc:Bounds x="1370" y="780" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_integration_review_integration_record_review_di" bpmnElement="Task_integration_review_integration_record_review">
+        <dc:Bounds x="1370" y="590" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_functional_preparation_test_readiness_review_di" bpmnElement="Task_functional_preparation_test_readiness_review">
+        <dc:Bounds x="1670" y="780" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_functional_execution_baseline_functional_test_di" bpmnElement="Task_functional_execution_baseline_functional_test">
+        <dc:Bounds x="2270" y="970" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_functional_review_nonconformance_handling_di" bpmnElement="Task_functional_review_nonconformance_handling">
+        <dc:Bounds x="2570" y="1160" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_environmental_preparation_pre_environmental_review_di" bpmnElement="Task_environmental_preparation_pre_environmental_review">
+        <dc:Bounds x="2870" y="1350" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_environmental_execution_emc_test_di" bpmnElement="Task_environmental_execution_emc_test">
+        <dc:Bounds x="3470" y="1540" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_environmental_execution_vibration_test_di" bpmnElement="Task_environmental_execution_vibration_test">
+        <dc:Bounds x="3470" y="1730" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_environmental_execution_thermal_vacuum_test_di" bpmnElement="Task_environmental_execution_thermal_vacuum_test">
+        <dc:Bounds x="3770" y="1540" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_environmental_execution_post_environmental_functional_test_di" bpmnElement="Task_environmental_execution_post_environmental_functional_test">
+        <dc:Bounds x="4070" y="1540" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_environmental_review_test_review_board_di" bpmnElement="Task_environmental_review_test_review_board">
+        <dc:Bounds x="4370" y="1920" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_shipment_preparation_mass_property_measurement_di" bpmnElement="Task_shipment_preparation_mass_property_measurement">
+        <dc:Bounds x="4670" y="2110" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_shipment_review_pre_shipment_review_di" bpmnElement="Task_shipment_review_pre_shipment_review">
+        <dc:Bounds x="4970" y="2300" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Task_shipment_review_pre_shipment_review_di" bpmnElement="End_Task_shipment_review_pre_shipment_review">
+        <dc:Bounds x="5312" y="2317" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_integration_preparation_integration_procedure_di" bpmnElement="Split_Task_integration_preparation_integration_procedure">
+        <dc:Bounds x="620" y="225" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_integration_execution_mechanical_integration_di" bpmnElement="Join_Task_integration_execution_mechanical_integration">
+        <dc:Bounds x="700" y="415" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_integration_execution_electrical_integration_di" bpmnElement="Join_Task_integration_execution_electrical_integration">
+        <dc:Bounds x="1000" y="415" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_integration_execution_electrical_integration_di" bpmnElement="Split_Task_integration_execution_electrical_integration">
+        <dc:Bounds x="1220" y="415" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_functional_preparation_test_procedure_di" bpmnElement="Split_Task_functional_preparation_test_procedure">
+        <dc:Bounds x="1520" y="795" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_functional_preparation_test_readiness_review_di" bpmnElement="Join_Task_functional_preparation_test_readiness_review">
+        <dc:Bounds x="1600" y="795" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_functional_execution_baseline_functional_test_di" bpmnElement="Join_Task_functional_execution_baseline_functional_test">
+        <dc:Bounds x="2200" y="985" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_functional_execution_baseline_functional_test_di" bpmnElement="Split_Task_functional_execution_baseline_functional_test">
+        <dc:Bounds x="2420" y="985" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_functional_review_nonconformance_handling_di" bpmnElement="Split_Task_functional_review_nonconformance_handling">
+        <dc:Bounds x="2720" y="1175" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_environmental_preparation_pre_environmental_review_di" bpmnElement="Join_Task_environmental_preparation_pre_environmental_review">
+        <dc:Bounds x="2800" y="1365" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_environmental_preparation_pre_environmental_review_di" bpmnElement="Split_Task_environmental_preparation_pre_environmental_review">
+        <dc:Bounds x="3020" y="1365" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_environmental_execution_emc_test_di" bpmnElement="Join_Task_environmental_execution_emc_test">
+        <dc:Bounds x="3400" y="1555" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_environmental_execution_vibration_test_di" bpmnElement="Join_Task_environmental_execution_vibration_test">
+        <dc:Bounds x="3400" y="1745" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_environmental_execution_vibration_test_di" bpmnElement="Split_Task_environmental_execution_vibration_test">
+        <dc:Bounds x="3620" y="1745" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_environmental_execution_thermal_vacuum_test_di" bpmnElement="Join_Task_environmental_execution_thermal_vacuum_test">
+        <dc:Bounds x="3700" y="1555" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_environmental_execution_post_environmental_functional_test_di" bpmnElement="Join_Task_environmental_execution_post_environmental_functional_test">
+        <dc:Bounds x="4000" y="1555" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_environmental_review_test_review_board_di" bpmnElement="Split_Task_environmental_review_test_review_board">
+        <dc:Bounds x="4520" y="1935" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_shipment_preparation_mass_property_measurement_di" bpmnElement="Join_Task_shipment_preparation_mass_property_measurement">
+        <dc:Bounds x="4600" y="2125" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_shipment_review_pre_shipment_review_di" bpmnElement="Join_Task_shipment_review_pre_shipment_review">
+        <dc:Bounds x="4900" y="2315" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_Task_integration_preparation_incoming_inspection_0_di" bpmnElement="Data_Task_integration_preparation_incoming_inspection_0">
+        <dc:Bounds x="480" y="110" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_integration_preparation_incoming_inspection_0_Association_di" bpmnElement="Data_Task_integration_preparation_incoming_inspection_0_Association">
+        <di:waypoint x="498" y="90" />
+        <di:waypoint x="498" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_integration_preparation_integration_procedure_0_di" bpmnElement="Data_Task_integration_preparation_integration_procedure_0">
+        <dc:Bounds x="480" y="300" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_integration_preparation_integration_procedure_0_Association_di" bpmnElement="Data_Task_integration_preparation_integration_procedure_0_Association">
+        <di:waypoint x="498" y="280" />
+        <di:waypoint x="498" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_integration_execution_mechanical_integration_0_di" bpmnElement="Data_Task_integration_execution_mechanical_integration_0">
+        <dc:Bounds x="780" y="490" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_integration_execution_mechanical_integration_0_Association_di" bpmnElement="Data_Task_integration_execution_mechanical_integration_0_Association">
+        <di:waypoint x="798" y="470" />
+        <di:waypoint x="798" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_integration_execution_electrical_integration_0_di" bpmnElement="Data_Task_integration_execution_electrical_integration_0">
+        <dc:Bounds x="1080" y="490" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_integration_execution_electrical_integration_0_Association_di" bpmnElement="Data_Task_integration_execution_electrical_integration_0_Association">
+        <di:waypoint x="1098" y="470" />
+        <di:waypoint x="1098" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_functional_preparation_test_procedure_0_di" bpmnElement="Data_Task_functional_preparation_test_procedure_0">
+        <dc:Bounds x="1380" y="870" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_functional_preparation_test_procedure_0_Association_di" bpmnElement="Data_Task_functional_preparation_test_procedure_0_Association">
+        <di:waypoint x="1398" y="850" />
+        <di:waypoint x="1398" y="870" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_integration_review_integration_record_review_0_di" bpmnElement="Data_Task_integration_review_integration_record_review_0">
+        <dc:Bounds x="1380" y="680" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_integration_review_integration_record_review_0_Association_di" bpmnElement="Data_Task_integration_review_integration_record_review_0_Association">
+        <di:waypoint x="1398" y="660" />
+        <di:waypoint x="1398" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_functional_preparation_test_readiness_review_0_di" bpmnElement="Data_Task_functional_preparation_test_readiness_review_0">
+        <dc:Bounds x="1680" y="870" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_functional_preparation_test_readiness_review_0_Association_di" bpmnElement="Data_Task_functional_preparation_test_readiness_review_0_Association">
+        <di:waypoint x="1698" y="850" />
+        <di:waypoint x="1698" y="870" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_functional_execution_baseline_functional_test_0_di" bpmnElement="Data_Task_functional_execution_baseline_functional_test_0">
+        <dc:Bounds x="2280" y="1060" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_functional_execution_baseline_functional_test_0_Association_di" bpmnElement="Data_Task_functional_execution_baseline_functional_test_0_Association">
+        <di:waypoint x="2298" y="1040" />
+        <di:waypoint x="2298" y="1060" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_functional_execution_baseline_functional_test_1_di" bpmnElement="Data_Task_functional_execution_baseline_functional_test_1">
+        <dc:Bounds x="2346" y="1060" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_functional_execution_baseline_functional_test_1_Association_di" bpmnElement="Data_Task_functional_execution_baseline_functional_test_1_Association">
+        <di:waypoint x="2364" y="1040" />
+        <di:waypoint x="2364" y="1060" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_functional_review_nonconformance_handling_0_di" bpmnElement="Data_Task_functional_review_nonconformance_handling_0">
+        <dc:Bounds x="2580" y="1250" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_functional_review_nonconformance_handling_0_Association_di" bpmnElement="Data_Task_functional_review_nonconformance_handling_0_Association">
+        <di:waypoint x="2598" y="1230" />
+        <di:waypoint x="2598" y="1250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_functional_review_nonconformance_handling_1_di" bpmnElement="Data_Task_functional_review_nonconformance_handling_1">
+        <dc:Bounds x="2646" y="1250" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_functional_review_nonconformance_handling_1_Association_di" bpmnElement="Data_Task_functional_review_nonconformance_handling_1_Association">
+        <di:waypoint x="2664" y="1230" />
+        <di:waypoint x="2664" y="1250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_environmental_preparation_pre_environmental_review_0_di" bpmnElement="Data_Task_environmental_preparation_pre_environmental_review_0">
+        <dc:Bounds x="2880" y="1440" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_environmental_preparation_pre_environmental_review_0_Association_di" bpmnElement="Data_Task_environmental_preparation_pre_environmental_review_0_Association">
+        <di:waypoint x="2898" y="1420" />
+        <di:waypoint x="2898" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_environmental_execution_emc_test_0_di" bpmnElement="Data_Task_environmental_execution_emc_test_0">
+        <dc:Bounds x="3480" y="1630" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_environmental_execution_emc_test_0_Association_di" bpmnElement="Data_Task_environmental_execution_emc_test_0_Association">
+        <di:waypoint x="3498" y="1610" />
+        <di:waypoint x="3498" y="1630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_environmental_execution_vibration_test_0_di" bpmnElement="Data_Task_environmental_execution_vibration_test_0">
+        <dc:Bounds x="3480" y="1820" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_environmental_execution_vibration_test_0_Association_di" bpmnElement="Data_Task_environmental_execution_vibration_test_0_Association">
+        <di:waypoint x="3498" y="1800" />
+        <di:waypoint x="3498" y="1820" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_environmental_execution_thermal_vacuum_test_0_di" bpmnElement="Data_Task_environmental_execution_thermal_vacuum_test_0">
+        <dc:Bounds x="3780" y="1630" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_environmental_execution_thermal_vacuum_test_0_Association_di" bpmnElement="Data_Task_environmental_execution_thermal_vacuum_test_0_Association">
+        <di:waypoint x="3798" y="1610" />
+        <di:waypoint x="3798" y="1630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_environmental_execution_post_environmental_functional_test_0_di" bpmnElement="Data_Task_environmental_execution_post_environmental_functional_test_0">
+        <dc:Bounds x="4080" y="1630" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_environmental_execution_post_environmental_functional_test_0_Association_di" bpmnElement="Data_Task_environmental_execution_post_environmental_functional_test_0_Association">
+        <di:waypoint x="4098" y="1610" />
+        <di:waypoint x="4098" y="1630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_environmental_review_test_review_board_0_di" bpmnElement="Data_Task_environmental_review_test_review_board_0">
+        <dc:Bounds x="4380" y="2010" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_environmental_review_test_review_board_0_Association_di" bpmnElement="Data_Task_environmental_review_test_review_board_0_Association">
+        <di:waypoint x="4398" y="1990" />
+        <di:waypoint x="4398" y="2010" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_shipment_preparation_mass_property_measurement_0_di" bpmnElement="Data_Task_shipment_preparation_mass_property_measurement_0">
+        <dc:Bounds x="4680" y="2200" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_shipment_preparation_mass_property_measurement_0_Association_di" bpmnElement="Data_Task_shipment_preparation_mass_property_measurement_0_Association">
+        <di:waypoint x="4698" y="2180" />
+        <di:waypoint x="4698" y="2200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_shipment_review_pre_shipment_review_0_di" bpmnElement="Data_Task_shipment_review_pre_shipment_review_0">
+        <dc:Bounds x="4980" y="2390" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_shipment_review_pre_shipment_review_0_Association_di" bpmnElement="Data_Task_shipment_review_pre_shipment_review_0_Association">
+        <di:waypoint x="4998" y="2370" />
+        <di:waypoint x="4998" y="2390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0_di" bpmnElement="Flow_0">
+        <di:waypoint x="590" y="245" />
+        <di:waypoint x="620" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="740" y="435" />
+        <di:waypoint x="770" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="1040" y="435" />
+        <di:waypoint x="1070" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="1190" y="435" />
+        <di:waypoint x="1220" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="1490" y="815" />
+        <di:waypoint x="1520" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="1640" y="815" />
+        <di:waypoint x="1670" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="2240" y="1005" />
+        <di:waypoint x="2270" y="1005" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="2390" y="1005" />
+        <di:waypoint x="2420" y="1005" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="2690" y="1195" />
+        <di:waypoint x="2720" y="1195" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="2840" y="1385" />
+        <di:waypoint x="2870" y="1385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="2990" y="1385" />
+        <di:waypoint x="3020" y="1385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="3440" y="1575" />
+        <di:waypoint x="3470" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="3440" y="1765" />
+        <di:waypoint x="3470" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="3590" y="1765" />
+        <di:waypoint x="3620" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="3740" y="1575" />
+        <di:waypoint x="3770" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="4040" y="1575" />
+        <di:waypoint x="4070" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="4490" y="1955" />
+        <di:waypoint x="4520" y="1955" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <di:waypoint x="4640" y="2145" />
+        <di:waypoint x="4670" y="2145" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="4940" y="2335" />
+        <di:waypoint x="4970" y="2335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="248" y="55" />
+        <di:waypoint x="470" y="55" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <di:waypoint x="248" y="245" />
+        <di:waypoint x="470" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <di:waypoint x="590" y="55" />
+        <di:waypoint x="685" y="55" />
+        <di:waypoint x="685" y="435" />
+        <di:waypoint x="700" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
+        <di:waypoint x="660" y="245" />
+        <di:waypoint x="685" y="245" />
+        <di:waypoint x="685" y="435" />
+        <di:waypoint x="700" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
+        <di:waypoint x="890" y="435" />
+        <di:waypoint x="1000" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24">
+        <di:waypoint x="660" y="245" />
+        <di:waypoint x="672" y="245" />
+        <di:waypoint x="672" y="198" />
+        <di:waypoint x="985" y="198" />
+        <di:waypoint x="985" y="435" />
+        <di:waypoint x="1000" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25">
+        <di:waypoint x="1260" y="435" />
+        <di:waypoint x="1285" y="435" />
+        <di:waypoint x="1285" y="815" />
+        <di:waypoint x="1370" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26">
+        <di:waypoint x="1260" y="435" />
+        <di:waypoint x="1285" y="435" />
+        <di:waypoint x="1285" y="625" />
+        <di:waypoint x="1370" y="625" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27">
+        <di:waypoint x="1560" y="815" />
+        <di:waypoint x="1600" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_28_di" bpmnElement="Flow_28">
+        <di:waypoint x="1490" y="625" />
+        <di:waypoint x="1585" y="625" />
+        <di:waypoint x="1585" y="815" />
+        <di:waypoint x="1600" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29">
+        <di:waypoint x="1260" y="435" />
+        <di:waypoint x="1272" y="435" />
+        <di:waypoint x="1272" y="388" />
+        <di:waypoint x="2185" y="388" />
+        <di:waypoint x="2185" y="1005" />
+        <di:waypoint x="2200" y="1005" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_30_di" bpmnElement="Flow_30">
+        <di:waypoint x="1560" y="815" />
+        <di:waypoint x="1572" y="815" />
+        <di:waypoint x="1572" y="768" />
+        <di:waypoint x="2185" y="768" />
+        <di:waypoint x="2185" y="1005" />
+        <di:waypoint x="2200" y="1005" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_31_di" bpmnElement="Flow_31">
+        <di:waypoint x="1790" y="815" />
+        <di:waypoint x="1802" y="815" />
+        <di:waypoint x="1802" y="768" />
+        <di:waypoint x="2185" y="768" />
+        <di:waypoint x="2185" y="1005" />
+        <di:waypoint x="2200" y="1005" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_32_di" bpmnElement="Flow_32">
+        <di:waypoint x="2460" y="1005" />
+        <di:waypoint x="2485" y="1005" />
+        <di:waypoint x="2485" y="1195" />
+        <di:waypoint x="2570" y="1195" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_33_di" bpmnElement="Flow_33">
+        <di:waypoint x="2460" y="1005" />
+        <di:waypoint x="2472" y="1005" />
+        <di:waypoint x="2472" y="958" />
+        <di:waypoint x="2785" y="958" />
+        <di:waypoint x="2785" y="1385" />
+        <di:waypoint x="2800" y="1385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_34_di" bpmnElement="Flow_34">
+        <di:waypoint x="2760" y="1195" />
+        <di:waypoint x="2785" y="1195" />
+        <di:waypoint x="2785" y="1385" />
+        <di:waypoint x="2800" y="1385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_35_di" bpmnElement="Flow_35">
+        <di:waypoint x="1260" y="435" />
+        <di:waypoint x="1272" y="435" />
+        <di:waypoint x="1272" y="388" />
+        <di:waypoint x="3385" y="388" />
+        <di:waypoint x="3385" y="1575" />
+        <di:waypoint x="3400" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_36_di" bpmnElement="Flow_36">
+        <di:waypoint x="3060" y="1385" />
+        <di:waypoint x="3072" y="1385" />
+        <di:waypoint x="3072" y="1338" />
+        <di:waypoint x="3385" y="1338" />
+        <di:waypoint x="3385" y="1575" />
+        <di:waypoint x="3400" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_37_di" bpmnElement="Flow_37">
+        <di:waypoint x="1260" y="435" />
+        <di:waypoint x="1272" y="435" />
+        <di:waypoint x="1272" y="388" />
+        <di:waypoint x="3385" y="388" />
+        <di:waypoint x="3385" y="1765" />
+        <di:waypoint x="3400" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_38_di" bpmnElement="Flow_38">
+        <di:waypoint x="3060" y="1385" />
+        <di:waypoint x="3072" y="1385" />
+        <di:waypoint x="3072" y="1338" />
+        <di:waypoint x="3385" y="1338" />
+        <di:waypoint x="3385" y="1765" />
+        <di:waypoint x="3400" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_39_di" bpmnElement="Flow_39">
+        <di:waypoint x="1260" y="435" />
+        <di:waypoint x="1272" y="435" />
+        <di:waypoint x="1272" y="388" />
+        <di:waypoint x="3685" y="388" />
+        <di:waypoint x="3685" y="1575" />
+        <di:waypoint x="3700" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_40_di" bpmnElement="Flow_40">
+        <di:waypoint x="3660" y="1765" />
+        <di:waypoint x="3685" y="1765" />
+        <di:waypoint x="3685" y="1575" />
+        <di:waypoint x="3700" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_41_di" bpmnElement="Flow_41">
+        <di:waypoint x="1260" y="435" />
+        <di:waypoint x="1272" y="435" />
+        <di:waypoint x="1272" y="388" />
+        <di:waypoint x="3985" y="388" />
+        <di:waypoint x="3985" y="1575" />
+        <di:waypoint x="4000" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_42_di" bpmnElement="Flow_42">
+        <di:waypoint x="2460" y="1005" />
+        <di:waypoint x="2472" y="1005" />
+        <di:waypoint x="2472" y="958" />
+        <di:waypoint x="3985" y="958" />
+        <di:waypoint x="3985" y="1575" />
+        <di:waypoint x="4000" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_43_di" bpmnElement="Flow_43">
+        <di:waypoint x="3590" y="1575" />
+        <di:waypoint x="3602" y="1575" />
+        <di:waypoint x="3602" y="1528" />
+        <di:waypoint x="3985" y="1528" />
+        <di:waypoint x="3985" y="1575" />
+        <di:waypoint x="4000" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_44_di" bpmnElement="Flow_44">
+        <di:waypoint x="3660" y="1765" />
+        <di:waypoint x="3672" y="1765" />
+        <di:waypoint x="3672" y="1718" />
+        <di:waypoint x="3985" y="1718" />
+        <di:waypoint x="3985" y="1575" />
+        <di:waypoint x="4000" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_45_di" bpmnElement="Flow_45">
+        <di:waypoint x="3890" y="1575" />
+        <di:waypoint x="4000" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_46_di" bpmnElement="Flow_46">
+        <di:waypoint x="4190" y="1575" />
+        <di:waypoint x="4285" y="1575" />
+        <di:waypoint x="4285" y="1955" />
+        <di:waypoint x="4370" y="1955" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_47_di" bpmnElement="Flow_47">
+        <di:waypoint x="1260" y="435" />
+        <di:waypoint x="1272" y="435" />
+        <di:waypoint x="1272" y="388" />
+        <di:waypoint x="4585" y="388" />
+        <di:waypoint x="4585" y="2145" />
+        <di:waypoint x="4600" y="2145" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_48_di" bpmnElement="Flow_48">
+        <di:waypoint x="4560" y="1955" />
+        <di:waypoint x="4585" y="1955" />
+        <di:waypoint x="4585" y="2145" />
+        <di:waypoint x="4600" y="2145" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_49_di" bpmnElement="Flow_49">
+        <di:waypoint x="4560" y="1955" />
+        <di:waypoint x="4572" y="1955" />
+        <di:waypoint x="4572" y="1908" />
+        <di:waypoint x="4885" y="1908" />
+        <di:waypoint x="4885" y="2335" />
+        <di:waypoint x="4900" y="2335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_50_di" bpmnElement="Flow_50">
+        <di:waypoint x="4790" y="2145" />
+        <di:waypoint x="4885" y="2145" />
+        <di:waypoint x="4885" y="2335" />
+        <di:waypoint x="4900" y="2335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_51_di" bpmnElement="Flow_51">
+        <di:waypoint x="2760" y="1195" />
+        <di:waypoint x="2772" y="1195" />
+        <di:waypoint x="2772" y="1148" />
+        <di:waypoint x="4885" y="1148" />
+        <di:waypoint x="4885" y="2335" />
+        <di:waypoint x="4900" y="2335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_52_di" bpmnElement="Flow_52">
+        <di:waypoint x="5090" y="2335" />
+        <di:waypoint x="5312" y="2335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_53_di" bpmnElement="Flow_53">
+        <di:waypoint x="2650" y="1160" />
+        <di:waypoint x="2650" y="1141.5" />
+        <di:waypoint x="2396" y="1141.5" />
+        <di:waypoint x="2396" y="951.5" />
+        <di:waypoint x="2382" y="951.5" />
+        <di:waypoint x="2382" y="970" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

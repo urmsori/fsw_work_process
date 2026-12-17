@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.11.0';
+const VER = '0.12.0';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -188,23 +188,25 @@ async function connect(a, b) {
   const n = ix.byId[b], from = ix.byId[a];
   if (!n || !from || a === b || from.kind !== n.kind) return undefined;
   const outs = from.outputs || [];
-  if (outs.some(o => n.inputs.includes(o))) return toast('이미 이어져 있다.');
+  if (outs.some(o => n.inputs.map(WP.inName).includes(o))) return toast('이미 이어져 있다.');
   if (!outs.length) return toast(`${from.ko}에 출력이 없다. 출력을 먼저 적는다.`);
-  if (WP.reaches(ix, b, a)) return toast('이으면 순서가 돈다. 잇지 않았다.');
+  /* 뒤에서 앞으로 이으면 되풀이다. */
+  const loop = WP.reaches(ix, b, a);
+  if (loop && !(await ask('되풀이로 잇기', [], '되풀이로 잇기', `${n.ko}${jo(n.ko, '이', '가')} ${from.ko}보다 앞이다. 되풀이해서 돌아오는 것으로 잇는다. 입력에 (되풀이)가 붙는다.`))) return undefined;
   let out = outs[0];
   if (outs.length > 1) {
     const v = await ask(`${n.ko}${jo(n.ko, '이', '가')} 받을 것`, [{ name: 'out', label: `${from.ko}의 출력`, options: outs.map(o => ({ value: o, label: o })) }], '잇기');
     if (!v || !v.out) return undefined;
     out = v.out;
   }
-  n.inputs.push(out);
+  n.inputs.push(loop ? `${out} (되풀이)` : out);
   log(`${n.ko}${jo(n.ko, '이', '가')} ${from.ko}의 ${out}${jo(out, '을', '를')} 받게 했다`);
   return commit([n]);
 }
 function cut(a, b) {
   const n = ix.byId[b], from = ix.byId[a];
   if (!n || !from) return undefined;
-  n.inputs = n.inputs.filter(x => !(from.outputs || []).includes(x));
+  n.inputs = n.inputs.filter(x => !(from.outputs || []).includes(WP.inName(x)));
   selFlow = null;
   log(`${n.ko}의 입력에서 ${from.ko}의 출력을 뺐다`);
   return commit([n]);
@@ -351,7 +353,7 @@ async function moveTo(list) {
   toast(`${ids.length}개를 옮겼다.`);
   go(ids[0]);
 }
-const feeders = n => ix.all.filter(x => x.kind === n.kind && x.id !== n.id && ix.processOf(x.id) === ix.processOf(n.id) && (x.outputs || []).length && !(x.outputs || []).some(o => n.inputs.includes(o)));
+const feeders = n => ix.all.filter(x => x.kind === n.kind && x.id !== n.id && ix.processOf(x.id) === ix.processOf(n.id) && (x.outputs || []).length && !(x.outputs || []).some(o => n.inputs.map(WP.inName).includes(o)));
 async function linkFrom(n) {
   const label = x => (n.kind === 'item' ? `${ix.byId[ix.phaseOf(x.id)].ko} \u203A ${x.ko}` : x.ko);
   const v = await ask(`${n.ko}${jo(n.ko, '이', '가')} 출력을 받을 곳`, [{ name: 'from', label: `출력을 주는 ${KIND[n.kind]}`, options: feeders(n).map(x => ({ value: x.id, label: label(x) })) }], '고르기');
@@ -1099,7 +1101,7 @@ function renderPanel() {
       bare.length ? el('li', {}, el('strong', {}, '시점 없음'), el('span', {}, `작업 항목 ${bare.length}개`)) : '')
       : el('p', { class: 'empty' }, '시점을 적은 것이 없다. 시점은 PDR부터, CDR까지처럼 순서와 다른 때를 글로 적는다.');
   }
-  else if (panelTab === 'ext') body = ext.length ? el('ul', { class: 'issues' }, ext.map(x => el('li', {}, el('strong', {}, x), el('span', {}, '받는 곳'), ix.items.filter(n => inHere(n) && n.inputs.includes(x)).map(n => link(n.id)))))
+  else if (panelTab === 'ext') body = ext.length ? el('ul', { class: 'issues' }, ext.map(x => el('li', {}, el('strong', {}, x), el('span', {}, '받는 곳'), ix.items.filter(n => inHere(n) && n.inputs.map(WP.inName).includes(x)).map(n => link(n.id)))))
     : el('p', { class: 'empty' }, '없다. 모든 입력이 어느 작업 항목의 출력이다.');
   else body = changes.length ? el('ol', { class: 'log' }, changes.map(c => el('li', {}, c))) : el('p', { class: 'empty' }, '연 뒤로 고친 것이 없다. 되돌리기는 없다. git이나 페이지 이력으로 되돌린다.');
   box.replaceChildren(head, el('div', { class: 'panel-body' }, body));
@@ -1163,7 +1165,7 @@ function renderProps() {
   const list = xs => el('ul', { class: 'plain' }, xs.map(x => el('li', {}, x)));
   const where = () => (n.url ? el('a', { href: n.url }, n.path) : n.h && n.h.isNew ? '저장하면 페이지가 생긴다' : store ? n.path : el('a', { href: n.path }, n.path));
   const head = el('div', { class: 'p-head' }, el('span', { class: `dot k-${n.kind}` }), el('span', { class: 'cap' }, KIND[n.kind]), el('strong', {}, n.ko));
-  const from = i => el('span', {}, i, ' ', producer[i] && producer[i] !== n.id ? link(producer[i]) : '');
+  const from = i => el('span', {}, i, ' ', producer[WP.inName(i)] && producer[WP.inName(i)] !== n.id ? link(producer[WP.inName(i)]) : '');
   const to = o => el('span', {}, o, ' ', (consumers[o] || []).filter(c => c !== n.id).map(link));
   if (!store || fixed(n)) {
     add('이름', n.ko); add('영문 이름', n.en);
@@ -1219,7 +1221,7 @@ function renderProps() {
     const lines = rows.map((r, i) => {
       const text = textOf(r);
       const body = el('span', { class: 'txt', title: '눌러서 고친다' }, text);
-      const meta = L.key === 'inputs' ? (producer[r] && producer[r] !== n.id ? link(producer[r]) : el('span', { class: 'meta ext', title: '어느 작업 항목의 출력도 아니다' }, '밖에서 받음'))
+      const meta = L.key === 'inputs' ? (producer[WP.inName(r)] && producer[WP.inName(r)] !== n.id ? link(producer[WP.inName(r)]) : el('span', { class: 'meta ext', title: '어느 작업 항목의 출력도 아니다' }, '밖에서 받음'))
         : L.key === 'outputs' ? (() => { const cs = (consumers[r] || []).filter(c => c !== n.id); return el('span', { class: 'meta', title: cs.length ? cs.map(c => byId[c].ko).join(', ') : '입력으로 쓰는 작업 항목이 없다' }, cs.length ? `${cs.length}곳에서 씀` : '쓰는 곳 없음'); })() : '';
       const row = el('div', { class: 'line', tabindex: '0', 'data-list': L.key, 'data-i': i },
         el('span', { class: 'grip', draggable: 'true', title: '끌어서 순서를 바꾼다 (Alt+↑↓)', 'aria-hidden': 'true' }, '\u283F'), L.key === 'steps' ? el('span', { class: 'num' }, `${i + 1}.`) : '', body, meta,
@@ -1340,7 +1342,7 @@ function mark() {
     add(eid, 'sel');
     if (eid.startsWith('Lane_')) add(eid, 'lane'); else shapeId = eid;
   });
-  G.flows.forEach(f => { if (f.pair && f.pair.includes(sel)) add(f.id, 'hot'); if (selFlow && f.pair && f.pair[0] === selFlow.a && f.pair[1] === selFlow.b) add(f.id, 'cut'); });
+  G.flows.forEach(f => { if (f.loop) add(f.id, 'loop'); if (f.pair && f.pair.includes(sel)) add(f.id, 'hot'); if (selFlow && f.pair && f.pair[0] === selFlow.a && f.pair[1] === selFlow.b) add(f.id, 'cut'); });
   overlays.remove({ type: 'pad' });
   const n = ix.byId[sel];
   if (store && n && shapeId && registry.get(shapeId) && picked.size <= 1) {

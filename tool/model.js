@@ -381,13 +381,18 @@ function confluenceStore(env) {
     async flush(message, ix) {
       const log = [], renamed = new Set();
       const version = d => { const v = { number: d.version.number + 1 }; if (message) v.message = message; return v; };
+      /* Confluence는 한 스페이스에 같은 제목을 둘 수 없다. 다른 작업 프로세스와 제목이 겹치면 대괄호에 작업 프로세스 이름을 넣는다. 읽을 때는 대괄호를 뗀다. */
+      const wide = n => { const proc = ix.byId[ix.processOf(n.id)], inner = [prefix.replace(/^\[|\]$/g, ''), proc ? proc.en.replace(/\s*Work Process$/i, '') : ''].filter(Boolean).join(' '); return `[${inner}] ${n.en}`; };
+      const titled = async (n, send) => {
+        try { return await send(titleOf(n)); } catch (e) { if (!/^400 /.test(e.message) || n.kind === 'process' || wide(n) === titleOf(n)) throw e; return send(wide(n)); }
+      };
       const put = async n => {
         const d = await fresh(n.h.id), now = d.body.storage.value;
         const ours = n.when.some(w => renamed.has(w.ref));
         if (now !== n.h.base && !ours) throw new Error('읽은 뒤에 페이지가 바뀌었다. 다시 읽어야 한다.');
-        const body = { id: n.h.id, type: d.type || 'page', title: n.h.moved ? titleOf(n) : d.title, version: version(d), body: { storage: { value: writeBody(now, n, ix), representation: 'storage' } } };
+        const body = { id: n.h.id, type: d.type || 'page', title: d.title, version: version(d), body: { storage: { value: writeBody(now, n, ix), representation: 'storage' } } };
         if (n.h.moved) body.ancestors = [{ id: ix.byId[ix.parent[n.id]].h.id }];
-        await api('PUT', `/${n.h.id}`, body);
+        if (n.h.moved) await titled(n, title => api('PUT', `/${n.h.id}`, Object.assign({}, body, { title }))); else await api('PUT', `/${n.h.id}`, body);
         const after = await fresh(n.h.id);
         if (n.h.moved) renamed.add(n.id);
         n.h = { id: n.h.id, base: after.body.storage.value, title: after.title };
@@ -396,7 +401,7 @@ function confluenceStore(env) {
       const post = async n => {
         const parent = ix.byId[ix.parent[n.id]];
         if (!parent.h.id) throw new Error('상위 페이지가 만들어지지 않았다.');
-        const d = await api('POST', '', { type: 'page', title: titleOf(n), space: { key: space }, ancestors: [{ id: parent.h.id }], body: { storage: { value: writeBody('', n, ix), representation: 'storage' } } });
+        const d = await titled(n, title => api('POST', '', { type: 'page', title, space: { key: space }, ancestors: [{ id: parent.h.id }], body: { storage: { value: writeBody('', n, ix), representation: 'storage' } } }));
         const after = await fresh(d.id);
         n.h = { id: String(d.id), base: after.body.storage.value, title: after.title };
         n.path = after.title; n.url = url(n.h.id);
@@ -460,23 +465,30 @@ function confluenceStore(env) {
   };
 }
 /* 로컬 서버의 파일을 폴더 핸들처럼 쓴다. folderStore가 그대로 읽고 쓴다. */
-function httpDir(api, path, name) {
-  path = path || '';
+/* 폴더 목록은 잠깐 기억한다. 파일마다 목록을 다시 묻지 않으려는 것이다. 쓰면 잊는다. */
+function httpDir(api, path, name, seen) {
+  path = path || ''; seen = seen || new Map();
   const url = (op, p, extra) => `${api}/${op}?path=${encodeURIComponent(p)}${extra || ''}`, join = n => (path ? path + '/' + n : n);
-  const call = async (method, u, body) => { const r = await fetch(u, { method, body }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r; };
+  const call = async (method, u, body) => { if (method !== 'GET') seen.clear(); const r = await fetch(u, { method, body }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r; };
   const file = n => ({
     kind: 'file', name: n,
     getFile: async () => { const r = await call('GET', url('file', join(n))); const t = await r.text(); return { text: async () => t }; },
     createWritable: async () => { let buf = ''; return { write: async t => { buf += t; }, close: () => call('PUT', url('file', join(n)), buf) }; },
   });
-  const list = async () => (await call('GET', url('list', path))).json();
+  const list = () => {
+    const hit = seen.get(path);
+    if (hit && Date.now() - hit.at < 2000) return hit.got;
+    const got = call('GET', url('list', path)).then(r => r.json());
+    seen.set(path, { at: Date.now(), got }); got.catch(() => seen.delete(path));
+    return got;
+  };
   return {
     kind: 'directory', name: name || path.split('/').pop() || '폴더',
-    async* entries() { for (const e of await list()) yield [e.name, e.kind === 'directory' ? httpDir(api, join(e.name), e.name) : file(e.name)]; },
+    async* entries() { for (const e of await list()) yield [e.name, e.kind === 'directory' ? httpDir(api, join(e.name), e.name, seen) : file(e.name)]; },
     async getDirectoryHandle(n, o) {
       if (o && o.create) await call('POST', url('dir', join(n)));
       else if (!(await list()).some(e => e.name === n && e.kind === 'directory')) throw new Error('없는 폴더다.');
-      return httpDir(api, join(n), n);
+      return httpDir(api, join(n), n, seen);
     },
     async getFileHandle(n, o) {
       if (!(o && o.create) && !(await list()).some(e => e.name === n && e.kind === 'file')) throw new Error('없는 파일이다.');

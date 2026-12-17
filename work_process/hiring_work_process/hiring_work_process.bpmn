@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_hiring_work_process" targetNamespace="https://github.com/urmsori/fsw_work_process">
+  <bpmn:collaboration id="Collaboration_hiring_work_process">
+    <bpmn:participant id="Participant_hiring_work_process" name="채용 작업 프로세스" processRef="Process_hiring_work_process" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_hiring_work_process" name="채용 작업 프로세스" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_hiring_work_process">
+      <bpmn:lane id="Lane_hiring" name="채용">
+        <bpmn:childLaneSet id="LaneSet_Lane_hiring">
+          <bpmn:lane id="Lane_hiring_posting" name="공고">
+            <bpmn:flowNodeRef>Start_Task_hiring_posting_job_description_0</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_hiring_posting_job_description</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_hiring_posting_job_posting</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_hiring_posting_job_description</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_hiring_screening" name="심사">
+            <bpmn:flowNodeRef>Task_hiring_screening_resume_screening</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_hiring_screening_interview</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_hiring_screening_reference_check</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_hiring_screening_resume_screening</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_hiring_screening_interview</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_hiring_screening_interview</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_hiring_offer" name="제안">
+            <bpmn:flowNodeRef>Task_hiring_offer_offer_decision</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_hiring_offer_onboarding</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>End_Task_hiring_offer_onboarding</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_hiring_offer_offer_decision</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:dataObject id="Data_Task_hiring_posting_job_description_0_Object" name="직무 기술서" />
+    <bpmn:dataObjectReference id="Data_Task_hiring_posting_job_description_0" name="직무 기술서" dataObjectRef="Data_Task_hiring_posting_job_description_0_Object" />
+    <bpmn:dataObject id="Data_Task_hiring_posting_job_posting_0_Object" name="지원서" />
+    <bpmn:dataObjectReference id="Data_Task_hiring_posting_job_posting_0" name="지원서" dataObjectRef="Data_Task_hiring_posting_job_posting_0_Object" />
+    <bpmn:dataObject id="Data_Task_hiring_screening_resume_screening_0_Object" name="면접 대상자" />
+    <bpmn:dataObjectReference id="Data_Task_hiring_screening_resume_screening_0" name="면접 대상자" dataObjectRef="Data_Task_hiring_screening_resume_screening_0_Object" />
+    <bpmn:dataObject id="Data_Task_hiring_screening_interview_0_Object" name="면접 평가" />
+    <bpmn:dataObjectReference id="Data_Task_hiring_screening_interview_0" name="면접 평가" dataObjectRef="Data_Task_hiring_screening_interview_0_Object" />
+    <bpmn:dataObject id="Data_Task_hiring_screening_reference_check_0_Object" name="평판 확인 결과" />
+    <bpmn:dataObjectReference id="Data_Task_hiring_screening_reference_check_0" name="평판 확인 결과" dataObjectRef="Data_Task_hiring_screening_reference_check_0_Object" />
+    <bpmn:dataObject id="Data_Task_hiring_offer_offer_decision_0_Object" name="제안서" />
+    <bpmn:dataObjectReference id="Data_Task_hiring_offer_offer_decision_0" name="제안서" dataObjectRef="Data_Task_hiring_offer_offer_decision_0_Object" />
+    <bpmn:dataObject id="Data_Task_hiring_offer_onboarding_0_Object" name="입사자" />
+    <bpmn:dataObjectReference id="Data_Task_hiring_offer_onboarding_0" name="입사자" dataObjectRef="Data_Task_hiring_offer_onboarding_0_Object" />
+    <bpmn:startEvent id="Start_Task_hiring_posting_job_description_0" name="">
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_hiring_posting_job_description" name="직무 기술서 작성">
+      <bpmn:documentation>할 일과 바라는 것을 쓴다.
+입력: 충원 요청
+출력: 직무 기술서
+1. 팀에 할 일을 묻는다.
+2. 쓴다.</bpmn:documentation>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_0</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_hiring_posting_job_description_Io">
+        <bpmn:dataInput id="Task_hiring_posting_job_description_In_0" name="충원 요청" />
+        <bpmn:dataOutput id="Task_hiring_posting_job_description_Out_0" name="직무 기술서" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_hiring_posting_job_description_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_hiring_posting_job_description_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_hiring_posting_job_description_0_Association">
+        <bpmn:sourceRef>Task_hiring_posting_job_description_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_hiring_posting_job_description_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_hiring_posting_job_posting" name="공고 게시">
+      <bpmn:documentation>공고를 올린다.
+시점: 마감일까지
+입력: 직무 기술서
+출력: 지원서
+1. 채용 사이트에 올린다.
+2. 지원서를 모은다.</bpmn:documentation>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_hiring_posting_job_posting_Io">
+        <bpmn:dataInput id="Task_hiring_posting_job_posting_In_0" name="직무 기술서" />
+        <bpmn:dataOutput id="Task_hiring_posting_job_posting_Out_0" name="지원서" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_hiring_posting_job_posting_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_hiring_posting_job_posting_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_hiring_posting_job_posting_0_Association">
+        <bpmn:sourceRef>Task_hiring_posting_job_posting_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_hiring_posting_job_posting_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_hiring_screening_resume_screening" name="서류 심사">
+      <bpmn:documentation>지원서를 읽고 면접할 사람을 고른다.
+시점: 마감일부터
+입력: 지원서, 직무 기술서
+출력: 면접 대상자
+1. 기준을 정한다.
+2. 둘이 따로 읽고 맞춘다.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_hiring_screening_resume_screening_Io">
+        <bpmn:dataInput id="Task_hiring_screening_resume_screening_In_0" name="지원서" />
+        <bpmn:dataInput id="Task_hiring_screening_resume_screening_In_1" name="직무 기술서" />
+        <bpmn:dataOutput id="Task_hiring_screening_resume_screening_Out_0" name="면접 대상자" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_hiring_screening_resume_screening_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_hiring_screening_resume_screening_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_hiring_screening_resume_screening_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_hiring_screening_resume_screening_0_Association">
+        <bpmn:sourceRef>Task_hiring_screening_resume_screening_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_hiring_screening_resume_screening_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_hiring_screening_interview" name="면접">
+      <bpmn:documentation>만나서 묻는다.
+입력: 면접 대상자, 직무 기술서
+출력: 면접 평가
+1. 질문을 나눠 맡는다.
+2. 면접한다.
+3. 그날 평가를 적는다.</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_hiring_screening_interview_Io">
+        <bpmn:dataInput id="Task_hiring_screening_interview_In_0" name="면접 대상자" />
+        <bpmn:dataInput id="Task_hiring_screening_interview_In_1" name="직무 기술서" />
+        <bpmn:dataOutput id="Task_hiring_screening_interview_Out_0" name="면접 평가" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_hiring_screening_interview_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_hiring_screening_interview_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_hiring_screening_interview_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_hiring_screening_interview_0_Association">
+        <bpmn:sourceRef>Task_hiring_screening_interview_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_hiring_screening_interview_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_hiring_screening_reference_check" name="평판 확인">
+      <bpmn:documentation>같이 일한 사람에게 묻는다.
+시점: 최종 후보가 정해졌을 때
+입력: 면접 평가
+출력: 평판 확인 결과
+1. 지원자의 동의를 받는다.
+2. 전화로 묻는다.</bpmn:documentation>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_hiring_screening_reference_check_Io">
+        <bpmn:dataInput id="Task_hiring_screening_reference_check_In_0" name="면접 평가" />
+        <bpmn:dataOutput id="Task_hiring_screening_reference_check_Out_0" name="평판 확인 결과" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_hiring_screening_reference_check_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_hiring_screening_reference_check_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_hiring_screening_reference_check_0_Association">
+        <bpmn:sourceRef>Task_hiring_screening_reference_check_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_hiring_screening_reference_check_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_hiring_offer_offer_decision" name="합격 결정">
+      <bpmn:documentation>뽑을 사람과 조건을 정한다.
+입력: 면접 평가, 평판 확인 결과
+출력: 제안서
+1. 평가를 모아 정한다.
+2. 조건을 승인받는다.</bpmn:documentation>
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_hiring_offer_offer_decision_Io">
+        <bpmn:dataInput id="Task_hiring_offer_offer_decision_In_0" name="면접 평가" />
+        <bpmn:dataInput id="Task_hiring_offer_offer_decision_In_1" name="평판 확인 결과" />
+        <bpmn:dataOutput id="Task_hiring_offer_offer_decision_Out_0" name="제안서" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_hiring_offer_offer_decision_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_hiring_offer_offer_decision_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_hiring_offer_offer_decision_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_hiring_offer_offer_decision_0_Association">
+        <bpmn:sourceRef>Task_hiring_offer_offer_decision_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_hiring_offer_offer_decision_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_hiring_offer_onboarding" name="입사 준비">
+      <bpmn:documentation>첫날을 준비한다.
+입력: 제안서
+출력: 입사자
+1. 수락을 받는다.
+2. 장비와 계정을 준비한다.
+3. 첫 주 일정을 보낸다.</bpmn:documentation>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_hiring_offer_onboarding_Io">
+        <bpmn:dataInput id="Task_hiring_offer_onboarding_In_0" name="제안서" />
+        <bpmn:dataOutput id="Task_hiring_offer_onboarding_Out_0" name="입사자" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_hiring_offer_onboarding_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_hiring_offer_onboarding_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_hiring_offer_onboarding_0_Association">
+        <bpmn:sourceRef>Task_hiring_offer_onboarding_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_hiring_offer_onboarding_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Task_hiring_offer_onboarding">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:parallelGateway id="Split_Task_hiring_posting_job_description">
+      <bpmn:incoming>Flow_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_hiring_screening_resume_screening">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_hiring_screening_interview">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_hiring_screening_interview">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_hiring_offer_offer_decision">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sequenceFlow id="Flow_0" sourceRef="Task_hiring_posting_job_description" targetRef="Split_Task_hiring_posting_job_description" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Join_Task_hiring_screening_resume_screening" targetRef="Task_hiring_screening_resume_screening" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Join_Task_hiring_screening_interview" targetRef="Task_hiring_screening_interview" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_hiring_screening_interview" targetRef="Split_Task_hiring_screening_interview" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Join_Task_hiring_offer_offer_decision" targetRef="Task_hiring_offer_offer_decision" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Start_Task_hiring_posting_job_description_0" targetRef="Task_hiring_posting_job_description" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Split_Task_hiring_posting_job_description" targetRef="Task_hiring_posting_job_posting" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_hiring_posting_job_posting" targetRef="Join_Task_hiring_screening_resume_screening" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Split_Task_hiring_posting_job_description" targetRef="Join_Task_hiring_screening_resume_screening" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_hiring_screening_resume_screening" targetRef="Join_Task_hiring_screening_interview" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Split_Task_hiring_posting_job_description" targetRef="Join_Task_hiring_screening_interview" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Split_Task_hiring_screening_interview" targetRef="Task_hiring_screening_reference_check" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Split_Task_hiring_screening_interview" targetRef="Join_Task_hiring_offer_offer_decision" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_hiring_screening_reference_check" targetRef="Join_Task_hiring_offer_offer_decision" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_hiring_offer_offer_decision" targetRef="Task_hiring_offer_onboarding" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_hiring_offer_onboarding" targetRef="End_Task_hiring_offer_onboarding" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_hiring_work_process">
+    <bpmndi:BPMNPlane id="Plane_hiring_work_process" bpmnElement="Collaboration_hiring_work_process">
+      <bpmndi:BPMNShape id="Participant_hiring_work_process_di" bpmnElement="Participant_hiring_work_process" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="3090" height="570" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_hiring_di" bpmnElement="Lane_hiring" isHorizontal="true">
+        <dc:Bounds x="30" y="0" width="3060" height="570" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_hiring_posting_di" bpmnElement="Lane_hiring_posting" isHorizontal="true">
+        <dc:Bounds x="60" y="0" width="3030" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_hiring_screening_di" bpmnElement="Lane_hiring_screening" isHorizontal="true">
+        <dc:Bounds x="60" y="190" width="3030" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_hiring_offer_di" bpmnElement="Lane_hiring_offer" isHorizontal="true">
+        <dc:Bounds x="60" y="380" width="3030" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Task_hiring_posting_job_description_0_di" bpmnElement="Start_Task_hiring_posting_job_description_0">
+        <dc:Bounds x="212" y="37" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_hiring_posting_job_description_di" bpmnElement="Task_hiring_posting_job_description">
+        <dc:Bounds x="470" y="20" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_hiring_posting_job_posting_di" bpmnElement="Task_hiring_posting_job_posting">
+        <dc:Bounds x="770" y="20" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_hiring_screening_resume_screening_di" bpmnElement="Task_hiring_screening_resume_screening">
+        <dc:Bounds x="1370" y="210" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_hiring_screening_interview_di" bpmnElement="Task_hiring_screening_interview">
+        <dc:Bounds x="1670" y="210" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_hiring_screening_reference_check_di" bpmnElement="Task_hiring_screening_reference_check">
+        <dc:Bounds x="1970" y="210" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_hiring_offer_offer_decision_di" bpmnElement="Task_hiring_offer_offer_decision">
+        <dc:Bounds x="2270" y="400" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_hiring_offer_onboarding_di" bpmnElement="Task_hiring_offer_onboarding">
+        <dc:Bounds x="2570" y="400" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Task_hiring_offer_onboarding_di" bpmnElement="End_Task_hiring_offer_onboarding">
+        <dc:Bounds x="2912" y="417" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_hiring_posting_job_description_di" bpmnElement="Split_Task_hiring_posting_job_description">
+        <dc:Bounds x="620" y="35" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_hiring_screening_resume_screening_di" bpmnElement="Join_Task_hiring_screening_resume_screening">
+        <dc:Bounds x="1300" y="225" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_hiring_screening_interview_di" bpmnElement="Join_Task_hiring_screening_interview">
+        <dc:Bounds x="1600" y="225" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_hiring_screening_interview_di" bpmnElement="Split_Task_hiring_screening_interview">
+        <dc:Bounds x="1820" y="225" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_hiring_offer_offer_decision_di" bpmnElement="Join_Task_hiring_offer_offer_decision">
+        <dc:Bounds x="2200" y="415" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_Task_hiring_posting_job_description_0_di" bpmnElement="Data_Task_hiring_posting_job_description_0">
+        <dc:Bounds x="480" y="110" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_hiring_posting_job_description_0_Association_di" bpmnElement="Data_Task_hiring_posting_job_description_0_Association">
+        <di:waypoint x="498" y="90" />
+        <di:waypoint x="498" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_hiring_posting_job_posting_0_di" bpmnElement="Data_Task_hiring_posting_job_posting_0">
+        <dc:Bounds x="780" y="110" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_hiring_posting_job_posting_0_Association_di" bpmnElement="Data_Task_hiring_posting_job_posting_0_Association">
+        <di:waypoint x="798" y="90" />
+        <di:waypoint x="798" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_hiring_screening_resume_screening_0_di" bpmnElement="Data_Task_hiring_screening_resume_screening_0">
+        <dc:Bounds x="1380" y="300" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_hiring_screening_resume_screening_0_Association_di" bpmnElement="Data_Task_hiring_screening_resume_screening_0_Association">
+        <di:waypoint x="1398" y="280" />
+        <di:waypoint x="1398" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_hiring_screening_interview_0_di" bpmnElement="Data_Task_hiring_screening_interview_0">
+        <dc:Bounds x="1680" y="300" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_hiring_screening_interview_0_Association_di" bpmnElement="Data_Task_hiring_screening_interview_0_Association">
+        <di:waypoint x="1698" y="280" />
+        <di:waypoint x="1698" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_hiring_screening_reference_check_0_di" bpmnElement="Data_Task_hiring_screening_reference_check_0">
+        <dc:Bounds x="1980" y="300" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_hiring_screening_reference_check_0_Association_di" bpmnElement="Data_Task_hiring_screening_reference_check_0_Association">
+        <di:waypoint x="1998" y="280" />
+        <di:waypoint x="1998" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_hiring_offer_offer_decision_0_di" bpmnElement="Data_Task_hiring_offer_offer_decision_0">
+        <dc:Bounds x="2280" y="490" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_hiring_offer_offer_decision_0_Association_di" bpmnElement="Data_Task_hiring_offer_offer_decision_0_Association">
+        <di:waypoint x="2298" y="470" />
+        <di:waypoint x="2298" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_hiring_offer_onboarding_0_di" bpmnElement="Data_Task_hiring_offer_onboarding_0">
+        <dc:Bounds x="2580" y="490" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_hiring_offer_onboarding_0_Association_di" bpmnElement="Data_Task_hiring_offer_onboarding_0_Association">
+        <di:waypoint x="2598" y="470" />
+        <di:waypoint x="2598" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0_di" bpmnElement="Flow_0">
+        <di:waypoint x="590" y="55" />
+        <di:waypoint x="620" y="55" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="1340" y="245" />
+        <di:waypoint x="1370" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="1640" y="245" />
+        <di:waypoint x="1670" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="1790" y="245" />
+        <di:waypoint x="1820" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="2240" y="435" />
+        <di:waypoint x="2270" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="248" y="55" />
+        <di:waypoint x="470" y="55" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="660" y="55" />
+        <di:waypoint x="770" y="55" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="890" y="55" />
+        <di:waypoint x="902" y="55" />
+        <di:waypoint x="902" y="8" />
+        <di:waypoint x="1285" y="8" />
+        <di:waypoint x="1285" y="245" />
+        <di:waypoint x="1300" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="660" y="55" />
+        <di:waypoint x="672" y="55" />
+        <di:waypoint x="672" y="8" />
+        <di:waypoint x="1285" y="8" />
+        <di:waypoint x="1285" y="245" />
+        <di:waypoint x="1300" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="1490" y="245" />
+        <di:waypoint x="1600" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="660" y="55" />
+        <di:waypoint x="672" y="55" />
+        <di:waypoint x="672" y="8" />
+        <di:waypoint x="1585" y="8" />
+        <di:waypoint x="1585" y="245" />
+        <di:waypoint x="1600" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1860" y="245" />
+        <di:waypoint x="1970" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1860" y="245" />
+        <di:waypoint x="1872" y="245" />
+        <di:waypoint x="1872" y="198" />
+        <di:waypoint x="2185" y="198" />
+        <di:waypoint x="2185" y="435" />
+        <di:waypoint x="2200" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="2090" y="245" />
+        <di:waypoint x="2185" y="245" />
+        <di:waypoint x="2185" y="435" />
+        <di:waypoint x="2200" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="2390" y="435" />
+        <di:waypoint x="2570" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="2690" y="435" />
+        <di:waypoint x="2912" y="435" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

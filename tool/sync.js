@@ -61,7 +61,9 @@ async function read() {
 }
 function compare(s) {
   const keys = [...new Set([...s.l.order, ...s.r.order, ...Object.keys(s.B)])], changes = [];
-  const ko = k => k.split('/').map((_, i, a) => { const kk = a.slice(0, i + 1).join('/'), v = s.l.map[kk] || s.r.map[kk] || s.B[kk]; return v ? v.ko : a[i]; }).slice(1).join(' \u203A ') || k;
+  /* 작업 프로세스가 하나뿐이면 길에서 뺀다. */
+  const one = new Set(keys.map(k => k.split('/')[0])).size < 2;
+  const ko = k => k.split('/').map((_, i, a) => { const kk = a.slice(0, i + 1).join('/'), v = s.l.map[kk] || s.r.map[kk] || s.B[kk]; return v ? v.ko : a[i]; }).slice(one ? 1 : 0).join(' \u203A ') || k;
   keys.forEach(k => {
     const l = s.l.map[k], r = s.r.map[k], b = s.B[k], a = sig(l), c = sig(r), o = sig(b);
     if (a === c) return;

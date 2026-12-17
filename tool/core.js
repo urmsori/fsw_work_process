@@ -83,6 +83,9 @@
   const marksOf = n => (n.when || []).map(w => markOf(w.text)).filter(Boolean);
 
   /* 색인 */
+  /* 되풀이해서 돌아오는 입력은 끝에 (되풀이)를 적는다. 이름이 같으면 같은 것이지만 순서는 정하지 않는다. */
+  const LOOP = /\s*\(되풀이\)\s*$/;
+  const isLoop = text => LOOP.test(String(text)), inName = text => String(text).replace(LOOP, '');
   function index(data) {
     const ix = { byId: {}, parent: {}, succs: {}, all: [], items: [], io: () => ({ producer: {}, consumers: {} }) };
     if (!data) return ix;
@@ -90,9 +93,12 @@
     ix.all = Object.values(ix.byId);
     ix.ancestors = id => { const a = []; for (let x = id; x; x = ix.parent[x]) a.unshift(x); return a; };
     /* 순서는 입력이 정한다. 입력을 출력으로 내는 것이 앞이다. 작업 항목은 작업 항목끼리, 작업 페이즈는 작업 페이즈끼리 본다. */
+    /* 같은 이름의 출력을 여럿이 내면 받는 쪽은 그 모두의 뒤다. */
     const made = {};
-    ix.all.forEach(n => (n.outputs || []).forEach(o => { const k = n.kind + '|' + ix.ancestors(n.id)[1] + '|' + o; if (!made[k]) made[k] = n.id; }));
-    ix.refs = n => [...new Set((n.inputs || []).map(i => made[n.kind + '|' + ix.ancestors(n.id)[1] + '|' + i]).filter(r => r && r !== n.id))];
+    ix.all.forEach(n => (n.outputs || []).forEach(o => { const k = n.kind + '|' + ix.ancestors(n.id)[1] + '|' + o; (made[k] = made[k] || []).push(n.id); }));
+    const from = (n, list) => [...new Set(list.flatMap(i => made[n.kind + '|' + ix.ancestors(n.id)[1] + '|' + inName(i)] || []).filter(r => r !== n.id))];
+    ix.refs = n => from(n, (n.inputs || []).filter(i => !isLoop(i)));
+    ix.loops = n => from(n, (n.inputs || []).filter(isLoop));
     ix.texts = n => (n.when || []).filter(w => w.text).map(w => w.text);
     const up = kind => id => ix.ancestors(id).find(x => ix.byId[x].kind === kind);
     ix.phaseOf = up('phase'); ix.typeOf = up('type'); ix.processOf = up('process');
@@ -123,7 +129,7 @@
     ix.items.forEach(n => {
       const proc = ix.processOf(n.id), m = io[proc] = io[proc] || { producer: {}, consumers: {} };
       (n.outputs || []).forEach(o => { if (!m.producer[o]) m.producer[o] = n.id; });
-      (n.inputs || []).forEach(i => (m.consumers[i] = m.consumers[i] || []).push(n.id));
+      (n.inputs || []).forEach(i => (m.consumers[inName(i)] = m.consumers[inName(i)] || []).push(n.id));
     });
     return ix;
   }
@@ -144,6 +150,7 @@
       if (n.doc.head === false) say('첫 줄이 `# 영문 이름`이 아니다');
       if (!String(n.ko || '').trim() || /^#/.test(n.ko)) say('둘째 줄에 국문 이름이 없다');
       if (!n.desc) say('설명이 없다');
+      (n.outputs || []).filter(isLoop).forEach(o => say(`출력에는 \`(되풀이)\`를 적지 않는다. 받는 쪽 입력에 적는다 (${o})`));
       (n.doc.sections || []).forEach(sec => {
         if (!LIST.includes(sec.title) && sec.title !== STEP) return say(`\`## ${sec.title}\`은 쓰지 않는 제목이다 (시점, 입력, 출력, 작업 스텝만 쓴다)`);
         const ok = sec.title === STEP ? l => /^\d+\.\s/.test(l) : l => l.startsWith('- ');
@@ -164,11 +171,11 @@
       if (n.kind !== 'item') return;
       if (!n.inputs.length) out.push({ id: n.id, msg: '입력이 없다' });
       if (!n.outputs.length) out.push({ id: n.id, msg: '출력이 없다' });
-      if (ix.refs(n).some(p => reaches(ix, n.id, p))) out.push({ id: n.id, msg: '순서가 돌고 돈다' });
+      if (ix.refs(n).some(p => reaches(ix, n.id, p))) out.push({ id: n.id, msg: '순서가 돌고 돈다. 되풀이해서 돌아오는 입력에는 끝에 `(되풀이)`를 적는다' });
     });
     return out;
   }
-  const externals = (ix, proc) => [...new Set(ix.items.filter(n => !proc || ix.processOf(n.id) === proc).flatMap(n => n.inputs.filter(i => !ix.io(ix.processOf(n.id)).producer[i])))].sort();
+  const externals = (ix, proc) => [...new Set(ix.items.filter(n => !proc || ix.processOf(n.id) === proc).flatMap(n => n.inputs.map(inName).filter(i => !ix.io(ix.processOf(n.id)).producer[i])))].sort();
 
   /* 그림의 자리. expanded가 없으면 모두 펼친다. keep이 있으면 그 작업 항목만 남긴다. */
   function graph(ix, proc, opt = {}) {
@@ -313,6 +320,19 @@
       u.sources.forEach(src => flow(src.outId, u.task.inId, route(src, u.task), src.unit ? [src.unit.node.id, u.node.id] : null));
       if (u.end) flow(u.task.outId, u.endNode.id, route(u.task, u.endNode));
     });
+    /* 되풀이는 뒤에서 앞으로 돌아오는 선이다.  */
+    const loops = new Set(), into = {}, lift = {};
+    const slot = (map, key, max) => { const v = map[key] = (map[key] || 0) + 1; return (v - 1) % max; };
+    mine.forEach(n => ix.loops(n).forEach(p => {
+      const a = rep[p], b = rep[n.id];
+      if (!a || !b || a === b || loops.has(a.id + '>' + b.id)) return;
+      loops.add(a.id + '>' + b.id);
+      /* 제 줄의 위로 올라가, 받는 쪽 상자의 바로 오른쪽에서 줄을 옮기고, 받는 쪽 상자의 위로 들어간다. 상자를 지나지 않는다. 같은 곳으로 돌아오는 선은 조금씩 벌린다. */
+      const s = a.task, t = b.task, j = slot(into, t.id, 6), sx = s.box[0] + s.box[2] / 2 + 20, tx = t.box[0] + t.box[2] - 8 - j * 9;
+      const ls = s.rowTop + 1.5 + slot(lift, s.rowTop, 4) * 1.6, lt = s.rowTop === t.rowTop ? ls : t.rowTop + 1.5 + slot(lift, t.rowTop, 4) * 1.6, vx = t.box[0] + t.box[2] + 6 + j * 4;
+      const points = ls === lt ? [[sx, s.box[1]], [sx, ls], [tx, lt], [tx, t.box[1]]] : [[sx, s.box[1]], [sx, ls], [vx, ls], [vx, lt], [tx, lt], [tx, t.box[1]]];
+      flows.push({ id: 'Flow_' + flows.length, s: s.id, t: t.id, points, pair: [a.node.id, b.node.id], loop: true, first: j === 0 });
+    }));
     return { name: seg(proc.id), title: proc.ko, nodes, gateways, flows, data, lanes, phases, elements, withData, marks: lines, clash: [...bad],
       size: [X0 + Math.max(1, cols.length) * COL_W, Math.max(y, ROW)] };
   }
@@ -368,7 +388,7 @@
       out.push('    </bpmn:task>');
     });
     g.gateways.forEach(w => out.push(`    <bpmn:parallelGateway id="${w.id}">`, ...io(w.id), '    </bpmn:parallelGateway>'));
-    g.flows.forEach(f => out.push(`    <bpmn:sequenceFlow id="${f.id}" sourceRef="${f.s}" targetRef="${f.t}" />`));
+    g.flows.forEach(f => out.push(`    <bpmn:sequenceFlow id="${f.id}"${f.loop ? ' name="되풀이"' : ''} sourceRef="${f.s}" targetRef="${f.t}" />`));
     out.push('  </bpmn:process>');
 
     const shape = (el, [x, y, w, h], extra = '') => [`      <bpmndi:BPMNShape id="${el}_di" bpmnElement="${el}"${extra}>`,
@@ -424,7 +444,8 @@
       frame(HEAD_W, y, width - HEAD_W, h); header(HEAD_W, y, h, p.phase.ko);
       if (p.lanes[0].type) p.lanes.forEach(l => { frame(HEAD_W * 2, l.y, width - HEAD_W * 2, l.h); header(HEAD_W * 2, l.y, l.h, l.type.ko); });
     });
-    g.flows.forEach(f => out.push(`<polyline points="${f.points.map(p => p.join(',')).join(' ')}" fill="none" stroke="#333" marker-end="url(#arrow)"/>`));
+    g.flows.forEach(f => out.push(`<polyline points="${f.points.map(p => p.join(',')).join(' ')}" fill="none" stroke="${f.loop ? '#7a3fb5' : '#333'}"${f.loop ? ' stroke-dasharray="7 4"' : ''} marker-end="url(#arrow)"/>`));
+    g.flows.filter(f => f.loop && f.first).forEach(f => { const [x, y] = f.points[f.points.length - 2], v = f.points.length > 4 ? f.points[2][0] : x; out.push(`<text x="${Math.max(x, v) + 5}" y="${y + 12}" font-size="10" fill="#7a3fb5">되풀이</text>`); });
     g.data.forEach(d => {
       const [x, y, w, h] = d.box, ty = d.task.box[1] + TASK_H, lines = wrap(d.name, 7);
       out.push(`<line x1="${x + w / 2}" y1="${ty}" x2="${x + w / 2}" y2="${y}" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>`,
@@ -458,5 +479,5 @@
     return out.join('\n');
   }
 
-  return { whenColor, markOf, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { whenColor, markOf, isLoop, inName, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });
