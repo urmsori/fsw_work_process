@@ -7,13 +7,13 @@
 <style>
 :root {
   --bg: #f6f7f9; --panel: #ffffff; --line: #d9dde3; --text: #1c2430; --muted: #667085;
-  --accent: #2459c9; --accent-bg: #e6eefc; --hover: #eef1f5;
+  --accent: #2459c9; --accent-bg: #e6eefc; --hover: #eef1f5; --bad: #b42318; --bad-bg: #fde8e6;
   --process: #2459c9; --phase: #0e7c66; --type: #a15c00; --item: #6b4bc4;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #14171c; --panel: #1c2027; --line: #343a45; --text: #e6e9ee; --muted: #98a2b3;
-    --accent: #8fb2ff; --accent-bg: #253456; --hover: #262b34;
+    --accent: #8fb2ff; --accent-bg: #253456; --hover: #262b34; --bad: #ff9c8f; --bad-bg: #4a211d;
     --process: #8fb2ff; --phase: #5fd0b6; --type: #f0b35a; --item: #b9a3ff;
   }
 }
@@ -21,42 +21,61 @@
 html, body { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; display: flex; flex-direction: column; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input, select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
 a { color: var(--accent); }
 .bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
-.nav { width: 30px; height: 30px; border-radius: 6px; font-size: 16px; }
-.nav:hover:not(:disabled) { background: var(--hover); }
+.nav { width: 30px; height: 30px; border-radius: 6px; font-size: 16px; flex: none; }
+.nav:hover:not(:disabled), .btn:hover { background: var(--hover); }
 .nav:disabled { opacity: .35; cursor: default; }
-.address { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: nowrap; overflow-x: auto; gap: 2px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); white-space: nowrap; }
+.btn { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; white-space: nowrap; background: var(--panel); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.btn.bad { color: var(--bad); }
+.btn.warn { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+.address { flex: 1; min-width: 0; display: flex; align-items: center; overflow-x: auto; gap: 2px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); white-space: nowrap; }
 .address button { padding: 2px 6px; border-radius: 4px; }
 .address button:hover { background: var(--hover); }
 .address .sep { color: var(--muted); }
-.search { width: 200px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
-.panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 270px minmax(0, 1fr) 300px; }
+.search { width: 170px; }
+.panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 270px minmax(0, 1fr) 320px; }
 .tree, .props { background: var(--panel); overflow: auto; padding: 8px; }
 .tree { border-right: 1px solid var(--line); }
 .props { border-left: 1px solid var(--line); padding: 16px; }
-.main { overflow: auto; padding: 18px 20px; }
+.main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.blank { padding: 24px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.tools strong { margin-right: 6px; }
+.btn.on { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+.lane text { fill: var(--text); font-size: 12.5px; cursor: pointer; }
+.lane text:hover { fill: var(--accent); }
+.lane.on text { fill: var(--accent); font-weight: 700; }
+.lane .toggle { fill: var(--muted); font-size: 12px; }
+.plus { fill: var(--accent); font-size: 18px; font-weight: 700; cursor: pointer; }
+.node.group rect { stroke-width: 1.6; fill: var(--hover); }
+.node text.sub { fill: var(--muted); font-size: 11.5px; }
+.edge.hot { stroke: var(--accent); stroke-width: 2; }
+.arrow.hot { fill: var(--accent); }
+.lane-line.strong { stroke: var(--muted); }
 .tree ul { list-style: none; margin: 0; padding: 0; }
 .tree ul ul { padding-left: 16px; }
 .row { display: flex; align-items: center; gap: 4px; width: 100%; text-align: left; padding: 3px 6px; border-radius: 5px; white-space: nowrap; }
 .row:hover { background: var(--hover); }
 .row.current { background: var(--accent-bg); }
 .caret { width: 14px; flex: none; color: var(--muted); font-size: 11px; text-align: center; }
-.dot { width: 9px; height: 9px; border-radius: 2px; flex: none; }
-.k-root .dot, .k-root.badge { background: var(--muted); }
+.dot { width: 9px; height: 9px; border-radius: 2px; flex: none; background: var(--muted); }
 .k-process .dot { background: var(--process); } .k-phase .dot { background: var(--phase); }
 .k-type .dot { background: var(--type); } .k-item .dot { background: var(--item); border-radius: 50%; }
 h1 { font-size: 20px; margin: 0 0 2px; }
 h2 { font-size: 13px; margin: 20px 0 8px; color: var(--muted); font-weight: 600; }
-.en { color: var(--muted); }
+.en, .hint, .empty { color: var(--muted); }
+.hint { font-size: 12px; }
 .kind { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
 .tabs { display: inline-flex; margin: 14px 0 10px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .tabs button { padding: 4px 14px; }
 .tabs button.on { background: var(--accent-bg); color: var(--accent); }
-.flow { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: auto; }
-.flow svg { display: block; }
+.flow { flex: 1; min-height: 0; overflow: auto; background: var(--panel); }
+.flow svg { display: block; touch-action: none; }
 .node rect { fill: var(--panel); stroke: var(--muted); }
-.node text { fill: var(--text); font-size: 12.5px; }
+.node text { fill: var(--text); font-size: 12.5px; pointer-events: none; }
 .node.link { cursor: pointer; }
 .node.link:hover rect { stroke: var(--accent); stroke-width: 2; }
 .node.self rect { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
@@ -64,8 +83,12 @@ h2 { font-size: 13px; margin: 20px 0 8px; color: var(--muted); font-weight: 600;
 .node.event rect { stroke: none; fill: var(--hover); }
 .node.event text, .node.ghost text { fill: var(--muted); font-size: 12px; }
 .node.dim { opacity: .3; }
+.handle { fill: var(--accent); stroke: var(--panel); stroke-width: 2; cursor: crosshair; }
 .edge { fill: none; stroke: var(--muted); stroke-width: 1.2; }
 .edge.dim { opacity: .2; }
+.edge.temp { stroke: var(--accent); stroke-dasharray: 5 4; }
+.cut { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
+.cut:hover { stroke: var(--bad); stroke-opacity: .35; }
 .arrow { fill: var(--muted); }
 .lane-line { stroke: var(--line); }
 .lane-label { fill: var(--muted); font-size: 12px; }
@@ -75,7 +98,7 @@ h2 { font-size: 13px; margin: 20px 0 8px; color: var(--muted); font-weight: 600;
 .card .name { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .card .desc { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .card .count { color: var(--muted); font-size: 12px; margin-top: 4px; }
-table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line); }
 th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; font-size: 12px; }
 tr:last-child td { border-bottom: 0; }
@@ -85,8 +108,21 @@ tr:last-child td { border-bottom: 0; }
 .props dt { color: var(--muted); font-size: 12px; margin-top: 12px; }
 .props dd { margin: 2px 0 0; }
 .props ul { margin: 0; padding-left: 18px; }
-.props a { word-break: break-all; }
-.empty { color: var(--muted); }
+.props a, .props dd { overflow-wrap: anywhere; }
+.props input, .props select { width: 100%; }
+.line { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
+.line > :first-child { flex: 1; min-width: 0; }
+.x { width: 22px; height: 22px; border-radius: 4px; color: var(--muted); flex: none; }
+.x:hover { background: var(--bad-bg); color: var(--bad); }
+.issues li { margin: 4px 0; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 6px 14px; border-radius: 6px; background: var(--text); color: var(--bg); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.on { opacity: .95; }
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); padding: 18px; min-width: 340px; }
+dialog::backdrop { background: rgba(0, 0, 0, .35); }
+dialog h3 { margin: 0 0 10px; font-size: 15px; }
+dialog label { display: block; margin: 8px 0 2px; font-size: 12px; color: var(--muted); }
+dialog input { width: 100%; }
+dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 @media (max-width: 1000px) { .panes { grid-template-columns: 220px minmax(0, 1fr); } .props { display: none; } }
 </style>
 </head>
@@ -97,54 +133,313 @@ tr:last-child td { border-bottom: 0; }
   <button class="nav" id="up" title="위로" aria-label="위로">&#8593;</button>
   <div class="address" id="address"></div>
   <input class="search" id="search" type="search" placeholder="찾기" aria-label="찾기">
+  <button class="btn" id="check"></button>
+  <button class="btn" id="open"></button>
 </div>
 <div class="panes">
   <nav class="tree" id="tree" aria-label="트리"></nav>
   <main class="main" id="main"></main>
   <aside class="props" id="props" aria-label="속성"></aside>
 </div>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="dialog"></dialog>
 <script>
-const DATA = /*DATA*/null;
+let DATA = /*DATA*/null;
+let FS = null;
 const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 단계', type: '작업 유형', item: '작업 항목' };
-const byId = {}, parent = {};
-(function walk(n, p) { byId[n.id] = n; if (p) parent[n.id] = p.id; (n.children || []).forEach(c => walk(c, n)); })(DATA, null);
-const all = Object.values(byId);
-const items = all.filter(n => n.kind === 'item');
+const TYPE_ORDER = ['analysis', 'design', 'authoring', 'verification'];
+const CHECK = '!check';
+let byId = {}, parent = {}, all = [], items = [], succs = {}, producer = {}, consumers = {};
+
+/* 색인 */
 const refs = n => (n.when || []).filter(w => w.ref && byId[w.ref]).map(w => w.ref);
 const texts = n => (n.when || []).filter(w => w.text).map(w => w.text);
-const succs = {}, producer = {}, consumers = {};
-items.forEach(n => {
-  refs(n).forEach(p => (succs[p] = succs[p] || []).push(n.id));
-  (n.outputs || []).forEach(o => { if (!producer[o]) producer[o] = n.id; });
-  (n.inputs || []).forEach(i => (consumers[i] = consumers[i] || []).push(n.id));
-});
+function index() {
+  byId = {}; parent = {}; succs = {}; producer = {}; consumers = {};
+  if (!DATA) { all = []; items = []; return; }
+  (function walk(n, p) { byId[n.id] = n; if (p) parent[n.id] = p.id; (n.children || []).forEach(c => walk(c, n)); })(DATA, null);
+  all = Object.values(byId);
+  all.filter(n => n.kind === 'process').forEach(orderPhases);
+  items = all.filter(n => n.kind === 'item');
+  all.forEach(n => refs(n).forEach(p => (succs[p] = succs[p] || []).push(n.id)));
+  items.forEach(n => {
+    (n.outputs || []).forEach(o => { if (!producer[o]) producer[o] = n.id; });
+    (n.inputs || []).forEach(i => (consumers[i] = consumers[i] || []).push(n.id));
+  });
+}
+function orderPhases(proc) {
+  const linked = new Set(), rank = (p, seen) => Math.max(-1, ...refs(p).filter(r => !seen.includes(r)).map(r => rank(byId[r], seen.concat(p.id)))) + 1;
+  proc.children.forEach(p => refs(p).forEach(r => { linked.add(p.id); linked.add(r); }));
+  const key = p => [linked.has(p.id) ? 0 : 1, rank(p, []), p.id];
+  proc.children.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : 1); });
+}
 const ancestors = id => { const a = []; for (let x = id; x; x = parent[x]) a.unshift(x); return a; };
 const phaseOf = id => ancestors(id).find(x => byId[x].kind === 'phase');
 const typeOf = id => ancestors(id).find(x => byId[x].kind === 'type');
+const processOf = id => ancestors(id).find(x => byId[x].kind === 'process');
+const linkable = n => n.kind === 'item' || n.kind === 'phase';
 
-const expanded = new Set([DATA.id]);
-let current = DATA.id, view = 'flow', query = '';
+/* README.md 읽고 쓰기 */
+function parse(text) {
+  const lines = text.replace(/\n+$/, '').split('\n');
+  const doc = { h1: (lines[0] || '').replace(/^#\s*/, ''), ko: lines[1] || '', pre: [], sections: [] };
+  let cur = null;
+  lines.slice(2).forEach(line => {
+    if (line.startsWith('## ')) { cur = { title: line.slice(3).trim(), lines: [] }; doc.sections.push(cur); }
+    else (cur ? cur.lines : doc.pre).push(line);
+  });
+  return doc;
+}
+function serialize(doc) {
+  const out = ['# ' + doc.h1, doc.ko, ...doc.pre];
+  doc.sections.forEach(s => out.push('## ' + s.title, ...s.lines));
+  return out.join('\n').replace(/\n+$/, '') + '\n';
+}
+const getDesc = doc => (doc.pre.find(l => l.trim()) || '').trim();
+function setDesc(doc, value) {
+  const i = doc.pre.findIndex(l => l.trim());
+  if (i >= 0) doc.pre[i] = value; else doc.pre = ['', value, ''];
+}
+const getList = (doc, title) => ((doc.sections.find(s => s.title === title) || {}).lines || []).filter(l => l.startsWith('- ')).map(l => l.slice(2).trim());
+function setList(doc, title, list) {
+  let s = doc.sections.find(x => x.title === title);
+  if (!s) { s = { title, lines: [] }; doc.sections.push(s); }
+  const rest = s.lines.filter(l => l.trim() && !l.startsWith('- '));
+  s.lines = ['', ...list.map(v => '- ' + v), ...(list.length ? [''] : []), ...(rest.length ? [...rest, ''] : [])];
+}
+function norm(path) {
+  const out = [];
+  path.split('/').forEach(p => { if (p === '..') out.pop(); else if (p && p !== '.') out.push(p); });
+  return out.join('/');
+}
+function rel(from, to) {
+  const a = from.split('/'), b = to.split('/');
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return [...a.slice(i).map(() => '..'), ...b.slice(i)].join('/') || '.';
+}
+function fromDoc(doc, n) {
+  n.doc = doc; n.en = doc.h1; n.ko = doc.ko; n.desc = getDesc(doc); n.path = n.id + '/README.md';
+  n.when = getList(doc, '시점').map(w => {
+    const m = w.match(/^\[.*\]\((.*)\)$/);
+    return m ? { ref: norm(n.id + '/' + m[1].replace(/\/?README\.md$/, '')) } : { text: w };
+  });
+  n.inputs = getList(doc, '입력'); n.outputs = getList(doc, '출력'); n.children = n.children || [];
+  return n;
+}
+function sync(n) {
+  n.doc.h1 = n.en; n.doc.ko = n.ko; setDesc(n.doc, n.desc);
+  if (!linkable(n)) return;
+  setList(n.doc, '시점', n.when.map(w => w.ref ? `[${byId[w.ref] ? byId[w.ref].ko : w.ref.split('/').pop()}](${rel(n.id, w.ref)}/README.md)` : w.text));
+  setList(n.doc, '입력', n.inputs); setList(n.doc, '출력', n.outputs);
+}
+async function writeText(dir, text) {
+  const w = await (await dir.getFileHandle('README.md', { create: true })).createWritable();
+  await w.write(text); await w.close();
+}
+async function readText(dir) {
+  try { return await (await (await dir.getFileHandle('README.md')).getFile()).text(); } catch (e) { return null; }
+}
+async function child(dir, name) { try { return await dir.getDirectoryHandle(name); } catch (e) { return null; } }
+async function subdirs(dir) {
+  const out = [];
+  for await (const [name, h] of dir.entries()) if (h.kind === 'directory') out.push([name, h]);
+  return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+}
+async function loadNode(dir, id, kind, parentDir) {
+  const text = await readText(dir);
+  return text === null ? null : fromDoc(parse(text), { id, kind, dir, parentDir, name: id.split('/').pop() });
+}
+const typeRank = t => { const i = TYPE_ORDER.indexOf(t.id.split('/').pop()); return i < 0 ? 99 : i; };
+async function mount(handle) {
+  const base = await child(handle, 'work_process');
+  if (!base) return toast('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');
+  const root = await loadNode(base, 'work_process', 'root', handle);
+  if (!root) return toast('work_process/README.md가 없다.');
+  for (const [pn, pd] of await subdirs(base)) {
+    const proc = await loadNode(pd, `work_process/${pn}`, 'process', base);
+    const phases = proc && await child(pd, 'work_phase');
+    if (!proc) continue;
+    root.children.push(proc);
+    for (const [hn, hd] of phases ? await subdirs(phases) : []) {
+      const ph = await loadNode(hd, `${proc.id}/work_phase/${hn}`, 'phase', phases);
+      const types = ph && await child(hd, 'work_type');
+      if (!ph) continue;
+      proc.children.push(ph);
+      for (const [tn, td] of types ? await subdirs(types) : []) {
+        const ty = await loadNode(td, `${ph.id}/work_type/${tn}`, 'type', types);
+        if (!ty) continue;
+        ph.children.push(ty);
+        ty.itemDir = await child(td, 'work_item');
+        for (const [name, dir] of ty.itemDir ? await subdirs(ty.itemDir) : []) {
+          const it = await loadNode(dir, `${ty.id}/work_item/${name}`, 'item', ty.itemDir);
+          if (it) ty.children.push(it);
+        }
+      }
+      ph.children.sort((a, b) => typeRank(a) - typeRank(b));
+    }
+  }
+  DATA = root; FS = { handle }; index(); unfold(); render();
+  toast(`${handle.name} 폴더를 열었다. 고치면 파일에 바로 쓴다.`);
+}
+async function openFolder() {
+  if (!window.showDirectoryPicker) return toast('이 브라우저는 폴더를 열 수 없다. Chrome이나 Edge로 열어야 한다.');
+  try { await mount(await showDirectoryPicker({ mode: 'readwrite' })); } catch (e) { if (e.name !== 'AbortError') toast('폴더를 열지 못했다: ' + e.message); }
+}
+
+/* 고치기 */
+async function commit(nodes) {
+  index();
+  try { for (const n of new Set(nodes)) { sync(n); await writeText(n.dir, serialize(n.doc)); } toast('저장했다.'); }
+  catch (e) { toast('저장하지 못했다: ' + e.message); }
+  render(true);
+}
+const users = id => all.filter(x => (x.when || []).some(w => w.ref === id));
+function setField(n, key, value) {
+  value = value.trim();
+  if (!value || n[key] === value) return render(true);
+  n[key] = value;
+  return commit(key === 'ko' ? [n, ...users(n.id)] : [n]);
+}
+function reaches(from, to, seen = new Set()) {
+  if (from === to) return true;
+  if (seen.has(from)) return false;
+  seen.add(from);
+  return (succs[from] || []).some(s => reaches(s, to, seen));
+}
+function connect(a, b) {
+  const n = byId[b];
+  if (!n || !byId[a] || a === b || byId[a].kind !== n.kind) return;
+  if (n.when.some(w => w.ref === a)) return toast('이미 이어져 있다.');
+  if (reaches(b, a)) return toast('이으면 순서가 돌고 돈다.');
+  n.when.push({ ref: a });
+  return commit([n]);
+}
+function cut(a, b) { byId[b].when = byId[b].when.filter(w => w.ref !== a); return commit([byId[b]]); }
+function listEdit(n, key, list) { n[key] = list; return commit([n]); }
+const title = name => name.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+async function itemDirOf(type) {
+  if (type.itemDir) return type.itemDir;
+  type.itemDir = await type.dir.getDirectoryHandle('work_item', { create: true });
+  await writeText(type.itemDir, `# Work Item\n작업 항목\n\n${type.ko}의 작업 항목을 둔다. 작업 항목의 틀은 [작업 단계](../../../../README.md)에서 정한다.\n`);
+  return type.itemDir;
+}
+const goodName = name => /^[a-z][a-z0-9_]*$/.test(name);
+async function createItem(type) {
+  const v = await ask('새 작업 항목', [
+    { name: 'name', label: '폴더 이름 (영문 소문자, 숫자, 밑줄)', placeholder: 'code_review' },
+    { name: 'ko', label: '국문 이름', placeholder: '코드 리뷰' },
+    { name: 'desc', label: '설명 한 문장', placeholder: '코드를 읽고 인터페이스를 충족하는지 확인한다.' }], '만들기');
+  if (!v) return;
+  if (!goodName(v.name) || !v.ko || !v.desc) return toast('폴더 이름, 국문 이름, 설명을 모두 바르게 적어야 한다.');
+  const id = `${type.id}/work_item/${v.name}`;
+  if (byId[id]) return toast('같은 폴더 이름이 이미 있다.');
+  try {
+    const holder = await itemDirOf(type), dir = await holder.getDirectoryHandle(v.name, { create: true });
+    const text = `# ${title(v.name)}\n${v.ko}\n\n${v.desc}\n\n## 시점\n\n## 입력\n\n## 출력\n`;
+    await writeText(dir, text);
+    type.children.push(fromDoc(parse(text), { id, kind: 'item', dir, parentDir: holder, name: v.name }));
+    type.children.sort((a, b) => (a.id < b.id ? -1 : 1));
+    index(); expanded.add(type.id); toast('만들었다.'); go(id);
+  } catch (e) { toast('만들지 못했다: ' + e.message); }
+}
+async function removeItem(n) {
+  const used = users(n.id);
+  const v = await ask(`${n.ko} 지우기`, [], '지우기', `폴더 ${n.name}을 지운다.` + (used.length ? ` 이것을 시점으로 삼은 작업 항목 ${used.length}개에서 링크도 지운다.` : ''));
+  if (!v) return;
+  const up = parent[n.id];
+  try {
+    await n.parentDir.removeEntry(n.name, { recursive: true });
+    used.forEach(u => { u.when = u.when.filter(w => w.ref !== n.id); });
+    byId[up].children = byId[up].children.filter(c => c !== n);
+    await commit(used); go(up);
+  } catch (e) { toast('지우지 못했다: ' + e.message); }
+}
+async function copyDir(from, to) {
+  for await (const [name, h] of from.entries()) {
+    if (h.kind === 'directory') await copyDir(h, await to.getDirectoryHandle(name, { create: true }));
+    else { const w = await (await to.getFileHandle(name, { create: true })).createWritable(); await w.write(await h.getFile()); await w.close(); }
+  }
+}
+async function moveItem(n, type, name) {
+  const id = `${type.id}/work_item/${name}`, old = n.id;
+  if (id === old) return render(true);
+  if (!goodName(name)) { toast('폴더 이름은 영문 소문자, 숫자, 밑줄로 적는다.'); return render(true); }
+  if (byId[id]) { toast('같은 폴더 이름이 이미 있다.'); return render(true); }
+  try {
+    const holder = await itemDirOf(type), dir = await holder.getDirectoryHandle(name, { create: true });
+    await copyDir(n.dir, dir);
+    await n.parentDir.removeEntry(n.name, { recursive: true });
+    const from = byId[parent[old]];
+    from.children = from.children.filter(c => c !== n);
+    type.children.push(n);
+    type.children.sort((a, b) => (a.id < b.id ? -1 : 1));
+    Object.assign(n, { id, name, dir, parentDir: holder, path: id + '/README.md' });
+    all.forEach(x => (x.when || []).forEach(w => { if (w.ref === old) w.ref = id; }));
+    index();
+    await commit([n, ...users(id)]);
+    go(id);
+  } catch (e) { toast('옮기지 못했다: ' + e.message); }
+}
+
+/* 검사 */
+function issues() {
+  const out = [];
+  all.forEach(n => {
+    (n.when || []).forEach(w => { if (w.ref && !byId[w.ref]) out.push({ id: n.id, msg: `시점의 링크가 가리키는 것이 없다 (${w.ref.split('/').pop()})` }); });
+    if (n.kind !== 'item') return;
+    if (!n.when.length) out.push({ id: n.id, msg: '시점이 없다' });
+    if (!n.inputs.length) out.push({ id: n.id, msg: '입력이 없다' });
+    if (!n.outputs.length) out.push({ id: n.id, msg: '출력이 없다' });
+    if (refs(n).some(p => reaches(n.id, p))) out.push({ id: n.id, msg: '순서가 돌고 돈다' });
+  });
+  return out;
+}
+const externals = () => [...new Set(items.flatMap(n => n.inputs).filter(i => !producer[i]))].sort();
+
+/* 화면 도구 */
+const expanded = new Set();
+let current = 'work_process', sel = 'work_process', seen = null, focusOn = false, zoom = 'auto', query = '';
+const unfold = () => all.forEach(n => { if (n.kind !== 'type' && n.kind !== 'item') expanded.add(n.id); });
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false) e.setAttribute(k, v);
   }
   kids.flat().forEach(k => e.append(k));
   return e;
 };
-const go = id => { location.hash = encodeURIComponent(id); };
+const go = id => { if (decodeURIComponent(location.hash.slice(1)) === id) render(); else location.hash = encodeURIComponent(id); };
 const link = id => el('button', { class: 'chip', onclick: () => go(id) }, byId[id].ko);
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function ask(heading, fields, ok, note) {
+  return new Promise(resolve => {
+    const d = $('dialog'), inputs = {};
+    const form = el('form', { method: 'dialog' }, el('h3', {}, heading), note ? el('p', {}, note) : '');
+    fields.forEach(f => { inputs[f.name] = el('input', { placeholder: f.placeholder || '', value: f.value || '' }); form.append(el('label', {}, f.label), inputs[f.name]); });
+    form.append(el('div', { class: 'actions' },
+      el('button', { class: 'btn', type: 'button', onclick: () => d.close('') }, '취소'),
+      el('button', { class: 'btn primary', value: 'ok' }, ok)));
+    d.replaceChildren(form);
+    d.onclose = () => resolve(d.returnValue === 'ok' ? Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()])) : null);
+    d.showModal();
+  });
+}
 
 /* 트리 */
 function renderTree() {
   const tree = $('tree');
   tree.replaceChildren();
+  if (!DATA) return;
   if (query) {
     const hits = all.filter(n => n.kind !== 'root' && (n.ko + ' ' + n.en).toLowerCase().includes(query));
-    const ul = el('ul');
-    hits.forEach(n => ul.append(el('li', {}, row(n, false))));
-    tree.append(hits.length ? ul : el('p', { class: 'empty' }, '찾는 것이 없다.'));
+    tree.append(hits.length ? el('ul', {}, hits.map(n => el('li', {}, row(n, false)))) : el('p', { class: 'empty' }, '찾는 것이 없다.'));
     return;
   }
   const build = n => {
@@ -159,8 +454,7 @@ function row(n, withCaret) {
   const caret = el('span', { class: 'caret' }, withCaret && has ? (expanded.has(n.id) ? '\u25BE' : '\u25B8') : '');
   if (withCaret && has) caret.addEventListener('click', e => {
     e.stopPropagation();
-    expanded.has(n.id) ? expanded.delete(n.id) : expanded.add(n.id);
-    renderTree();
+    toggle(n.id);
   });
   return el('button', { class: `row k-${n.kind}${n.id === current ? ' current' : ''}`, 'data-id': n.id, onclick: () => go(n.id) },
     caret, el('span', { class: 'dot' }), n.ko);
@@ -170,7 +464,7 @@ $('tree').addEventListener('keydown', e => {
   const i = rows.indexOf(document.activeElement);
   if (i < 0) return;
   const n = byId[rows[i].dataset.id];
-  const focus = id => { renderTree(); const r = $('tree').querySelector(`[data-id="${CSS.escape(id)}"]`); if (r) r.focus(); };
+  const focus = id => { render(true); const r = $('tree').querySelector(`[data-id="${CSS.escape(id)}"]`); if (r) r.focus(); };
   if (e.key === 'ArrowDown' && rows[i + 1]) rows[i + 1].focus();
   else if (e.key === 'ArrowUp' && rows[i - 1]) rows[i - 1].focus();
   else if (e.key === 'ArrowRight' && (n.children || []).length) { expanded.add(n.id); focus(n.id); }
@@ -179,7 +473,7 @@ $('tree').addEventListener('keydown', e => {
   e.preventDefault();
 });
 
-/* 흐름 그림 */
+/* 전체 그림 */
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}, ...kids) => {
   const e = document.createElementNS(NS, tag);
@@ -188,9 +482,8 @@ const svg = (tag, attrs = {}, ...kids) => {
   return e;
 };
 function split(label) {
-  if (label.length <= 10) return [label];
   const words = label.split(' ');
-  if (words.length < 2) return [label];
+  if (label.length <= 10 || words.length < 2) return [label];
   let best = 1, gap = Infinity;
   for (let i = 1; i < words.length; i++) {
     const d = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length);
@@ -198,189 +491,290 @@ function split(label) {
   }
   return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
 }
-function flow(nodes, edges, lanes, lit) {
-  const W = 132, H = 44, CW = 164, RH = 60, PAD = 14, LW = lanes ? 92 : 0;
-  const ids = new Set(nodes.map(n => n.id));
-  edges = edges.filter(([a, b]) => ids.has(a) && ids.has(b));
-  const preds = {};
-  edges.forEach(([a, b]) => (preds[b] = preds[b] || []).push(a));
-  const rank = {};
-  const rk = (id, seen = new Set()) => {
-    if (rank[id] !== undefined) return rank[id];
-    if (seen.has(id)) return 0;
-    seen.add(id);
-    return rank[id] = Math.max(-1, ...(preds[id] || []).map(p => rk(p, seen))) + 1;
+function toggle(id) { expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(true); }
+function ranksOf(proc) {
+  const mine = items.filter(n => processOf(n.id) === proc.id), rank = {};
+  const rk = (n, seen) => {
+    if (rank[n.id] !== undefined) return rank[n.id];
+    if (seen.has(n.id)) return 0;
+    seen.add(n.id);
+    return rank[n.id] = Math.max(texts(n).length ? 0 : -1, ...refs(n).map(p => rk(byId[p], seen))) + 1;
   };
-  nodes.forEach(n => rk(n.id));
-  const laneIdx = n => lanes ? Math.max(0, lanes.findIndex(l => l.id === n.lane)) : 0;
-  const count = {}, rows = (lanes || [0]).map(() => 1), pos = {};
-  nodes.forEach(n => {
-    const key = laneIdx(n) + ':' + rank[n.id];
-    n.stack = count[key] = (count[key] || 0) + 1;
-    rows[laneIdx(n)] = Math.max(rows[laneIdx(n)], n.stack);
+  mine.forEach(n => rk(n, new Set()));
+  return { mine, rank };
+}
+function canvas(proc) {
+  const W = 132, H = 44, CW = 164, RH = 58, PAD = 12, PW = 88, TW = 136, X0 = PAD + PW + TW;
+  const { mine, rank } = ranksOf(proc);
+  let keep = null;
+  if (focusOn && byId[sel] && ['phase', 'type', 'item'].includes(byId[sel].kind)) {
+    const core = mine.filter(n => ancestors(n.id).includes(sel));
+    keep = new Set(core.map(n => n.id));
+    core.forEach(n => { refs(n).forEach(p => keep.add(p)); (succs[n.id] || []).forEach(s => keep.add(s)); });
+  }
+  let rows = [];
+  const units = {}, rep = {}, edges = new Map();
+  const unit = (node, members, row) => {
+    const ms = keep ? members.filter(m => keep.has(m.id)) : members;
+    if (!ms.length) return;
+    const u = units[node.id] = { id: node.id, node, row, col: Math.min(...ms.map(m => rank[m.id])), count: members.length };
+    ms.forEach(m => {
+      rep[m.id] = node.id;
+      texts(m).forEach(t => {
+        const id = node.id + '#' + t;
+        units[id] = units[id] || { id, row, col: u.col - 0.5, event: t };
+        edges.set(id + '\u0001' + node.id, [id, node.id]);
+      });
+    });
+  };
+  proc.children.forEach(ph => {
+    if (!expanded.has(ph.id) || !ph.children.length) {
+      const row = { phase: ph }; rows.push(row);
+      return unit(ph, mine.filter(n => phaseOf(n.id) === ph.id), row);
+    }
+    ph.children.forEach(ty => {
+      const row = { phase: ph, type: ty }; rows.push(row);
+      if (!expanded.has(ty.id)) unit(ty, ty.children, row); else ty.children.forEach(it => unit(it, [it], row));
+    });
   });
-  const top = rows.map((_, i) => PAD + rows.slice(0, i).reduce((a, b) => a + b, 0) * RH);
-  nodes.forEach(n => { pos[n.id] = { x: PAD + LW + rank[n.id] * CW, y: top[laneIdx(n)] + (n.stack - 1) * RH + (RH - H) / 2 }; });
-  const width = PAD * 2 + LW + (Math.max(0, ...Object.values(rank)) + 1) * CW - (CW - W);
-  const height = PAD * 2 + rows.reduce((a, b) => a + b, 0) * RH;
-  const root = svg('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', style: `width:100%;min-width:${Math.round(width * 0.88)}px;max-width:${width}px;height:auto` },
-    svg('defs', {}, svg('marker', { id: 'arr', markerWidth: 9, markerHeight: 8, refX: 8, refY: 4, orient: 'auto' },
-      svg('path', { d: 'M0,0 L9,4 L0,8 z', class: 'arrow' }))));
-  if (lanes) lanes.forEach((l, i) => {
-    if (i) root.append(svg('line', { class: 'lane-line', x1: 0, x2: width, y1: top[i], y2: top[i] }));
-    const t = svg('text', { class: 'lane-label', x: PAD, y: top[i] + rows[i] * RH / 2, 'dominant-baseline': 'middle' });
-    t.textContent = l.label;
-    root.append(t);
+  const list = Object.values(units);
+  if (keep) rows = rows.filter(r => list.some(u => u.row === r));
+  mine.forEach(n => refs(n).forEach(p => { const a = rep[p], b = rep[n.id]; if (a && b && a !== b) edges.set(a + '\u0001' + b, [a, b]); }));
+  const cols = [...new Set(list.map(u => u.col))].sort((a, b) => a - b), count = {};
+  rows.forEach(r => { r.h = 1; });
+  list.forEach(u => {
+    u.c = cols.indexOf(u.col);
+    const key = rows.indexOf(u.row) + ':' + u.c;
+    u.stack = count[key] = (count[key] || 0) + 1;
+    u.row.h = Math.max(u.row.h, u.stack);
   });
-  const on = id => !lit || lit.has(id);
-  edges.forEach(([a, b]) => {
-    const p = pos[a], q = pos[b], x1 = p.x + W, y1 = p.y + H / 2, x2 = q.x, y2 = q.y + H / 2, c = Math.max(30, (x2 - x1) / 2);
-    root.append(svg('path', { class: 'edge' + (on(a) && on(b) ? '' : ' dim'), 'marker-end': 'url(#arr)',
-      d: `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}` }));
+  let y = PAD;
+  rows.forEach(r => { r.y = y; y += r.h * RH; });
+  list.forEach(u => { u.x = X0 + u.c * CW; u.y = u.row.y + (u.stack - 1) * RH + (RH - H) / 2; });
+  const width = PAD * 2 + PW + TW + Math.max(1, cols.length) * CW - (CW - W), height = y + PAD;
+  const root = svg('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img' },
+    svg('defs', {},
+      svg('marker', { id: 'arr', markerWidth: 9, markerHeight: 8, refX: 8, refY: 4, orient: 'auto' }, svg('path', { d: 'M0,0 L9,4 L0,8 z', class: 'arrow' })),
+      svg('marker', { id: 'arr-hot', markerWidth: 9, markerHeight: 8, refX: 8, refY: 4, orient: 'auto' }, svg('path', { d: 'M0,0 L9,4 L0,8 z', class: 'arrow hot' }))));
+  root.dataset.width = width;
+  const label = (x, ly, node) => {
+    const g = svg('g', { class: 'lane' + (node.id === sel ? ' on' : '') });
+    const c = svg('text', { x, y: ly, class: 'toggle', 'dominant-baseline': 'middle' }), t = svg('text', { x: x + 16, y: ly, 'dominant-baseline': 'middle' });
+    c.textContent = (node.children || []).length ? (expanded.has(node.id) ? '\u25BE' : '\u25B8') : '';
+    t.textContent = node.ko;
+    c.append(Object.assign(svg('title'), { textContent: expanded.has(node.id) ? '접기' : '펼치기' }));
+    c.addEventListener('click', () => toggle(node.id));
+    t.addEventListener('click', () => go(node.id));
+    t.addEventListener('dblclick', () => toggle(node.id));
+    g.append(c, t);
+    return g;
+  };
+  rows.forEach((r, i) => {
+    const first = !i || rows[i - 1].phase !== r.phase;
+    if (i) root.append(svg('line', { class: 'lane-line' + (first ? ' strong' : ''), x1: first ? 0 : PAD + PW, x2: width, y1: r.y, y2: r.y }));
+    if (first) root.append(label(PAD, r.y + RH / 2, r.phase));
+    if (!r.type) return;
+    root.append(label(PAD + PW, r.y + RH / 2, r.type));
+    if (FS) {
+      const plus = svg('text', { class: 'plus', x: X0 - 22, y: r.y + RH / 2, 'dominant-baseline': 'middle' });
+      plus.textContent = '+';
+      plus.append(Object.assign(svg('title'), { textContent: `${r.type.ko}에 작업 항목 더하기` }));
+      plus.addEventListener('click', () => createItem(r.type));
+      root.append(plus);
+    }
   });
-  nodes.forEach(n => {
-    const p = pos[n.id], lines = split(n.label);
-    const g = svg('g', { class: `node ${n.cls || ''}${n.go ? ' link' : ''}${on(n.id) ? '' : ' dim'}`, transform: `translate(${p.x},${p.y})` },
-      svg('rect', { width: W, height: H, rx: n.cls === 'event' ? H / 2 : 7 }));
+  const curve = (x1, y1, x2, y2) => { const c = Math.max(36, (x2 - x1) / 2); return `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`; };
+  const isItem = id => byId[id] && byId[id].kind === 'item';
+  [...edges.values()].sort((a, b) => (a.includes(sel) ? 1 : 0) - (b.includes(sel) ? 1 : 0)).forEach(([a, b]) => {
+    const p = units[a], q = units[b], hot = a === sel || b === sel, d = curve(p.x + W, p.y + H / 2, q.x, q.y + H / 2);
+    root.append(svg('path', { class: 'edge' + (hot ? ' hot' : ''), 'marker-end': `url(#arr${hot ? '-hot' : ''})`, d }));
+    if (FS && isItem(a) && isItem(b)) {
+      const hit = svg('path', { class: 'cut', d });
+      hit.append(Object.assign(svg('title'), { textContent: '눌러서 순서를 끊는다' }));
+      hit.addEventListener('click', () => cut(a, b));
+      root.append(hit);
+    }
+  });
+  list.forEach(u => {
+    const group = u.node && u.node.kind !== 'item';
+    const lines = u.event ? split(u.event) : group ? [u.node.ko, `작업 항목 ${u.count}개`] : split(u.node.ko);
+    const g = svg('g', { class: 'node' + (u.event ? ' event' : ' link') + (group ? ' group' : '') + (u.id === sel ? ' self' : ''), transform: `translate(${u.x},${u.y})` },
+      svg('rect', { width: W, height: H, rx: u.event ? H / 2 : 7 }));
     lines.forEach((line, i) => {
-      const t = svg('text', { x: W / 2, y: H / 2 + (i - (lines.length - 1) / 2) * 16, 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
+      const t = svg('text', { x: W / 2, y: H / 2 + (i - (lines.length - 1) / 2) * 15, 'text-anchor': 'middle', 'dominant-baseline': 'middle', class: group && i ? 'sub' : '' });
       t.textContent = line;
       g.append(t);
     });
-    if (n.go) {
-      g.setAttribute('tabindex', '0'); g.setAttribute('role', 'link');
-      g.addEventListener('click', () => go(n.go));
-      g.addEventListener('keydown', e => { if (e.key === 'Enter') go(n.go); });
+    if (u.node) {
+      g.dataset.node = u.id;
+      g.setAttribute('tabindex', '0');
+      g.addEventListener('click', () => go(u.id));
+      g.addEventListener('keydown', e => { if (e.key === 'Enter') go(u.id); });
+      if (group) {
+        g.append(Object.assign(svg('title'), { textContent: '두 번 누르면 펼친다' }));
+        g.addEventListener('dblclick', () => toggle(u.id));
+      }
+    }
+    if (FS && u.node && !group) {
+      const h = svg('circle', { class: 'handle', cx: W, cy: H / 2, r: 6 });
+      h.append(Object.assign(svg('title'), { textContent: '끌어서 다음에 할 것에 잇는다' }));
+      h.addEventListener('click', e => e.stopPropagation());
+      h.addEventListener('pointerdown', e => {
+        e.stopPropagation(); e.preventDefault();
+        const temp = svg('path', { class: 'edge temp' });
+        root.append(temp);
+        const at = ev => new DOMPoint(ev.clientX, ev.clientY).matrixTransform(root.getScreenCTM().inverse());
+        const move = ev => { const q = at(ev); temp.setAttribute('d', curve(u.x + W, u.y + H / 2, q.x, q.y)); };
+        const up = ev => {
+          removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+          temp.remove();
+          const hit = document.elementFromPoint(ev.clientX, ev.clientY), target = hit && hit.closest('[data-node]');
+          if (!target || target.dataset.node === u.id) return;
+          if (isItem(target.dataset.node)) connect(u.id, target.dataset.node); else toast('접힌 것에는 이을 수 없다. 펼친 뒤 작업 항목에 잇는다.');
+        };
+        addEventListener('pointermove', move); addEventListener('pointerup', up);
+      });
+      g.append(h);
     }
     root.append(g);
   });
-  const box = el('div', { class: 'flow' }, root);
-  if (lit) requestAnimationFrame(() => {
-    const xs = nodes.filter(n => lit.has(n.id)).map(n => pos[n.id].x);
-    if (xs.length) box.scrollLeft = (Math.min(...xs) - LW - 24) * root.getBoundingClientRect().width / width;
-  });
-  return box;
-}
-function toward(word) {
-  const c = word.charCodeAt(word.length - 1) - 0xAC00;
-  return c < 0 || c > 11171 || c % 28 === 0 || c % 28 === 8 ? '로' : '으로';
-}
-function processFlow(proc) {
-  const nodes = [], edges = [];
-  proc.children.forEach(ph => {
-    nodes.push({ id: ph.id, label: ph.ko, go: ph.id });
-    refs(ph).forEach(r => edges.push([r, ph.id]));
-    texts(ph).forEach((t, i) => { nodes.push({ id: ph.id + '#' + i, label: t, cls: 'event' }); edges.push([ph.id + '#' + i, ph.id]); });
-  });
-  return flow(nodes, edges, null);
-}
-function phaseFlow(ph, lit) {
-  const mine = items.filter(n => phaseOf(n.id) === ph.id), nodes = [], edges = [], ghosts = {};
-  const ghost = (dir, other, lane) => {
-    const id = `${dir}:${other}`;
-    if (!ghosts[id]) { ghosts[id] = 1; nodes.push({ id, lane, cls: 'ghost', go: other, label: byId[other].ko + (dir === 'in' ? '에서' : toward(byId[other].ko)) }); }
-    return id;
-  };
-  mine.forEach(n => {
-    const lane = typeOf(n.id);
-    texts(n).forEach((t, i) => { nodes.push({ id: n.id + '#' + i, label: t, cls: 'event', lane }); edges.push([n.id + '#' + i, n.id]); });
-    refs(n).forEach(p => edges.push([phaseOf(p) === ph.id ? p : ghost('in', phaseOf(p), lane), n.id]));
-    nodes.push({ id: n.id, label: n.ko, go: n.id, lane });
-  });
-  mine.forEach(n => (succs[n.id] || []).forEach(s => { if (phaseOf(s) !== ph.id) edges.push([n.id, ghost('out', phaseOf(s), typeOf(n.id))]); }));
-  const uniq = [...new Set(edges.map(e => e.join('\u0001')))].map(s => s.split('\u0001'));
-  return flow(nodes, uniq, ph.children.map(t => ({ id: t.id, label: t.ko })), lit);
-}
-function itemFlow(n) {
-  const nodes = [{ id: n.id, label: n.ko, cls: 'self' }], edges = [];
-  refs(n).forEach(p => { nodes.push({ id: p, label: byId[p].ko, go: p }); edges.push([p, n.id]); });
-  texts(n).forEach((t, i) => { nodes.push({ id: '#' + i, label: t, cls: 'event' }); edges.push(['#' + i, n.id]); });
-  (succs[n.id] || []).forEach(s => { nodes.push({ id: s, label: byId[s].ko, go: s }); edges.push([n.id, s]); });
-  return flow(nodes, edges, null);
+  return root;
 }
 
 /* 가운데 */
-function card(n) {
-  const kids = (n.children || []).length;
-  return el('button', { class: `card k-${n.kind}`, onclick: () => go(n.id) },
-    el('div', { class: 'name' }, el('span', { class: 'dot' }), n.ko),
-    el('div', { class: 'desc' }, n.desc || ''),
-    kids ? el('div', { class: 'count' }, `${KIND[n.children[0].kind]} ${kids}개`) : '');
-}
-function tabs() {
-  const t = (id, label) => el('button', { class: view === id ? 'on' : '', onclick: () => { view = id; renderMain(); } }, label);
-  return el('div', { class: 'tabs' }, t('flow', '흐름'), t('list', '목록'));
-}
-function ioTable(n) {
-  const cell = ids => ids.length ? ids.map(link) : el('span', { class: 'empty' }, '없다');
-  const rowsIn = (n.inputs || []).map(i => el('tr', {}, el('td', {}, i), el('td', {}, producer[i] ? link(producer[i]) : el('span', { class: 'empty' }, '밖에서 받는다'))));
-  const rowsOut = (n.outputs || []).map(o => el('tr', {}, el('td', {}, o), el('td', {}, cell((consumers[o] || []).filter(c => c !== n.id)))));
-  return [
-    el('h2', {}, '입력'), el('table', {}, el('tr', {}, el('th', {}, '받는 것'), el('th', {}, '만드는 작업 항목')), rowsIn),
-    el('h2', {}, '출력'), el('table', {}, el('tr', {}, el('th', {}, '만드는 것'), el('th', {}, '받는 작업 항목')), rowsOut)];
-}
-function renderMain() {
-  const n = byId[current], main = $('main');
-  main.replaceChildren(
-    el('div', { class: `kind k-${n.kind}` }, el('span', { class: 'dot' }), KIND[n.kind]),
-    el('h1', {}, n.ko), el('div', { class: 'en' }, n.en), el('p', {}, n.desc || ''));
-  const kids = n.children || [];
-  if (n.kind === 'root') main.append(el('div', { class: 'cards' }, kids.map(card)));
-  else if (n.kind === 'process' || n.kind === 'phase') {
-    main.append(tabs());
-    if (view === 'flow') main.append(n.kind === 'process' ? processFlow(n) : phaseFlow(n));
-    else if (n.kind === 'process') main.append(el('div', { class: 'cards' }, kids.map(card)));
-    else kids.forEach(t => main.append(el('h2', {}, t.ko), el('div', { class: 'cards' }, (t.children || []).map(card))));
-  } else if (n.kind === 'type') {
-    const lit = new Set(kids.map(k => k.id));
-    main.append(el('h2', {}, '작업 단계 안에서의 자리'), phaseFlow(byId[parent[n.id]], lit),
-      el('h2', {}, '작업 항목'), el('div', { class: 'cards' }, kids.map(card)));
-  } else {
-    main.append(el('h2', {}, '앞과 뒤'), itemFlow(n), ...ioTable(n));
+let lastSel = null, zoomNow = 1, fitNow = 1;
+function renderMain(keep) {
+  const main = $('main'), old = main.querySelector('.flow'), sx = old ? old.scrollLeft : 0, sy = old ? old.scrollTop : 0;
+  if (!DATA) {
+    main.replaceChildren(el('div', { class: 'blank' }, el('h1', {}, '작업 프로세스 탐색기'), el('p', {}, '저장소 폴더를 열면 작업 프로세스를 둘러보고 고칠 수 있다.'),
+      el('button', { class: 'btn primary', onclick: openFolder }, '폴더 열기')));
+    return;
   }
-  main.scrollTop = 0;
+  const proc = byId[processOf(sel)] || all.find(n => n.kind === 'process');
+  if (!proc) return main.replaceChildren(el('div', { class: 'blank' }, '작업 프로세스가 없다.'));
+  const groups = all.filter(n => (n.kind === 'phase' || n.kind === 'type') && processOf(n.id) === proc.id);
+  const tool = (label, title, fn, on) => el('button', { class: 'btn' + (on ? ' on' : ''), title, onclick: fn }, label);
+  const bar = el('div', { class: 'tools' },
+    el('strong', {}, proc.ko),
+    tool('모두 펼치기', '작업 항목까지 모두 보인다', () => { groups.forEach(g => expanded.add(g.id)); render(true); }),
+    tool('유형까지', '작업 유형까지만 보인다', () => { groups.forEach(g => (g.kind === 'phase' ? expanded.add(g.id) : expanded.delete(g.id))); render(true); }),
+    tool('모두 접기', '작업 단계만 보인다', () => { groups.forEach(g => expanded.delete(g.id)); render(true); }),
+    tool('포커스', '고른 것과 그 앞뒤만 보인다', () => { focusOn = !focusOn; render(true); }, focusOn),
+    tool('\u2212', '작게', () => { zoom = Math.max(0.2, zoomNow - 0.15); render(true); }),
+    tool('+', '크게', () => { zoom = Math.min(2, zoomNow + 0.15); render(true); }),
+    tool('맞춤', '한눈에 들어오게 맞춘다', () => { zoom = 'fit'; render(true); }),
+    el('span', { class: 'hint' }, FS ? '점을 끌어 잇는다. 선을 눌러 끊는다. 작업 유형 옆 +로 작업 항목을 더한다.' : '누르면 고른다. \u25B8를 누르거나 상자를 두 번 누르면 펼친다.'));
+  const root = canvas(proc), box = el('div', { class: 'flow' }, root);
+  main.replaceChildren(bar, box);
+  const width = +root.dataset.width;
+  fitNow = Math.min(1, (box.clientWidth - 2) / width);
+  zoomNow = zoom === 'fit' ? fitNow : zoom === 'auto' ? Math.max(0.8, fitNow) : zoom;
+  root.style.width = Math.round(width * zoomNow) + 'px';
+  box.scrollLeft = sx; box.scrollTop = sy;
+  const node = [...root.querySelectorAll('[data-node]')].find(g => g.dataset.node === sel);
+  if (node && (!keep || sel !== lastSel)) node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  lastSel = sel;
 }
 
 /* 속성 */
 function renderProps() {
+  const box = $('props');
+  if (!DATA) return box.replaceChildren();
+  if (current === CHECK) {
+    const found = issues(), ext = externals();
+    return box.replaceChildren(el('h2', {}, '검사'), el('p', {}, found.length ? `고칠 것이 ${found.length}개 있다.` : '고칠 것이 없다.'),
+      el('ul', { class: 'issues' }, found.map(i => el('li', {}, link(i.id), i.msg))),
+      el('h2', {}, '밖에서 받는 입력'), el('p', {}, ext.length ? ext.join(', ') : '없다'),
+      el('p', { class: 'hint' }, '어느 작업 항목의 출력에도 없는 입력이다. 이름이 어긋난 것이 아닌지 확인한다.'));
+  }
+  const from = i => el('span', {}, i, ' ', producer[i] && producer[i] !== current ? link(producer[i]) : '');
+  const to = o => el('span', {}, o, ' ', (consumers[o] || []).filter(c => c !== current).map(link));
   const n = byId[current], dl = el('dl');
   const add = (k, v) => dl.append(el('dt', {}, k), el('dd', {}, v));
   const list = xs => el('ul', {}, xs.map(x => el('li', {}, x)));
-  add('이름', n.ko); add('영문 이름', n.en); add('종류', KIND[n.kind]);
-  if (n.desc) add('설명', n.desc);
-  if ((n.when || []).length) add('시점', list(n.when.map(w => w.ref && byId[w.ref] ? link(w.ref) : w.text)));
-  if (n.kind === 'item' && (succs[n.id] || []).length) add('다음', list(succs[n.id].map(link)));
-  if ((n.inputs || []).length) add('입력', list(n.inputs));
-  if ((n.outputs || []).length) add('출력', list(n.outputs));
-  if (kids(n)) add('안에 든 것', `${KIND[n.children[0].kind]} ${n.children.length}개`);
-  add('문서', el('a', { href: n.path }, n.path));
-  $('props').replaceChildren(dl);
+  if (!FS) {
+    add('이름', n.ko); add('영문 이름', n.en); add('종류', KIND[n.kind]);
+    if (n.desc) add('설명', n.desc);
+    if ((n.when || []).length) add('시점', list(n.when.map(w => (w.ref ? (byId[w.ref] ? link(w.ref) : w.ref) : w.text))));
+    if ((succs[n.id] || []).length) add('다음', list(succs[n.id].map(link)));
+    if ((n.inputs || []).length) add('입력', list(n.inputs.map(from)));
+    if ((n.outputs || []).length) add('출력', list(n.outputs.map(to)));
+    if ((n.children || []).length) add('안에 든 것', `${KIND[n.children[0].kind]} ${n.children.length}개`);
+    add('문서', el('a', { href: n.path }, n.path));
+    return box.replaceChildren(dl);
+  }
+  const field = (key, label) => add(label, el('input', { value: n[key] || '', 'aria-label': label, onchange: e => setField(n, key, e.target.value) }));
+  const lines = (rows, onRemove) => rows.map((r, i) => el('div', { class: 'line' }, el('span', {}, r), el('button', { class: 'x', title: '빼기', 'aria-label': '빼기', onclick: () => onRemove(i) }, '\u00D7')));
+  const adder = (placeholder, options, onAdd) => {
+    const id = 'opts-' + placeholder, input = el('input', { placeholder, list: id, 'aria-label': placeholder });
+    input.addEventListener('change', () => { const v = input.value.trim(); if (v) onAdd(v); });
+    return [input, el('datalist', { id }, options.map(o => el('option', { value: o })))];
+  };
+  add('종류', KIND[n.kind]);
+  field('ko', '국문 이름'); field('en', '영문 이름'); field('desc', '설명');
+  if (n.kind === 'item') {
+    add('폴더 이름', el('input', { value: n.name, 'aria-label': '폴더 이름', onchange: e => moveItem(n, byId[parent[n.id]], e.target.value.trim()) }));
+    const types = all.filter(t => t.kind === 'type' && processOf(t.id) === processOf(n.id));
+    add('작업 유형', el('select', { 'aria-label': '작업 유형', onchange: e => moveItem(n, byId[e.target.value], n.name) },
+      types.map(t => el('option', { value: t.id, selected: t.id === parent[n.id] && 'selected' }, `${byId[phaseOf(t.id)].ko} \u203A ${t.ko}`))));
+  }
+  if (linkable(n)) {
+    const peers = all.filter(x => x.kind === n.kind && x.id !== n.id && processOf(x.id) === processOf(n.id) && !n.when.some(w => w.ref === x.id));
+    const pick = el('select', { 'aria-label': '먼저 끝나야 하는 것', onchange: e => { if (e.target.value) connect(e.target.value, n.id); } },
+      el('option', { value: '' }, '먼저 끝나야 하는 것 고르기'),
+      peers.map(x => el('option', { value: x.id }, n.kind === 'item' ? `${byId[phaseOf(x.id)].ko} \u203A ${x.ko}` : x.ko)));
+    add('시점', [
+      ...lines(n.when.map(w => (w.ref ? (byId[w.ref] ? link(w.ref) : w.ref) : w.text)), i => listEdit(n, 'when', n.when.filter((_, j) => j !== i))),
+      pick, ...adder('시작하는 때를 글로 적기', [], v => listEdit(n, 'when', [...n.when, { text: v }]))]);
+    if ((succs[n.id] || []).length) add('다음', list(succs[n.id].map(link)));
+    const names = [...new Set(items.flatMap(x => x.outputs))].sort();
+    add('입력', [...lines(n.inputs.map(from), i => listEdit(n, 'inputs', n.inputs.filter((_, j) => j !== i))),
+      ...adder('입력 더하기', names.filter(v => !n.inputs.includes(v)), v => { if (!n.inputs.includes(v)) listEdit(n, 'inputs', [...n.inputs, v]); })]);
+    add('출력', [...lines(n.outputs.map(to), i => listEdit(n, 'outputs', n.outputs.filter((_, j) => j !== i))),
+      ...adder('출력 더하기', [], v => { if (!n.outputs.includes(v)) listEdit(n, 'outputs', [...n.outputs, v]); })]);
+  }
+  add('문서', n.path);
+  if (n.kind === 'type') dl.append(el('dd', {}, el('button', { class: 'btn primary', style: 'margin-top:16px', onclick: () => createItem(n) }, '새 작업 항목')));
+  if (n.kind === 'item') dl.append(el('dd', {}, el('button', { class: 'btn bad', style: 'margin-top:16px', onclick: () => removeItem(n) }, '이 작업 항목 지우기')));
+  box.replaceChildren(dl);
 }
-const kids = n => (n.children || []).length;
 
 /* 주소와 이동 */
-function renderAddress() {
+function renderBar() {
   const a = $('address');
   a.replaceChildren();
-  ancestors(current).forEach((id, i) => {
+  if (current === CHECK) a.append(el('button', { onclick: () => go('work_process') }, DATA.ko), el('span', { class: 'sep' }, '\u203A'), el('button', {}, '검사'));
+  else if (DATA) ancestors(current).forEach((id, i) => {
     if (i) a.append(el('span', { class: 'sep' }, '\u203A'));
     a.append(el('button', { onclick: () => go(id) }, byId[id].ko));
   });
-  $('up').disabled = !parent[current];
+  $('up').disabled = !DATA || (current !== CHECK && !parent[current]);
+  const count = DATA ? issues().length : 0;
+  $('check').textContent = `검사 ${count}`;
+  $('check').className = 'btn' + (count ? ' warn' : '');
+  $('check').hidden = !DATA;
+  $('open').textContent = FS ? `편집 중 (${FS.handle.name})` : '폴더 열어 고치기';
+  $('open').title = FS ? '다른 폴더를 열거나 다시 읽는다' : '저장소 폴더를 열면 고칠 수 있다';
 }
-function render() {
+function render(keep) {
   const id = decodeURIComponent(location.hash.slice(1));
-  current = byId[id] ? id : DATA.id;
-  ancestors(current).forEach(a => expanded.add(a));
-  renderAddress(); renderTree(); renderMain(); renderProps();
+  current = id === CHECK || byId[id] ? id : 'work_process';
+  if (current !== CHECK) sel = current;
+  if (DATA && current !== seen && current !== CHECK) ancestors(current).slice(0, -1).forEach(a => expanded.add(a));
+  seen = current;
+  renderBar(); renderTree(); renderMain(keep === true); renderProps();
   const r = $('tree').querySelector('.row.current');
   if (r) r.scrollIntoView({ block: 'nearest' });
 }
 $('back').onclick = () => history.back();
 $('forward').onclick = () => history.forward();
-$('up').onclick = () => { if (parent[current]) go(parent[current]); };
+$('up').onclick = () => { if (current === CHECK) go('work_process'); else if (parent[current]) go(parent[current]); };
+$('check').onclick = () => go(CHECK);
+$('open').onclick = openFolder;
 $('search').oninput = e => { query = e.target.value.trim().toLowerCase(); renderTree(); };
-addEventListener('hashchange', render);
+addEventListener('hashchange', () => render());
+index();
+unfold();
 render();
 </script>
 </body>
