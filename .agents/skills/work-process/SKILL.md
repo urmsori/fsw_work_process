@@ -1,6 +1,6 @@
 ---
 name: work-process
-description: 이 저장소의 작업 프로세스(Work Process)를 만들거나 고친다. 작업 단계, 작업 유형, 작업 항목, 작업 스텝을 추가, 수정, 삭제할 때 쓴다. Use when adding, editing or deleting work phases, work types, work items or work steps under work_process/.
+description: 이 저장소의 작업 프로세스(Work Process)를 만들거나 고친다. 작업 페이즈, 작업 유형, 작업 항목, 작업 스텝을 추가, 수정, 삭제할 때 쓴다. Use when adding, editing or deleting work phases, work types, work items or work steps under work_process/.
 ---
 
 # Work Process

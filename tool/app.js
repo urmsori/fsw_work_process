@@ -1,10 +1,10 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.4.1';
+const VER = '0.4.2';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
-const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 단계', type: '작업 유형', item: '작업 항목' };
+const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 페이즈', type: '작업 유형', item: '작업 항목' };
 const CHILD = { root: 'process', process: 'phase', phase: 'type', type: 'item' };
 const TYPE_KO = { analysis: '분석', design: '설계', authoring: '작성', verification: '검증' };
 const CHECK = '!check';
@@ -520,21 +520,21 @@ const zoomBy = step => viewer && viewer.get('zoomScroll').stepZoom(step);
 const CMD = {
   rename: { label: '이름 바꾸기', key: 'F2', why: () => lock() || (one() ? (one().kind === 'root' || fixed(one()) ? '이 페이지의 이름은 Confluence에서 바꾼다.' : '') : '하나만 골라야 한다.'), run: () => rename(one()) },
   create: { label: () => { const s = spot(one()); return s && s.kind ? `여기에 새 ${KIND[s.kind]}` : '여기에 새로 만들기'; }, key: 'A',
-    why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? '하나만 골라야 한다.' : s.kind === 'type' && !store.titled && !missing(s.parent).length ? '이 작업 단계에는 작업 유형 네 가지가 모두 있다.' : ''); },
+    why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? '하나만 골라야 한다.' : s.kind === 'type' && !store.titled && !missing(s.parent).length ? '이 작업 페이즈에는 작업 유형 네 가지가 모두 있다.' : ''); },
     run: () => { const s = spot(one()); return createNode(s.parent, s.kind); } },
   next: { label: '다음 작업 항목 만들어 잇기', why: () => lock() || (one() && one().kind === 'item' ? '' : '작업 항목 하나를 골라야 한다.'), run: () => { const n = one(); return createNode(ix.byId[ix.parent[n.id]], 'item', { when: [{ ref: n.id }] }); } },
   dup: { label: () => n_('복제'), key: 'Ctrl+D', why: () => lock() || some() || itemsOnly(), run: () => duplicate(targets()) },
   move: { label: () => n_('다른 작업 유형으로 옮기기'), key: 'Ctrl+M', why: () => lock() || some() || itemsOnly(), run: () => moveTo(targets()) },
-  link: { label: '먼저 끝나야 하는 것 고르기', key: 'L', why: () => lock() || (one() && linkable(one()) ? '' : '작업 단계나 작업 유형이나 작업 항목 하나를 골라야 한다.'), run: () => linkFrom(one()) },
+  link: { label: '먼저 끝나야 하는 것 고르기', key: 'L', why: () => lock() || (one() && linkable(one()) ? '' : '작업 페이즈나 작업 유형이나 작업 항목 하나를 골라야 한다.'), run: () => linkFrom(one()) },
   focus: { label: () => (focusOn ? '앞뒤만 보기 끄기' : n_('앞뒤만 보기')), key: 'F', on: () => focusOn, run: () => { focusOn = !focusOn; lastXml = ''; render(); } },
-  hide: { label: () => (targets().length && targets().every(n => isHidden(n.id)) ? n_('보이기') : n_('숨기기')), key: 'H', why: () => some() || (targets().every(n => ['phase', 'type', 'item'].includes(n.kind)) ? '' : '작업 단계와 작업 유형과 작업 항목만 숨긴다.'),
+  hide: { label: () => (targets().length && targets().every(n => isHidden(n.id)) ? n_('보이기') : n_('숨기기')), key: 'H', why: () => some() || (targets().every(n => ['phase', 'type', 'item'].includes(n.kind)) ? '' : '작업 페이즈와 작업 유형과 작업 항목만 숨긴다.'),
     run: () => { const t = targets(); setHidden(t, !t.every(n => isHidden(n.id))); } },
-  solo: { label: () => n_('이것만 보기').replace('개 이것만', '개만'), key: 'Alt+H', why: () => some() || (targets().every(n => ['phase', 'type', 'item'].includes(n.kind)) ? '' : '작업 단계와 작업 유형과 작업 항목만 된다.'), run: () => solo(targets()) },
+  solo: { label: () => n_('이것만 보기').replace('개 이것만', '개만'), key: 'Alt+H', why: () => some() || (targets().every(n => ['phase', 'type', 'item'].includes(n.kind)) ? '' : '작업 페이즈와 작업 유형과 작업 항목만 된다.'), run: () => solo(targets()) },
   del: { label: () => (selFlow ? '순서 끊기' : n_('삭제')), key: 'Del', danger: true,
     why: () => lock() || (selFlow ? '' : some() || (targets().some(n => n.kind === 'root' || fixed(n)) ? '맨 위는 지울 수 없다.' : '')),
     run: () => (selFlow ? cut(selFlow.a, selFlow.b) : removeNodes(targets())) },
   showAll: { label: '모두 보이기', why: () => (hidden.size ? '' : '숨긴 것이 없다.'), run: () => { hidden.clear(); saveHidden(); render(true); toast('모두 보인다.'); } },
-  level1: { label: '작업 단계까지 펼치기', key: '1', run: () => setLevel(1) },
+  level1: { label: '작업 페이즈까지 펼치기', key: '1', run: () => setLevel(1) },
   level2: { label: '작업 유형까지 펼치기', key: '2', run: () => setLevel(2) },
   level3: { label: '작업 항목까지 펼치기', key: '3', run: () => setLevel(3) },
   data: { label: '산출물 보이기', key: 'D', on: () => showData, run: () => { showData = !showData; render(true); } },
@@ -704,7 +704,7 @@ function renderSide() {
   if (proc) {
     const lv = levelNow();
     kids.push(el('div', { class: 'seg', role: 'group', 'aria-label': '펼침' }, el('span', { class: 'cap' }, '펼침'),
-      [['작업 단계', 1], ['작업 유형', 2], ['작업 항목', 3]].map(([label, k]) => el('button', { class: lv === k ? 'on' : '', 'aria-pressed': String(lv === k), title: `${label}까지 펼친다 (${k})`, onclick: () => setLevel(k) }, label))));
+      [['작업 페이즈', 1], ['작업 유형', 2], ['작업 항목', 3]].map(([label, k]) => el('button', { class: lv === k ? 'on' : '', 'aria-pressed': String(lv === k), title: `${label}까지 펼친다 (${k})`, onclick: () => setLevel(k) }, label))));
     const cols = TYPE_ORDER.filter(c => proc.children.some(ph => ph.children.some(t => columnOf(t) === c)));
     if (cols.length) {
       const cell = (ph, c) => {
