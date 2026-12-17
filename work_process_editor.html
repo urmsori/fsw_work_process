@@ -488,6 +488,22 @@ async function copyText(text) {
     return ok;
   }
 }
+/* 지금 보이는 그림을 SVG나 PNG로 받는다. 접거나 숨긴 것은 빠진다. */
+async function savePicture(name, kind) {
+  if (!viewer) return;
+  try {
+    const { svg } = await viewer.saveSVG();
+    if (kind === 'svg') return download(name + '.svg', svg);
+    const img = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('그림을 읽지 못했다.')); img.src = url; });
+    const scale = Math.min(2, 16000 / Math.max(img.width, img.height, 1)), c = el('canvas');
+    c.width = Math.ceil(img.width * scale); c.height = Math.ceil(img.height * scale);
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob(b => { const a = el('a', { href: URL.createObjectURL(b), download: name + '.png' }); document.body.append(a); a.click(); a.remove(); }, 'image/png');
+  } catch (e) { toast('그림을 받지 못했다. ' + e.message); }
+}
 function download(name, text) {
   const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/xml' })), download: name });
   document.body.append(a); a.click(); a.remove();
@@ -1135,6 +1151,8 @@ function renderTools() {
     tool('\u2212', '작게', zoom(-1)), tool('+', '크게', zoom(1)),
     tool('맞춤', '한눈에 들어오게 맞춘다', () => viewer && viewer.get('canvas').zoom('fit-viewport', 'auto')),
     tool('BPMN 받기', '모두 펼친 BPMN 파일을 내려받는다', () => download(proc.name + '.bpmn', WP.toBpmn(WP.graph(ix, proc)))),
+    tool('SVG 받기', '지금 보이는 그림을 SVG로 내려받는다', () => savePicture(proc.name, 'svg')),
+    tool('PNG 받기', '지금 보이는 그림을 PNG로 내려받는다', () => savePicture(proc.name, 'png')),
     tool('내보내기', '작업 프로세스를 파일 하나로 내려받는다. 다른 곳의 편집기가 가져올 수 있다', () => download('work_process.json', exportTree())),
     store ? tool('가져오기', '내보낸 파일에 맞춰 만들고 고치고 지운다', pickImport) : '',
     hidden.size ? tool('모두 보이기', '숨긴 것을 모두 보인다', () => { hidden.clear(); saveHidden(); render(true); }) : '',
