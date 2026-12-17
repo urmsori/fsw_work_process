@@ -4,6 +4,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api; else root.WP = api;
 })(this, function () {
   const TYPE_ORDER = ['analysis', 'design', 'authoring', 'verification'];
+  const ORDER = ['시점', '입력', '출력', '작업 스텝'];
   const COL_W = 300, HEAD_W = 30, TASK_W = 120, TASK_H = 70, GW = 40, EV = 36, DATA_W = 36, DATA_H = 46;
 
   /* README.md */
@@ -30,7 +31,12 @@
   const getList = (doc, title) => ((doc.sections.find(s => s.title === title) || {}).lines || []).filter(l => l.startsWith('- ')).map(l => l.slice(2).trim());
   function setList(doc, title, list) {
     let s = doc.sections.find(x => x.title === title);
-    if (!s) { s = { title, lines: [] }; doc.sections.push(s); }
+    if (!s) {
+      /* 절은 시점, 입력, 출력, 작업 스텝 순서로 둔다. */
+      const at = doc.sections.findIndex(x => ORDER.indexOf(x.title) > ORDER.indexOf(title));
+      s = { title, lines: [] };
+      if (at < 0) doc.sections.push(s); else doc.sections.splice(at, 0, s);
+    }
     const rest = s.lines.filter(l => l.trim() && !l.startsWith('- '));
     s.lines = ['', ...list.map(v => '- ' + v), ...(list.length ? [''] : []), ...(rest.length ? [...rest, ''] : [])];
   }
@@ -67,6 +73,11 @@
     return n;
   }
 
+  /* 시점마다 색을 하나 준다. 글자가 같으면 색도 같다. */
+  const WHEN = [['#e7f0fb', '#2f6fb7', '#12406f'], ['#fdebd3', '#b9741a', '#6b3f05'], ['#e3f4e6', '#3b8f4a', '#1c5127'], ['#f4e6f7', '#8d4aa3', '#532063'],
+    ['#fde4e4', '#b84a4a', '#6e1f1f'], ['#e2f3f3', '#2f8a8a', '#104f4f'], ['#f3f0d8', '#8a7d1f', '#4d4508'], ['#e9e9ee', '#5d5d75', '#2c2c3d']];
+  const whenColor = text => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const [bg, line, ink] = WHEN[h % WHEN.length]; return { bg, line, ink }; };
+
   /* 색인 */
   function index(data) {
     const ix = { byId: {}, parent: {}, succs: {}, producer: {}, consumers: {}, all: [], items: [] };
@@ -83,8 +94,15 @@
     ix.phaseOf = up('phase'); ix.typeOf = up('type'); ix.processOf = up('process');
     ix.all.filter(n => n.kind === 'process').forEach(proc => {
       const linked = new Set();
-      const rank = (p, seen) => Math.max(-1, ...ix.refs(p).filter(r => !seen.includes(r)).map(r => rank(ix.byId[r], seen.concat(p.id)))) + 1;
-      proc.children.forEach(p => ix.refs(p).forEach(r => { linked.add(p.id); linked.add(r); }));
+      /* 작업 페이즈의 순서는 작업 페이즈의 입력과 그 안 작업 항목의 입력이 정한다. */
+      const before = {};
+      proc.children.forEach(p => {
+        const set = new Set(ix.refs(p));
+        (function walk(n) { if (n.kind === 'item') ix.refs(n).forEach(r => { const ph = ix.ancestors(r)[2]; if (ph && ph !== p.id) set.add(ph); }); (n.children || []).forEach(walk); })(p);
+        before[p.id] = [...set];
+      });
+      const rank = (p, seen) => Math.max(-1, ...before[p.id].filter(r => !seen.includes(r)).map(r => rank(ix.byId[r], seen.concat(p.id)))) + 1;
+      proc.children.forEach(p => before[p.id].forEach(r => { linked.add(p.id); linked.add(r); }));
       const key = p => [linked.has(p.id) ? 0 : 1, rank(p, []), p.id];
       proc.children.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : 1); });
     });
@@ -194,8 +212,8 @@
     units.sort((a, b) => a.rank - b.rank || (a.node.id < b.node.id ? -1 : 1));
     const nodes = [];
     units.forEach(u => {
-      u.starts = u.events.map((text, n) => ({ id: `Start_${u.id}_${n}`, kind: 'start', name: text, lane: u.lane, rawCol: u.rank }));
-      u.task = { id: u.id, kind: u.group ? 'sub' : 'task', name: u.node.ko, unit: u, lane: u.lane, rawCol: u.rank + 1 };
+      u.starts = u.preds.length ? [] : [{ id: `Start_${u.id}_0`, kind: 'start', name: '', lane: u.lane, rawCol: u.rank }];
+      u.task = { id: u.id, kind: u.group ? 'sub' : 'task', name: u.node.ko, when: u.events, unit: u, lane: u.lane, rawCol: u.rank + 1 };
       nodes.push(...u.starts, u.task);
       if (u.end) { u.endNode = { id: `End_${u.id}`, kind: 'end', name: '', lane: u.lane, rawCol: u.rank + 2 }; nodes.push(u.endNode); }
     });
@@ -293,7 +311,7 @@
         `      <bpmn:documentation>${esc(doc.desc || '')}</bpmn:documentation>`, ...io(n.id), '    </bpmn:subProcess>');
       const ins = doc.inputs || [], outs = doc.outputs || [], steps = (doc.steps || []).map((v, i) => `\n${i + 1}. ${v}`).join('');
       out.push(`    <bpmn:task id="${n.id}" name=${q(n.name)}>`,
-        `      <bpmn:documentation>${esc(`${doc.desc || ''}\n입력: ${ins.join(', ')}\n출력: ${outs.join(', ')}${steps}`)}</bpmn:documentation>`, ...io(n.id),
+        `      <bpmn:documentation>${esc(`${doc.desc || ''}${(doc.when || []).length ? '\n시점: ' + doc.when.map(w => w.text).join(', ') : ''}\n입력: ${ins.join(', ')}\n출력: ${outs.join(', ')}${steps}`)}</bpmn:documentation>`, ...io(n.id),
         `      <bpmn:ioSpecification id="${n.id}_Io">`,
         ...ins.map((v, i) => `        <bpmn:dataInput id="${n.id}_In_${i}" name=${q(v)} />`),
         ...outs.map((v, i) => `        <bpmn:dataOutput id="${n.id}_Out_${i}" name=${q(v)} />`),
@@ -368,6 +386,13 @@
       if (n.kind === 'task' || n.kind === 'sub') {
         out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#333"/>`);
         label(x + w / 2, y + h / 2 - (n.kind === 'sub' ? 6 : 0), wrap(n.name, 8));
+        /* 시점은 작업 항목 위에 딱지로 적는다. */
+        let tx = x;
+        (n.when || []).slice(0, 3).forEach(t => {
+          const tw = Math.min(w, [...t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 10 : 6), 10)), c = whenColor(t);
+          out.push(`<rect x="${tx}" y="${y - 16}" width="${tw}" height="14" rx="7" fill="${c.bg}" stroke="${c.line}"/>`, `<text x="${tx + tw / 2}" y="${y - 5.5}" font-size="9.5" text-anchor="middle" fill="${c.ink}">${esc(t)}</text>`);
+          tx += tw + 3;
+        });
         if (n.kind === 'sub') out.push(`<path d="M${x + w / 2 - 7},${y + h - 16} h14 v14 h-14 z M${x + w / 2 - 4},${y + h - 9} h8 M${x + w / 2},${y + h - 13} v8" fill="none" stroke="#333"/>`);
       } else {
         out.push(`<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${w / 2}" fill="#fff" stroke="#333" stroke-width="${n.kind === 'end' ? 3 : 1}"/>`);
@@ -383,5 +408,5 @@
     return out.join('\n');
   }
 
-  return { TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { whenColor, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });
