@@ -26,162 +26,158 @@
     "steps": [],
     "children": [
      {
-      "id": "work_process/foo_work_process/code",
+      "id": "work_process/foo_work_process/specification",
       "kind": "phase",
-      "name": "code",
-      "en": "Code",
-      "ko": "코드",
-      "desc": "인터페이스를 받아 코드를 만든다.",
-      "when": [],
+      "name": "specification",
+      "en": "Specification",
+      "ko": "사양",
+      "desc": "요구사항을 받아 사양을 만든다.",
+      "when": [
+       {
+        "text": "요구사항을 받았을 때"
+       }
+      ],
       "inputs": [
-       "인터페이스"
+       "요구사항"
       ],
       "outputs": [
-       "코드"
+       "사양"
       ],
       "steps": [],
       "children": [
        {
-        "id": "work_process/foo_work_process/code/analysis",
+        "id": "work_process/foo_work_process/specification/analysis",
         "kind": "type",
         "name": "analysis",
-        "en": "Interface Analysis",
-        "ko": "인터페이스 분석",
-        "desc": "인터페이스를 읽고 코드가 충족할 것을 찾는다.",
+        "en": "Requirements Analysis",
+        "ko": "요구사항 분석",
+        "desc": "요구사항을 읽고 사양이 충족할 것을 찾는다.",
         "when": [],
         "inputs": [],
         "outputs": [],
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/code/analysis/constraint_check",
+          "id": "work_process/foo_work_process/specification/analysis/feasibility_check",
           "kind": "item",
-          "name": "constraint_check",
-          "en": "Constraint Check",
-          "ko": "제약 확인",
-          "desc": "타깃의 메모리, 실행 시간, 컴파일러 제약을 확인한다.",
-          "when": [
-           {
-            "text": "PDR 이후"
-           }
-          ],
+          "name": "feasibility_check",
+          "en": "Feasibility Check",
+          "ko": "실현 가능성 확인",
+          "desc": "요구사항을 FSW로 충족할 수 있는지 확인한다.",
+          "when": [],
           "inputs": [
-           "품질 사양",
-           "하드웨어 인터페이스 정의"
+           "요구사항 분류표",
+           "질의 답변"
           ],
           "outputs": [
-           "제약 목록"
+           "실현 가능성 확인 결과"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/analysis/implementation_scope",
+          "id": "work_process/foo_work_process/specification/analysis/requirement_classification",
           "kind": "item",
-          "name": "implementation_scope",
-          "en": "Implementation Scope",
-          "ko": "구현 범위",
-          "desc": "이번에 구현할 인터페이스와 다시 쓸 코드를 고른다.",
+          "name": "requirement_classification",
+          "en": "Requirement Classification",
+          "ko": "요구사항 분류",
+          "desc": "요구사항을 기능과 품질로 나눈다.",
+          "when": [],
+          "inputs": [
+           "요구사항 목록"
+          ],
+          "outputs": [
+           "요구사항 분류표"
+          ],
+          "steps": [],
+          "children": []
+         },
+         {
+          "id": "work_process/foo_work_process/specification/analysis/requirement_collection",
+          "kind": "item",
+          "name": "requirement_collection",
+          "en": "Requirement Collection",
+          "ko": "요구사항 수집",
+          "desc": "받은 요구사항을 한곳에 모은다.",
           "when": [
            {
-            "text": "PDR 이후"
+            "text": "요구사항을 받았을 때"
            }
           ],
           "inputs": [
-           "컴포넌트 인터페이스 정의"
+           "요구사항"
           ],
           "outputs": [
-           "구현 범위",
-           "재사용 목록"
+           "요구사항 목록"
           ],
-          "steps": [
-           "이번에 구현할 인터페이스를 고른다.",
-           "이미 있는 코드로 인터페이스를 충족할 수 있는지 확인한다."
+          "steps": [],
+          "children": []
+         },
+         {
+          "id": "work_process/foo_work_process/specification/analysis/requirement_question",
+          "kind": "item",
+          "name": "requirement_question",
+          "en": "Requirement Question",
+          "ko": "요구사항 질의",
+          "desc": "뜻이 흐린 요구사항을 준 쪽에 묻는다.",
+          "when": [],
+          "inputs": [
+           "요구사항 목록"
           ],
+          "outputs": [
+           "질의 답변"
+          ],
+          "steps": [],
           "children": []
          }
         ]
        },
        {
-        "id": "work_process/foo_work_process/code/design",
+        "id": "work_process/foo_work_process/specification/design",
         "kind": "type",
         "name": "design",
-        "en": "Code Design",
-        "ko": "코드 설계",
-        "desc": "코드의 구조를 정한다.",
+        "en": "Specification Design",
+        "ko": "사양 설계",
+        "desc": "사양의 구조를 정한다.",
         "when": [],
         "inputs": [],
         "outputs": [],
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/code/design/algorithm_selection",
+          "id": "work_process/foo_work_process/specification/design/function_design",
           "kind": "item",
-          "name": "algorithm_selection",
-          "en": "Algorithm Selection",
-          "ko": "알고리즘 선택",
-          "desc": "코드가 쓸 알고리즘을 고른다.",
+          "name": "function_design",
+          "en": "Function Design",
+          "ko": "기능 설계",
+          "desc": "FSW가 할 기능과 운용 모드를 정한다.",
           "when": [],
           "inputs": [
-           "모듈 구조",
-           "제약 목록"
+           "요구사항 분류표"
           ],
           "outputs": [
-           "알고리즘"
+           "기능 목록",
+           "모드 정의"
           ],
-          "steps": [],
+          "steps": [
+           "FSW가 할 기능을 나열한다.",
+           "운용 모드와 모드 전환 조건을 정한다."
+          ],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/design/data_structure",
+          "id": "work_process/foo_work_process/specification/design/quality_target",
           "kind": "item",
-          "name": "data_structure",
-          "en": "Data Structure",
-          "ko": "자료구조",
-          "desc": "코드가 쓸 자료구조를 정한다.",
+          "name": "quality_target",
+          "en": "Quality Target",
+          "ko": "품질 목표",
+          "desc": "성능, 신뢰성, 자원 사용의 목표를 정한다.",
           "when": [],
           "inputs": [
-           "모듈 구조",
-           "데이터 형식"
+           "요구사항 분류표"
           ],
           "outputs": [
-           "자료구조"
-          ],
-          "steps": [],
-          "children": []
-         },
-         {
-          "id": "work_process/foo_work_process/code/design/error_handling_design",
-          "kind": "item",
-          "name": "error_handling_design",
-          "en": "Error Handling Design",
-          "ko": "오류 처리 설계",
-          "desc": "오류를 어디서 찾고 어떻게 처리할지 정한다.",
-          "when": [],
-          "inputs": [
-           "모듈 구조"
-          ],
-          "outputs": [
-           "오류 처리 설계"
-          ],
-          "steps": [],
-          "children": []
-         },
-         {
-          "id": "work_process/foo_work_process/code/design/module_structure",
-          "kind": "item",
-          "name": "module_structure",
-          "en": "Module Structure",
-          "ko": "모듈 구조",
-          "desc": "컴포넌트 안을 파일과 함수로 나눈다.",
-          "when": [],
-          "inputs": [
-           "구현 범위",
-           "재사용 목록",
-           "제약 목록"
-          ],
-          "outputs": [
-           "모듈 구조"
+           "품질 목표"
           ],
           "steps": [],
           "children": []
@@ -189,86 +185,121 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/code/authoring",
+        "id": "work_process/foo_work_process/specification/authoring",
         "kind": "type",
         "name": "authoring",
-        "en": "Code Authoring",
-        "ko": "코드 작성",
-        "desc": "설계대로 코드를 만든다.",
+        "en": "Specification Authoring",
+        "ko": "사양 작성",
+        "desc": "설계대로 사양을 만든다.",
         "when": [],
         "inputs": [],
         "outputs": [],
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/code/authoring/build_configuration",
+          "id": "work_process/foo_work_process/specification/authoring/function_specification",
           "kind": "item",
-          "name": "build_configuration",
-          "en": "Build Configuration",
-          "ko": "빌드 설정",
-          "desc": "코드를 빌드하는 설정을 쓴다.",
+          "name": "function_specification",
+          "en": "Function Specification",
+          "ko": "기능 사양",
+          "desc": "기능마다 입력, 동작, 출력을 적는다.",
           "when": [],
           "inputs": [
-           "모듈 구조"
+           "기능 목록",
+           "모드 정의"
           ],
           "outputs": [
-           "빌드 설정"
+           "기능 사양"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/authoring/coding",
+          "id": "work_process/foo_work_process/specification/authoring/quality_specification",
           "kind": "item",
-          "name": "coding",
-          "en": "Coding",
-          "ko": "코딩",
-          "desc": "코딩 스타일에 맞춰 코드를 쓴다.",
+          "name": "quality_specification",
+          "en": "Quality Specification",
+          "ko": "품질 사양",
+          "desc": "품질 목표를 수치로 적는다.",
           "when": [],
           "inputs": [
-           "모듈 구조",
-           "자료구조",
-           "알고리즘",
-           "오류 처리 설계"
+           "품질 목표"
           ],
           "outputs": [
-           "코드"
+           "품질 사양"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/authoring/interface_trace",
+          "id": "work_process/foo_work_process/specification/authoring/requirement_trace",
           "kind": "item",
-          "name": "interface_trace",
-          "en": "Interface Trace",
-          "ko": "인터페이스 추적",
-          "desc": "코드마다 근거가 되는 인터페이스를 잇는다.",
+          "name": "requirement_trace",
+          "en": "Requirement Trace",
+          "ko": "요구사항 추적",
+          "desc": "사양 항목마다 근거가 되는 요구사항을 잇는다.",
           "when": [],
           "inputs": [
-           "코드",
-           "컴포넌트 인터페이스 정의"
+           "요구사항 목록",
+           "기능 사양",
+           "품질 사양"
           ],
           "outputs": [
-           "인터페이스 추적표"
+           "요구사항 추적표"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/authoring/unit_test_authoring",
+          "id": "work_process/foo_work_process/specification/authoring/srs_authoring",
           "kind": "item",
-          "name": "unit_test_authoring",
-          "en": "Unit Test Authoring",
-          "ko": "단위 테스트 작성",
-          "desc": "함수마다 단위 테스트를 쓴다.",
+          "name": "srs_authoring",
+          "en": "SRS Authoring",
+          "ko": "SRS 작성",
+          "desc": "기능 사양과 품질 사양을 SRS로 묶는다.",
           "when": [],
           "inputs": [
-           "코드",
-           "컴포넌트 인터페이스 정의"
+           "기능 사양",
+           "품질 사양",
+           "요구사항 추적표"
           ],
           "outputs": [
-           "단위 테스트 코드"
+           "SRS"
+          ],
+          "steps": [],
+          "children": []
+         },
+         {
+          "id": "work_process/foo_work_process/specification/authoring/stp_authoring",
+          "kind": "item",
+          "name": "stp_authoring",
+          "en": "STP Authoring",
+          "ko": "STP 작성",
+          "desc": "사양 기반 테스트를 어떻게 할지 STP에 적는다.",
+          "when": [],
+          "inputs": [
+           "SRS"
+          ],
+          "outputs": [
+           "STP"
+          ],
+          "steps": [],
+          "children": []
+         },
+         {
+          "id": "work_process/foo_work_process/specification/authoring/str_authoring",
+          "kind": "item",
+          "name": "str_authoring",
+          "en": "STR Authoring",
+          "ko": "STR 작성",
+          "desc": "테스트 결과를 STR에 적는다.",
+          "when": [],
+          "inputs": [
+           "통합 테스트 결과",
+           "사양 기반 테스트 결과"
+          ],
+          "outputs": [
+           "STR"
           ],
           "steps": [],
           "children": []
@@ -276,84 +307,89 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/code/verification",
+        "id": "work_process/foo_work_process/specification/verification",
         "kind": "type",
         "name": "verification",
-        "en": "Code Verification",
-        "ko": "코드 검증",
-        "desc": "코드가 인터페이스를 충족하는지 확인한다.",
+        "en": "Specification Verification",
+        "ko": "사양 검증",
+        "desc": "사양이 요구사항을 충족하는지 확인한다.",
         "when": [],
         "inputs": [],
         "outputs": [],
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/code/verification/code_review",
+          "id": "work_process/foo_work_process/specification/verification/requirement_coverage_check",
           "kind": "item",
-          "name": "code_review",
-          "en": "Code Review",
-          "ko": "코드 리뷰",
-          "desc": "코드를 읽고 인터페이스를 충족하는지 확인한다.",
+          "name": "requirement_coverage_check",
+          "en": "Requirement Coverage Check",
+          "ko": "요구사항 누락 확인",
+          "desc": "사양으로 이어지지 않은 요구사항이 없는지 확인한다.",
           "when": [],
           "inputs": [
-           "코드"
+           "요구사항 추적표"
           ],
           "outputs": [
-           "코드 리뷰 결과"
+           "요구사항 누락 확인 결과"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/verification/coverage_measurement",
+          "id": "work_process/foo_work_process/specification/verification/specification_based_test",
           "kind": "item",
-          "name": "coverage_measurement",
-          "en": "Coverage Measurement",
-          "ko": "커버리지 측정",
-          "desc": "테스트가 코드를 얼마나 실행했는지 잰다.",
-          "when": [],
-          "inputs": [
-           "단위 테스트 결과"
+          "name": "specification_based_test",
+          "en": "Specification Based Test",
+          "ko": "사양 기반 테스트",
+          "desc": "FSW를 타깃에서 실행해 사양대로 동작하는지 확인한다.",
+          "when": [
+           {
+            "text": "CDR 이후"
+           }
           ],
-          "outputs": [
-           "커버리지"
-          ],
-          "steps": [],
-          "children": []
-         },
-         {
-          "id": "work_process/foo_work_process/code/verification/static_analysis",
-          "kind": "item",
-          "name": "static_analysis",
-          "en": "Static Analysis",
-          "ko": "정적 분석",
-          "desc": "도구로 코드를 실행하지 않고 결함을 찾는다.",
-          "when": [],
           "inputs": [
            "코드",
-           "빌드 설정"
+           "빌드 설정",
+           "SRS",
+           "STP"
           ],
           "outputs": [
-           "정적 분석 결과"
+           "사양 기반 테스트 결과"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/code/verification/unit_test",
+          "id": "work_process/foo_work_process/specification/verification/specification_review",
           "kind": "item",
-          "name": "unit_test",
-          "en": "Unit Test",
-          "ko": "단위 테스트",
-          "desc": "함수를 하나씩 실행해 확인한다.",
+          "name": "specification_review",
+          "en": "Specification Review",
+          "ko": "사양 리뷰",
+          "desc": "SRS를 읽고 요구사항을 충족하는지 확인한다.",
           "when": [],
           "inputs": [
-           "코드",
-           "단위 테스트 코드",
-           "빌드 설정"
+           "요구사항 목록",
+           "SRS"
           ],
           "outputs": [
-           "단위 테스트 결과"
+           "사양 리뷰 결과"
+          ],
+          "steps": [],
+          "children": []
+         },
+         {
+          "id": "work_process/foo_work_process/specification/verification/specification_simulation",
+          "kind": "item",
+          "name": "specification_simulation",
+          "en": "Specification Simulation",
+          "ko": "사양 시뮬레이션",
+          "desc": "사양대로 동작하는 모델을 돌려 요구사항을 충족하는지 확인한다.",
+          "when": [],
+          "inputs": [
+           "기능 사양"
+          ],
+          "outputs": [
+           "사양 시뮬레이션 결과"
           ],
           "steps": [],
           "children": []
@@ -719,158 +755,162 @@
       ]
      },
      {
-      "id": "work_process/foo_work_process/specification",
+      "id": "work_process/foo_work_process/code",
       "kind": "phase",
-      "name": "specification",
-      "en": "Specification",
-      "ko": "사양",
-      "desc": "요구사항을 받아 사양을 만든다.",
-      "when": [
-       {
-        "text": "요구사항을 받았을 때"
-       }
-      ],
+      "name": "code",
+      "en": "Code",
+      "ko": "코드",
+      "desc": "인터페이스를 받아 코드를 만든다.",
+      "when": [],
       "inputs": [
-       "요구사항"
+       "인터페이스"
       ],
       "outputs": [
-       "사양"
+       "코드"
       ],
       "steps": [],
       "children": [
        {
-        "id": "work_process/foo_work_process/specification/analysis",
+        "id": "work_process/foo_work_process/code/analysis",
         "kind": "type",
         "name": "analysis",
-        "en": "Requirements Analysis",
-        "ko": "요구사항 분석",
-        "desc": "요구사항을 읽고 사양이 충족할 것을 찾는다.",
+        "en": "Interface Analysis",
+        "ko": "인터페이스 분석",
+        "desc": "인터페이스를 읽고 코드가 충족할 것을 찾는다.",
         "when": [],
         "inputs": [],
         "outputs": [],
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/specification/analysis/feasibility_check",
+          "id": "work_process/foo_work_process/code/analysis/constraint_check",
           "kind": "item",
-          "name": "feasibility_check",
-          "en": "Feasibility Check",
-          "ko": "실현 가능성 확인",
-          "desc": "요구사항을 FSW로 충족할 수 있는지 확인한다.",
-          "when": [],
-          "inputs": [
-           "요구사항 분류표",
-           "질의 답변"
-          ],
-          "outputs": [
-           "실현 가능성 확인 결과"
-          ],
-          "steps": [],
-          "children": []
-         },
-         {
-          "id": "work_process/foo_work_process/specification/analysis/requirement_classification",
-          "kind": "item",
-          "name": "requirement_classification",
-          "en": "Requirement Classification",
-          "ko": "요구사항 분류",
-          "desc": "요구사항을 기능과 품질로 나눈다.",
-          "when": [],
-          "inputs": [
-           "요구사항 목록"
-          ],
-          "outputs": [
-           "요구사항 분류표"
-          ],
-          "steps": [],
-          "children": []
-         },
-         {
-          "id": "work_process/foo_work_process/specification/analysis/requirement_collection",
-          "kind": "item",
-          "name": "requirement_collection",
-          "en": "Requirement Collection",
-          "ko": "요구사항 수집",
-          "desc": "받은 요구사항을 한곳에 모은다.",
+          "name": "constraint_check",
+          "en": "Constraint Check",
+          "ko": "제약 확인",
+          "desc": "타깃의 메모리, 실행 시간, 컴파일러 제약을 확인한다.",
           "when": [
            {
-            "text": "요구사항을 받았을 때"
+            "text": "PDR 이후"
            }
           ],
           "inputs": [
-           "요구사항"
+           "품질 사양",
+           "하드웨어 인터페이스 정의"
           ],
           "outputs": [
-           "요구사항 목록"
+           "제약 목록"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/analysis/requirement_question",
+          "id": "work_process/foo_work_process/code/analysis/implementation_scope",
           "kind": "item",
-          "name": "requirement_question",
-          "en": "Requirement Question",
-          "ko": "요구사항 질의",
-          "desc": "뜻이 흐린 요구사항을 준 쪽에 묻는다.",
-          "when": [],
+          "name": "implementation_scope",
+          "en": "Implementation Scope",
+          "ko": "구현 범위",
+          "desc": "이번에 구현할 인터페이스와 다시 쓸 코드를 고른다.",
+          "when": [
+           {
+            "text": "PDR 이후"
+           }
+          ],
           "inputs": [
-           "요구사항 목록"
+           "컴포넌트 인터페이스 정의"
           ],
           "outputs": [
-           "질의 답변"
-          ],
-          "steps": [],
-          "children": []
-         }
-        ]
-       },
-       {
-        "id": "work_process/foo_work_process/specification/design",
-        "kind": "type",
-        "name": "design",
-        "en": "Specification Design",
-        "ko": "사양 설계",
-        "desc": "사양의 구조를 정한다.",
-        "when": [],
-        "inputs": [],
-        "outputs": [],
-        "steps": [],
-        "children": [
-         {
-          "id": "work_process/foo_work_process/specification/design/function_design",
-          "kind": "item",
-          "name": "function_design",
-          "en": "Function Design",
-          "ko": "기능 설계",
-          "desc": "FSW가 할 기능과 운용 모드를 정한다.",
-          "when": [],
-          "inputs": [
-           "요구사항 분류표"
-          ],
-          "outputs": [
-           "기능 목록",
-           "모드 정의"
+           "구현 범위",
+           "재사용 목록"
           ],
           "steps": [
-           "FSW가 할 기능을 나열한다.",
-           "운용 모드와 모드 전환 조건을 정한다."
+           "이번에 구현할 인터페이스를 고른다.",
+           "이미 있는 코드로 인터페이스를 충족할 수 있는지 확인한다."
           ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/foo_work_process/code/design",
+        "kind": "type",
+        "name": "design",
+        "en": "Code Design",
+        "ko": "코드 설계",
+        "desc": "코드의 구조를 정한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/foo_work_process/code/design/algorithm_selection",
+          "kind": "item",
+          "name": "algorithm_selection",
+          "en": "Algorithm Selection",
+          "ko": "알고리즘 선택",
+          "desc": "코드가 쓸 알고리즘을 고른다.",
+          "when": [],
+          "inputs": [
+           "모듈 구조",
+           "제약 목록"
+          ],
+          "outputs": [
+           "알고리즘"
+          ],
+          "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/design/quality_target",
+          "id": "work_process/foo_work_process/code/design/data_structure",
           "kind": "item",
-          "name": "quality_target",
-          "en": "Quality Target",
-          "ko": "품질 목표",
-          "desc": "성능, 신뢰성, 자원 사용의 목표를 정한다.",
+          "name": "data_structure",
+          "en": "Data Structure",
+          "ko": "자료구조",
+          "desc": "코드가 쓸 자료구조를 정한다.",
           "when": [],
           "inputs": [
-           "요구사항 분류표"
+           "모듈 구조",
+           "데이터 형식"
           ],
           "outputs": [
-           "품질 목표"
+           "자료구조"
+          ],
+          "steps": [],
+          "children": []
+         },
+         {
+          "id": "work_process/foo_work_process/code/design/error_handling_design",
+          "kind": "item",
+          "name": "error_handling_design",
+          "en": "Error Handling Design",
+          "ko": "오류 처리 설계",
+          "desc": "오류를 어디서 찾고 어떻게 처리할지 정한다.",
+          "when": [],
+          "inputs": [
+           "모듈 구조"
+          ],
+          "outputs": [
+           "오류 처리 설계"
+          ],
+          "steps": [],
+          "children": []
+         },
+         {
+          "id": "work_process/foo_work_process/code/design/module_structure",
+          "kind": "item",
+          "name": "module_structure",
+          "en": "Module Structure",
+          "ko": "모듈 구조",
+          "desc": "컴포넌트 안을 파일과 함수로 나눈다.",
+          "when": [],
+          "inputs": [
+           "구현 범위",
+           "재사용 목록",
+           "제약 목록"
+          ],
+          "outputs": [
+           "모듈 구조"
           ],
           "steps": [],
           "children": []
@@ -878,121 +918,86 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/specification/authoring",
+        "id": "work_process/foo_work_process/code/authoring",
         "kind": "type",
         "name": "authoring",
-        "en": "Specification Authoring",
-        "ko": "사양 작성",
-        "desc": "설계대로 사양을 만든다.",
+        "en": "Code Authoring",
+        "ko": "코드 작성",
+        "desc": "설계대로 코드를 만든다.",
         "when": [],
         "inputs": [],
         "outputs": [],
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/specification/authoring/function_specification",
+          "id": "work_process/foo_work_process/code/authoring/build_configuration",
           "kind": "item",
-          "name": "function_specification",
-          "en": "Function Specification",
-          "ko": "기능 사양",
-          "desc": "기능마다 입력, 동작, 출력을 적는다.",
+          "name": "build_configuration",
+          "en": "Build Configuration",
+          "ko": "빌드 설정",
+          "desc": "코드를 빌드하는 설정을 쓴다.",
           "when": [],
           "inputs": [
-           "기능 목록",
-           "모드 정의"
+           "모듈 구조"
           ],
           "outputs": [
-           "기능 사양"
+           "빌드 설정"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/authoring/quality_specification",
+          "id": "work_process/foo_work_process/code/authoring/coding",
           "kind": "item",
-          "name": "quality_specification",
-          "en": "Quality Specification",
-          "ko": "품질 사양",
-          "desc": "품질 목표를 수치로 적는다.",
+          "name": "coding",
+          "en": "Coding",
+          "ko": "코딩",
+          "desc": "코딩 스타일에 맞춰 코드를 쓴다.",
           "when": [],
           "inputs": [
-           "품질 목표"
+           "모듈 구조",
+           "자료구조",
+           "알고리즘",
+           "오류 처리 설계"
           ],
           "outputs": [
-           "품질 사양"
+           "코드"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/authoring/requirement_trace",
+          "id": "work_process/foo_work_process/code/authoring/interface_trace",
           "kind": "item",
-          "name": "requirement_trace",
-          "en": "Requirement Trace",
-          "ko": "요구사항 추적",
-          "desc": "사양 항목마다 근거가 되는 요구사항을 잇는다.",
+          "name": "interface_trace",
+          "en": "Interface Trace",
+          "ko": "인터페이스 추적",
+          "desc": "코드마다 근거가 되는 인터페이스를 잇는다.",
           "when": [],
           "inputs": [
-           "요구사항 목록",
-           "기능 사양",
-           "품질 사양"
+           "코드",
+           "컴포넌트 인터페이스 정의"
           ],
           "outputs": [
-           "요구사항 추적표"
+           "인터페이스 추적표"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/authoring/srs_authoring",
+          "id": "work_process/foo_work_process/code/authoring/unit_test_authoring",
           "kind": "item",
-          "name": "srs_authoring",
-          "en": "SRS Authoring",
-          "ko": "SRS 작성",
-          "desc": "기능 사양과 품질 사양을 SRS로 묶는다.",
+          "name": "unit_test_authoring",
+          "en": "Unit Test Authoring",
+          "ko": "단위 테스트 작성",
+          "desc": "함수마다 단위 테스트를 쓴다.",
           "when": [],
           "inputs": [
-           "기능 사양",
-           "품질 사양",
-           "요구사항 추적표"
+           "코드",
+           "컴포넌트 인터페이스 정의"
           ],
           "outputs": [
-           "SRS"
-          ],
-          "steps": [],
-          "children": []
-         },
-         {
-          "id": "work_process/foo_work_process/specification/authoring/stp_authoring",
-          "kind": "item",
-          "name": "stp_authoring",
-          "en": "STP Authoring",
-          "ko": "STP 작성",
-          "desc": "사양 기반 테스트를 어떻게 할지 STP에 적는다.",
-          "when": [],
-          "inputs": [
-           "SRS"
-          ],
-          "outputs": [
-           "STP"
-          ],
-          "steps": [],
-          "children": []
-         },
-         {
-          "id": "work_process/foo_work_process/specification/authoring/str_authoring",
-          "kind": "item",
-          "name": "str_authoring",
-          "en": "STR Authoring",
-          "ko": "STR 작성",
-          "desc": "테스트 결과를 STR에 적는다.",
-          "when": [],
-          "inputs": [
-           "통합 테스트 결과",
-           "사양 기반 테스트 결과"
-          ],
-          "outputs": [
-           "STR"
+           "단위 테스트 코드"
           ],
           "steps": [],
           "children": []
@@ -1000,89 +1005,84 @@
         ]
        },
        {
-        "id": "work_process/foo_work_process/specification/verification",
+        "id": "work_process/foo_work_process/code/verification",
         "kind": "type",
         "name": "verification",
-        "en": "Specification Verification",
-        "ko": "사양 검증",
-        "desc": "사양이 요구사항을 충족하는지 확인한다.",
+        "en": "Code Verification",
+        "ko": "코드 검증",
+        "desc": "코드가 인터페이스를 충족하는지 확인한다.",
         "when": [],
         "inputs": [],
         "outputs": [],
         "steps": [],
         "children": [
          {
-          "id": "work_process/foo_work_process/specification/verification/requirement_coverage_check",
+          "id": "work_process/foo_work_process/code/verification/code_review",
           "kind": "item",
-          "name": "requirement_coverage_check",
-          "en": "Requirement Coverage Check",
-          "ko": "요구사항 누락 확인",
-          "desc": "사양으로 이어지지 않은 요구사항이 없는지 확인한다.",
+          "name": "code_review",
+          "en": "Code Review",
+          "ko": "코드 리뷰",
+          "desc": "코드를 읽고 인터페이스를 충족하는지 확인한다.",
           "when": [],
           "inputs": [
-           "요구사항 추적표"
+           "코드"
           ],
           "outputs": [
-           "요구사항 누락 확인 결과"
+           "코드 리뷰 결과"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/verification/specification_based_test",
+          "id": "work_process/foo_work_process/code/verification/coverage_measurement",
           "kind": "item",
-          "name": "specification_based_test",
-          "en": "Specification Based Test",
-          "ko": "사양 기반 테스트",
-          "desc": "FSW를 타깃에서 실행해 사양대로 동작하는지 확인한다.",
-          "when": [
-           {
-            "text": "CDR 이후"
-           }
+          "name": "coverage_measurement",
+          "en": "Coverage Measurement",
+          "ko": "커버리지 측정",
+          "desc": "테스트가 코드를 얼마나 실행했는지 잰다.",
+          "when": [],
+          "inputs": [
+           "단위 테스트 결과"
           ],
+          "outputs": [
+           "커버리지"
+          ],
+          "steps": [],
+          "children": []
+         },
+         {
+          "id": "work_process/foo_work_process/code/verification/static_analysis",
+          "kind": "item",
+          "name": "static_analysis",
+          "en": "Static Analysis",
+          "ko": "정적 분석",
+          "desc": "도구로 코드를 실행하지 않고 결함을 찾는다.",
+          "when": [],
           "inputs": [
            "코드",
-           "빌드 설정",
-           "SRS",
-           "STP"
+           "빌드 설정"
           ],
           "outputs": [
-           "사양 기반 테스트 결과"
+           "정적 분석 결과"
           ],
           "steps": [],
           "children": []
          },
          {
-          "id": "work_process/foo_work_process/specification/verification/specification_review",
+          "id": "work_process/foo_work_process/code/verification/unit_test",
           "kind": "item",
-          "name": "specification_review",
-          "en": "Specification Review",
-          "ko": "사양 리뷰",
-          "desc": "SRS를 읽고 요구사항을 충족하는지 확인한다.",
+          "name": "unit_test",
+          "en": "Unit Test",
+          "ko": "단위 테스트",
+          "desc": "함수를 하나씩 실행해 확인한다.",
           "when": [],
           "inputs": [
-           "요구사항 목록",
-           "SRS"
+           "코드",
+           "단위 테스트 코드",
+           "빌드 설정"
           ],
           "outputs": [
-           "사양 리뷰 결과"
-          ],
-          "steps": [],
-          "children": []
-         },
-         {
-          "id": "work_process/foo_work_process/specification/verification/specification_simulation",
-          "kind": "item",
-          "name": "specification_simulation",
-          "en": "Specification Simulation",
-          "ko": "사양 시뮬레이션",
-          "desc": "사양대로 동작하는 모델을 돌려 요구사항을 충족하는지 확인한다.",
-          "when": [],
-          "inputs": [
-           "기능 사양"
-          ],
-          "outputs": [
-           "사양 시뮬레이션 결과"
+           "단위 테스트 결과"
           ],
           "steps": [],
           "children": []

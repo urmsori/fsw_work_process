@@ -80,7 +80,7 @@
 
   /* 색인 */
   function index(data) {
-    const ix = { byId: {}, parent: {}, succs: {}, producer: {}, consumers: {}, all: [], items: [] };
+    const ix = { byId: {}, parent: {}, succs: {}, all: [], items: [], io: () => ({ producer: {}, consumers: {} }) };
     if (!data) return ix;
     (function walk(n, p) { ix.byId[n.id] = n; if (p) ix.parent[n.id] = p.id; (n.children || []).forEach(c => walk(c, n)); })(data, null);
     ix.all = Object.values(ix.byId);
@@ -94,23 +94,23 @@
     ix.phaseOf = up('phase'); ix.typeOf = up('type'); ix.processOf = up('process');
     ix.all.filter(n => n.kind === 'process').forEach(proc => {
       const linked = new Set();
-      /* 작업 페이즈의 순서는 작업 페이즈의 입력과 그 안 작업 항목의 입력이 정한다. */
-      const before = {};
-      proc.children.forEach(p => {
-        const set = new Set(ix.refs(p));
-        (function walk(n) { if (n.kind === 'item') ix.refs(n).forEach(r => { const ph = ix.ancestors(r)[2]; if (ph && ph !== p.id) set.add(ph); }); (n.children || []).forEach(walk); })(p);
-        before[p.id] = [...set];
-      });
-      const rank = (p, seen) => Math.max(-1, ...before[p.id].filter(r => !seen.includes(r)).map(r => rank(ix.byId[r], seen.concat(p.id)))) + 1;
-      proc.children.forEach(p => before[p.id].forEach(r => { linked.add(p.id); linked.add(r); }));
-      const key = p => [linked.has(p.id) ? 0 : 1, rank(p, []), p.id];
-      proc.children.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : 1); });
+      /* 작업 페이즈의 순서는 작업 페이즈에 적은 입력이 정한다. 적은 것이 없으면 그 안에서 가장 먼저 하는 작업 항목의 차례를 따른다. */
+      const rank = (p, seen) => Math.max(-1, ...ix.refs(p).filter(r => !seen.includes(r)).map(r => rank(ix.byId[r], seen.concat(p.id)))) + 1;
+      proc.children.forEach(p => ix.refs(p).forEach(r => { linked.add(p.id); linked.add(r); }));
+      const depth = {}, deep = (n, seen) => (depth[n.id] !== undefined ? depth[n.id] : seen.includes(n.id) ? 0 : (depth[n.id] = Math.max(-1, ...ix.refs(n).map(r => deep(ix.byId[r], seen.concat(n.id)))) + 1));
+      const first = p => { let m = Infinity; (function walk(n) { if (n.kind === 'item') m = Math.min(m, deep(n, [])); (n.children || []).forEach(walk); })(p); return m; };
+      const key = p => [linked.has(p.id) ? 0 : 1, rank(p, []), first(p), p.id];
+      proc.children.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || (x[3] < y[3] ? -1 : 1); });
     });
     ix.items = ix.all.filter(n => n.kind === 'item');
     ix.all.forEach(n => ix.refs(n).forEach(p => (ix.succs[p] = ix.succs[p] || []).push(n.id)));
+    /* 만드는 곳과 받는 곳은 작업 프로세스 안에서만 찾는다. */
+    const io = {};
+    ix.io = proc => io[proc] || { producer: {}, consumers: {} };
     ix.items.forEach(n => {
-      (n.outputs || []).forEach(o => { if (!ix.producer[o]) ix.producer[o] = n.id; });
-      (n.inputs || []).forEach(i => (ix.consumers[i] = ix.consumers[i] || []).push(n.id));
+      const proc = ix.processOf(n.id), m = io[proc] = io[proc] || { producer: {}, consumers: {} };
+      (n.outputs || []).forEach(o => { if (!m.producer[o]) m.producer[o] = n.id; });
+      (n.inputs || []).forEach(i => (m.consumers[i] = m.consumers[i] || []).push(n.id));
     });
     return ix;
   }
@@ -146,7 +146,7 @@
     });
     return out;
   }
-  const externals = ix => [...new Set(ix.items.flatMap(n => n.inputs).filter(i => !ix.producer[i]))].sort();
+  const externals = (ix, proc) => [...new Set(ix.items.filter(n => !proc || ix.processOf(n.id) === proc).flatMap(n => n.inputs.filter(i => !ix.io(ix.processOf(n.id)).producer[i])))].sort();
 
   /* 그림의 자리. expanded가 없으면 모두 펼친다. keep이 있으면 그 작업 항목만 남긴다. */
   function graph(ix, proc, opt = {}) {
