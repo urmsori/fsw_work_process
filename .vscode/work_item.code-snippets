@@ -2,7 +2,7 @@
   "작업 항목": {
     "scope": "markdown",
     "prefix": "workitem",
-    "description": "작업 항목 README.md의 틀",
+    "description": "작업 항목 파일의 틀",
     "body": [
       "# ${1:English Name}",
       "${2:국문 이름}",

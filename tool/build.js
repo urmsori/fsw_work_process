@@ -5,23 +5,23 @@ const WP = require('./core.js');
 const ROOT = path.dirname(__dirname);
 
 function node(id, kind) {
-  const file = path.join(ROOT, id, 'README.md');
+  const file = path.join(ROOT, WP.fileOf({ id, kind }));
   return fs.existsSync(file) ? WP.fromDoc(WP.parse(fs.readFileSync(file, 'utf8')), { id, kind }) : null;
 }
-function dirs(id) {
-  const dir = path.join(ROOT, id);
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort().map(name => `${id}/${name}`);
+function names(id, files) {
+  return fs.readdirSync(path.join(ROOT, id), { withFileTypes: true })
+    .filter(e => (files ? e.isFile() && e.name.endsWith('.md') && e.name !== 'README.md' : e.isDirectory()))
+    .map(e => e.name.replace(/\.md$/, '')).sort();
 }
 function load() {
   const rank = t => { const i = WP.TYPE_ORDER.indexOf(t.name); return i < 0 ? 99 : i; };
-  const root = node('work_process', 'root');
-  const fill = (parent, holder, kind, next) => dirs(holder).forEach(id => {
-    const n = node(id, kind);
+  const fill = (parent, kind, next) => names(parent.id, kind === 'item').forEach(name => {
+    const n = node(`${parent.id}/${name}`, kind);
     if (n) { parent.children.push(n); if (next) next(n); }
   });
-  fill(root, 'work_process', 'process', proc => fill(proc, proc.id + '/work_phase', 'phase', phase => {
-    fill(phase, phase.id + '/work_type', 'type', type => fill(type, type.id + '/work_item', 'item'));
+  const root = node('work_process', 'root');
+  fill(root, 'process', proc => fill(proc, 'phase', phase => {
+    fill(phase, 'type', type => fill(type, 'item'));
     phase.children.sort((a, b) => rank(a) - rank(b));
   }));
   return root;

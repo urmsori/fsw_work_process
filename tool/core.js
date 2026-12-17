@@ -45,12 +45,16 @@
     while (i < a.length && i < b.length && a[i] === b[i]) i++;
     return [...a.slice(i).map(() => '..'), ...b.slice(i)].join('/') || '.';
   }
+  /* 작업 항목은 파일이고, 나머지는 README.md를 둔 디렉토리다. */
+  const fileOf = n => (n.kind === 'item' ? n.id + '.md' : n.id + '/README.md');
+  const dirOf = n => (n.kind === 'item' ? n.id.split('/').slice(0, -1).join('/') : n.id);
+  const href = (n, target) => rel(dirOf(n), fileOf(target));
   function fromDoc(doc, n) {
-    n.doc = doc; n.en = doc.h1; n.ko = doc.ko; n.desc = getDesc(doc); n.path = n.id + '/README.md';
+    n.doc = doc; n.en = doc.h1; n.ko = doc.ko; n.desc = getDesc(doc); n.path = fileOf(n);
     n.name = n.id.split('/').pop();
     n.when = getList(doc, '시점').map(w => {
       const m = w.match(/^\[.*\]\((.*)\)$/);
-      return m ? { ref: norm(n.id + '/' + m[1].replace(/\/?README\.md$/, '')) } : { text: w };
+      return m ? { ref: norm(dirOf(n) + '/' + m[1]).replace(/\/README\.md$/, '').replace(/\.md$/, '') } : { text: w };
     });
     n.inputs = getList(doc, '입력'); n.outputs = getList(doc, '출력'); n.children = n.children || [];
     return n;
@@ -355,5 +359,5 @@
     return out.join('\n');
   }
 
-  return { TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, norm, rel, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

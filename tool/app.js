@@ -2,7 +2,7 @@
 (function () {
 const VER = '0.1.0', NAME = 'FSW Work Process Explorer';
 const EMBEDDED = /*DATA*/null;
-const { parse, serialize, setDesc, setList, rel, fromDoc, TYPE_ORDER } = WP;
+const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
 const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 단계', type: '작업 유형', item: '작업 항목' };
 const CHECK = '!check';
 const rootEl = document.getElementById('wp');
@@ -82,7 +82,7 @@ const linkable = n => n.kind === 'item' || n.kind === 'phase';
 const unfold = () => ix.all.forEach(n => { if (n.kind !== 'type' && n.kind !== 'item') expanded.add(n.id); });
 function toggle(id) { expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(true); }
 function reindex() { ix = WP.index(DATA); }
-const childId = (type, name) => (store.childId ? store.childId(type, name) : `${type.id}/work_item/${name}`);
+const childId = (type, name) => `${type.id}/${name}`;
 
 /* 고치기 */
 async function commit(nodes) {
@@ -158,7 +158,7 @@ async function removeItem(n) {
 async function moveItem(n, type, name, renamed) {
   const id = childId(type, name), old = n.id;
   if (id === old && !renamed) return render(true);
-  if (!store.titled && !/^[a-z][a-z0-9_]*$/.test(name)) { toast('폴더 이름은 영문 소문자, 숫자, 밑줄로 적는다.'); return render(true); }
+  if (!store.titled && !/^[a-z][a-z0-9_]*$/.test(name)) { toast('파일 이름은 영문 소문자, 숫자, 밑줄로 적는다.'); return render(true); }
   if (id !== old && ix.byId[id]) { toast('같은 이름이 이미 있다.'); return render(true); }
   try {
     n.h = await store.move(n, type, name);
@@ -167,7 +167,7 @@ async function moveItem(n, type, name, renamed) {
     type.children.push(n);
     type.children.sort((a, b) => (a.id < b.id ? -1 : 1));
     Object.assign(n, { id, name });
-    if (!store.titled) n.path = id + '/README.md';
+    if (!store.titled) n.path = WP.fileOf(n);
     ix.all.forEach(x => (x.when || []).forEach(w => { if (w.ref === old) w.ref = id; }));
     reindex();
     await commit([n, ...users(id)]);
@@ -179,72 +179,54 @@ async function moveItem(n, type, name, renamed) {
 function folderStore(handle) {
   const child = async (dir, name) => { try { return await dir.getDirectoryHandle(name); } catch (e) { return null; } };
   const write = async (dir, name, text) => { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close(); };
-  const readme = async dir => { try { return await (await (await dir.getFileHandle('README.md')).getFile()).text(); } catch (e) { return null; } };
-  const subdirs = async dir => {
-    const out = [];
-    for await (const [name, h] of dir.entries()) if (h.kind === 'directory') out.push([name, h]);
-    return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  };
-  const copyDir = async (from, to) => {
-    for await (const [name, h] of from.entries()) {
-      if (h.kind === 'directory') await copyDir(h, await to.getDirectoryHandle(name, { create: true }));
-      else { const w = await (await to.getFileHandle(name, { create: true })).createWritable(); await w.write(await h.getFile()); await w.close(); }
-    }
-  };
-  const holder = async type => {
-    if (type.h.items) return type.h.items;
-    type.h.items = await type.h.dir.getDirectoryHandle('work_item', { create: true });
-    await write(type.h.items, 'README.md', `# Work Item\n작업 항목\n\n${type.ko}의 작업 항목을 둔다. 작업 항목의 틀은 [작업 단계](../../../../README.md)에서 정한다.\n`);
-    return type.h.items;
-  };
+  const read = async (dir, name) => { try { return await (await (await dir.getFileHandle(name)).getFile()).text(); } catch (e) { return null; } };
+  const fileName = n => (n.kind === 'item' ? n.name + '.md' : 'README.md');
   const text = (n, ix) => {
     n.doc.h1 = n.en; n.doc.ko = n.ko; setDesc(n.doc, n.desc);
     if (linkable(n)) {
-      setList(n.doc, '시점', n.when.map(w => (w.ref ? `[${ix.byId[w.ref] ? ix.byId[w.ref].ko : w.ref.split('/').pop()}](${rel(n.id, w.ref)}/README.md)` : w.text)));
+      setList(n.doc, '시점', n.when.map(w => (w.ref ? (ix.byId[w.ref] ? `[${ix.byId[w.ref].ko}](${WP.href(n, ix.byId[w.ref])})` : `[${w.ref.split('/').pop()}](${WP.href(n, { id: w.ref, kind: n.kind })})`) : w.text)));
       setList(n.doc, '입력', n.inputs); setList(n.doc, '출력', n.outputs);
     }
     return serialize(n.doc);
   };
-  const node = async (dir, id, kind, up) => {
-    const t = await readme(dir);
-    return t === null ? null : fromDoc(parse(t), { id, kind, h: { dir, up } });
-  };
-  const fill = async (parent, dir, kind, next) => {
-    if (!dir) return;
-    for (const [name, h] of await subdirs(dir)) {
-      const n = await node(h, `${parent.id}${kind === 'process' ? '' : '/work_' + kind}/${name}`, kind, dir);
-      if (n) { parent.children.push(n); if (next) await next(n); }
+  /* 작업 항목은 작업 유형 디렉토리 안의 파일이다. 나머지는 README.md를 둔 디렉토리다. */
+  const fill = async (parent, kind, next) => {
+    const found = [];
+    for await (const [name, h] of parent.h.dir.entries()) {
+      if (kind === 'item' ? h.kind === 'file' && name.endsWith('.md') && name !== 'README.md' : h.kind === 'directory') found.push([name.replace(/\.md$/, ''), h]);
+    }
+    for (const [name, h] of found.sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+      const dir = kind === 'item' ? parent.h.dir : h, t = await read(dir, kind === 'item' ? name + '.md' : 'README.md');
+      if (t === null) continue;
+      const n = fromDoc(parse(t), { id: `${parent.id}/${name}`, kind, h: { dir } });
+      parent.children.push(n);
+      if (next) await next(n);
     }
   };
   return {
     label: handle.name || '폴더',
     async load() {
-      const base = await child(handle, 'work_process');
+      const base = await child(handle, 'work_process'), t = base && await read(base, 'README.md');
       if (!base) throw new Error('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');
-      const root = await node(base, 'work_process', 'root', handle);
-      if (!root) throw new Error('work_process/README.md가 없다.');
-      const rank = t => { const i = TYPE_ORDER.indexOf(t.name); return i < 0 ? 99 : i; };
-      await fill(root, base, 'process', async proc => fill(proc, await child(proc.h.dir, 'work_phase'), 'phase', async phase => {
-        await fill(phase, await child(phase.h.dir, 'work_type'), 'type', async type => {
-          type.h.items = await child(type.h.dir, 'work_item');
-          await fill(type, type.h.items, 'item');
-        });
+      if (t === null) throw new Error('work_process/README.md가 없다.');
+      const root = fromDoc(parse(t), { id: 'work_process', kind: 'root', h: { dir: base } });
+      const rank = x => { const i = TYPE_ORDER.indexOf(x.name); return i < 0 ? 99 : i; };
+      await fill(root, 'process', proc => fill(proc, 'phase', async phase => {
+        await fill(phase, 'type', type => fill(type, 'item'));
         phase.children.sort((a, b) => rank(a) - rank(b));
       }));
       return root;
     },
-    save: (n, ix) => write(n.h.dir, 'README.md', text(n, ix)),
+    save: (n, ix) => write(n.h.dir, fileName(n), text(n, ix)),
     async create(type, n) {
-      const up = await holder(type), dir = await up.getDirectoryHandle(n.name, { create: true });
-      await write(dir, 'README.md', serialize(n.doc));
-      return { dir, up };
+      await write(type.h.dir, n.name + '.md', serialize(n.doc));
+      return { dir: type.h.dir };
     },
-    remove: n => n.h.up.removeEntry(n.name, { recursive: true }),
+    remove: n => n.h.dir.removeEntry(n.name + '.md'),
     async move(n, type, name) {
-      const up = await holder(type), dir = await up.getDirectoryHandle(name, { create: true });
-      await copyDir(n.h.dir, dir);
-      await n.h.up.removeEntry(n.name, { recursive: true });
-      return { dir, up };
+      await write(type.h.dir, name + '.md', serialize(n.doc));
+      await n.h.dir.removeEntry(n.name + '.md');
+      return { dir: type.h.dir };
     },
     async artifacts(ix) {
       for (const proc of ix.all.filter(n => n.kind === 'process')) {
@@ -388,7 +370,6 @@ function confluenceStore(env) {
 
   return {
     deferred: true, titled: true, fixed: true, label: 'Confluence',
-    childId: (type, name) => `${type.id}/${name}`,
     count: ix => dirty.size + removed.length + ix.all.filter(n => n.h && n.h.isNew).length,
     async load() {
       const page = await api('GET', `/${env.id}?expand=space`);
@@ -726,7 +707,7 @@ function renderProps() {
   if (store.titled && n.kind !== 'item') add('영문 이름', n.en); else field('en', '영문 이름');
   field('desc', '설명');
   if (n.kind === 'item') {
-    if (!store.titled) add('폴더 이름', el('input', { value: n.name, 'aria-label': '폴더 이름', onchange: e => moveItem(n, byId[parent[n.id]], e.target.value.trim()) }));
+    if (!store.titled) add('파일 이름', el('input', { value: n.name, 'aria-label': '파일 이름', onchange: e => moveItem(n, byId[parent[n.id]], e.target.value.trim()) }));
     const types = ix.all.filter(t => t.kind === 'type' && ix.processOf(t.id) === ix.processOf(n.id));
     add('작업 유형', el('select', { 'aria-label': '작업 유형', onchange: e => moveItem(n, byId[e.target.value], n.name) },
       types.map(t => el('option', { value: t.id, selected: t.id === parent[n.id] && 'selected' }, `${byId[ix.phaseOf(t.id)].ko} \u203A ${t.ko}`))));

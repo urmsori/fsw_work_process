@@ -1,29 +1,41 @@
 # Tool
 도구
 
-문서를 읽어 다른 파일을 만드는 도구를 둔다.
+문서를 읽어 BPMN과 탐색기를 만드는 도구를 둔다.
 
-## bpmn.py
-
-작업 항목의 시점, 입력, 출력을 읽어 작업 프로세스마다 `.bpmn`과 `.svg`를 만든다.
+## 만들기
 
 ```
-python3 tool/bpmn.py
+node tool/build.js
 ```
 
-## explorer.py
+- 작업 프로세스마다 `.bpmn`과 `.svg`를 만든다.
+- 탐색기 `work_process_explorer.html`과 Confluence에 넣는 `confluence_macro.html`을 만든다.
+- 시점의 링크가 깨졌거나 시점, 입력, 출력이 빠진 작업 항목을 오류로 알린다.
 
-같은 문서를 읽어 작업 프로세스 탐색기 `work_process_explorer.html`을 만든다. 탐색기의 틀은 `explorer.html`이다.
+push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 
-```
-python3 tool/explorer.py
-```
+## 파일
 
-## 탐색기로 고치기
+- `core.js`는 문서를 읽고 BPMN을 만든다.
+- `app.js`, `app.css`, `page.html`은 탐색기다.
+- `vendor/`에는 BPMN을 그리는 라이브러리를 둔다.
 
-1. Chrome이나 Edge로 탐색기를 연다.
-2. `폴더 열어 고치기`를 누르고 저장소의 맨 위 폴더를 고른다.
-3. 고친 내용은 탐색기가 `README.md`에 바로 쓴다.
-4. git으로 커밋하고 push한다.
+## PC에서 고치기
 
-push하면 GitHub Actions가 두 도구를 대신 실행하고 결과를 커밋한다.
+[VSCode](../.vscode/README.md)로 고친다.
+
+탐색기로 고치려면 Chrome이나 Edge로 `work_process_explorer.html`을 열고 `폴더 열어 고치기`를 눌러 저장소의 맨 위 폴더를 고른다. 탐색기는 고친 내용을 파일에 바로 쓴다. 커밋과 push는 git으로 한다.
+
+## Confluence에서 고치기
+
+1. 페이지를 만들고 HTML Macro를 넣는다.
+2. `confluence_macro.html`의 내용을 HTML Macro 본문에 그대로 붙여 넣는다.
+3. 페이지를 열어 `내장된 작업 프로세스 올리기`를 누르고 `저장`을 누른다. 하위 페이지가 생긴다.
+4. 고친 뒤에는 `저장`을 누르고 변경 설명을 적는다. 변경 설명은 페이지 버전에 남는다.
+
+- 하위 페이지의 깊이가 종류를 정한다. 차례로 작업 프로세스, 작업 단계, 작업 유형, 작업 항목이다.
+- 페이지 제목은 영문 이름이다. 맨 위 페이지 제목이 `[ABC]`로 시작하면 하위 페이지 제목에도 `[ABC]`를 붙인다.
+- 저장할 때 페이지를 다시 읽는다. 읽은 뒤에 다른 사람이 고친 페이지는 저장하지 않고 알린다.
+- 본문에 페이지 ID를 적지 않는다. 그래서 페이지 트리를 복사한 곳에서도 그대로 쓸 수 있다.
+- 탐색기를 새 버전으로 바꾸려면 맨 위 페이지를 고르고 `탐색기 업데이트`를 누른다.
