@@ -6,6 +6,6 @@ description: 이 저장소의 작업 프로세스(Work Process)를 만들거나 
 # Work Process
 작업 프로세스
 
-1. 루트의 `README.md`와 고칠 작업 프로세스의 `README.md`를 읽고 그대로 따른다. 예를 들면 `work_process/foo_work_process/README.md`다.
+1. 루트의 `README.md`와 `work_process/README.md`를 읽고 그대로 따른다.
 2. 이름을 바꾸거나 옮기거나 지우면 그것을 가리키는 링크와 입력, 출력 이름도 함께 고친다.
 3. 고친 뒤 `node tool/build.js`를 실행하고, 오류가 나오면 고친다.
