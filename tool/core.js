@@ -1,0 +1,359 @@
+/* 작업 프로세스 문서를 읽어 BPMN을 만든다. 브라우저와 node가 함께 쓴다. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.WP = api;
+})(this, function () {
+  const TYPE_ORDER = ['analysis', 'design', 'authoring', 'verification'];
+  const COL_W = 300, HEAD_W = 30, TASK_W = 120, TASK_H = 70, GW = 40, EV = 36, DATA_W = 36, DATA_H = 46;
+
+  /* README.md */
+  function parse(text) {
+    const lines = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
+    const doc = { h1: (lines[0] || '').replace(/^#\s*/, ''), ko: lines[1] || '', pre: [], sections: [] };
+    let cur = null;
+    lines.slice(2).forEach(line => {
+      if (line.startsWith('## ')) { cur = { title: line.slice(3).trim(), lines: [] }; doc.sections.push(cur); }
+      else (cur ? cur.lines : doc.pre).push(line);
+    });
+    return doc;
+  }
+  function serialize(doc) {
+    const out = ['# ' + doc.h1, doc.ko, ...doc.pre];
+    doc.sections.forEach(s => out.push('## ' + s.title, ...s.lines));
+    return out.join('\n').replace(/\n+$/, '') + '\n';
+  }
+  const getDesc = doc => (doc.pre.find(l => l.trim()) || '').trim();
+  function setDesc(doc, value) {
+    const i = doc.pre.findIndex(l => l.trim());
+    if (i >= 0) doc.pre[i] = value; else doc.pre = ['', value, ''];
+  }
+  const getList = (doc, title) => ((doc.sections.find(s => s.title === title) || {}).lines || []).filter(l => l.startsWith('- ')).map(l => l.slice(2).trim());
+  function setList(doc, title, list) {
+    let s = doc.sections.find(x => x.title === title);
+    if (!s) { s = { title, lines: [] }; doc.sections.push(s); }
+    const rest = s.lines.filter(l => l.trim() && !l.startsWith('- '));
+    s.lines = ['', ...list.map(v => '- ' + v), ...(list.length ? [''] : []), ...(rest.length ? [...rest, ''] : [])];
+  }
+  function norm(path) {
+    const out = [];
+    path.split('/').forEach(p => { if (p === '..') out.pop(); else if (p && p !== '.') out.push(p); });
+    return out.join('/');
+  }
+  function rel(from, to) {
+    const a = from.split('/'), b = to.split('/');
+    let i = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    return [...a.slice(i).map(() => '..'), ...b.slice(i)].join('/') || '.';
+  }
+  function fromDoc(doc, n) {
+    n.doc = doc; n.en = doc.h1; n.ko = doc.ko; n.desc = getDesc(doc); n.path = n.id + '/README.md';
+    n.name = n.id.split('/').pop();
+    n.when = getList(doc, '시점').map(w => {
+      const m = w.match(/^\[.*\]\((.*)\)$/);
+      return m ? { ref: norm(n.id + '/' + m[1].replace(/\/?README\.md$/, '')) } : { text: w };
+    });
+    n.inputs = getList(doc, '입력'); n.outputs = getList(doc, '출력'); n.children = n.children || [];
+    return n;
+  }
+
+  /* 색인 */
+  function index(data) {
+    const ix = { byId: {}, parent: {}, succs: {}, producer: {}, consumers: {}, all: [], items: [] };
+    if (!data) return ix;
+    (function walk(n, p) { ix.byId[n.id] = n; if (p) ix.parent[n.id] = p.id; (n.children || []).forEach(c => walk(c, n)); })(data, null);
+    ix.all = Object.values(ix.byId);
+    ix.refs = n => (n.when || []).filter(w => w.ref && ix.byId[w.ref]).map(w => w.ref);
+    ix.texts = n => (n.when || []).filter(w => w.text).map(w => w.text);
+    ix.ancestors = id => { const a = []; for (let x = id; x; x = ix.parent[x]) a.unshift(x); return a; };
+    const up = kind => id => ix.ancestors(id).find(x => ix.byId[x].kind === kind);
+    ix.phaseOf = up('phase'); ix.typeOf = up('type'); ix.processOf = up('process');
+    ix.all.filter(n => n.kind === 'process').forEach(proc => {
+      const linked = new Set();
+      const rank = (p, seen) => Math.max(-1, ...ix.refs(p).filter(r => !seen.includes(r)).map(r => rank(ix.byId[r], seen.concat(p.id)))) + 1;
+      proc.children.forEach(p => ix.refs(p).forEach(r => { linked.add(p.id); linked.add(r); }));
+      const key = p => [linked.has(p.id) ? 0 : 1, rank(p, []), p.id];
+      proc.children.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : 1); });
+    });
+    ix.items = ix.all.filter(n => n.kind === 'item');
+    ix.all.forEach(n => ix.refs(n).forEach(p => (ix.succs[p] = ix.succs[p] || []).push(n.id)));
+    ix.items.forEach(n => {
+      (n.outputs || []).forEach(o => { if (!ix.producer[o]) ix.producer[o] = n.id; });
+      (n.inputs || []).forEach(i => (ix.consumers[i] = ix.consumers[i] || []).push(n.id));
+    });
+    return ix;
+  }
+  function reaches(ix, from, to, seen = new Set()) {
+    if (from === to) return true;
+    if (seen.has(from)) return false;
+    seen.add(from);
+    return (ix.succs[from] || []).some(s => reaches(ix, s, to, seen));
+  }
+  function issues(ix) {
+    const out = [];
+    ix.all.forEach(n => {
+      (n.when || []).forEach(w => { if (w.ref && !ix.byId[w.ref]) out.push({ id: n.id, msg: `시점의 링크가 가리키는 것이 없다 (${w.ref.split('/').pop()})` }); });
+      if (n.kind !== 'item') return;
+      if (!n.when.length) out.push({ id: n.id, msg: '시점이 없다' });
+      if (!n.inputs.length) out.push({ id: n.id, msg: '입력이 없다' });
+      if (!n.outputs.length) out.push({ id: n.id, msg: '출력이 없다' });
+      if (ix.refs(n).some(p => reaches(ix, n.id, p))) out.push({ id: n.id, msg: '순서가 돌고 돈다' });
+    });
+    return out;
+  }
+  const externals = ix => [...new Set(ix.items.flatMap(n => n.inputs).filter(i => !ix.producer[i]))].sort();
+
+  /* 그림의 자리. expanded가 없으면 모두 펼친다. keep이 있으면 그 작업 항목만 남긴다. */
+  function graph(ix, proc, opt = {}) {
+    const open = id => !opt.expanded || opt.expanded.has(id), keep = opt.keep || null, withData = opt.data !== false;
+    const ROW = withData ? 190 : 110, X0 = HEAD_W * 3;
+    const mine = ix.items.filter(n => ix.processOf(n.id) === proc.id), rank = {};
+    const rk = (n, seen) => {
+      if (rank[n.id] !== undefined) return rank[n.id];
+      if (seen.has(n.id)) return 0;
+      seen.add(n.id);
+      return rank[n.id] = Math.max(-1, ...ix.refs(n).filter(p => ix.byId[p].kind === 'item').map(p => rk(ix.byId[p], seen))) + 1;
+    };
+    mine.forEach(n => rk(n, new Set()));
+
+    const used = new Set(), elements = {};
+    const seg = id => id.split('/').pop();
+    const key = n => ix.ancestors(n.id).filter(a => ['phase', 'type', 'item'].includes(ix.byId[a].kind)).map(seg).join('_');
+    const mkid = (prefix, n) => {
+      const base = prefix + '_' + key(n).replace(/[^\p{L}\p{N}_]/gu, '_');
+      let id = base;
+      for (let i = 2; used.has(id); i++) id = base + '_' + i;
+      used.add(id); elements[id] = n.id;
+      return id;
+    };
+
+    let lanes = [];
+    const units = [], rep = {};
+    const addUnit = (node, members, lane) => {
+      const ms = keep ? members.filter(m => keep.has(m.id)) : members;
+      if (!ms.length) return;
+      const group = node.kind !== 'item';
+      const u = { node, lane, group, id: mkid(group ? 'Sub' : 'Task', node), rank: Math.min(...ms.map(m => rank[m.id])),
+        events: [...new Set(ms.flatMap(ix.texts))], end: !group && !(ix.succs[node.id] || []).length, count: members.length, preds: [], succs: [] };
+      units.push(u);
+      ms.forEach(m => { rep[m.id] = u; });
+    };
+    proc.children.forEach(ph => {
+      if (!open(ph.id) || !ph.children.length) {
+        const lane = { phase: ph, type: null }; lanes.push(lane);
+        return addUnit(ph, mine.filter(n => ix.phaseOf(n.id) === ph.id), lane);
+      }
+      ph.children.forEach(ty => {
+        const lane = { phase: ph, type: ty }; lanes.push(lane);
+        if (!open(ty.id)) addUnit(ty, ty.children, lane); else ty.children.forEach(it => addUnit(it, [it], lane));
+      });
+    });
+    if (keep) lanes = lanes.filter(l => units.some(u => u.lane === l));
+    lanes.forEach(l => { l.id = mkid('Lane', l.type || l.phase); l.phaseId = l.type ? null : l.id; });
+    const phases = [];
+    lanes.forEach(l => {
+      let p = phases.find(x => x.phase === l.phase);
+      if (!p) { p = { phase: l.phase, lanes: [], id: l.type ? mkid('Lane', l.phase) : l.id }; phases.push(p); }
+      p.lanes.push(l);
+    });
+
+    const pairs = new Set();
+    mine.forEach(n => ix.refs(n).forEach(p => {
+      const a = rep[p], b = rep[n.id];
+      if (!a || !b || a === b || pairs.has(a.id + '>' + b.id)) return;
+      pairs.add(a.id + '>' + b.id); b.preds.push(a); a.succs.push(b);
+    }));
+
+    units.sort((a, b) => a.rank - b.rank || (a.node.id < b.node.id ? -1 : 1));
+    const nodes = [];
+    units.forEach(u => {
+      u.starts = u.events.map((text, n) => ({ id: `Start_${u.id}_${n}`, kind: 'start', name: text, lane: u.lane, rawCol: u.rank }));
+      u.task = { id: u.id, kind: u.group ? 'sub' : 'task', name: u.node.ko, unit: u, lane: u.lane, rawCol: u.rank + 1 };
+      nodes.push(...u.starts, u.task);
+      if (u.end) { u.endNode = { id: `End_${u.id}`, kind: 'end', name: '', lane: u.lane, rawCol: u.rank + 2 }; nodes.push(u.endNode); }
+    });
+    const cols = [...new Set(nodes.map(n => n.rawCol))].sort((a, b) => a - b), stacks = new Map();
+    lanes.forEach(l => { l.rows = 1; });
+    nodes.forEach(n => {
+      n.col = cols.indexOf(n.rawCol);
+      const slot = n.lane.id + ':' + n.col;
+      n.stack = stacks.get(slot) || 0;
+      stacks.set(slot, n.stack + 1);
+      n.lane.rows = Math.max(n.lane.rows, n.stack + 1);
+    });
+    let y = 0;
+    lanes.forEach(l => { l.y = y; l.h = l.rows * ROW; y += l.h; });
+    nodes.forEach(n => {
+      const x0 = X0 + n.col * COL_W, y0 = n.lane.y + n.stack * ROW;
+      n.cy = y0 + 20 + TASK_H / 2;
+      n.box = n.kind === 'task' || n.kind === 'sub' ? [x0 + 80, y0 + 20, TASK_W, TASK_H] : [x0 + 80 + (TASK_W - EV) / 2, n.cy - EV / 2, EV, EV];
+      n.in = [n.box[0], n.cy]; n.out = [n.box[0] + n.box[2], n.cy];
+      n.rowTop = y0; n.inId = n.outId = n.id;
+    });
+
+    const gateways = [], data = [], flows = [];
+    const flow = (s, t, points, pair) => flows.push({ id: 'Flow_' + flows.length, s, t, points, pair: pair || null });
+    units.forEach(u => {
+      const node = u.task, x0 = X0 + node.col * COL_W;
+      u.sources = [...u.preds.map(p => p.task), ...u.starts];
+      if (u.sources.length > 1) {
+        const g = { id: 'Join_' + u.id, kind: 'gateway', lane: u.lane, box: [x0 + 10, node.cy - GW / 2, GW, GW] };
+        gateways.push(g);
+        flow(g.id, node.id, [[x0 + 10 + GW, node.cy], node.in]);
+        node.in = [x0 + 10, node.cy]; node.inId = g.id;
+      }
+      if (u.succs.length + (u.end ? 1 : 0) > 1) {
+        const g = { id: 'Split_' + u.id, kind: 'gateway', lane: u.lane, box: [x0 + 230, node.cy - GW / 2, GW, GW] };
+        gateways.push(g);
+        flow(node.id, g.id, [node.out, [x0 + 230, node.cy]]);
+        node.out = [x0 + 230 + GW, node.cy]; node.outId = g.id;
+      }
+      if (withData && !u.group) (u.node.outputs || []).forEach((name, n) => {
+        data.push({ id: `Data_${u.id}_${n}`, name, task: node, n, box: [node.box[0] + 10 + n * (DATA_W + 30), node.box[1] + TASK_H + 20, DATA_W, DATA_H] });
+      });
+    });
+    const route = (src, dst) => {
+      const [sx, sy] = src.out, [tx, ty] = dst.in, step = dst.col - src.col, mid = X0 + dst.col * COL_W - 5;
+      if (sy === ty && step === 1) return [[sx, sy], [tx, ty]];
+      if (step === 1) return [[sx, sy], [mid, sy], [mid, ty], [tx, ty]];
+      const lift = src.rowTop + 8, near = sx + 12;
+      return [[sx, sy], [near, sy], [near, lift], [mid, lift], [mid, ty], [tx, ty]];
+    };
+    units.forEach(u => {
+      u.sources.forEach(src => flow(src.outId, u.task.inId, route(src, u.task), src.unit ? [src.unit.node.id, u.node.id] : null));
+      if (u.end) flow(u.task.outId, u.endNode.id, route(u.task, u.endNode));
+    });
+    return { name: seg(proc.id), title: proc.ko, nodes, gateways, flows, data, lanes, phases, elements, withData,
+      size: [X0 + Math.max(1, cols.length) * COL_W, Math.max(y, ROW)] };
+  }
+
+  /* BPMN 2.0 */
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function toBpmn(g) {
+    const id = g.name.replace(/[^\p{L}\p{N}_]/gu, '_'), q = s => `"${esc(s)}"`;
+    const out = ['<?xml version="1.0" encoding="UTF-8"?>',
+      '<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" ' +
+      'xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" ' +
+      `id="Definitions_${id}" targetNamespace="https://github.com/urmsori/fsw_work_process">`,
+      `  <bpmn:collaboration id="Collaboration_${id}">`,
+      `    <bpmn:participant id="Participant_${id}" name=${q(g.title)} processRef="Process_${id}" />`,
+      '  </bpmn:collaboration>',
+      `  <bpmn:process id="Process_${id}" name=${q(g.title)} isExecutable="false">`];
+    const members = lane => [...g.nodes, ...g.gateways].filter(n => n.lane === lane).map(n => `            <bpmn:flowNodeRef>${n.id}</bpmn:flowNodeRef>`);
+    if (g.phases.length) {
+      out.push(`    <bpmn:laneSet id="LaneSet_${id}">`);
+      g.phases.forEach(p => {
+        out.push(`      <bpmn:lane id="${p.id}" name=${q(p.phase.ko)}>`);
+        if (p.lanes[0].type) {
+          out.push(`        <bpmn:childLaneSet id="LaneSet_${p.id}">`);
+          p.lanes.forEach(l => out.push(`          <bpmn:lane id="${l.id}" name=${q(l.type.ko)}>`, ...members(l), '          </bpmn:lane>'));
+          out.push('        </bpmn:childLaneSet>');
+        } else out.push(...members(p.lanes[0]));
+        out.push('      </bpmn:lane>');
+      });
+      out.push('    </bpmn:laneSet>');
+    }
+    const incoming = {}, outgoing = {};
+    g.flows.forEach(f => { (outgoing[f.s] = outgoing[f.s] || []).push(f.id); (incoming[f.t] = incoming[f.t] || []).push(f.id); });
+    const io = n => [...(incoming[n] || []).map(f => `      <bpmn:incoming>${f}</bpmn:incoming>`), ...(outgoing[n] || []).map(f => `      <bpmn:outgoing>${f}</bpmn:outgoing>`)];
+    g.data.forEach(d => out.push(`    <bpmn:dataObject id="${d.id}_Object" name=${q(d.name)} />`,
+      `    <bpmn:dataObjectReference id="${d.id}" name=${q(d.name)} dataObjectRef="${d.id}_Object" />`));
+    g.nodes.forEach(n => {
+      if (n.kind === 'start') return out.push(`    <bpmn:startEvent id="${n.id}" name=${q(n.name)}>`, ...io(n.id), '    </bpmn:startEvent>');
+      if (n.kind === 'end') return out.push(`    <bpmn:endEvent id="${n.id}">`, ...io(n.id), '    </bpmn:endEvent>');
+      const doc = n.unit.node;
+      if (n.kind === 'sub') return out.push(`    <bpmn:subProcess id="${n.id}" name=${q(n.name)}>`,
+        `      <bpmn:documentation>${esc(doc.desc || '')}</bpmn:documentation>`, ...io(n.id), '    </bpmn:subProcess>');
+      const ins = doc.inputs || [], outs = doc.outputs || [];
+      out.push(`    <bpmn:task id="${n.id}" name=${q(n.name)}>`,
+        `      <bpmn:documentation>${esc(`${doc.desc || ''}\n입력: ${ins.join(', ')}\n출력: ${outs.join(', ')}`)}</bpmn:documentation>`, ...io(n.id),
+        `      <bpmn:ioSpecification id="${n.id}_Io">`,
+        ...ins.map((v, i) => `        <bpmn:dataInput id="${n.id}_In_${i}" name=${q(v)} />`),
+        ...outs.map((v, i) => `        <bpmn:dataOutput id="${n.id}_Out_${i}" name=${q(v)} />`),
+        '        <bpmn:inputSet>', ...ins.map((_, i) => `          <bpmn:dataInputRefs>${n.id}_In_${i}</bpmn:dataInputRefs>`), '        </bpmn:inputSet>',
+        '        <bpmn:outputSet>', ...outs.map((_, i) => `          <bpmn:dataOutputRefs>${n.id}_Out_${i}</bpmn:dataOutputRefs>`), '        </bpmn:outputSet>',
+        '      </bpmn:ioSpecification>');
+      g.data.filter(d => d.task === n).forEach(d => out.push(`      <bpmn:dataOutputAssociation id="${d.id}_Association">`,
+        `        <bpmn:sourceRef>${n.id}_Out_${d.n}</bpmn:sourceRef>`, `        <bpmn:targetRef>${d.id}</bpmn:targetRef>`, '      </bpmn:dataOutputAssociation>'));
+      out.push('    </bpmn:task>');
+    });
+    g.gateways.forEach(w => out.push(`    <bpmn:parallelGateway id="${w.id}">`, ...io(w.id), '    </bpmn:parallelGateway>'));
+    g.flows.forEach(f => out.push(`    <bpmn:sequenceFlow id="${f.id}" sourceRef="${f.s}" targetRef="${f.t}" />`));
+    out.push('  </bpmn:process>');
+
+    const shape = (el, [x, y, w, h], extra = '') => [`      <bpmndi:BPMNShape id="${el}_di" bpmnElement="${el}"${extra}>`,
+      `        <dc:Bounds x="${x}" y="${y}" width="${w}" height="${h}" />`, '      </bpmndi:BPMNShape>'];
+    const edge = (el, points) => [`      <bpmndi:BPMNEdge id="${el}_di" bpmnElement="${el}">`,
+      ...points.map(([x, y]) => `        <di:waypoint x="${x}" y="${y}" />`), '      </bpmndi:BPMNEdge>'];
+    const [width, height] = g.size, flat = ' isHorizontal="true"';
+    out.push(`  <bpmndi:BPMNDiagram id="Diagram_${id}">`, `    <bpmndi:BPMNPlane id="Plane_${id}" bpmnElement="Collaboration_${id}">`,
+      ...shape(`Participant_${id}`, [0, 0, width, height], flat));
+    g.phases.forEach(p => {
+      out.push(...shape(p.id, [HEAD_W, p.lanes[0].y, width - HEAD_W, p.lanes.reduce((a, l) => a + l.h, 0)], flat));
+      if (p.lanes[0].type) p.lanes.forEach(l => out.push(...shape(l.id, [HEAD_W * 2, l.y, width - HEAD_W * 2, l.h], flat)));
+    });
+    g.nodes.forEach(n => out.push(...shape(n.id, n.box, n.kind === 'sub' ? ' isExpanded="false"' : '')));
+    g.gateways.forEach(w => out.push(...shape(w.id, w.box)));
+    g.data.forEach(d => {
+      const [x, y, w] = d.box;
+      out.push(...shape(d.id, d.box), ...edge(`${d.id}_Association`, [[x + w / 2, d.task.box[1] + TASK_H], [x + w / 2, y]]));
+    });
+    g.flows.forEach(f => out.push(...edge(f.id, f.points)));
+    out.push('    </bpmndi:BPMNPlane>', '  </bpmndi:BPMNDiagram>', '</bpmn:definitions>', '');
+    return out.join('\n');
+  }
+
+  /* GitHub에서 바로 보이는 그림 */
+  function wrap(text, limit) {
+    const lines = [];
+    let line = '';
+    text.split(' ').forEach(word => {
+      if (line && line.length + 1 + word.length > limit) { lines.push(line); line = word; } else line = (line + ' ' + word).trim();
+    });
+    return line ? [...lines, line] : lines;
+  }
+  function toSvg(g) {
+    const [width, height] = g.size;
+    const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="sans-serif" font-size="12">`,
+      '<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>',
+      `<rect width="${width}" height="${height}" fill="#fff"/>`];
+    const label = (x, y, lines, size = 12) => {
+      const first = y - (lines.length - 1) * (size + 2) / 2;
+      lines.forEach((line, n) => out.push(`<text x="${x}" y="${first + n * (size + 2)}" text-anchor="middle" dominant-baseline="middle" font-size="${size}">${esc(line)}</text>`));
+    };
+    const header = (x, y, h, text) => out.push(`<text transform="translate(${x + HEAD_W / 2},${y + h / 2}) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">${esc(text)}</text>`);
+    const frame = (x, y, w, h) => out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#333"/>`);
+    frame(0, 0, width, height); header(0, 0, height, g.title);
+    g.phases.forEach(p => {
+      const y = p.lanes[0].y, h = p.lanes.reduce((a, l) => a + l.h, 0);
+      frame(HEAD_W, y, width - HEAD_W, h); header(HEAD_W, y, h, p.phase.ko);
+      if (p.lanes[0].type) p.lanes.forEach(l => { frame(HEAD_W * 2, l.y, width - HEAD_W * 2, l.h); header(HEAD_W * 2, l.y, l.h, l.type.ko); });
+    });
+    g.flows.forEach(f => out.push(`<polyline points="${f.points.map(p => p.join(',')).join(' ')}" fill="none" stroke="#333" marker-end="url(#arrow)"/>`));
+    g.data.forEach(d => {
+      const [x, y, w, h] = d.box, ty = d.task.box[1] + TASK_H, lines = wrap(d.name, 7);
+      out.push(`<line x1="${x + w / 2}" y1="${ty}" x2="${x + w / 2}" y2="${y}" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>`,
+        `<path d="M${x},${y} h${w - 10} l10,10 v${h - 10} h${-w} z" fill="#fff" stroke="#333"/>`);
+      label(x + w / 2, y + h + 10 + (lines.length - 1) * 6.5, lines, 11);
+    });
+    g.nodes.forEach(n => {
+      const [x, y, w, h] = n.box;
+      if (n.kind === 'task' || n.kind === 'sub') {
+        out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#333"/>`);
+        label(x + w / 2, y + h / 2 - (n.kind === 'sub' ? 6 : 0), wrap(n.name, 8));
+        if (n.kind === 'sub') out.push(`<path d="M${x + w / 2 - 7},${y + h - 16} h14 v14 h-14 z M${x + w / 2 - 4},${y + h - 9} h8 M${x + w / 2},${y + h - 13} v8" fill="none" stroke="#333"/>`);
+      } else {
+        out.push(`<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${w / 2}" fill="#fff" stroke="#333" stroke-width="${n.kind === 'end' ? 3 : 1}"/>`);
+        if (n.name) { const lines = wrap(n.name, 9); label(x + w / 2, y + h + 12 + (lines.length - 1) * 6.5, lines, 11); }
+      }
+    });
+    g.gateways.forEach(w => {
+      const [x, y, s] = w.box, cx = x + s / 2, cy = y + s / 2;
+      out.push(`<path d="M${cx},${y} L${x + s},${cy} L${cx},${y + s} L${x},${cy} z" fill="#fff" stroke="#333"/>`,
+        `<path d="M${cx - 9},${cy} h18 M${cx},${cy - 9} v18" stroke="#333" stroke-width="2.5"/>`);
+    });
+    out.push('</svg>', '');
+    return out.join('\n');
+  }
+
+  return { TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, norm, rel, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+});

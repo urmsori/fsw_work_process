@@ -15,10 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tool/bpmn.py
-      - run: python3 tool/explorer.py
+      - run: node tool/build.js
       - run: |
-          git add -A work_process work_process_explorer.html
+          git add -A work_process work_process_explorer.html confluence_macro.html
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

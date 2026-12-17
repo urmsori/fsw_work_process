@@ -1,0 +1,7 @@
+{
+  "markdown.validate.enabled": true,
+  "markdown.updateLinksOnFileMove.enabled": "always",
+  "[markdown]": {
+    "editor.quickSuggestions": { "other": true, "comments": false, "strings": false }
+  }
+}
