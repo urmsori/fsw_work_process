@@ -1,6 +1,7 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.3.1', NAME = 'FSW Work Process Editor';
+const VER = '0.3.1';
+const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
 const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 단계', type: '작업 유형', item: '작업 항목' };
@@ -94,12 +95,10 @@ function download(name, text) {
   const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/xml' })), download: name });
   document.body.append(a); a.click(); a.remove();
 }
-const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 const rootId = () => (DATA ? DATA.id : '');
 const route = () => { const m = location.hash.match(/^#wp=(.*)$/); return m ? decodeURIComponent(m[1]) : ''; };
 const go = id => { if (route() === id) render(); else location.hash = 'wp=' + encodeURIComponent(id); };
 const link = id => el('button', { class: 'chip', onclick: () => go(id) }, ix.byId[id].ko);
-const linkable = n => n.kind === 'item' || n.kind === 'phase';
 const unfold = () => ix.all.forEach(n => { if (n.kind !== 'type' && n.kind !== 'item') expanded.add(n.id); });
 function toggle(id) { expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(true); }
 function reindex() { ix = WP.index(DATA); }
@@ -197,369 +196,32 @@ async function moveItem(n, type, name, renamed) {
 }
 
 /* 내보내기와 가져오기. 폴더와 Confluence가 같은 파일을 주고받는다. */
-const IO_KINDS = ['process', 'phase', 'type', 'item'], IO_FORMAT = 'fsw_work_process';
-function exportTree() {
-  const pick = n => ({ id: n.id, kind: n.kind, name: n.name, en: n.en, ko: n.ko, desc: n.desc || '',
-    when: (n.when || []).map(w => (w.ref ? { ref: w.ref } : { text: w.text })), inputs: (n.inputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(),
-    children: (n.children || []).map(pick) });
-  return JSON.stringify({ format: IO_FORMAT, version: 1, root: pick(DATA) }, null, 1) + '\n';
-}
+const exportTree = () => JSON.stringify(WPModel.exportTree(DATA), null, 1) + '\n';
 function pickImport() {
   const f = el('input', { type: 'file', accept: '.json,application/json' });
   f.addEventListener('change', async () => {
     if (!f.files[0]) return;
     let d = null;
     try { d = JSON.parse(await f.files[0].text()); } catch (e) { d = null; }
-    importTree(d && d.format === IO_FORMAT ? d.root : null);
+    importTree(d && d.format === WPModel.IO_FORMAT ? d.root : null);
   });
   f.click();
 }
-/* 파일에 있는 것은 만들거나 고치고, 파일에 없는 작업 항목은 지운다. 이름이 같은 것을 같은 것으로 본다. */
+/* 파일에 있는 것은 만들거나 고치고, 파일에 없는 작업 항목은 지운다. */
 async function importTree(src, quiet) {
   if (!src || src.kind !== 'root' || !Array.isArray(src.children)) return toast('편집기에서 내보낸 파일이 아니다.');
-  const pairs = [], drop = [];
-  (function walk(s, n, depth) {
-    const used = new Set();
-    (s.children || []).forEach(c => {
-      const m = n ? n.children.find(x => !used.has(x) && (x.name === c.name || slug(x.en) === slug(c.en))) : null;
-      if (m) used.add(m);
-      pairs.push({ s: c, n: m || null, up: s, kind: IO_KINDS[depth] });
-      if (depth + 1 < IO_KINDS.length) walk(c, m, depth + 1);
-    });
-    if (n) n.children.filter(x => !used.has(x) && x.kind === 'item').forEach(x => drop.push(x));
-  })(src, DATA, 0);
+  const plan = WPModel.planTree(DATA, src);
   if (!quiet) {
-    const v = await ask('가져오기', [], '가져오기', `파일에만 있는 ${pairs.filter(p => !p.n).length}개를 만들고, 파일에 없는 작업 항목 ${drop.length}개를 지운다. 나머지는 파일의 내용으로 고친다. ` + (store.deferred ? '저장을 눌러야 페이지에 쓴다.' : '파일에 바로 쓴다.'));
+    const v = await ask('가져오기', [], '가져오기', `파일에만 있는 ${plan.pairs.filter(p => !p.n).length}개를 만들고, 파일에 없는 작업 항목 ${plan.drop.length}개를 지운다. 나머지는 파일의 내용으로 고친다. ` + (store.deferred ? '저장을 눌러야 페이지에 쓴다.' : '파일에 바로 쓴다.'));
     if (!v) return;
   }
-  const local = new Map([[src, DATA]]), map = {}, touched = new Set(), renamed = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  try {
-    for (const p of pairs) {
-      const up = local.get(p.up), c = p.s;
-      let n = p.n;
-      if (!n) {
-        const name = store.titled || !/^[a-z][a-z0-9_]*$/.test(c.name || '') ? slug(c.en) : c.name;
-        n = fromDoc(parse(`# ${c.en}\n${c.ko}\n\n${c.desc || ''}\n` + (p.kind === 'item' || p.kind === 'phase' ? '\n## 시점\n\n## 입력\n\n## 출력\n' : '')), { id: `${up.id}/${name}`, kind: p.kind });
-        n.h = await store.create(up, n);
-        up.children.push(n); touched.add(n);
-      }
-      const want = { ko: c.ko, desc: c.desc || '', inputs: c.inputs || [], outputs: c.outputs || [], steps: c.steps || [] };
-      if (!store.titled) want.en = c.en;
-      Object.keys(want).forEach(k => {
-        if (same(n[k] || (Array.isArray(want[k]) ? [] : ''), want[k])) return;
-        n[k] = Array.isArray(want[k]) ? want[k].slice() : want[k]; touched.add(n);
-        if (k === 'ko') renamed.push(n);
-      });
-      local.set(c, n); map[c.id] = n.id;
-    }
-    for (const p of pairs) {
-      const n = local.get(p.s), when = (p.s.when || []).filter(w => !w.ref || map[w.ref]).map(w => (w.ref ? { ref: map[w.ref] } : { text: w.text }));
-      if (!same(n.when || [], when)) { n.when = when; touched.add(n); }
-    }
-    for (const n of drop) {
-      await store.remove(n);
-      const up = ix.byId[ix.parent[n.id]];
-      up.children = up.children.filter(x => x !== n);
-      ix.all.forEach(x => { if ((x.when || []).some(w => w.ref === n.id)) { x.when = x.when.filter(w => w.ref !== n.id); touched.add(x); } });
-    }
-  } catch (e) { toast('가져오다 멈췄다. ' + e.message); }
+  let touched = [];
+  try { touched = await WPModel.applyPlan(DATA, store, plan); } catch (e) { toast('가져오다 멈췄다. ' + e.message); }
   reindex(); unfold();
-  renamed.forEach(n => users(n.id).forEach(u => touched.add(u)));
-  await commit([...touched].filter(n => ix.byId[n.id] === n));
+  await commit(touched.filter(n => ix.byId[n.id] === n));
   toast(store.deferred ? '가져왔다. 저장을 누르면 페이지에 쓴다.' : '가져왔다.');
 }
 
-/* 폴더에 쓰기 */
-function folderStore(handle) {
-  const child = async (dir, name) => { try { return await dir.getDirectoryHandle(name); } catch (e) { return null; } };
-  const write = async (dir, name, text) => { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close(); };
-  const read = async (dir, name) => { try { return await (await (await dir.getFileHandle(name)).getFile()).text(); } catch (e) { return null; } };
-  const fileName = n => (n.kind === 'item' ? n.name + '.md' : 'README.md');
-  const text = (n, ix) => {
-    n.doc.h1 = n.en; n.doc.ko = n.ko; setDesc(n.doc, n.desc);
-    if (linkable(n)) {
-      setList(n.doc, '시점', n.when.map(w => (w.ref ? (ix.byId[w.ref] ? `[${ix.byId[w.ref].ko}](${WP.href(n, ix.byId[w.ref])})` : `[${w.ref.split('/').pop()}](${WP.href(n, { id: w.ref, kind: n.kind })})`) : w.text)));
-      setList(n.doc, '입력', n.inputs); setList(n.doc, '출력', n.outputs);
-      if (n.kind === 'item') WP.setSteps(n.doc, n.steps || []);
-    }
-    return serialize(n.doc);
-  };
-  /* 작업 항목은 작업 유형 디렉토리 안의 파일이다. 나머지는 README.md를 둔 디렉토리다. */
-  const fill = async (parent, kind, next) => {
-    const found = [];
-    for await (const [name, h] of parent.h.dir.entries()) {
-      if (kind === 'item' ? h.kind === 'file' && name.endsWith('.md') && name !== 'README.md' : h.kind === 'directory') found.push([name.replace(/\.md$/, ''), h]);
-    }
-    for (const [name, h] of found.sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-      const dir = kind === 'item' ? parent.h.dir : h, t = await read(dir, kind === 'item' ? name + '.md' : 'README.md');
-      if (t === null) continue;
-      const n = fromDoc(parse(t), { id: `${parent.id}/${name}`, kind, h: { dir } });
-      parent.children.push(n);
-      if (next) await next(n);
-    }
-  };
-  return {
-    label: handle.name || '폴더',
-    async load() {
-      const base = await child(handle, 'work_process'), t = base && await read(base, 'README.md');
-      if (!base) throw new Error('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');
-      if (t === null) throw new Error('work_process/README.md가 없다.');
-      const root = fromDoc(parse(t), { id: 'work_process', kind: 'root', h: { dir: base } });
-      const rank = x => { const i = TYPE_ORDER.indexOf(x.name); return i < 0 ? 99 : i; };
-      await fill(root, 'process', proc => fill(proc, 'phase', async phase => {
-        await fill(phase, 'type', type => fill(type, 'item'));
-        phase.children.sort((a, b) => rank(a) - rank(b));
-      }));
-      return root;
-    },
-    save: (n, ix) => write(n.h.dir, fileName(n), text(n, ix)),
-    async create(parent, n) {
-      if (n.kind !== 'item') {
-        const dir = await parent.h.dir.getDirectoryHandle(n.name, { create: true });
-        await write(dir, 'README.md', serialize(n.doc));
-        return { dir };
-      }
-      await write(parent.h.dir, n.name + '.md', serialize(n.doc));
-      return { dir: parent.h.dir };
-    },
-    remove: n => n.h.dir.removeEntry(n.name + '.md'),
-    async move(n, type, name) {
-      await write(type.h.dir, name + '.md', serialize(n.doc));
-      await n.h.dir.removeEntry(n.name + '.md');
-      return { dir: type.h.dir };
-    },
-    async artifacts(ix) {
-      for (const proc of ix.all.filter(n => n.kind === 'process')) {
-        const g = WP.graph(ix, proc);
-        await write(proc.h.dir, proc.name + '.bpmn', WP.toBpmn(g));
-        await write(proc.h.dir, proc.name + '.svg', WP.toSvg(g));
-      }
-    },
-  };
-}
-
-/* Confluence 하위 페이지에 쓰기. 페이지 제목이 영문 이름이고, 깊이가 종류를 정한다. */
-function confluenceStore(env) {
-  const KINDS = ['process', 'phase', 'type', 'item'], MAX_PAGES = 3000, CONC = 4, SECTIONS = ['시점', '입력', '출력', '작업 스텝'];
-  let prefix = '', space = '', count = 0;
-  const dirty = new Set(), removed = [];
-  const strip = t => String(t).replace(/^\s*\[[^\]]*\]\s*/, '');
-  const key = t => strip(t).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-  const titleOf = n => (n.h && n.h.title && !n.h.moved ? n.h.title : (prefix ? prefix + ' ' : '') + n.en);
-  const url = id => `${env.base}/pages/viewpage.action?pageId=${id}`;
-  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  async function api(method, path, body) {
-    const headers = { Accept: 'application/json' };
-    if (method !== 'GET') headers['X-Atlassian-Token'] = 'no-check';
-    if (body) headers['Content-Type'] = 'application/json; charset=utf-8';
-    const r = await fetch(env.base + '/rest/api/content' + path, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined });
-    const raw = await r.text();
-    let d = null;
-    try { d = raw ? JSON.parse(raw) : null; } catch (e) { d = null; }
-    if (!r.ok) throw new Error(`${r.status} ${(d && d.message) || (r.status === 401 || r.status === 403 ? '권한이 없다' : '요청이 실패했다')}`);
-    return d;
-  }
-  async function children(id) {
-    const all = [], lim = 100;
-    for (let start = 0; ; start += lim) {
-      const d = await api('GET', `/${id}/child/page?limit=${lim}&start=${start}`), r = (d && d.results) || [];
-      all.push(...r);
-      if (!(r.length && ((d._links && d._links.next) || r.length >= lim))) break;
-    }
-    return all;
-  }
-  async function pool(list, fn) {
-    const out = new Array(list.length);
-    let next = 0;
-    await Promise.all(Array.from({ length: Math.min(CONC, list.length) }, async () => { while (next < list.length) { const i = next++; out[i] = await fn(list[i]); } }));
-    return out;
-  }
-  const fresh = id => api('GET', `/${id}?expand=body.storage,version`);
-
-  /* storage 본문. 맨 바깥 요소만 보고, 고칠 곳만 찾아 바꾼다. 나머지는 그대로 둔다. */
-  function top(s) {
-    const re = /<!\[CDATA\[[\s\S]*?\]\]>|<(\/?)([A-Za-z][\w:.-]*)\b[^>]*?(\/?)>/g, out = [];
-    let depth = 0, cur = null, m;
-    while ((m = re.exec(s))) {
-      if (!m[2]) continue;
-      const name = m[2].toLowerCase();
-      if (m[1]) {
-        if (depth > 0) depth--;
-        if (depth === 0 && cur) { cur.end = re.lastIndex; cur.innerEnd = m.index; out.push(cur); cur = null; }
-      } else if (m[3] || /^(br|hr|img|col)$/.test(name)) {
-        if (depth === 0) out.push({ name, start: m.index, end: re.lastIndex, inner: re.lastIndex, innerEnd: re.lastIndex });
-      } else {
-        if (depth === 0) cur = { name, start: m.index, inner: re.lastIndex };
-        depth++;
-      }
-    }
-    return out;
-  }
-  const decode = html => { const t = document.createElement('textarea'); t.innerHTML = html; return t.value; };
-  const plain = html => decode(String(html).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, c) => esc(c)).replace(/<[^>]*>/g, '')).replace(/[\u00a0\u200b\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
-  function readBody(s) {
-    const els = top(s), firstHead = els.findIndex(e => /^h[1-6]$/.test(e.name));
-    const ps = els.slice(0, firstHead < 0 ? els.length : firstHead).filter(e => e.name === 'p' && plain(s.slice(e.inner, e.innerEnd)));
-    const out = { koEl: ps[0], descEl: ps[1], ko: ps[0] ? plain(s.slice(ps[0].inner, ps[0].innerEnd)) : '', desc: ps[1] ? plain(s.slice(ps[1].inner, ps[1].innerEnd)) : '', sec: {} };
-    els.forEach((e, i) => {
-      if (!/^h[1-6]$/.test(e.name)) return;
-      const title = plain(s.slice(e.inner, e.innerEnd)).replace(/^[\d.]+\s*/, '');
-      if (!SECTIONS.includes(title) || out.sec[title]) return;
-      const ul = els[i + 1] && /^[uo]l$/.test(els[i + 1].name) ? els[i + 1] : null, list = [];
-      if (ul) s.slice(ul.inner, ul.innerEnd).replace(/<li\b[^>]*>([\s\S]*?)<\/li>/g, (_, li) => {
-        const m = /ri:content-title="([^"]*)"/.exec(li), text = plain(li);
-        if (m) list.push({ title: decode(m[1]), text }); else if (text) list.push({ text });
-      });
-      out.sec[title] = { h: e, ul, list };
-    });
-    return out;
-  }
-  const cdata = t => '<![CDATA[' + String(t).replace(/\]\]>/g, ']]]]\x3e<![CDATA[>') + ']]\x3e';
-  const refLi = (target, ix) => `<li><ac:link><ri:page ri:content-title="${esc(titleOf(target)).replace(/"/g, '&quot;')}" /><ac:plain-text-link-body>${cdata(target.ko)}</ac:plain-text-link-body></ac:link></li>`;
-  function wanted(n, ix) {
-    const refs = n.when.filter(w => !w.ref || ix.byId[w.ref]);
-    return {
-      시점: refs.map(w => (w.ref ? { sig: 'R:' + key(titleOf(ix.byId[w.ref])) + '|' + ix.byId[w.ref].ko, html: refLi(ix.byId[w.ref], ix) } : { sig: 'T:' + w.text, html: `<li>${esc(w.text)}</li>` })),
-      입력: n.inputs.map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
-      출력: n.outputs.map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
-      '작업 스텝': (n.steps || []).map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
-    };
-  }
-  function writeBody(s, n, ix) {
-    const r = readBody(s), edits = [];
-    let tail = '';
-    const p = t => `<p>${esc(t)}</p>`;
-    if (!r.koEl) edits.push([0, 0, p(n.ko) + (n.desc ? p(n.desc) : '')]);
-    else {
-      if (r.ko !== n.ko) edits.push([r.koEl.start, r.koEl.end, p(n.ko)]);
-      if (!r.descEl) { if (n.desc) edits.push([r.koEl.end, r.koEl.end, p(n.desc)]); } else if (r.desc !== n.desc) edits.push([r.descEl.start, r.descEl.end, p(n.desc)]);
-    }
-    if (linkable(n)) {
-      const want = wanted(n, ix);
-      SECTIONS.forEach(title => {
-        const tag = title === '작업 스텝' ? 'ol' : 'ul', sec = r.sec[title], html = want[title].length ? `<${tag}>${want[title].map(x => x.html).join('')}</${tag}>` : '';
-        if (!sec) { if (tag === 'ul' || html) tail += `<h2>${title}</h2>${html}`; return; }
-        const have = sec.list.map(x => (x.title ? 'R:' + key(x.title) + '|' + x.text : 'T:' + x.text));
-        if (have.join('\n') === want[title].map(x => x.sig).join('\n')) return;
-        edits.push(sec.ul ? [sec.ul.start, sec.ul.end, html] : [sec.h.end, sec.h.end, html]);
-      });
-    }
-    edits.sort((a, b) => b[0] - a[0]).forEach(([a, b, t]) => { s = s.slice(0, a) + t + s.slice(b); });
-    return s + tail;
-  }
-
-  function nodeOf(page, parent, kind) {
-    const en = strip(page.title), body = (page.body && page.body.storage && page.body.storage.value) || '', b = readBody(body);
-    const list = t => ((b.sec[t] || {}).list || []);
-    return { id: parent.id + '/' + slug(en), kind, name: slug(en), en, ko: b.ko || en, desc: b.desc, children: [], path: page.title, url: url(page.id),
-      when: list('시점').map(x => (x.title ? { title: x.title } : { text: x.text })), inputs: list('입력').map(x => x.text), outputs: list('출력').map(x => x.text), steps: list('작업 스텝').map(x => x.text),
-      h: { id: String(page.id), base: body, title: page.title } };
-  }
-  async function fill(parent, depth) {
-    if (depth >= KINDS.length) return;
-    const kids = await children(parent.h.id);
-    count += kids.length;
-    if (count > MAX_PAGES) throw new Error(`페이지가 ${MAX_PAGES}개를 넘는다.`);
-    parent.children = await pool(kids, async k => nodeOf(await fresh(k.id), parent, KINDS[depth]));
-    if (KINDS[depth] === 'type') {
-      const rank = t => { const i = TYPE_ORDER.findIndex(x => t.name === x || t.name.endsWith('_' + x)); return i < 0 ? 99 : i; };
-      parent.children = parent.children.map((c, i) => [c, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
-    }
-    await pool(parent.children, c => fill(c, depth + 1));
-  }
-  const depthOf = (n, ix) => ix.ancestors(n.id).length;
-
-  return {
-    deferred: true, titled: true, fixed: true, label: 'Confluence',
-    count: ix => dirty.size + removed.length + ix.all.filter(n => n.h && n.h.isNew).length,
-    async load() {
-      const page = await api('GET', `/${env.id}?expand=space`);
-      space = page.space.key; prefix = (/^\s*(\[[^\]]*\])/.exec(page.title) || [])[1] || '';
-      count = 0; dirty.clear(); removed.length = 0;
-      const root = { id: 'work_process', kind: 'root', name: 'work_process', en: strip(page.title), ko: strip(page.title), desc: '', when: [], inputs: [], outputs: [], children: [],
-        path: page.title, url: url(env.id), h: { id: String(env.id), root: true, title: page.title } };
-      await fill(root, 0);
-      const byTitle = {};
-      (function walk(n) { byTitle[key(n.path)] = n.id; n.children.forEach(walk); })(root);
-      (function walk(n) { n.when = n.when.map(w => (w.title ? { ref: byTitle[key(w.title)] || 'missing/' + w.title } : w)); n.children.forEach(walk); })(root);
-      return root;
-    },
-    save(n) { if (n.h && !n.h.isNew && !n.h.root) dirty.add(n); },
-    create: (parent, n) => { n.path = (prefix ? prefix + ' ' : '') + n.en; return { isNew: true }; },
-    remove(n) { dirty.delete(n); if (!n.h.isNew) removed.push({ id: n.h.id, title: n.h.title }); },
-    move(n) { if (!n.h.isNew) { n.h.moved = true; dirty.add(n); } return n.h; },
-    /* 저장. 페이지마다 다시 읽어 읽은 뒤 바뀌지 않았는지 확인하고, 버전을 하나 올려 쓴다. */
-    async flush(message, ix) {
-      const log = [], renamed = new Set();
-      const version = d => { const v = { number: d.version.number + 1 }; if (message) v.message = message; return v; };
-      const put = async n => {
-        const d = await fresh(n.h.id), now = d.body.storage.value;
-        const ours = n.when.some(w => renamed.has(w.ref));
-        if (now !== n.h.base && !ours) throw new Error('읽은 뒤에 페이지가 바뀌었다. 다시 읽어야 한다.');
-        const body = { id: n.h.id, type: d.type || 'page', title: n.h.moved ? titleOf(n) : d.title, version: version(d), body: { storage: { value: writeBody(now, n, ix), representation: 'storage' } } };
-        if (n.h.moved) body.ancestors = [{ id: ix.byId[ix.parent[n.id]].h.id }];
-        await api('PUT', `/${n.h.id}`, body);
-        const after = await fresh(n.h.id);
-        if (n.h.moved) renamed.add(n.id);
-        n.h = { id: n.h.id, base: after.body.storage.value, title: after.title };
-        n.path = after.title; n.url = url(n.h.id);
-      };
-      const post = async n => {
-        const parent = ix.byId[ix.parent[n.id]];
-        if (!parent.h.id) throw new Error('상위 페이지가 만들어지지 않았다.');
-        const d = await api('POST', '', { type: 'page', title: titleOf(n), space: { key: space }, ancestors: [{ id: parent.h.id }], body: { storage: { value: writeBody('', n, ix), representation: 'storage' } } });
-        const after = await fresh(d.id);
-        n.h = { id: String(d.id), base: after.body.storage.value, title: after.title };
-        n.path = after.title; n.url = url(n.h.id);
-      };
-      const run = async (title, fn, done) => {
-        try { await fn(); if (done) done(); log.push({ title, ok: true }); } catch (e) { log.push({ title, ok: false, msg: e.message }); }
-      };
-      const olds = [...dirty].filter(n => ix.byId[n.id] === n);
-      for (const n of olds.filter(n => n.h.moved)) await run(titleOf(n), () => put(n), () => dirty.delete(n));
-      for (const n of ix.all.filter(n => n.h && n.h.isNew).sort((a, b) => depthOf(a, ix) - depthOf(b, ix))) await run(titleOf(n), () => post(n));
-      for (const n of olds.filter(n => dirty.has(n))) await run(titleOf(n), () => put(n), () => dirty.delete(n));
-      for (const r of removed.slice()) await run(r.title + ' 지우기', () => api('DELETE', `/${r.id}`), () => removed.splice(removed.indexOf(r), 1));
-      return log;
-    },
-    /* 이 편집기를 다른 페이지의 것으로 바꾼다. 첨부 파일과 HTML Macro만 바꾸고 나머지 본문은 그대로 둔다. */
-    async update(source) {
-      const FILE = 'work_process_editor.js', MARK = NAME + ' loader', end = '</ac:structured-macro>';
-      const find = body => {
-        const i = body.indexOf(MARK);
-        if (i < 0) return null;
-        const a = body.lastIndexOf('<ac:structured-macro', i), b = body.indexOf(end, i);
-        return a < 0 || b < 0 ? null : { a, b: b + end.length };
-      };
-      const m = /^\d+$/.test(source) ? [0, source] : /[?&]pageId=(\d+)/.exec(source) || /\/pages\/(\d+)/.exec(source);
-      if (!m) throw new Error('페이지 ID나 페이지 주소를 적어야 한다.');
-      if (m[1] === String(env.id)) throw new Error('이 페이지 자신이다.');
-      const get = id => fetch(`${env.base}/download/attachments/${id}/${FILE}`, { credentials: 'same-origin', cache: 'no-cache' });
-      const theirs = await get(m[1]);
-      if (!theirs.ok) throw new Error(`그 페이지에는 첨부 파일 ${FILE}이 없다.`);
-      const blob = await theirs.blob(), text = await blob.text(), ver = (/const VER = '([^']+)'/.exec(text) || [])[1] || '', note = `${NAME} ${ver} (page ${m[1]})`;
-      const src = (await fresh(m[1])).body.storage.value, from = find(src);
-      if (!from) throw new Error('그 페이지에는 편집기의 HTML Macro가 없다.');
-      const done = [], ours = await get(env.id);
-      if (!ours.ok || (await ours.text()) !== text) {
-        const list = await api('GET', `/${env.id}/child/attachment?filename=${encodeURIComponent(FILE)}`), old = ((list && list.results) || [])[0];
-        const form = new FormData();
-        form.append('file', blob, FILE); form.append('minorEdit', 'true'); form.append('comment', note);
-        const up = await fetch(`${env.base}/rest/api/content/${env.id}/child/attachment${old ? `/${old.id}/data` : ''}`, { method: 'POST', credentials: 'same-origin', headers: { 'X-Atlassian-Token': 'nocheck' }, body: form });
-        if (!up.ok) throw new Error(`${up.status} 첨부 파일을 올리지 못했다.`);
-        done.push('첨부 파일');
-      }
-      const d = await fresh(env.id), now = d.body.storage.value, to = find(now);
-      if (!to) throw new Error('이 페이지에서 편집기의 HTML Macro를 찾지 못했다.');
-      const out = now.slice(0, to.a) + src.slice(from.a, from.b).replace(/\sac:macro-id="[^"]*"/, '') + now.slice(to.b);
-      if (out !== now) {
-        await api('PUT', `/${env.id}`, { id: String(env.id), type: d.type || 'page', title: d.title, version: { number: d.version.number + 1, message: note }, body: { storage: { value: out, representation: 'storage' } } });
-        done.push('HTML Macro');
-      }
-      return done.length ? `${ver}로 바꿨다 (${done.join(', ')}). 페이지를 새로 고치면 적용된다.` : '이미 같은 편집기다.';
-    },
-  };
-}
 function detect() {
   const meta = name => { const m = document.querySelector(`meta[name="${name}"]`); return m ? m.getAttribute('content') || '' : ''; };
   const A = window.AJS;

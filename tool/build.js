@@ -46,7 +46,7 @@ const FILE = 'work_process_editor.js';
 const css = read('vendor/diagram-js.css') + read('vendor/bpmn-js.css') + read('app.css');
 const bundle = [
   `(function () { var s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.appendChild(s); })();`,
-  scoped(read('vendor/bpmn-navigated-viewer.production.min.js')), scoped(read('core.js')),
+  scoped(read('vendor/bpmn-navigated-viewer.production.min.js')), scoped(read('core.js')), scoped(read('model.js')),
   `(function () {\n${read('app.js').replace('/*DATA*/null', () => json)}\n})();`,
 ].join('\n').replace(/<\/script/gi, '<\\/script') + '\n';
 const box = '<div id="wp" class="wp auto">X00 FSW Work Process Editor: script did not run.</div>';

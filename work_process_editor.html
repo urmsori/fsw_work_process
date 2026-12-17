@@ -411,226 +411,28 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
 });
 
 }).call(window);
-(function () {
-/* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
-(function () {
-const VER = '0.3.1', NAME = 'FSW Work Process Editor';
-const EMBEDDED = {"id":"work_process","kind":"root","en":"Work Process","ko":"작업 프로세스","desc":"FSW를 만들고 고치는 일을 어떻게 하는지 정한 것이다.","path":"work_process/README.md","name":"work_process","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process","kind":"process","en":"Foo Work Process","ko":"Foo 작업 프로세스","desc":"작업을 작업 단계, 작업 유형, 작업 항목으로 나눈다.","path":"work_process/foo_work_process/README.md","name":"foo_work_process","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/specification","kind":"phase","en":"Specification","ko":"사양","desc":"요구사항을 받아 사양을 만든다.","path":"work_process/foo_work_process/specification/README.md","name":"specification","when":[{"text":"요구사항을 받았을 때"}],"inputs":["요구사항"],"outputs":["사양"],"steps":[],"children":[{"id":"work_process/foo_work_process/specification/analysis","kind":"type","en":"Requirements Analysis","ko":"요구사항 분석","desc":"요구사항을 읽고 사양이 충족할 것을 찾는다.","path":"work_process/foo_work_process/specification/analysis/README.md","name":"analysis","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/specification/analysis/feasibility_check","kind":"item","en":"Feasibility Check","ko":"실현 가능성 확인","desc":"요구사항을 FSW로 충족할 수 있는지 확인한다.","path":"work_process/foo_work_process/specification/analysis/feasibility_check.md","name":"feasibility_check","when":[{"ref":"work_process/foo_work_process/specification/analysis/requirement_classification"},{"ref":"work_process/foo_work_process/specification/analysis/requirement_question"}],"inputs":["요구사항 분류표","질의 답변"],"outputs":["실현 가능성 확인 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/analysis/requirement_classification","kind":"item","en":"Requirement Classification","ko":"요구사항 분류","desc":"요구사항을 기능과 품질로 나눈다.","path":"work_process/foo_work_process/specification/analysis/requirement_classification.md","name":"requirement_classification","when":[{"ref":"work_process/foo_work_process/specification/analysis/requirement_collection"}],"inputs":["요구사항 목록"],"outputs":["요구사항 분류표"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/analysis/requirement_collection","kind":"item","en":"Requirement Collection","ko":"요구사항 수집","desc":"받은 요구사항을 한곳에 모은다.","path":"work_process/foo_work_process/specification/analysis/requirement_collection.md","name":"requirement_collection","when":[{"text":"요구사항을 받았을 때"}],"inputs":["요구사항"],"outputs":["요구사항 목록"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/analysis/requirement_question","kind":"item","en":"Requirement Question","ko":"요구사항 질의","desc":"뜻이 흐린 요구사항을 준 쪽에 묻는다.","path":"work_process/foo_work_process/specification/analysis/requirement_question.md","name":"requirement_question","when":[{"ref":"work_process/foo_work_process/specification/analysis/requirement_collection"}],"inputs":["요구사항 목록"],"outputs":["질의 답변"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/specification/design","kind":"type","en":"Specification Design","ko":"사양 설계","desc":"사양의 구조를 정한다.","path":"work_process/foo_work_process/specification/design/README.md","name":"design","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/specification/design/function_design","kind":"item","en":"Function Design","ko":"기능 설계","desc":"FSW가 할 기능과 운용 모드를 정한다.","path":"work_process/foo_work_process/specification/design/function_design.md","name":"function_design","when":[{"ref":"work_process/foo_work_process/specification/analysis/feasibility_check"}],"inputs":["요구사항 분류표"],"outputs":["기능 목록","모드 정의"],"steps":["FSW가 할 기능을 나열한다.","운용 모드와 모드 전환 조건을 정한다."],"children":[]},{"id":"work_process/foo_work_process/specification/design/quality_target","kind":"item","en":"Quality Target","ko":"품질 목표","desc":"성능, 신뢰성, 자원 사용의 목표를 정한다.","path":"work_process/foo_work_process/specification/design/quality_target.md","name":"quality_target","when":[{"ref":"work_process/foo_work_process/specification/analysis/feasibility_check"}],"inputs":["요구사항 분류표"],"outputs":["품질 목표"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/specification/authoring","kind":"type","en":"Specification Authoring","ko":"사양 작성","desc":"설계대로 사양을 만든다.","path":"work_process/foo_work_process/specification/authoring/README.md","name":"authoring","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/specification/authoring/function_specification","kind":"item","en":"Function Specification","ko":"기능 사양","desc":"기능마다 입력, 동작, 출력을 적는다.","path":"work_process/foo_work_process/specification/authoring/function_specification.md","name":"function_specification","when":[{"ref":"work_process/foo_work_process/specification/design/function_design"}],"inputs":["기능 목록","모드 정의"],"outputs":["기능 사양"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/authoring/quality_specification","kind":"item","en":"Quality Specification","ko":"품질 사양","desc":"품질 목표를 수치로 적는다.","path":"work_process/foo_work_process/specification/authoring/quality_specification.md","name":"quality_specification","when":[{"ref":"work_process/foo_work_process/specification/design/quality_target"}],"inputs":["품질 목표"],"outputs":["품질 사양"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/authoring/requirement_trace","kind":"item","en":"Requirement Trace","ko":"요구사항 추적","desc":"사양 항목마다 근거가 되는 요구사항을 잇는다.","path":"work_process/foo_work_process/specification/authoring/requirement_trace.md","name":"requirement_trace","when":[{"ref":"work_process/foo_work_process/specification/authoring/function_specification"},{"ref":"work_process/foo_work_process/specification/authoring/quality_specification"}],"inputs":["요구사항 목록","기능 사양","품질 사양"],"outputs":["요구사항 추적표"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/authoring/srs_authoring","kind":"item","en":"SRS Authoring","ko":"SRS 작성","desc":"기능 사양과 품질 사양을 SRS로 묶는다.","path":"work_process/foo_work_process/specification/authoring/srs_authoring.md","name":"srs_authoring","when":[{"ref":"work_process/foo_work_process/specification/authoring/requirement_trace"}],"inputs":["기능 사양","품질 사양","요구사항 추적표"],"outputs":["SRS"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/authoring/stp_authoring","kind":"item","en":"STP Authoring","ko":"STP 작성","desc":"사양 기반 테스트를 어떻게 할지 STP에 적는다.","path":"work_process/foo_work_process/specification/authoring/stp_authoring.md","name":"stp_authoring","when":[{"ref":"work_process/foo_work_process/specification/authoring/srs_authoring"}],"inputs":["SRS"],"outputs":["STP"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/authoring/str_authoring","kind":"item","en":"STR Authoring","ko":"STR 작성","desc":"테스트 결과를 STR에 적는다.","path":"work_process/foo_work_process/specification/authoring/str_authoring.md","name":"str_authoring","when":[{"ref":"work_process/foo_work_process/specification/verification/specification_based_test"}],"inputs":["통합 테스트 결과","사양 기반 테스트 결과"],"outputs":["STR"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/specification/verification","kind":"type","en":"Specification Verification","ko":"사양 검증","desc":"사양이 요구사항을 충족하는지 확인한다.","path":"work_process/foo_work_process/specification/verification/README.md","name":"verification","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/specification/verification/requirement_coverage_check","kind":"item","en":"Requirement Coverage Check","ko":"요구사항 누락 확인","desc":"사양으로 이어지지 않은 요구사항이 없는지 확인한다.","path":"work_process/foo_work_process/specification/verification/requirement_coverage_check.md","name":"requirement_coverage_check","when":[{"ref":"work_process/foo_work_process/specification/authoring/requirement_trace"}],"inputs":["요구사항 추적표"],"outputs":["요구사항 누락 확인 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/verification/specification_based_test","kind":"item","en":"Specification Based Test","ko":"사양 기반 테스트","desc":"FSW를 타깃에서 실행해 사양대로 동작하는지 확인한다.","path":"work_process/foo_work_process/specification/verification/specification_based_test.md","name":"specification_based_test","when":[{"ref":"work_process/foo_work_process/interface/verification/integration_test"},{"ref":"work_process/foo_work_process/specification/authoring/stp_authoring"},{"text":"CDR 이후"}],"inputs":["코드","빌드 설정","SRS","STP"],"outputs":["사양 기반 테스트 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/verification/specification_review","kind":"item","en":"Specification Review","ko":"사양 리뷰","desc":"SRS를 읽고 요구사항을 충족하는지 확인한다.","path":"work_process/foo_work_process/specification/verification/specification_review.md","name":"specification_review","when":[{"ref":"work_process/foo_work_process/specification/authoring/srs_authoring"}],"inputs":["요구사항 목록","SRS"],"outputs":["사양 리뷰 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/verification/specification_simulation","kind":"item","en":"Specification Simulation","ko":"사양 시뮬레이션","desc":"사양대로 동작하는 모델을 돌려 요구사항을 충족하는지 확인한다.","path":"work_process/foo_work_process/specification/verification/specification_simulation.md","name":"specification_simulation","when":[{"ref":"work_process/foo_work_process/specification/authoring/function_specification"}],"inputs":["기능 사양"],"outputs":["사양 시뮬레이션 결과"],"steps":[],"children":[]}]}]},{"id":"work_process/foo_work_process/interface","kind":"phase","en":"Interface","ko":"인터페이스","desc":"사양을 받아 인터페이스를 만든다.","path":"work_process/foo_work_process/interface/README.md","name":"interface","when":[{"ref":"work_process/foo_work_process/specification"}],"inputs":["사양"],"outputs":["인터페이스"],"steps":[],"children":[{"id":"work_process/foo_work_process/interface/analysis","kind":"type","en":"Specification Analysis","ko":"사양 분석","desc":"사양을 읽고 인터페이스가 충족할 것을 찾는다.","path":"work_process/foo_work_process/interface/analysis/README.md","name":"analysis","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/interface/analysis/external_interface_identification","kind":"item","en":"External Interface Identification","ko":"외부 인터페이스 식별","desc":"FSW가 밖과 주고받는 것을 찾는다.","path":"work_process/foo_work_process/interface/analysis/external_interface_identification.md","name":"external_interface_identification","when":[{"ref":"work_process/foo_work_process/specification/verification/specification_review"},{"ref":"work_process/foo_work_process/specification/verification/specification_simulation"},{"ref":"work_process/foo_work_process/specification/verification/requirement_coverage_check"}],"inputs":["기능 사양"],"outputs":["외부 인터페이스 목록"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/analysis/function_decomposition","kind":"item","en":"Function Decomposition","ko":"기능 분해","desc":"사양의 기능을 컴포넌트가 맡을 일로 나누고 그 사이에 오가는 데이터를 찾는다.","path":"work_process/foo_work_process/interface/analysis/function_decomposition.md","name":"function_decomposition","when":[{"ref":"work_process/foo_work_process/specification/verification/specification_review"},{"ref":"work_process/foo_work_process/specification/verification/specification_simulation"},{"ref":"work_process/foo_work_process/specification/verification/requirement_coverage_check"}],"inputs":["기능 사양"],"outputs":["기능 분해표","데이터 흐름 목록"],"steps":["사양의 기능을 컴포넌트가 맡을 일로 나눈다.","기능 사이에 오가는 데이터를 찾는다."],"children":[]}]},{"id":"work_process/foo_work_process/interface/design","kind":"type","en":"Interface Design","ko":"인터페이스 설계","desc":"인터페이스의 구조를 정한다.","path":"work_process/foo_work_process/interface/design/README.md","name":"design","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/interface/design/component_division","kind":"item","en":"Component Division","ko":"컴포넌트 분할","desc":"FSW를 컴포넌트로 나눈다.","path":"work_process/foo_work_process/interface/design/component_division.md","name":"component_division","when":[{"ref":"work_process/foo_work_process/interface/analysis/function_decomposition"}],"inputs":["기능 분해표","데이터 흐름 목록"],"outputs":["컴포넌트 목록"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/design/data_design","kind":"item","en":"Data Design","ko":"데이터 설계","desc":"컴포넌트 사이에 오가는 데이터의 형식을 정한다.","path":"work_process/foo_work_process/interface/design/data_design.md","name":"data_design","when":[{"ref":"work_process/foo_work_process/interface/design/component_division"}],"inputs":["컴포넌트 목록","데이터 흐름 목록"],"outputs":["데이터 형식"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/design/task_design","kind":"item","en":"Task Design","ko":"태스크 설계","desc":"주기 태스크와 비주기 태스크를 정한다.","path":"work_process/foo_work_process/interface/design/task_design.md","name":"task_design","when":[{"ref":"work_process/foo_work_process/interface/design/component_division"}],"inputs":["컴포넌트 목록","품질 사양"],"outputs":["태스크 목록"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/interface/authoring","kind":"type","en":"Interface Authoring","ko":"인터페이스 작성","desc":"설계대로 인터페이스를 만든다.","path":"work_process/foo_work_process/interface/authoring/README.md","name":"authoring","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/interface/authoring/component_interface_definition","kind":"item","en":"Component Interface Definition","ko":"컴포넌트 인터페이스 정의","desc":"컴포넌트가 제공하는 함수와 자료형을 적는다.","path":"work_process/foo_work_process/interface/authoring/component_interface_definition.md","name":"component_interface_definition","when":[{"ref":"work_process/foo_work_process/interface/design/task_design"},{"ref":"work_process/foo_work_process/interface/design/data_design"}],"inputs":["컴포넌트 목록","태스크 목록","데이터 형식"],"outputs":["컴포넌트 인터페이스 정의"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/authoring/hardware_interface_definition","kind":"item","en":"Hardware Interface Definition","ko":"하드웨어 인터페이스 정의","desc":"하드웨어와 주고받는 신호와 데이터를 적는다.","path":"work_process/foo_work_process/interface/authoring/hardware_interface_definition.md","name":"hardware_interface_definition","when":[{"ref":"work_process/foo_work_process/interface/analysis/external_interface_identification"}],"inputs":["외부 인터페이스 목록"],"outputs":["하드웨어 인터페이스 정의"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/authoring/sdd_authoring","kind":"item","en":"SDD Authoring","ko":"SDD 작성","desc":"컴포넌트, 태스크, 인터페이스 정의를 SDD로 묶는다.","path":"work_process/foo_work_process/interface/authoring/sdd_authoring.md","name":"sdd_authoring","when":[{"ref":"work_process/foo_work_process/interface/authoring/specification_trace"}],"inputs":["컴포넌트 목록","태스크 목록","텔레커맨드 정의","텔레메트리 정의","하드웨어 인터페이스 정의","컴포넌트 인터페이스 정의"],"outputs":["SDD"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/authoring/specification_trace","kind":"item","en":"Specification Trace","ko":"사양 추적","desc":"인터페이스 항목마다 근거가 되는 사양을 잇는다.","path":"work_process/foo_work_process/interface/authoring/specification_trace.md","name":"specification_trace","when":[{"ref":"work_process/foo_work_process/interface/authoring/telecommand_definition"},{"ref":"work_process/foo_work_process/interface/authoring/telemetry_definition"},{"ref":"work_process/foo_work_process/interface/authoring/hardware_interface_definition"},{"ref":"work_process/foo_work_process/interface/authoring/component_interface_definition"}],"inputs":["기능 사양","품질 사양","텔레커맨드 정의","텔레메트리 정의","하드웨어 인터페이스 정의","컴포넌트 인터페이스 정의"],"outputs":["사양 추적표"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/authoring/telecommand_definition","kind":"item","en":"Telecommand Definition","ko":"텔레커맨드 정의","desc":"텔레커맨드의 형식과 동작을 적는다.","path":"work_process/foo_work_process/interface/authoring/telecommand_definition.md","name":"telecommand_definition","when":[{"ref":"work_process/foo_work_process/interface/analysis/external_interface_identification"},{"ref":"work_process/foo_work_process/interface/design/data_design"}],"inputs":["외부 인터페이스 목록","데이터 형식"],"outputs":["텔레커맨드 정의"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/authoring/telemetry_definition","kind":"item","en":"Telemetry Definition","ko":"텔레메트리 정의","desc":"텔레메트리의 형식과 주기를 적는다.","path":"work_process/foo_work_process/interface/authoring/telemetry_definition.md","name":"telemetry_definition","when":[{"ref":"work_process/foo_work_process/interface/analysis/external_interface_identification"},{"ref":"work_process/foo_work_process/interface/design/data_design"}],"inputs":["외부 인터페이스 목록","데이터 형식"],"outputs":["텔레메트리 정의"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/interface/verification","kind":"type","en":"Interface Verification","ko":"인터페이스 검증","desc":"인터페이스가 사양을 충족하는지 확인한다.","path":"work_process/foo_work_process/interface/verification/README.md","name":"verification","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/interface/verification/integration_test","kind":"item","en":"Integration Test","ko":"통합 테스트","desc":"컴포넌트를 합쳐 실행해 인터페이스대로 주고받는지 확인한다.","path":"work_process/foo_work_process/interface/verification/integration_test.md","name":"integration_test","when":[{"ref":"work_process/foo_work_process/code/verification/unit_test"}],"inputs":["코드","빌드 설정","SDD"],"outputs":["통합 테스트 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/verification/interface_consistency_check","kind":"item","en":"Interface Consistency Check","ko":"인터페이스 일치 확인","desc":"주는 쪽과 받는 쪽의 형식이 같은지 확인한다.","path":"work_process/foo_work_process/interface/verification/interface_consistency_check.md","name":"interface_consistency_check","when":[{"ref":"work_process/foo_work_process/interface/authoring/specification_trace"}],"inputs":["텔레커맨드 정의","텔레메트리 정의","하드웨어 인터페이스 정의","컴포넌트 인터페이스 정의"],"outputs":["인터페이스 일치 확인 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/verification/interface_review","kind":"item","en":"Interface Review","ko":"인터페이스 리뷰","desc":"SDD를 읽고 사양을 충족하는지 확인한다.","path":"work_process/foo_work_process/interface/verification/interface_review.md","name":"interface_review","when":[{"ref":"work_process/foo_work_process/interface/authoring/sdd_authoring"}],"inputs":["SRS","SDD"],"outputs":["인터페이스 리뷰 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/verification/specification_coverage_check","kind":"item","en":"Specification Coverage Check","ko":"사양 누락 확인","desc":"인터페이스로 이어지지 않은 사양이 없는지 확인한다.","path":"work_process/foo_work_process/interface/verification/specification_coverage_check.md","name":"specification_coverage_check","when":[{"ref":"work_process/foo_work_process/interface/authoring/specification_trace"}],"inputs":["사양 추적표"],"outputs":["사양 누락 확인 결과"],"steps":[],"children":[]}]}]},{"id":"work_process/foo_work_process/code","kind":"phase","en":"Code","ko":"코드","desc":"인터페이스를 받아 코드를 만든다.","path":"work_process/foo_work_process/code/README.md","name":"code","when":[{"ref":"work_process/foo_work_process/interface"}],"inputs":["인터페이스"],"outputs":["코드"],"steps":[],"children":[{"id":"work_process/foo_work_process/code/analysis","kind":"type","en":"Interface Analysis","ko":"인터페이스 분석","desc":"인터페이스를 읽고 코드가 충족할 것을 찾는다.","path":"work_process/foo_work_process/code/analysis/README.md","name":"analysis","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/code/analysis/constraint_check","kind":"item","en":"Constraint Check","ko":"제약 확인","desc":"타깃의 메모리, 실행 시간, 컴파일러 제약을 확인한다.","path":"work_process/foo_work_process/code/analysis/constraint_check.md","name":"constraint_check","when":[{"ref":"work_process/foo_work_process/interface/verification/interface_review"},{"ref":"work_process/foo_work_process/interface/verification/interface_consistency_check"},{"ref":"work_process/foo_work_process/interface/verification/specification_coverage_check"},{"text":"PDR 이후"}],"inputs":["품질 사양","하드웨어 인터페이스 정의"],"outputs":["제약 목록"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/analysis/implementation_scope","kind":"item","en":"Implementation Scope","ko":"구현 범위","desc":"이번에 구현할 인터페이스와 다시 쓸 코드를 고른다.","path":"work_process/foo_work_process/code/analysis/implementation_scope.md","name":"implementation_scope","when":[{"ref":"work_process/foo_work_process/interface/verification/interface_review"},{"ref":"work_process/foo_work_process/interface/verification/interface_consistency_check"},{"ref":"work_process/foo_work_process/interface/verification/specification_coverage_check"},{"text":"PDR 이후"}],"inputs":["컴포넌트 인터페이스 정의"],"outputs":["구현 범위","재사용 목록"],"steps":["이번에 구현할 인터페이스를 고른다.","이미 있는 코드로 인터페이스를 충족할 수 있는지 확인한다."],"children":[]}]},{"id":"work_process/foo_work_process/code/design","kind":"type","en":"Code Design","ko":"코드 설계","desc":"코드의 구조를 정한다.","path":"work_process/foo_work_process/code/design/README.md","name":"design","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/code/design/algorithm_selection","kind":"item","en":"Algorithm Selection","ko":"알고리즘 선택","desc":"코드가 쓸 알고리즘을 고른다.","path":"work_process/foo_work_process/code/design/algorithm_selection.md","name":"algorithm_selection","when":[{"ref":"work_process/foo_work_process/code/design/module_structure"}],"inputs":["모듈 구조","제약 목록"],"outputs":["알고리즘"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/design/data_structure","kind":"item","en":"Data Structure","ko":"자료구조","desc":"코드가 쓸 자료구조를 정한다.","path":"work_process/foo_work_process/code/design/data_structure.md","name":"data_structure","when":[{"ref":"work_process/foo_work_process/code/design/module_structure"}],"inputs":["모듈 구조","데이터 형식"],"outputs":["자료구조"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/design/error_handling_design","kind":"item","en":"Error Handling Design","ko":"오류 처리 설계","desc":"오류를 어디서 찾고 어떻게 처리할지 정한다.","path":"work_process/foo_work_process/code/design/error_handling_design.md","name":"error_handling_design","when":[{"ref":"work_process/foo_work_process/code/design/module_structure"}],"inputs":["모듈 구조"],"outputs":["오류 처리 설계"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/design/module_structure","kind":"item","en":"Module Structure","ko":"모듈 구조","desc":"컴포넌트 안을 파일과 함수로 나눈다.","path":"work_process/foo_work_process/code/design/module_structure.md","name":"module_structure","when":[{"ref":"work_process/foo_work_process/code/analysis/implementation_scope"},{"ref":"work_process/foo_work_process/code/analysis/constraint_check"}],"inputs":["구현 범위","재사용 목록","제약 목록"],"outputs":["모듈 구조"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/code/authoring","kind":"type","en":"Code Authoring","ko":"코드 작성","desc":"설계대로 코드를 만든다.","path":"work_process/foo_work_process/code/authoring/README.md","name":"authoring","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/code/authoring/build_configuration","kind":"item","en":"Build Configuration","ko":"빌드 설정","desc":"코드를 빌드하는 설정을 쓴다.","path":"work_process/foo_work_process/code/authoring/build_configuration.md","name":"build_configuration","when":[{"ref":"work_process/foo_work_process/code/design/module_structure"}],"inputs":["모듈 구조"],"outputs":["빌드 설정"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/authoring/coding","kind":"item","en":"Coding","ko":"코딩","desc":"코딩 스타일에 맞춰 코드를 쓴다.","path":"work_process/foo_work_process/code/authoring/coding.md","name":"coding","when":[{"ref":"work_process/foo_work_process/code/design/data_structure"},{"ref":"work_process/foo_work_process/code/design/algorithm_selection"},{"ref":"work_process/foo_work_process/code/design/error_handling_design"}],"inputs":["모듈 구조","자료구조","알고리즘","오류 처리 설계"],"outputs":["코드"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/authoring/interface_trace","kind":"item","en":"Interface Trace","ko":"인터페이스 추적","desc":"코드마다 근거가 되는 인터페이스를 잇는다.","path":"work_process/foo_work_process/code/authoring/interface_trace.md","name":"interface_trace","when":[{"ref":"work_process/foo_work_process/code/authoring/coding"}],"inputs":["코드","컴포넌트 인터페이스 정의"],"outputs":["인터페이스 추적표"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/authoring/unit_test_authoring","kind":"item","en":"Unit Test Authoring","ko":"단위 테스트 작성","desc":"함수마다 단위 테스트를 쓴다.","path":"work_process/foo_work_process/code/authoring/unit_test_authoring.md","name":"unit_test_authoring","when":[{"ref":"work_process/foo_work_process/code/authoring/coding"}],"inputs":["코드","컴포넌트 인터페이스 정의"],"outputs":["단위 테스트 코드"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/code/verification","kind":"type","en":"Code Verification","ko":"코드 검증","desc":"코드가 인터페이스를 충족하는지 확인한다.","path":"work_process/foo_work_process/code/verification/README.md","name":"verification","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/code/verification/code_review","kind":"item","en":"Code Review","ko":"코드 리뷰","desc":"코드를 읽고 인터페이스를 충족하는지 확인한다.","path":"work_process/foo_work_process/code/verification/code_review.md","name":"code_review","when":[{"ref":"work_process/foo_work_process/code/authoring/coding"}],"inputs":["코드"],"outputs":["코드 리뷰 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/verification/coverage_measurement","kind":"item","en":"Coverage Measurement","ko":"커버리지 측정","desc":"테스트가 코드를 얼마나 실행했는지 잰다.","path":"work_process/foo_work_process/code/verification/coverage_measurement.md","name":"coverage_measurement","when":[{"ref":"work_process/foo_work_process/code/verification/unit_test"}],"inputs":["단위 테스트 결과"],"outputs":["커버리지"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/verification/static_analysis","kind":"item","en":"Static Analysis","ko":"정적 분석","desc":"도구로 코드를 실행하지 않고 결함을 찾는다.","path":"work_process/foo_work_process/code/verification/static_analysis.md","name":"static_analysis","when":[{"ref":"work_process/foo_work_process/code/authoring/coding"},{"ref":"work_process/foo_work_process/code/authoring/build_configuration"}],"inputs":["코드","빌드 설정"],"outputs":["정적 분석 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/verification/unit_test","kind":"item","en":"Unit Test","ko":"단위 테스트","desc":"함수를 하나씩 실행해 확인한다.","path":"work_process/foo_work_process/code/verification/unit_test.md","name":"unit_test","when":[{"ref":"work_process/foo_work_process/code/authoring/unit_test_authoring"},{"ref":"work_process/foo_work_process/code/authoring/build_configuration"}],"inputs":["코드","단위 테스트 코드","빌드 설정"],"outputs":["단위 테스트 결과"],"steps":[],"children":[]}]}]},{"id":"work_process/foo_work_process/maintenance","kind":"phase","en":"Maintenance","ko":"유지보수","desc":"문제를 받아 해결방안을 만든다.","path":"work_process/foo_work_process/maintenance/README.md","name":"maintenance","when":[{"text":"문제가 보고되었을 때"}],"inputs":["문제"],"outputs":["해결방안"],"steps":[],"children":[{"id":"work_process/foo_work_process/maintenance/analysis","kind":"type","en":"Problem Analysis","ko":"문제 분석","desc":"문제를 읽고 해결방안이 해결할 것을 찾는다.","path":"work_process/foo_work_process/maintenance/analysis/README.md","name":"analysis","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/maintenance/analysis/cause_analysis","kind":"item","en":"Cause Analysis","ko":"원인 분석","desc":"보고된 문제의 원인과 영향 범위를 찾는다.","path":"work_process/foo_work_process/maintenance/analysis/cause_analysis.md","name":"cause_analysis","when":[{"text":"문제가 보고되었을 때"}],"inputs":["문제"],"outputs":["문제 기록","재현 조건","원인","영향 범위"],"steps":["보고된 문제를 기록한다.","문제가 다시 일어나는 조건을 찾는다.","원인이 사양, 인터페이스, 코드 중 어디에 있는지 찾는다.","문제가 영향을 주는 범위를 찾는다."],"children":[]}]},{"id":"work_process/foo_work_process/maintenance/design","kind":"type","en":"Solution Design","ko":"해결방안 설계","desc":"해결방안의 구조를 정한다.","path":"work_process/foo_work_process/maintenance/design/README.md","name":"design","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/maintenance/design/change_design","kind":"item","en":"Change Design","ko":"변경 설계","desc":"문제를 해결할 방법과 고칠 범위를 정한다.","path":"work_process/foo_work_process/maintenance/design/change_design.md","name":"change_design","when":[{"ref":"work_process/foo_work_process/maintenance/analysis/cause_analysis"}],"inputs":["원인","영향 범위"],"outputs":["해결방안","변경 범위"],"steps":["문제를 해결할 수 있는 방법을 나열한다.","후보 가운데 하나를 고르고 이유를 적는다.","고칠 사양, 인터페이스, 코드를 정한다."],"children":[]}]},{"id":"work_process/foo_work_process/maintenance/authoring","kind":"type","en":"Solution Authoring","ko":"해결방안 작성","desc":"설계대로 해결방안을 만든다.","path":"work_process/foo_work_process/maintenance/authoring/README.md","name":"authoring","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/maintenance/authoring/change_application","kind":"item","en":"Change Application","ko":"변경 적용","desc":"변경 범위에 든 사양, 인터페이스, 코드를 고친다.","path":"work_process/foo_work_process/maintenance/authoring/change_application.md","name":"change_application","when":[{"ref":"work_process/foo_work_process/maintenance/design/change_design"}],"inputs":["해결방안","변경 범위"],"outputs":["고친 산출물"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/maintenance/authoring/release_note","kind":"item","en":"Release Note","ko":"릴리스 노트","desc":"무엇을 왜 고쳤는지 적는다.","path":"work_process/foo_work_process/maintenance/authoring/release_note.md","name":"release_note","when":[{"ref":"work_process/foo_work_process/maintenance/authoring/change_application"}],"inputs":["해결방안","변경 범위"],"outputs":["릴리스 노트"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/maintenance/verification","kind":"type","en":"Solution Verification","ko":"해결방안 검증","desc":"해결방안이 문제를 해결하는지 확인한다.","path":"work_process/foo_work_process/maintenance/verification/README.md","name":"verification","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/maintenance/verification/deployment","kind":"item","en":"Deployment","ko":"배포","desc":"검증한 해결방안을 운용 대상에 올리고 문제가 사라졌는지 확인한다.","path":"work_process/foo_work_process/maintenance/verification/deployment.md","name":"deployment","when":[{"ref":"work_process/foo_work_process/maintenance/verification/solution_review"},{"ref":"work_process/foo_work_process/maintenance/verification/regression_test"},{"ref":"work_process/foo_work_process/maintenance/authoring/release_note"}],"inputs":["고친 산출물","릴리스 노트","재현 조건"],"outputs":["배포한 FSW","해결 확인 결과"],"steps":["검증한 해결방안을 운용 대상에 올린다.","운용 환경에서 문제가 사라졌는지 확인한다."],"children":[]},{"id":"work_process/foo_work_process/maintenance/verification/regression_test","kind":"item","en":"Regression Test","ko":"회귀 테스트","desc":"고치지 않은 부분이 그대로 동작하는지 확인한다.","path":"work_process/foo_work_process/maintenance/verification/regression_test.md","name":"regression_test","when":[{"ref":"work_process/foo_work_process/maintenance/authoring/change_application"}],"inputs":["고친 산출물"],"outputs":["회귀 테스트 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/maintenance/verification/solution_review","kind":"item","en":"Solution Review","ko":"해결방안 리뷰","desc":"해결방안을 읽고 문제를 해결하는지 확인한다.","path":"work_process/foo_work_process/maintenance/verification/solution_review.md","name":"solution_review","when":[{"ref":"work_process/foo_work_process/maintenance/authoring/change_application"}],"inputs":["해결방안","고친 산출물"],"outputs":["해결방안 리뷰 결과"],"steps":[],"children":[]}]}]}]}]};
+(function (define, exports, module) {
+/* 작업 프로세스를 읽고 쓰는 곳. 브라우저의 편집기와 PC의 로컬 서버가 함께 쓴다. */
+(function (root, factory) {
+  const node = typeof module === 'object' && module.exports;
+  const api = factory(node ? require('./core.js') : root.WP);
+  if (node) module.exports = api; else root.WPModel = api;
+})(this, function (WP) {
 const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
-const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 단계', type: '작업 유형', item: '작업 항목' };
-const CHECK = '!check';
-const rootEl = document.getElementById('wp');
-if (!rootEl) return;
-rootEl.innerHTML = `
-  <div class="bar">
-    <button class="nav" data-act="back" title="뒤로" aria-label="뒤로">&#8592;</button>
-    <button class="nav" data-act="forward" title="앞으로" aria-label="앞으로">&#8594;</button>
-    <button class="nav" data-act="up" title="위로" aria-label="위로">&#8593;</button>
-    <div class="address" data-id="address"></div>
-    <input class="search" data-id="search" type="search" placeholder="찾기" aria-label="찾기">
-    <button class="btn" data-act="check" data-id="check"></button>
-    <button class="btn primary" data-act="save" data-id="save" hidden></button>
-    <button class="btn" data-act="open" data-id="open"></button>
-    <button class="btn" data-act="full" data-id="full" title="창 전체로 넓히거나 되돌린다">넓게</button>
-  </div>
-  <div class="panes">
-    <nav class="tree" data-id="tree" aria-label="트리"></nav>
-    <main class="main"><div class="tools" data-id="tools"></div><div class="flow" data-id="flow"></div></main>
-    <aside class="props" data-id="props" aria-label="속성"></aside>
-  </div>
-  <div class="toast" data-id="toast" role="status"></div>
-  <dialog data-id="dialog"></dialog>
-  <svg class="wire" data-id="wire"><line hidden></line></svg>`;
-const $ = id => rootEl.querySelector(`[data-id="${id}"]`);
-let DATA = EMBEDDED, store = null, ix = WP.index(DATA);
-const expanded = new Set();
-let current = '', sel = '', seen = null, focusOn = false, showData = true, query = '';
-/* 숨긴 것. 그림에서만 빠지고 문서는 그대로다. */
-const hidden = new Set((() => { try { return JSON.parse(localStorage.getItem('wp-hidden')) || []; } catch (e) { return []; } })());
-const saveHidden = () => { try { localStorage.setItem('wp-hidden', JSON.stringify([...hidden])); } catch (e) { /* 저장하지 못해도 쓸 수 있다 */ } };
-const isHidden = id => ix.ancestors(id).some(a => hidden.has(a));
-const EYE = off => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/>${off ? '<path d="M2.5 13.5l11-11"/>' : ''}</svg>`;
-
-/* 화면 도구 */
-const el = (tag, attrs = {}, ...kids) => {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false) e.setAttribute(k, v);
-  }
-  kids.flat().forEach(k => e.append(k));
-  return e;
-};
-let toastTimer;
-function toast(msg) {
-  const t = $('toast');
-  t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
-}
-function ask(heading, fields, ok, note) {
-  return new Promise(resolve => {
-    const d = $('dialog'), inputs = {};
-    const form = el('form', { method: 'dialog' }, el('h3', {}, heading), note ? el('div', { class: 'note' }, note) : '');
-    fields.forEach(f => { inputs[f.name] = el('input', { placeholder: f.placeholder || '', value: f.value || '' }); form.append(el('label', {}, f.label), inputs[f.name]); });
-    form.append(el('div', { class: 'actions' },
-      ok ? el('button', { class: 'btn', type: 'button', onclick: () => d.close('') }, '취소') : '',
-      el('button', { class: 'btn primary', value: 'ok' }, ok || '닫기')));
-    d.replaceChildren(form);
-    d.onclose = () => resolve(d.returnValue === 'ok' ? Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()])) : null);
-    d.showModal();
-  });
-}
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
-    const t = el('textarea'); t.value = text; document.body.append(t); t.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
-    t.remove();
-    return ok;
-  }
-}
-/* 지금 보이는 그림을 SVG나 PNG로 받는다. 접거나 숨긴 것은 빠진다. */
-async function savePicture(name, kind) {
-  if (!viewer) return;
-  try {
-    const { svg } = await viewer.saveSVG();
-    if (kind === 'svg') return download(name + '.svg', svg);
-    const img = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('그림을 읽지 못했다.')); img.src = url; });
-    const scale = Math.min(2, 16000 / Math.max(img.width, img.height, 1)), c = el('canvas');
-    c.width = Math.ceil(img.width * scale); c.height = Math.ceil(img.height * scale);
-    const g = c.getContext('2d');
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-    URL.revokeObjectURL(url);
-    c.toBlob(b => { const a = el('a', { href: URL.createObjectURL(b), download: name + '.png' }); document.body.append(a); a.click(); a.remove(); }, 'image/png');
-  } catch (e) { toast('그림을 받지 못했다. ' + e.message); }
-}
-function download(name, text) {
-  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/xml' })), download: name });
-  document.body.append(a); a.click(); a.remove();
-}
+const NAME = 'FSW Work Process Editor';
 const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
-const rootId = () => (DATA ? DATA.id : '');
-const route = () => { const m = location.hash.match(/^#wp=(.*)$/); return m ? decodeURIComponent(m[1]) : ''; };
-const go = id => { if (route() === id) render(); else location.hash = 'wp=' + encodeURIComponent(id); };
-const link = id => el('button', { class: 'chip', onclick: () => go(id) }, ix.byId[id].ko);
 const linkable = n => n.kind === 'item' || n.kind === 'phase';
-const unfold = () => ix.all.forEach(n => { if (n.kind !== 'type' && n.kind !== 'item') expanded.add(n.id); });
-function toggle(id) { expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(true); }
-function reindex() { ix = WP.index(DATA); }
-const childId = (type, name) => `${type.id}/${name}`;
 
-/* 고치기 */
-async function commit(nodes) {
-  reindex();
-  try {
-    for (const n of new Set(nodes)) await store.save(n, ix);
-    if (store.artifacts) await store.artifacts(ix);
-    if (!store.deferred) toast('저장했다.');
-  } catch (e) { toast('저장하지 못했다. ' + e.message); }
-  render(true);
-}
-const users = id => ix.all.filter(x => (x.when || []).some(w => w.ref === id));
-function setField(n, key, value) {
-  value = value.trim();
-  if (!value || n[key] === value) return render(true);
-  if (key === 'en' && store.titled) {
-    if (ix.all.some(x => x !== n && slug(x.en) === slug(value))) { toast('같은 영문 이름의 페이지가 이미 있다.'); return render(true); }
-    n.en = value;
-    return moveItem(n, ix.byId[ix.parent[n.id]], slug(value), true);
-  }
-  n[key] = value;
-  return commit(key === 'ko' ? [n, ...users(n.id)] : [n]);
-}
-function connect(a, b) {
-  const n = ix.byId[b];
-  if (!n || !ix.byId[a] || a === b || ix.byId[a].kind !== n.kind) return;
-  if (n.when.some(w => w.ref === a)) return toast('이미 이어져 있다.');
-  if (WP.reaches(ix, b, a)) return toast('이으면 순서가 돌고 돈다.');
-  n.when.push({ ref: a });
-  return commit([n]);
-}
-async function cut(a, b) {
-  const v = await ask('순서 끊기', [], '끊기', `${ix.byId[a].ko} 다음에 ${ix.byId[b].ko}를 하는 순서를 끊는다.`);
-  if (!v) return;
-  ix.byId[b].when = ix.byId[b].when.filter(w => w.ref !== a);
-  return commit([ix.byId[b]]);
-}
-function listEdit(n, key, list) { n[key] = list; return commit([n]); }
-async function createItem(type) {
-  const v = await ask(`${type.ko}에 새 작업 항목`, [
-    { name: 'en', label: '영문 이름', placeholder: 'Code Review' },
-    { name: 'ko', label: '국문 이름', placeholder: '코드 리뷰' },
-    { name: 'desc', label: '설명 한 문장', placeholder: '코드를 읽고 인터페이스를 충족하는지 확인한다.' }], '만들기');
-  if (!v) return;
-  const name = slug(v.en);
-  if (!name || !v.ko || !v.desc) return toast('영문 이름, 국문 이름, 설명을 모두 적어야 한다.');
-  if (!store.titled && !/^[a-z][a-z0-9_]*$/.test(name)) return toast('영문 이름은 영문자와 숫자로 적는다.');
-  const id = childId(type, name);
-  if (ix.byId[id] || (store.titled && ix.all.some(x => slug(x.en) === name))) return toast('같은 이름이 이미 있다.');
-  try {
-    const n = fromDoc(parse(`# ${v.en}\n${v.ko}\n\n${v.desc}\n\n## 시점\n\n## 입력\n\n## 출력\n`), { id, kind: 'item' });
-    n.h = await store.create(type, n);
-    type.children.push(n);
-    type.children.sort((a, b) => (a.id < b.id ? -1 : 1));
-    reindex(); expanded.add(type.id);
-    if (store.artifacts) await store.artifacts(ix);
-    if (!store.deferred) toast('만들었다.');
-    go(id);
-  } catch (e) { toast('만들지 못했다. ' + e.message); }
-}
-async function removeItem(n) {
-  const used = users(n.id);
-  const v = await ask(`${n.ko} 지우기`, [], '지우기', `${n.en}을 지운다.` + (used.length ? ` 이것을 시점으로 삼은 ${used.length}곳에서 링크도 지운다.` : ''));
-  if (!v) return;
-  const up = ix.parent[n.id];
-  try {
-    await store.remove(n);
-    used.forEach(u => { u.when = u.when.filter(w => w.ref !== n.id); });
-    ix.byId[up].children = ix.byId[up].children.filter(c => c !== n);
-    await commit(used); go(up);
-  } catch (e) { toast('지우지 못했다. ' + e.message); }
-}
-async function moveItem(n, type, name, renamed) {
-  const id = childId(type, name), old = n.id;
-  if (id === old && !renamed) return render(true);
-  if (!store.titled && !/^[a-z][a-z0-9_]*$/.test(name)) { toast('파일 이름은 영문 소문자, 숫자, 밑줄로 적는다.'); return render(true); }
-  if (id !== old && ix.byId[id]) { toast('같은 이름이 이미 있다.'); return render(true); }
-  try {
-    n.h = await store.move(n, type, name);
-    const from = ix.byId[ix.parent[old]];
-    from.children = from.children.filter(c => c !== n);
-    type.children.push(n);
-    type.children.sort((a, b) => (a.id < b.id ? -1 : 1));
-    Object.assign(n, { id, name });
-    if (!store.titled) n.path = WP.fileOf(n);
-    ix.all.forEach(x => (x.when || []).forEach(w => { if (w.ref === old) w.ref = id; }));
-    reindex();
-    await commit([n, ...users(id)]);
-    go(id);
-  } catch (e) { toast('옮기지 못했다. ' + e.message); }
-}
-
-/* 내보내기와 가져오기. 폴더와 Confluence가 같은 파일을 주고받는다. */
+/* 내보내기와 가져오기. 폴더와 Confluence가 같은 모양을 주고받는다. */
 const IO_KINDS = ['process', 'phase', 'type', 'item'], IO_FORMAT = 'fsw_work_process';
-function exportTree() {
+function exportTree(data) {
   const pick = n => ({ id: n.id, kind: n.kind, name: n.name, en: n.en, ko: n.ko, desc: n.desc || '',
     when: (n.when || []).map(w => (w.ref ? { ref: w.ref } : { text: w.text })), inputs: (n.inputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(),
     children: (n.children || []).map(pick) });
-  return JSON.stringify({ format: IO_FORMAT, version: 1, root: pick(DATA) }, null, 1) + '\n';
+  return { format: IO_FORMAT, version: 1, root: pick(data) };
 }
-function pickImport() {
-  const f = el('input', { type: 'file', accept: '.json,application/json' });
-  f.addEventListener('change', async () => {
-    if (!f.files[0]) return;
-    let d = null;
-    try { d = JSON.parse(await f.files[0].text()); } catch (e) { d = null; }
-    importTree(d && d.format === IO_FORMAT ? d.root : null);
-  });
-  f.click();
-}
-/* 파일에 있는 것은 만들거나 고치고, 파일에 없는 작업 항목은 지운다. 이름이 같은 것을 같은 것으로 본다. */
-async function importTree(src, quiet) {
-  if (!src || src.kind !== 'root' || !Array.isArray(src.children)) return toast('편집기에서 내보낸 파일이 아니다.');
+/* src에 맞추려면 무엇을 만들고 지워야 하는지 찾는다. 이름이 같은 것을 같은 것으로 본다. */
+function planTree(data, src) {
   const pairs = [], drop = [];
   (function walk(s, n, depth) {
     const used = new Set();
@@ -641,46 +443,44 @@ async function importTree(src, quiet) {
       if (depth + 1 < IO_KINDS.length) walk(c, m, depth + 1);
     });
     if (n) n.children.filter(x => !used.has(x) && x.kind === 'item').forEach(x => drop.push(x));
-  })(src, DATA, 0);
-  if (!quiet) {
-    const v = await ask('가져오기', [], '가져오기', `파일에만 있는 ${pairs.filter(p => !p.n).length}개를 만들고, 파일에 없는 작업 항목 ${drop.length}개를 지운다. 나머지는 파일의 내용으로 고친다. ` + (store.deferred ? '저장을 눌러야 페이지에 쓴다.' : '파일에 바로 쓴다.'));
-    if (!v) return;
+  })(src, data, 0);
+  return { src, pairs, drop };
+}
+/* 계획대로 만들고 고치고 지운다. 고친 것을 돌려준다. 저장은 부르는 쪽이 한다. */
+async function applyPlan(data, store, plan) {
+  const local = new Map([[plan.src, data]]), map = {}, touched = new Set(), renamed = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const p of plan.pairs) {
+    const up = local.get(p.up), c = p.s;
+    let n = p.n;
+    if (!n) {
+      const name = store.titled || !/^[a-z][a-z0-9_]*$/.test(c.name || '') ? slug(c.en) : c.name;
+      n = fromDoc(parse(`# ${c.en}\n${c.ko}\n\n${c.desc || ''}\n` + (linkable({ kind: p.kind }) ? '\n## 시점\n\n## 입력\n\n## 출력\n' : '')), { id: `${up.id}/${name}`, kind: p.kind });
+      n.h = await store.create(up, n);
+      up.children.push(n); touched.add(n);
+    }
+    const want = { ko: c.ko, desc: c.desc || '', inputs: c.inputs || [], outputs: c.outputs || [], steps: c.steps || [] };
+    if (!store.titled) want.en = c.en;
+    Object.keys(want).forEach(k => {
+      if (same(n[k] || (Array.isArray(want[k]) ? [] : ''), want[k])) return;
+      n[k] = Array.isArray(want[k]) ? want[k].slice() : want[k]; touched.add(n);
+      if (k === 'ko') renamed.push(n);
+    });
+    local.set(c, n); map[c.id] = n.id;
   }
-  const local = new Map([[src, DATA]]), map = {}, touched = new Set(), renamed = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  try {
-    for (const p of pairs) {
-      const up = local.get(p.up), c = p.s;
-      let n = p.n;
-      if (!n) {
-        const name = store.titled || !/^[a-z][a-z0-9_]*$/.test(c.name || '') ? slug(c.en) : c.name;
-        n = fromDoc(parse(`# ${c.en}\n${c.ko}\n\n${c.desc || ''}\n` + (p.kind === 'item' || p.kind === 'phase' ? '\n## 시점\n\n## 입력\n\n## 출력\n' : '')), { id: `${up.id}/${name}`, kind: p.kind });
-        n.h = await store.create(up, n);
-        up.children.push(n); touched.add(n);
-      }
-      const want = { ko: c.ko, desc: c.desc || '', inputs: c.inputs || [], outputs: c.outputs || [], steps: c.steps || [] };
-      if (!store.titled) want.en = c.en;
-      Object.keys(want).forEach(k => {
-        if (same(n[k] || (Array.isArray(want[k]) ? [] : ''), want[k])) return;
-        n[k] = Array.isArray(want[k]) ? want[k].slice() : want[k]; touched.add(n);
-        if (k === 'ko') renamed.push(n);
-      });
-      local.set(c, n); map[c.id] = n.id;
-    }
-    for (const p of pairs) {
-      const n = local.get(p.s), when = (p.s.when || []).filter(w => !w.ref || map[w.ref]).map(w => (w.ref ? { ref: map[w.ref] } : { text: w.text }));
-      if (!same(n.when || [], when)) { n.when = when; touched.add(n); }
-    }
-    for (const n of drop) {
-      await store.remove(n);
-      const up = ix.byId[ix.parent[n.id]];
-      up.children = up.children.filter(x => x !== n);
-      ix.all.forEach(x => { if ((x.when || []).some(w => w.ref === n.id)) { x.when = x.when.filter(w => w.ref !== n.id); touched.add(x); } });
-    }
-  } catch (e) { toast('가져오다 멈췄다. ' + e.message); }
-  reindex(); unfold();
-  renamed.forEach(n => users(n.id).forEach(u => touched.add(u)));
-  await commit([...touched].filter(n => ix.byId[n.id] === n));
-  toast(store.deferred ? '가져왔다. 저장을 누르면 페이지에 쓴다.' : '가져왔다.');
+  for (const p of plan.pairs) {
+    const n = local.get(p.s), when = (p.s.when || []).filter(w => !w.ref || map[w.ref]).map(w => (w.ref ? { ref: map[w.ref] } : { text: w.text }));
+    if (!same(n.when || [], when)) { n.when = when; touched.add(n); }
+  }
+  const ix = WP.index(data);
+  for (const n of plan.drop) {
+    await store.remove(n);
+    const up = ix.byId[ix.parent[n.id]];
+    up.children = up.children.filter(x => x !== n);
+    ix.all.forEach(x => { if ((x.when || []).some(w => w.ref === n.id)) { x.when = x.when.filter(w => w.ref !== n.id); touched.add(x); } });
+  }
+  const after = WP.index(data);
+  renamed.forEach(n => after.all.filter(x => (x.when || []).some(w => w.ref === n.id)).forEach(u => touched.add(u)));
+  return [...touched].filter(n => after.byId[n.id] === n);
 }
 
 /* 폴더에 쓰기 */
@@ -763,7 +563,7 @@ function confluenceStore(env) {
   const url = id => `${env.base}/pages/viewpage.action?pageId=${id}`;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   async function api(method, path, body) {
-    const headers = { Accept: 'application/json' };
+    const headers = Object.assign({ Accept: 'application/json' }, env.headers || {});
     if (method !== 'GET') headers['X-Atlassian-Token'] = 'no-check';
     if (body) headers['Content-Type'] = 'application/json; charset=utf-8';
     const r = await fetch(env.base + '/rest/api/content' + path, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined });
@@ -809,7 +609,11 @@ function confluenceStore(env) {
     }
     return out;
   }
-  const decode = html => { const t = document.createElement('textarea'); t.innerHTML = html; return t.value; };
+  const decode = html => {
+    if (typeof document !== 'undefined') { const t = document.createElement('textarea'); t.innerHTML = html; return t.value; }
+    const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
+    return String(html).replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, c) => (c[0] === '#' ? String.fromCodePoint(c[1].toLowerCase() === 'x' ? parseInt(c.slice(2), 16) : parseInt(c.slice(1), 10)) : named[c] !== undefined ? named[c] : m));
+  };
   const plain = html => decode(String(html).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, c) => esc(c)).replace(/<[^>]*>/g, '')).replace(/[\u00a0\u200b\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
   function readBody(s) {
     const els = top(s), firstHead = els.findIndex(e => /^h[1-6]$/.test(e.name));
@@ -948,7 +752,7 @@ function confluenceStore(env) {
       const m = /^\d+$/.test(source) ? [0, source] : /[?&]pageId=(\d+)/.exec(source) || /\/pages\/(\d+)/.exec(source);
       if (!m) throw new Error('페이지 ID나 페이지 주소를 적어야 한다.');
       if (m[1] === String(env.id)) throw new Error('이 페이지 자신이다.');
-      const get = id => fetch(`${env.base}/download/attachments/${id}/${FILE}`, { credentials: 'same-origin', cache: 'no-cache' });
+      const get = id => fetch(`${env.base}/download/attachments/${id}/${FILE}`, { credentials: 'same-origin', cache: 'no-cache', headers: env.headers || {} });
       const theirs = await get(m[1]);
       if (!theirs.ok) throw new Error(`그 페이지에는 첨부 파일 ${FILE}이 없다.`);
       const blob = await theirs.blob(), text = await blob.text(), ver = (/const VER = '([^']+)'/.exec(text) || [])[1] || '', note = `${NAME} ${ver} (page ${m[1]})`;
@@ -959,7 +763,7 @@ function confluenceStore(env) {
         const list = await api('GET', `/${env.id}/child/attachment?filename=${encodeURIComponent(FILE)}`), old = ((list && list.results) || [])[0];
         const form = new FormData();
         form.append('file', blob, FILE); form.append('minorEdit', 'true'); form.append('comment', note);
-        const up = await fetch(`${env.base}/rest/api/content/${env.id}/child/attachment${old ? `/${old.id}/data` : ''}`, { method: 'POST', credentials: 'same-origin', headers: { 'X-Atlassian-Token': 'nocheck' }, body: form });
+        const up = await fetch(`${env.base}/rest/api/content/${env.id}/child/attachment${old ? `/${old.id}/data` : ''}`, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'X-Atlassian-Token': 'nocheck' }, env.headers || {}), body: form });
         if (!up.ok) throw new Error(`${up.status} 첨부 파일을 올리지 못했다.`);
         done.push('첨부 파일');
       }
@@ -974,6 +778,235 @@ function confluenceStore(env) {
     },
   };
 }
+return { NAME, slug, linkable, IO_FORMAT, exportTree, planTree, applyPlan, folderStore, confluenceStore };
+});
+
+}).call(window);
+(function () {
+/* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
+(function () {
+const VER = '0.3.1';
+const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
+const EMBEDDED = {"id":"work_process","kind":"root","en":"Work Process","ko":"작업 프로세스","desc":"FSW를 만들고 고치는 일을 어떻게 하는지 정한 것이다.","path":"work_process/README.md","name":"work_process","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process","kind":"process","en":"Foo Work Process","ko":"Foo 작업 프로세스","desc":"작업을 작업 단계, 작업 유형, 작업 항목으로 나눈다.","path":"work_process/foo_work_process/README.md","name":"foo_work_process","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/specification","kind":"phase","en":"Specification","ko":"사양","desc":"요구사항을 받아 사양을 만든다.","path":"work_process/foo_work_process/specification/README.md","name":"specification","when":[{"text":"요구사항을 받았을 때"}],"inputs":["요구사항"],"outputs":["사양"],"steps":[],"children":[{"id":"work_process/foo_work_process/specification/analysis","kind":"type","en":"Requirements Analysis","ko":"요구사항 분석","desc":"요구사항을 읽고 사양이 충족할 것을 찾는다.","path":"work_process/foo_work_process/specification/analysis/README.md","name":"analysis","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/specification/analysis/feasibility_check","kind":"item","en":"Feasibility Check","ko":"실현 가능성 확인","desc":"요구사항을 FSW로 충족할 수 있는지 확인한다.","path":"work_process/foo_work_process/specification/analysis/feasibility_check.md","name":"feasibility_check","when":[{"ref":"work_process/foo_work_process/specification/analysis/requirement_classification"},{"ref":"work_process/foo_work_process/specification/analysis/requirement_question"}],"inputs":["요구사항 분류표","질의 답변"],"outputs":["실현 가능성 확인 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/analysis/requirement_classification","kind":"item","en":"Requirement Classification","ko":"요구사항 분류","desc":"요구사항을 기능과 품질로 나눈다.","path":"work_process/foo_work_process/specification/analysis/requirement_classification.md","name":"requirement_classification","when":[{"ref":"work_process/foo_work_process/specification/analysis/requirement_collection"}],"inputs":["요구사항 목록"],"outputs":["요구사항 분류표"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/analysis/requirement_collection","kind":"item","en":"Requirement Collection","ko":"요구사항 수집","desc":"받은 요구사항을 한곳에 모은다.","path":"work_process/foo_work_process/specification/analysis/requirement_collection.md","name":"requirement_collection","when":[{"text":"요구사항을 받았을 때"}],"inputs":["요구사항"],"outputs":["요구사항 목록"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/analysis/requirement_question","kind":"item","en":"Requirement Question","ko":"요구사항 질의","desc":"뜻이 흐린 요구사항을 준 쪽에 묻는다.","path":"work_process/foo_work_process/specification/analysis/requirement_question.md","name":"requirement_question","when":[{"ref":"work_process/foo_work_process/specification/analysis/requirement_collection"}],"inputs":["요구사항 목록"],"outputs":["질의 답변"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/specification/design","kind":"type","en":"Specification Design","ko":"사양 설계","desc":"사양의 구조를 정한다.","path":"work_process/foo_work_process/specification/design/README.md","name":"design","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/specification/design/function_design","kind":"item","en":"Function Design","ko":"기능 설계","desc":"FSW가 할 기능과 운용 모드를 정한다.","path":"work_process/foo_work_process/specification/design/function_design.md","name":"function_design","when":[{"ref":"work_process/foo_work_process/specification/analysis/feasibility_check"}],"inputs":["요구사항 분류표"],"outputs":["기능 목록","모드 정의"],"steps":["FSW가 할 기능을 나열한다.","운용 모드와 모드 전환 조건을 정한다."],"children":[]},{"id":"work_process/foo_work_process/specification/design/quality_target","kind":"item","en":"Quality Target","ko":"품질 목표","desc":"성능, 신뢰성, 자원 사용의 목표를 정한다.","path":"work_process/foo_work_process/specification/design/quality_target.md","name":"quality_target","when":[{"ref":"work_process/foo_work_process/specification/analysis/feasibility_check"}],"inputs":["요구사항 분류표"],"outputs":["품질 목표"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/specification/authoring","kind":"type","en":"Specification Authoring","ko":"사양 작성","desc":"설계대로 사양을 만든다.","path":"work_process/foo_work_process/specification/authoring/README.md","name":"authoring","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/specification/authoring/function_specification","kind":"item","en":"Function Specification","ko":"기능 사양","desc":"기능마다 입력, 동작, 출력을 적는다.","path":"work_process/foo_work_process/specification/authoring/function_specification.md","name":"function_specification","when":[{"ref":"work_process/foo_work_process/specification/design/function_design"}],"inputs":["기능 목록","모드 정의"],"outputs":["기능 사양"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/authoring/quality_specification","kind":"item","en":"Quality Specification","ko":"품질 사양","desc":"품질 목표를 수치로 적는다.","path":"work_process/foo_work_process/specification/authoring/quality_specification.md","name":"quality_specification","when":[{"ref":"work_process/foo_work_process/specification/design/quality_target"}],"inputs":["품질 목표"],"outputs":["품질 사양"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/authoring/requirement_trace","kind":"item","en":"Requirement Trace","ko":"요구사항 추적","desc":"사양 항목마다 근거가 되는 요구사항을 잇는다.","path":"work_process/foo_work_process/specification/authoring/requirement_trace.md","name":"requirement_trace","when":[{"ref":"work_process/foo_work_process/specification/authoring/function_specification"},{"ref":"work_process/foo_work_process/specification/authoring/quality_specification"}],"inputs":["요구사항 목록","기능 사양","품질 사양"],"outputs":["요구사항 추적표"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/authoring/srs_authoring","kind":"item","en":"SRS Authoring","ko":"SRS 작성","desc":"기능 사양과 품질 사양을 SRS로 묶는다.","path":"work_process/foo_work_process/specification/authoring/srs_authoring.md","name":"srs_authoring","when":[{"ref":"work_process/foo_work_process/specification/authoring/requirement_trace"}],"inputs":["기능 사양","품질 사양","요구사항 추적표"],"outputs":["SRS"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/authoring/stp_authoring","kind":"item","en":"STP Authoring","ko":"STP 작성","desc":"사양 기반 테스트를 어떻게 할지 STP에 적는다.","path":"work_process/foo_work_process/specification/authoring/stp_authoring.md","name":"stp_authoring","when":[{"ref":"work_process/foo_work_process/specification/authoring/srs_authoring"}],"inputs":["SRS"],"outputs":["STP"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/authoring/str_authoring","kind":"item","en":"STR Authoring","ko":"STR 작성","desc":"테스트 결과를 STR에 적는다.","path":"work_process/foo_work_process/specification/authoring/str_authoring.md","name":"str_authoring","when":[{"ref":"work_process/foo_work_process/specification/verification/specification_based_test"}],"inputs":["통합 테스트 결과","사양 기반 테스트 결과"],"outputs":["STR"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/specification/verification","kind":"type","en":"Specification Verification","ko":"사양 검증","desc":"사양이 요구사항을 충족하는지 확인한다.","path":"work_process/foo_work_process/specification/verification/README.md","name":"verification","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/specification/verification/requirement_coverage_check","kind":"item","en":"Requirement Coverage Check","ko":"요구사항 누락 확인","desc":"사양으로 이어지지 않은 요구사항이 없는지 확인한다.","path":"work_process/foo_work_process/specification/verification/requirement_coverage_check.md","name":"requirement_coverage_check","when":[{"ref":"work_process/foo_work_process/specification/authoring/requirement_trace"}],"inputs":["요구사항 추적표"],"outputs":["요구사항 누락 확인 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/verification/specification_based_test","kind":"item","en":"Specification Based Test","ko":"사양 기반 테스트","desc":"FSW를 타깃에서 실행해 사양대로 동작하는지 확인한다.","path":"work_process/foo_work_process/specification/verification/specification_based_test.md","name":"specification_based_test","when":[{"ref":"work_process/foo_work_process/interface/verification/integration_test"},{"ref":"work_process/foo_work_process/specification/authoring/stp_authoring"},{"text":"CDR 이후"}],"inputs":["코드","빌드 설정","SRS","STP"],"outputs":["사양 기반 테스트 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/verification/specification_review","kind":"item","en":"Specification Review","ko":"사양 리뷰","desc":"SRS를 읽고 요구사항을 충족하는지 확인한다.","path":"work_process/foo_work_process/specification/verification/specification_review.md","name":"specification_review","when":[{"ref":"work_process/foo_work_process/specification/authoring/srs_authoring"}],"inputs":["요구사항 목록","SRS"],"outputs":["사양 리뷰 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/specification/verification/specification_simulation","kind":"item","en":"Specification Simulation","ko":"사양 시뮬레이션","desc":"사양대로 동작하는 모델을 돌려 요구사항을 충족하는지 확인한다.","path":"work_process/foo_work_process/specification/verification/specification_simulation.md","name":"specification_simulation","when":[{"ref":"work_process/foo_work_process/specification/authoring/function_specification"}],"inputs":["기능 사양"],"outputs":["사양 시뮬레이션 결과"],"steps":[],"children":[]}]}]},{"id":"work_process/foo_work_process/interface","kind":"phase","en":"Interface","ko":"인터페이스","desc":"사양을 받아 인터페이스를 만든다.","path":"work_process/foo_work_process/interface/README.md","name":"interface","when":[{"ref":"work_process/foo_work_process/specification"}],"inputs":["사양"],"outputs":["인터페이스"],"steps":[],"children":[{"id":"work_process/foo_work_process/interface/analysis","kind":"type","en":"Specification Analysis","ko":"사양 분석","desc":"사양을 읽고 인터페이스가 충족할 것을 찾는다.","path":"work_process/foo_work_process/interface/analysis/README.md","name":"analysis","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/interface/analysis/external_interface_identification","kind":"item","en":"External Interface Identification","ko":"외부 인터페이스 식별","desc":"FSW가 밖과 주고받는 것을 찾는다.","path":"work_process/foo_work_process/interface/analysis/external_interface_identification.md","name":"external_interface_identification","when":[{"ref":"work_process/foo_work_process/specification/verification/specification_review"},{"ref":"work_process/foo_work_process/specification/verification/specification_simulation"},{"ref":"work_process/foo_work_process/specification/verification/requirement_coverage_check"}],"inputs":["기능 사양"],"outputs":["외부 인터페이스 목록"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/analysis/function_decomposition","kind":"item","en":"Function Decomposition","ko":"기능 분해","desc":"사양의 기능을 컴포넌트가 맡을 일로 나누고 그 사이에 오가는 데이터를 찾는다.","path":"work_process/foo_work_process/interface/analysis/function_decomposition.md","name":"function_decomposition","when":[{"ref":"work_process/foo_work_process/specification/verification/specification_review"},{"ref":"work_process/foo_work_process/specification/verification/specification_simulation"},{"ref":"work_process/foo_work_process/specification/verification/requirement_coverage_check"}],"inputs":["기능 사양"],"outputs":["기능 분해표","데이터 흐름 목록"],"steps":["사양의 기능을 컴포넌트가 맡을 일로 나눈다.","기능 사이에 오가는 데이터를 찾는다."],"children":[]}]},{"id":"work_process/foo_work_process/interface/design","kind":"type","en":"Interface Design","ko":"인터페이스 설계","desc":"인터페이스의 구조를 정한다.","path":"work_process/foo_work_process/interface/design/README.md","name":"design","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/interface/design/component_division","kind":"item","en":"Component Division","ko":"컴포넌트 분할","desc":"FSW를 컴포넌트로 나눈다.","path":"work_process/foo_work_process/interface/design/component_division.md","name":"component_division","when":[{"ref":"work_process/foo_work_process/interface/analysis/function_decomposition"}],"inputs":["기능 분해표","데이터 흐름 목록"],"outputs":["컴포넌트 목록"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/design/data_design","kind":"item","en":"Data Design","ko":"데이터 설계","desc":"컴포넌트 사이에 오가는 데이터의 형식을 정한다.","path":"work_process/foo_work_process/interface/design/data_design.md","name":"data_design","when":[{"ref":"work_process/foo_work_process/interface/design/component_division"}],"inputs":["컴포넌트 목록","데이터 흐름 목록"],"outputs":["데이터 형식"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/design/task_design","kind":"item","en":"Task Design","ko":"태스크 설계","desc":"주기 태스크와 비주기 태스크를 정한다.","path":"work_process/foo_work_process/interface/design/task_design.md","name":"task_design","when":[{"ref":"work_process/foo_work_process/interface/design/component_division"}],"inputs":["컴포넌트 목록","품질 사양"],"outputs":["태스크 목록"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/interface/authoring","kind":"type","en":"Interface Authoring","ko":"인터페이스 작성","desc":"설계대로 인터페이스를 만든다.","path":"work_process/foo_work_process/interface/authoring/README.md","name":"authoring","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/interface/authoring/component_interface_definition","kind":"item","en":"Component Interface Definition","ko":"컴포넌트 인터페이스 정의","desc":"컴포넌트가 제공하는 함수와 자료형을 적는다.","path":"work_process/foo_work_process/interface/authoring/component_interface_definition.md","name":"component_interface_definition","when":[{"ref":"work_process/foo_work_process/interface/design/task_design"},{"ref":"work_process/foo_work_process/interface/design/data_design"}],"inputs":["컴포넌트 목록","태스크 목록","데이터 형식"],"outputs":["컴포넌트 인터페이스 정의"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/authoring/hardware_interface_definition","kind":"item","en":"Hardware Interface Definition","ko":"하드웨어 인터페이스 정의","desc":"하드웨어와 주고받는 신호와 데이터를 적는다.","path":"work_process/foo_work_process/interface/authoring/hardware_interface_definition.md","name":"hardware_interface_definition","when":[{"ref":"work_process/foo_work_process/interface/analysis/external_interface_identification"}],"inputs":["외부 인터페이스 목록"],"outputs":["하드웨어 인터페이스 정의"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/authoring/sdd_authoring","kind":"item","en":"SDD Authoring","ko":"SDD 작성","desc":"컴포넌트, 태스크, 인터페이스 정의를 SDD로 묶는다.","path":"work_process/foo_work_process/interface/authoring/sdd_authoring.md","name":"sdd_authoring","when":[{"ref":"work_process/foo_work_process/interface/authoring/specification_trace"}],"inputs":["컴포넌트 목록","태스크 목록","텔레커맨드 정의","텔레메트리 정의","하드웨어 인터페이스 정의","컴포넌트 인터페이스 정의"],"outputs":["SDD"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/authoring/specification_trace","kind":"item","en":"Specification Trace","ko":"사양 추적","desc":"인터페이스 항목마다 근거가 되는 사양을 잇는다.","path":"work_process/foo_work_process/interface/authoring/specification_trace.md","name":"specification_trace","when":[{"ref":"work_process/foo_work_process/interface/authoring/telecommand_definition"},{"ref":"work_process/foo_work_process/interface/authoring/telemetry_definition"},{"ref":"work_process/foo_work_process/interface/authoring/hardware_interface_definition"},{"ref":"work_process/foo_work_process/interface/authoring/component_interface_definition"}],"inputs":["기능 사양","품질 사양","텔레커맨드 정의","텔레메트리 정의","하드웨어 인터페이스 정의","컴포넌트 인터페이스 정의"],"outputs":["사양 추적표"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/authoring/telecommand_definition","kind":"item","en":"Telecommand Definition","ko":"텔레커맨드 정의","desc":"텔레커맨드의 형식과 동작을 적는다.","path":"work_process/foo_work_process/interface/authoring/telecommand_definition.md","name":"telecommand_definition","when":[{"ref":"work_process/foo_work_process/interface/analysis/external_interface_identification"},{"ref":"work_process/foo_work_process/interface/design/data_design"}],"inputs":["외부 인터페이스 목록","데이터 형식"],"outputs":["텔레커맨드 정의"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/authoring/telemetry_definition","kind":"item","en":"Telemetry Definition","ko":"텔레메트리 정의","desc":"텔레메트리의 형식과 주기를 적는다.","path":"work_process/foo_work_process/interface/authoring/telemetry_definition.md","name":"telemetry_definition","when":[{"ref":"work_process/foo_work_process/interface/analysis/external_interface_identification"},{"ref":"work_process/foo_work_process/interface/design/data_design"}],"inputs":["외부 인터페이스 목록","데이터 형식"],"outputs":["텔레메트리 정의"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/interface/verification","kind":"type","en":"Interface Verification","ko":"인터페이스 검증","desc":"인터페이스가 사양을 충족하는지 확인한다.","path":"work_process/foo_work_process/interface/verification/README.md","name":"verification","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/interface/verification/integration_test","kind":"item","en":"Integration Test","ko":"통합 테스트","desc":"컴포넌트를 합쳐 실행해 인터페이스대로 주고받는지 확인한다.","path":"work_process/foo_work_process/interface/verification/integration_test.md","name":"integration_test","when":[{"ref":"work_process/foo_work_process/code/verification/unit_test"}],"inputs":["코드","빌드 설정","SDD"],"outputs":["통합 테스트 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/verification/interface_consistency_check","kind":"item","en":"Interface Consistency Check","ko":"인터페이스 일치 확인","desc":"주는 쪽과 받는 쪽의 형식이 같은지 확인한다.","path":"work_process/foo_work_process/interface/verification/interface_consistency_check.md","name":"interface_consistency_check","when":[{"ref":"work_process/foo_work_process/interface/authoring/specification_trace"}],"inputs":["텔레커맨드 정의","텔레메트리 정의","하드웨어 인터페이스 정의","컴포넌트 인터페이스 정의"],"outputs":["인터페이스 일치 확인 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/verification/interface_review","kind":"item","en":"Interface Review","ko":"인터페이스 리뷰","desc":"SDD를 읽고 사양을 충족하는지 확인한다.","path":"work_process/foo_work_process/interface/verification/interface_review.md","name":"interface_review","when":[{"ref":"work_process/foo_work_process/interface/authoring/sdd_authoring"}],"inputs":["SRS","SDD"],"outputs":["인터페이스 리뷰 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/interface/verification/specification_coverage_check","kind":"item","en":"Specification Coverage Check","ko":"사양 누락 확인","desc":"인터페이스로 이어지지 않은 사양이 없는지 확인한다.","path":"work_process/foo_work_process/interface/verification/specification_coverage_check.md","name":"specification_coverage_check","when":[{"ref":"work_process/foo_work_process/interface/authoring/specification_trace"}],"inputs":["사양 추적표"],"outputs":["사양 누락 확인 결과"],"steps":[],"children":[]}]}]},{"id":"work_process/foo_work_process/code","kind":"phase","en":"Code","ko":"코드","desc":"인터페이스를 받아 코드를 만든다.","path":"work_process/foo_work_process/code/README.md","name":"code","when":[{"ref":"work_process/foo_work_process/interface"}],"inputs":["인터페이스"],"outputs":["코드"],"steps":[],"children":[{"id":"work_process/foo_work_process/code/analysis","kind":"type","en":"Interface Analysis","ko":"인터페이스 분석","desc":"인터페이스를 읽고 코드가 충족할 것을 찾는다.","path":"work_process/foo_work_process/code/analysis/README.md","name":"analysis","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/code/analysis/constraint_check","kind":"item","en":"Constraint Check","ko":"제약 확인","desc":"타깃의 메모리, 실행 시간, 컴파일러 제약을 확인한다.","path":"work_process/foo_work_process/code/analysis/constraint_check.md","name":"constraint_check","when":[{"ref":"work_process/foo_work_process/interface/verification/interface_review"},{"ref":"work_process/foo_work_process/interface/verification/interface_consistency_check"},{"ref":"work_process/foo_work_process/interface/verification/specification_coverage_check"},{"text":"PDR 이후"}],"inputs":["품질 사양","하드웨어 인터페이스 정의"],"outputs":["제약 목록"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/analysis/implementation_scope","kind":"item","en":"Implementation Scope","ko":"구현 범위","desc":"이번에 구현할 인터페이스와 다시 쓸 코드를 고른다.","path":"work_process/foo_work_process/code/analysis/implementation_scope.md","name":"implementation_scope","when":[{"ref":"work_process/foo_work_process/interface/verification/interface_review"},{"ref":"work_process/foo_work_process/interface/verification/interface_consistency_check"},{"ref":"work_process/foo_work_process/interface/verification/specification_coverage_check"},{"text":"PDR 이후"}],"inputs":["컴포넌트 인터페이스 정의"],"outputs":["구현 범위","재사용 목록"],"steps":["이번에 구현할 인터페이스를 고른다.","이미 있는 코드로 인터페이스를 충족할 수 있는지 확인한다."],"children":[]}]},{"id":"work_process/foo_work_process/code/design","kind":"type","en":"Code Design","ko":"코드 설계","desc":"코드의 구조를 정한다.","path":"work_process/foo_work_process/code/design/README.md","name":"design","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/code/design/algorithm_selection","kind":"item","en":"Algorithm Selection","ko":"알고리즘 선택","desc":"코드가 쓸 알고리즘을 고른다.","path":"work_process/foo_work_process/code/design/algorithm_selection.md","name":"algorithm_selection","when":[{"ref":"work_process/foo_work_process/code/design/module_structure"}],"inputs":["모듈 구조","제약 목록"],"outputs":["알고리즘"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/design/data_structure","kind":"item","en":"Data Structure","ko":"자료구조","desc":"코드가 쓸 자료구조를 정한다.","path":"work_process/foo_work_process/code/design/data_structure.md","name":"data_structure","when":[{"ref":"work_process/foo_work_process/code/design/module_structure"}],"inputs":["모듈 구조","데이터 형식"],"outputs":["자료구조"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/design/error_handling_design","kind":"item","en":"Error Handling Design","ko":"오류 처리 설계","desc":"오류를 어디서 찾고 어떻게 처리할지 정한다.","path":"work_process/foo_work_process/code/design/error_handling_design.md","name":"error_handling_design","when":[{"ref":"work_process/foo_work_process/code/design/module_structure"}],"inputs":["모듈 구조"],"outputs":["오류 처리 설계"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/design/module_structure","kind":"item","en":"Module Structure","ko":"모듈 구조","desc":"컴포넌트 안을 파일과 함수로 나눈다.","path":"work_process/foo_work_process/code/design/module_structure.md","name":"module_structure","when":[{"ref":"work_process/foo_work_process/code/analysis/implementation_scope"},{"ref":"work_process/foo_work_process/code/analysis/constraint_check"}],"inputs":["구현 범위","재사용 목록","제약 목록"],"outputs":["모듈 구조"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/code/authoring","kind":"type","en":"Code Authoring","ko":"코드 작성","desc":"설계대로 코드를 만든다.","path":"work_process/foo_work_process/code/authoring/README.md","name":"authoring","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/code/authoring/build_configuration","kind":"item","en":"Build Configuration","ko":"빌드 설정","desc":"코드를 빌드하는 설정을 쓴다.","path":"work_process/foo_work_process/code/authoring/build_configuration.md","name":"build_configuration","when":[{"ref":"work_process/foo_work_process/code/design/module_structure"}],"inputs":["모듈 구조"],"outputs":["빌드 설정"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/authoring/coding","kind":"item","en":"Coding","ko":"코딩","desc":"코딩 스타일에 맞춰 코드를 쓴다.","path":"work_process/foo_work_process/code/authoring/coding.md","name":"coding","when":[{"ref":"work_process/foo_work_process/code/design/data_structure"},{"ref":"work_process/foo_work_process/code/design/algorithm_selection"},{"ref":"work_process/foo_work_process/code/design/error_handling_design"}],"inputs":["모듈 구조","자료구조","알고리즘","오류 처리 설계"],"outputs":["코드"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/authoring/interface_trace","kind":"item","en":"Interface Trace","ko":"인터페이스 추적","desc":"코드마다 근거가 되는 인터페이스를 잇는다.","path":"work_process/foo_work_process/code/authoring/interface_trace.md","name":"interface_trace","when":[{"ref":"work_process/foo_work_process/code/authoring/coding"}],"inputs":["코드","컴포넌트 인터페이스 정의"],"outputs":["인터페이스 추적표"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/authoring/unit_test_authoring","kind":"item","en":"Unit Test Authoring","ko":"단위 테스트 작성","desc":"함수마다 단위 테스트를 쓴다.","path":"work_process/foo_work_process/code/authoring/unit_test_authoring.md","name":"unit_test_authoring","when":[{"ref":"work_process/foo_work_process/code/authoring/coding"}],"inputs":["코드","컴포넌트 인터페이스 정의"],"outputs":["단위 테스트 코드"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/code/verification","kind":"type","en":"Code Verification","ko":"코드 검증","desc":"코드가 인터페이스를 충족하는지 확인한다.","path":"work_process/foo_work_process/code/verification/README.md","name":"verification","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/code/verification/code_review","kind":"item","en":"Code Review","ko":"코드 리뷰","desc":"코드를 읽고 인터페이스를 충족하는지 확인한다.","path":"work_process/foo_work_process/code/verification/code_review.md","name":"code_review","when":[{"ref":"work_process/foo_work_process/code/authoring/coding"}],"inputs":["코드"],"outputs":["코드 리뷰 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/verification/coverage_measurement","kind":"item","en":"Coverage Measurement","ko":"커버리지 측정","desc":"테스트가 코드를 얼마나 실행했는지 잰다.","path":"work_process/foo_work_process/code/verification/coverage_measurement.md","name":"coverage_measurement","when":[{"ref":"work_process/foo_work_process/code/verification/unit_test"}],"inputs":["단위 테스트 결과"],"outputs":["커버리지"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/verification/static_analysis","kind":"item","en":"Static Analysis","ko":"정적 분석","desc":"도구로 코드를 실행하지 않고 결함을 찾는다.","path":"work_process/foo_work_process/code/verification/static_analysis.md","name":"static_analysis","when":[{"ref":"work_process/foo_work_process/code/authoring/coding"},{"ref":"work_process/foo_work_process/code/authoring/build_configuration"}],"inputs":["코드","빌드 설정"],"outputs":["정적 분석 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/code/verification/unit_test","kind":"item","en":"Unit Test","ko":"단위 테스트","desc":"함수를 하나씩 실행해 확인한다.","path":"work_process/foo_work_process/code/verification/unit_test.md","name":"unit_test","when":[{"ref":"work_process/foo_work_process/code/authoring/unit_test_authoring"},{"ref":"work_process/foo_work_process/code/authoring/build_configuration"}],"inputs":["코드","단위 테스트 코드","빌드 설정"],"outputs":["단위 테스트 결과"],"steps":[],"children":[]}]}]},{"id":"work_process/foo_work_process/maintenance","kind":"phase","en":"Maintenance","ko":"유지보수","desc":"문제를 받아 해결방안을 만든다.","path":"work_process/foo_work_process/maintenance/README.md","name":"maintenance","when":[{"text":"문제가 보고되었을 때"}],"inputs":["문제"],"outputs":["해결방안"],"steps":[],"children":[{"id":"work_process/foo_work_process/maintenance/analysis","kind":"type","en":"Problem Analysis","ko":"문제 분석","desc":"문제를 읽고 해결방안이 해결할 것을 찾는다.","path":"work_process/foo_work_process/maintenance/analysis/README.md","name":"analysis","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/maintenance/analysis/cause_analysis","kind":"item","en":"Cause Analysis","ko":"원인 분석","desc":"보고된 문제의 원인과 영향 범위를 찾는다.","path":"work_process/foo_work_process/maintenance/analysis/cause_analysis.md","name":"cause_analysis","when":[{"text":"문제가 보고되었을 때"}],"inputs":["문제"],"outputs":["문제 기록","재현 조건","원인","영향 범위"],"steps":["보고된 문제를 기록한다.","문제가 다시 일어나는 조건을 찾는다.","원인이 사양, 인터페이스, 코드 중 어디에 있는지 찾는다.","문제가 영향을 주는 범위를 찾는다."],"children":[]}]},{"id":"work_process/foo_work_process/maintenance/design","kind":"type","en":"Solution Design","ko":"해결방안 설계","desc":"해결방안의 구조를 정한다.","path":"work_process/foo_work_process/maintenance/design/README.md","name":"design","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/maintenance/design/change_design","kind":"item","en":"Change Design","ko":"변경 설계","desc":"문제를 해결할 방법과 고칠 범위를 정한다.","path":"work_process/foo_work_process/maintenance/design/change_design.md","name":"change_design","when":[{"ref":"work_process/foo_work_process/maintenance/analysis/cause_analysis"}],"inputs":["원인","영향 범위"],"outputs":["해결방안","변경 범위"],"steps":["문제를 해결할 수 있는 방법을 나열한다.","후보 가운데 하나를 고르고 이유를 적는다.","고칠 사양, 인터페이스, 코드를 정한다."],"children":[]}]},{"id":"work_process/foo_work_process/maintenance/authoring","kind":"type","en":"Solution Authoring","ko":"해결방안 작성","desc":"설계대로 해결방안을 만든다.","path":"work_process/foo_work_process/maintenance/authoring/README.md","name":"authoring","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/maintenance/authoring/change_application","kind":"item","en":"Change Application","ko":"변경 적용","desc":"변경 범위에 든 사양, 인터페이스, 코드를 고친다.","path":"work_process/foo_work_process/maintenance/authoring/change_application.md","name":"change_application","when":[{"ref":"work_process/foo_work_process/maintenance/design/change_design"}],"inputs":["해결방안","변경 범위"],"outputs":["고친 산출물"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/maintenance/authoring/release_note","kind":"item","en":"Release Note","ko":"릴리스 노트","desc":"무엇을 왜 고쳤는지 적는다.","path":"work_process/foo_work_process/maintenance/authoring/release_note.md","name":"release_note","when":[{"ref":"work_process/foo_work_process/maintenance/authoring/change_application"}],"inputs":["해결방안","변경 범위"],"outputs":["릴리스 노트"],"steps":[],"children":[]}]},{"id":"work_process/foo_work_process/maintenance/verification","kind":"type","en":"Solution Verification","ko":"해결방안 검증","desc":"해결방안이 문제를 해결하는지 확인한다.","path":"work_process/foo_work_process/maintenance/verification/README.md","name":"verification","when":[],"inputs":[],"outputs":[],"steps":[],"children":[{"id":"work_process/foo_work_process/maintenance/verification/deployment","kind":"item","en":"Deployment","ko":"배포","desc":"검증한 해결방안을 운용 대상에 올리고 문제가 사라졌는지 확인한다.","path":"work_process/foo_work_process/maintenance/verification/deployment.md","name":"deployment","when":[{"ref":"work_process/foo_work_process/maintenance/verification/solution_review"},{"ref":"work_process/foo_work_process/maintenance/verification/regression_test"},{"ref":"work_process/foo_work_process/maintenance/authoring/release_note"}],"inputs":["고친 산출물","릴리스 노트","재현 조건"],"outputs":["배포한 FSW","해결 확인 결과"],"steps":["검증한 해결방안을 운용 대상에 올린다.","운용 환경에서 문제가 사라졌는지 확인한다."],"children":[]},{"id":"work_process/foo_work_process/maintenance/verification/regression_test","kind":"item","en":"Regression Test","ko":"회귀 테스트","desc":"고치지 않은 부분이 그대로 동작하는지 확인한다.","path":"work_process/foo_work_process/maintenance/verification/regression_test.md","name":"regression_test","when":[{"ref":"work_process/foo_work_process/maintenance/authoring/change_application"}],"inputs":["고친 산출물"],"outputs":["회귀 테스트 결과"],"steps":[],"children":[]},{"id":"work_process/foo_work_process/maintenance/verification/solution_review","kind":"item","en":"Solution Review","ko":"해결방안 리뷰","desc":"해결방안을 읽고 문제를 해결하는지 확인한다.","path":"work_process/foo_work_process/maintenance/verification/solution_review.md","name":"solution_review","when":[{"ref":"work_process/foo_work_process/maintenance/authoring/change_application"}],"inputs":["해결방안","고친 산출물"],"outputs":["해결방안 리뷰 결과"],"steps":[],"children":[]}]}]}]}]};
+const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
+const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 단계', type: '작업 유형', item: '작업 항목' };
+const CHECK = '!check';
+const rootEl = document.getElementById('wp');
+if (!rootEl) return;
+rootEl.innerHTML = `
+  <div class="bar">
+    <button class="nav" data-act="back" title="뒤로" aria-label="뒤로">&#8592;</button>
+    <button class="nav" data-act="forward" title="앞으로" aria-label="앞으로">&#8594;</button>
+    <button class="nav" data-act="up" title="위로" aria-label="위로">&#8593;</button>
+    <div class="address" data-id="address"></div>
+    <input class="search" data-id="search" type="search" placeholder="찾기" aria-label="찾기">
+    <button class="btn" data-act="check" data-id="check"></button>
+    <button class="btn primary" data-act="save" data-id="save" hidden></button>
+    <button class="btn" data-act="open" data-id="open"></button>
+    <button class="btn" data-act="full" data-id="full" title="창 전체로 넓히거나 되돌린다">넓게</button>
+  </div>
+  <div class="panes">
+    <nav class="tree" data-id="tree" aria-label="트리"></nav>
+    <main class="main"><div class="tools" data-id="tools"></div><div class="flow" data-id="flow"></div></main>
+    <aside class="props" data-id="props" aria-label="속성"></aside>
+  </div>
+  <div class="toast" data-id="toast" role="status"></div>
+  <dialog data-id="dialog"></dialog>
+  <svg class="wire" data-id="wire"><line hidden></line></svg>`;
+const $ = id => rootEl.querySelector(`[data-id="${id}"]`);
+let DATA = EMBEDDED, store = null, ix = WP.index(DATA);
+const expanded = new Set();
+let current = '', sel = '', seen = null, focusOn = false, showData = true, query = '';
+/* 숨긴 것. 그림에서만 빠지고 문서는 그대로다. */
+const hidden = new Set((() => { try { return JSON.parse(localStorage.getItem('wp-hidden')) || []; } catch (e) { return []; } })());
+const saveHidden = () => { try { localStorage.setItem('wp-hidden', JSON.stringify([...hidden])); } catch (e) { /* 저장하지 못해도 쓸 수 있다 */ } };
+const isHidden = id => ix.ancestors(id).some(a => hidden.has(a));
+const EYE = off => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/>${off ? '<path d="M2.5 13.5l11-11"/>' : ''}</svg>`;
+
+/* 화면 도구 */
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false) e.setAttribute(k, v);
+  }
+  kids.flat().forEach(k => e.append(k));
+  return e;
+};
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
+}
+function ask(heading, fields, ok, note) {
+  return new Promise(resolve => {
+    const d = $('dialog'), inputs = {};
+    const form = el('form', { method: 'dialog' }, el('h3', {}, heading), note ? el('div', { class: 'note' }, note) : '');
+    fields.forEach(f => { inputs[f.name] = el('input', { placeholder: f.placeholder || '', value: f.value || '' }); form.append(el('label', {}, f.label), inputs[f.name]); });
+    form.append(el('div', { class: 'actions' },
+      ok ? el('button', { class: 'btn', type: 'button', onclick: () => d.close('') }, '취소') : '',
+      el('button', { class: 'btn primary', value: 'ok' }, ok || '닫기')));
+    d.replaceChildren(form);
+    d.onclose = () => resolve(d.returnValue === 'ok' ? Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()])) : null);
+    d.showModal();
+  });
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const t = el('textarea'); t.value = text; document.body.append(t); t.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    t.remove();
+    return ok;
+  }
+}
+/* 지금 보이는 그림을 SVG나 PNG로 받는다. 접거나 숨긴 것은 빠진다. */
+async function savePicture(name, kind) {
+  if (!viewer) return;
+  try {
+    const { svg } = await viewer.saveSVG();
+    if (kind === 'svg') return download(name + '.svg', svg);
+    const img = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('그림을 읽지 못했다.')); img.src = url; });
+    const scale = Math.min(2, 16000 / Math.max(img.width, img.height, 1)), c = el('canvas');
+    c.width = Math.ceil(img.width * scale); c.height = Math.ceil(img.height * scale);
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob(b => { const a = el('a', { href: URL.createObjectURL(b), download: name + '.png' }); document.body.append(a); a.click(); a.remove(); }, 'image/png');
+  } catch (e) { toast('그림을 받지 못했다. ' + e.message); }
+}
+function download(name, text) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/xml' })), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+const rootId = () => (DATA ? DATA.id : '');
+const route = () => { const m = location.hash.match(/^#wp=(.*)$/); return m ? decodeURIComponent(m[1]) : ''; };
+const go = id => { if (route() === id) render(); else location.hash = 'wp=' + encodeURIComponent(id); };
+const link = id => el('button', { class: 'chip', onclick: () => go(id) }, ix.byId[id].ko);
+const unfold = () => ix.all.forEach(n => { if (n.kind !== 'type' && n.kind !== 'item') expanded.add(n.id); });
+function toggle(id) { expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(true); }
+function reindex() { ix = WP.index(DATA); }
+const childId = (type, name) => `${type.id}/${name}`;
+
+/* 고치기 */
+async function commit(nodes) {
+  reindex();
+  try {
+    for (const n of new Set(nodes)) await store.save(n, ix);
+    if (store.artifacts) await store.artifacts(ix);
+    if (!store.deferred) toast('저장했다.');
+  } catch (e) { toast('저장하지 못했다. ' + e.message); }
+  render(true);
+}
+const users = id => ix.all.filter(x => (x.when || []).some(w => w.ref === id));
+function setField(n, key, value) {
+  value = value.trim();
+  if (!value || n[key] === value) return render(true);
+  if (key === 'en' && store.titled) {
+    if (ix.all.some(x => x !== n && slug(x.en) === slug(value))) { toast('같은 영문 이름의 페이지가 이미 있다.'); return render(true); }
+    n.en = value;
+    return moveItem(n, ix.byId[ix.parent[n.id]], slug(value), true);
+  }
+  n[key] = value;
+  return commit(key === 'ko' ? [n, ...users(n.id)] : [n]);
+}
+function connect(a, b) {
+  const n = ix.byId[b];
+  if (!n || !ix.byId[a] || a === b || ix.byId[a].kind !== n.kind) return;
+  if (n.when.some(w => w.ref === a)) return toast('이미 이어져 있다.');
+  if (WP.reaches(ix, b, a)) return toast('이으면 순서가 돌고 돈다.');
+  n.when.push({ ref: a });
+  return commit([n]);
+}
+async function cut(a, b) {
+  const v = await ask('순서 끊기', [], '끊기', `${ix.byId[a].ko} 다음에 ${ix.byId[b].ko}를 하는 순서를 끊는다.`);
+  if (!v) return;
+  ix.byId[b].when = ix.byId[b].when.filter(w => w.ref !== a);
+  return commit([ix.byId[b]]);
+}
+function listEdit(n, key, list) { n[key] = list; return commit([n]); }
+async function createItem(type) {
+  const v = await ask(`${type.ko}에 새 작업 항목`, [
+    { name: 'en', label: '영문 이름', placeholder: 'Code Review' },
+    { name: 'ko', label: '국문 이름', placeholder: '코드 리뷰' },
+    { name: 'desc', label: '설명 한 문장', placeholder: '코드를 읽고 인터페이스를 충족하는지 확인한다.' }], '만들기');
+  if (!v) return;
+  const name = slug(v.en);
+  if (!name || !v.ko || !v.desc) return toast('영문 이름, 국문 이름, 설명을 모두 적어야 한다.');
+  if (!store.titled && !/^[a-z][a-z0-9_]*$/.test(name)) return toast('영문 이름은 영문자와 숫자로 적는다.');
+  const id = childId(type, name);
+  if (ix.byId[id] || (store.titled && ix.all.some(x => slug(x.en) === name))) return toast('같은 이름이 이미 있다.');
+  try {
+    const n = fromDoc(parse(`# ${v.en}\n${v.ko}\n\n${v.desc}\n\n## 시점\n\n## 입력\n\n## 출력\n`), { id, kind: 'item' });
+    n.h = await store.create(type, n);
+    type.children.push(n);
+    type.children.sort((a, b) => (a.id < b.id ? -1 : 1));
+    reindex(); expanded.add(type.id);
+    if (store.artifacts) await store.artifacts(ix);
+    if (!store.deferred) toast('만들었다.');
+    go(id);
+  } catch (e) { toast('만들지 못했다. ' + e.message); }
+}
+async function removeItem(n) {
+  const used = users(n.id);
+  const v = await ask(`${n.ko} 지우기`, [], '지우기', `${n.en}을 지운다.` + (used.length ? ` 이것을 시점으로 삼은 ${used.length}곳에서 링크도 지운다.` : ''));
+  if (!v) return;
+  const up = ix.parent[n.id];
+  try {
+    await store.remove(n);
+    used.forEach(u => { u.when = u.when.filter(w => w.ref !== n.id); });
+    ix.byId[up].children = ix.byId[up].children.filter(c => c !== n);
+    await commit(used); go(up);
+  } catch (e) { toast('지우지 못했다. ' + e.message); }
+}
+async function moveItem(n, type, name, renamed) {
+  const id = childId(type, name), old = n.id;
+  if (id === old && !renamed) return render(true);
+  if (!store.titled && !/^[a-z][a-z0-9_]*$/.test(name)) { toast('파일 이름은 영문 소문자, 숫자, 밑줄로 적는다.'); return render(true); }
+  if (id !== old && ix.byId[id]) { toast('같은 이름이 이미 있다.'); return render(true); }
+  try {
+    n.h = await store.move(n, type, name);
+    const from = ix.byId[ix.parent[old]];
+    from.children = from.children.filter(c => c !== n);
+    type.children.push(n);
+    type.children.sort((a, b) => (a.id < b.id ? -1 : 1));
+    Object.assign(n, { id, name });
+    if (!store.titled) n.path = WP.fileOf(n);
+    ix.all.forEach(x => (x.when || []).forEach(w => { if (w.ref === old) w.ref = id; }));
+    reindex();
+    await commit([n, ...users(id)]);
+    go(id);
+  } catch (e) { toast('옮기지 못했다. ' + e.message); }
+}
+
+/* 내보내기와 가져오기. 폴더와 Confluence가 같은 파일을 주고받는다. */
+const exportTree = () => JSON.stringify(WPModel.exportTree(DATA), null, 1) + '\n';
+function pickImport() {
+  const f = el('input', { type: 'file', accept: '.json,application/json' });
+  f.addEventListener('change', async () => {
+    if (!f.files[0]) return;
+    let d = null;
+    try { d = JSON.parse(await f.files[0].text()); } catch (e) { d = null; }
+    importTree(d && d.format === WPModel.IO_FORMAT ? d.root : null);
+  });
+  f.click();
+}
+/* 파일에 있는 것은 만들거나 고치고, 파일에 없는 작업 항목은 지운다. */
+async function importTree(src, quiet) {
+  if (!src || src.kind !== 'root' || !Array.isArray(src.children)) return toast('편집기에서 내보낸 파일이 아니다.');
+  const plan = WPModel.planTree(DATA, src);
+  if (!quiet) {
+    const v = await ask('가져오기', [], '가져오기', `파일에만 있는 ${plan.pairs.filter(p => !p.n).length}개를 만들고, 파일에 없는 작업 항목 ${plan.drop.length}개를 지운다. 나머지는 파일의 내용으로 고친다. ` + (store.deferred ? '저장을 눌러야 페이지에 쓴다.' : '파일에 바로 쓴다.'));
+    if (!v) return;
+  }
+  let touched = [];
+  try { touched = await WPModel.applyPlan(DATA, store, plan); } catch (e) { toast('가져오다 멈췄다. ' + e.message); }
+  reindex(); unfold();
+  await commit(touched.filter(n => ix.byId[n.id] === n));
+  toast(store.deferred ? '가져왔다. 저장을 누르면 페이지에 쓴다.' : '가져왔다.');
+}
+
 function detect() {
   const meta = name => { const m = document.querySelector(`meta[name="${name}"]`); return m ? m.getAttribute('content') || '' : ''; };
   const A = window.AJS;

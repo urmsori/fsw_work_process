@@ -19,6 +19,7 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 ## 파일
 
 - `core.js`는 문서를 읽고 BPMN을 만든다.
+- `model.js`는 폴더와 Confluence를 읽고 쓴다.
 - `app.js`, `app.css`, `page.html`은 편집기다.
 - `vendor/`에는 BPMN을 그리는 라이브러리를 둔다.
 
