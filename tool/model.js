@@ -331,9 +331,27 @@ function confluenceStore(env) {
       for (const r of removed.slice()) await run(r.title + ' 지우기', () => api('DELETE', `/${r.id}`), () => removed.splice(removed.indexOf(r), 1));
       return log;
     },
-    /* 이 편집기를 다른 페이지의 것으로 바꾼다. 첨부 파일과 HTML Macro만 바꾸고 나머지 본문은 그대로 둔다. */
+    /* 이 편집기를 새 것으로 바꾼다. source가 파일이면 첨부 파일을 그 파일로 바꾼다.
+       source가 페이지면 그 페이지의 첨부 파일과 HTML Macro를 가져온다. 나머지 본문은 그대로 둔다. */
     async update(source) {
       const FILE = 'work_process_editor.js', MARK = NAME + ' loader', end = '</ac:structured-macro>';
+      const get = id => fetch(`${env.base}/download/attachments/${id}/${FILE}`, { credentials: 'same-origin', cache: 'no-cache', headers: env.headers || {} });
+      const verOf = text => (/const VER = '([^']+)'/.exec(text) || [])[1] || '';
+      const attach = async (blob, text, note) => {
+        const ours = await get(env.id);
+        if (ours.ok && (await ours.text()) === text) return false;
+        const list = await api('GET', `/${env.id}/child/attachment?filename=${encodeURIComponent(FILE)}`), old = ((list && list.results) || [])[0];
+        const form = new FormData();
+        form.append('file', blob, FILE); form.append('minorEdit', 'true'); form.append('comment', note);
+        const up = await fetch(`${env.base}/rest/api/content/${env.id}/child/attachment${old ? `/${old.id}/data` : ''}`, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'X-Atlassian-Token': 'nocheck' }, env.headers || {}), body: form });
+        if (!up.ok) throw new Error(`${up.status} 첨부 파일을 올리지 못했다.`);
+        return true;
+      };
+      if (typeof source !== 'string') {
+        const text = await source.text(), ver = verOf(text);
+        if (!ver || !text.includes(NAME)) throw new Error(`${FILE}이 아니다.`);
+        return (await attach(source, text, `${NAME} ${ver}`)) ? `${ver}로 바꿨다 (첨부 파일). 페이지를 새로 고치면 적용된다.` : '이미 같은 편집기다.';
+      }
       const find = body => {
         const i = body.indexOf(MARK);
         if (i < 0) return null;
@@ -343,21 +361,13 @@ function confluenceStore(env) {
       const m = /^\d+$/.test(source) ? [0, source] : /[?&]pageId=(\d+)/.exec(source) || /\/pages\/(\d+)/.exec(source);
       if (!m) throw new Error('페이지 ID나 페이지 주소를 적어야 한다.');
       if (m[1] === String(env.id)) throw new Error('이 페이지 자신이다.');
-      const get = id => fetch(`${env.base}/download/attachments/${id}/${FILE}`, { credentials: 'same-origin', cache: 'no-cache', headers: env.headers || {} });
       const theirs = await get(m[1]);
       if (!theirs.ok) throw new Error(`그 페이지에는 첨부 파일 ${FILE}이 없다.`);
-      const blob = await theirs.blob(), text = await blob.text(), ver = (/const VER = '([^']+)'/.exec(text) || [])[1] || '', note = `${NAME} ${ver} (page ${m[1]})`;
+      const blob = await theirs.blob(), text = await blob.text(), ver = verOf(text), note = `${NAME} ${ver} (page ${m[1]})`;
       const src = (await fresh(m[1])).body.storage.value, from = find(src);
       if (!from) throw new Error('그 페이지에는 편집기의 HTML Macro가 없다.');
-      const done = [], ours = await get(env.id);
-      if (!ours.ok || (await ours.text()) !== text) {
-        const list = await api('GET', `/${env.id}/child/attachment?filename=${encodeURIComponent(FILE)}`), old = ((list && list.results) || [])[0];
-        const form = new FormData();
-        form.append('file', blob, FILE); form.append('minorEdit', 'true'); form.append('comment', note);
-        const up = await fetch(`${env.base}/rest/api/content/${env.id}/child/attachment${old ? `/${old.id}/data` : ''}`, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'X-Atlassian-Token': 'nocheck' }, env.headers || {}), body: form });
-        if (!up.ok) throw new Error(`${up.status} 첨부 파일을 올리지 못했다.`);
-        done.push('첨부 파일');
-      }
+      const done = [];
+      if (await attach(blob, text, note)) done.push('첨부 파일');
       const d = await fresh(env.id), now = d.body.storage.value, to = find(now);
       if (!to) throw new Error('이 페이지에서 편집기의 HTML Macro를 찾지 못했다.');
       const out = now.slice(0, to.a) + src.slice(from.a, from.b).replace(/\sac:macro-id="[^"]*"/, '') + now.slice(to.b);

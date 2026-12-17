@@ -47,7 +47,7 @@ const css = read('vendor/diagram-js.css') + read('vendor/bpmn-js.css') + read('a
 const bundle = [
   `(function () { var s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.appendChild(s); })();`,
   scoped(read('vendor/bpmn-navigated-viewer.production.min.js')), scoped(read('core.js')), scoped(read('model.js')),
-  `(function () {\n${read('app.js').replace('/*DATA*/null', () => json)}\n})();`,
+  `(function () {\n${read('app.js').replace('/*DATA*/null', () => '(window.WP_DATA || null)')}\n})();`,
 ].join('\n').replace(/<\/script/gi, '<\\/script') + '\n';
 const box = '<div id="wp" class="wp auto">X00 FSW Work Process Editor: script did not run.</div>';
 const loader = `(function () {
@@ -66,6 +66,8 @@ const loader = `(function () {
     .catch(function (e) { box.textContent = 'FSW Work Process Editor: ' + e.message; });
 })();`;
 fs.writeFileSync(path.join(ROOT, FILE), bundle);
+/* 다른 곳의 편집기가 가져올 수 있는 작업 프로세스. */
+fs.writeFileSync(path.join(ROOT, 'work_process.json'), JSON.stringify(require('./model.js').exportTree(data), null, 1) + '\n');
 fs.writeFileSync(path.join(ROOT, 'confluence_macro.html'), `<!-- FSW Work Process Editor loader -->\n${box}\n<script data-wp-src>document.getElementById('wp').textContent = 'X0A FSW Work Process Editor: loader did not run.';</script>\n<script data-wp-src>${loader}</script>\n`);
-fs.writeFileSync(path.join(ROOT, 'work_process_editor.html'), read('page.html').replace('/*MACRO*/', () => `${box}\n<script>${bundle}</script>`));
+fs.writeFileSync(path.join(ROOT, 'work_process_editor.html'), read('page.html').replace('/*MACRO*/', () => `${box}\n<script>window.WP_DATA = ${json};</script>\n<script>${bundle}</script>`));
 process.exit(found.length ? 1 : 0);

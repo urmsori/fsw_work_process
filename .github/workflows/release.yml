@@ -1,0 +1,32 @@
+name: release
+
+# 편집기의 버전(tool/app.js의 VER)이 바뀌어 기본 브랜치에 들어오면 그 버전의 Release를 만든다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tool/**'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tool/build.js
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="v$(sed -n "s/^const VER = '\([^']*\)'.*/\1/p" tool/app.js)"
+          if gh release view "$ver" > /dev/null 2>&1; then
+            echo "$ver 는 이미 있다."
+            exit 0
+          fi
+          cp work_process.json example_work_process.json
+          gh release create "$ver" --target "$GITHUB_SHA" --title "FSW Work Process Editor $ver" \
+            --notes "work_process_editor.js 를 Confluence 페이지에 첨부하거나, 편집기의 편집기 업데이트에서 고른다. confluence_macro.html 은 처음 한 번만 HTML Macro에 붙여 넣는다. work_process_editor.html 은 PC에서 연다. example_work_process.json 은 예시 작업 프로세스이고, 편집기의 가져오기로 넣는다." \
+            work_process_editor.js confluence_macro.html work_process_editor.html example_work_process.json
