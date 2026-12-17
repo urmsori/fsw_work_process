@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* work_process/ 의 README.md를 읽어 BPMN, SVG, 탐색기를 만든다. */
+/* work_process/ 의 README.md를 읽어 BPMN, SVG, 편집기를 만든다. */
 const fs = require('fs'), path = require('path');
 const WP = require('./core.js');
 const ROOT = path.dirname(__dirname);
@@ -48,13 +48,13 @@ const version = /const VER = '([^']+)'/.exec(read('app.js'))[1];
 const json = JSON.stringify(data, (k, v) => (k === 'doc' ? undefined : v)).replace(/</g, '\\u003c').replace(/\]\]>/g, ']]\\u003e');
 const vendor = read('vendor/bpmn-navigated-viewer.production.min.js').replace(/\]\]>/g, ']]\\x3e');
 const macro = [
-  `<!-- FSW Work Process Explorer v${version}. Confluence HTML Macro 본문에 그대로 붙여 넣는다. -->`,
-  `<div id="wp" class="wp auto">X00 FSW Work Process Explorer ${version}: 스크립트가 실행되지 않았다.</div>`,
+  `<!-- FSW Work Process Editor v${version}. Confluence HTML Macro 본문에 그대로 붙여 넣는다. -->`,
+  `<div id="wp" class="wp auto">X00 FSW Work Process Editor ${version}: 스크립트가 실행되지 않았다.</div>`,
   `<style data-wp-src>\n${guard('css', read('vendor/diagram-js.css') + read('vendor/bpmn-js.css') + read('app.css'))}</style>`,
   `<script data-wp-src>${guard('bpmn-js', scoped(vendor))}</script>`,
   `<script data-wp-src>${guard('core.js', scoped(read('core.js')))}</script>`,
   `<script data-wp-src>try {\n${guard('app.js', read('app.js').replace('/*DATA*/null', () => json))}\n} catch (e) { document.getElementById('wp').textContent = 'X99 ' + e.message; }</script>`,
 ].join('\n') + '\n';
-fs.writeFileSync(path.join(ROOT, 'work_process_explorer.html'), read('page.html').replace('/*MACRO*/', () => macro));
+fs.writeFileSync(path.join(ROOT, 'work_process_editor.html'), read('page.html').replace('/*MACRO*/', () => macro));
 fs.writeFileSync(path.join(ROOT, 'confluence_macro.html'), macro);
 process.exit(found.length ? 1 : 0);

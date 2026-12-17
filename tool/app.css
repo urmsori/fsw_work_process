@@ -86,3 +86,10 @@
 .wp .djs-connection.hot > .djs-visual > path { stroke: var(--accent) !important; stroke-width: 3px !important; }
 .wp .djs-element.pick { cursor: pointer; }
 @media (max-width: 1000px) { .wp .panes { grid-template-columns: 200px minmax(0, 1fr); } .wp .props { display: none; } }
+
+.wp .rowline { display: flex; align-items: center; }
+.wp .rowline .row { flex: 1; min-width: 0; width: auto; }
+.wp .rowline.dim .row { opacity: .45; }
+.wp .eye { flex: none; display: flex; padding: 4px; border-radius: 5px; color: var(--muted); opacity: .3; }
+.wp .rowline:hover .eye, .wp .eye:focus-visible, .wp .eye.off { opacity: 1; }
+.wp .eye:hover { background: var(--hover); color: var(--text); }

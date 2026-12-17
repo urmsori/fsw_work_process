@@ -1,6 +1,6 @@
-/* 작업 프로세스 탐색기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
+/* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.1.0', NAME = 'FSW Work Process Explorer';
+const VER = '0.2.0', NAME = 'FSW Work Process Editor';
 const EMBEDDED = /*DATA*/null;
 const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
 const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 단계', type: '작업 유형', item: '작업 항목' };
@@ -31,6 +31,11 @@ const $ = id => rootEl.querySelector(`[data-id="${id}"]`);
 let DATA = EMBEDDED, store = null, ix = WP.index(DATA);
 const expanded = new Set();
 let current = '', sel = '', seen = null, focusOn = false, showData = true, query = '';
+/* 숨긴 것. 그림에서만 빠지고 문서는 그대로다. */
+const hidden = new Set((() => { try { return JSON.parse(localStorage.getItem('wp-hidden')) || []; } catch (e) { return []; } })());
+const saveHidden = () => { try { localStorage.setItem('wp-hidden', JSON.stringify([...hidden])); } catch (e) { /* 저장하지 못해도 쓸 수 있다 */ } };
+const isHidden = id => ix.ancestors(id).some(a => hidden.has(a));
+const EYE = off => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/>${off ? '<path d="M2.5 13.5l11-11"/>' : ''}</svg>`;
 
 /* 화면 도구 */
 const el = (tag, attrs = {}, ...kids) => {
@@ -175,6 +180,79 @@ async function moveItem(n, type, name, renamed) {
   } catch (e) { toast('옮기지 못했다. ' + e.message); }
 }
 
+/* 내보내기와 가져오기. 폴더와 Confluence가 같은 파일을 주고받는다. */
+const IO_KINDS = ['process', 'phase', 'type', 'item'], IO_FORMAT = 'fsw_work_process';
+function exportTree() {
+  const pick = n => ({ id: n.id, kind: n.kind, name: n.name, en: n.en, ko: n.ko, desc: n.desc || '',
+    when: (n.when || []).map(w => (w.ref ? { ref: w.ref } : { text: w.text })), inputs: (n.inputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(),
+    children: (n.children || []).map(pick) });
+  return JSON.stringify({ format: IO_FORMAT, version: 1, root: pick(DATA) }, null, 1) + '\n';
+}
+function pickImport() {
+  const f = el('input', { type: 'file', accept: '.json,application/json' });
+  f.addEventListener('change', async () => {
+    if (!f.files[0]) return;
+    let d = null;
+    try { d = JSON.parse(await f.files[0].text()); } catch (e) { d = null; }
+    importTree(d && d.format === IO_FORMAT ? d.root : null);
+  });
+  f.click();
+}
+/* 파일에 있는 것은 만들거나 고치고, 파일에 없는 작업 항목은 지운다. 이름이 같은 것을 같은 것으로 본다. */
+async function importTree(src, quiet) {
+  if (!src || src.kind !== 'root' || !Array.isArray(src.children)) return toast('편집기에서 내보낸 파일이 아니다.');
+  const pairs = [], drop = [];
+  (function walk(s, n, depth) {
+    const used = new Set();
+    (s.children || []).forEach(c => {
+      const m = n ? n.children.find(x => !used.has(x) && (x.name === c.name || slug(x.en) === slug(c.en))) : null;
+      if (m) used.add(m);
+      pairs.push({ s: c, n: m || null, up: s, kind: IO_KINDS[depth] });
+      if (depth + 1 < IO_KINDS.length) walk(c, m, depth + 1);
+    });
+    if (n) n.children.filter(x => !used.has(x) && x.kind === 'item').forEach(x => drop.push(x));
+  })(src, DATA, 0);
+  if (!quiet) {
+    const v = await ask('가져오기', [], '가져오기', `파일에만 있는 ${pairs.filter(p => !p.n).length}개를 만들고, 파일에 없는 작업 항목 ${drop.length}개를 지운다. 나머지는 파일의 내용으로 고친다. ` + (store.deferred ? '저장을 눌러야 페이지에 쓴다.' : '파일에 바로 쓴다.'));
+    if (!v) return;
+  }
+  const local = new Map([[src, DATA]]), map = {}, touched = new Set(), renamed = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  try {
+    for (const p of pairs) {
+      const up = local.get(p.up), c = p.s;
+      let n = p.n;
+      if (!n) {
+        const name = store.titled || !/^[a-z][a-z0-9_]*$/.test(c.name || '') ? slug(c.en) : c.name;
+        n = fromDoc(parse(`# ${c.en}\n${c.ko}\n\n${c.desc || ''}\n` + (p.kind === 'item' || p.kind === 'phase' ? '\n## 시점\n\n## 입력\n\n## 출력\n' : '')), { id: `${up.id}/${name}`, kind: p.kind });
+        n.h = await store.create(up, n);
+        up.children.push(n); touched.add(n);
+      }
+      const want = { ko: c.ko, desc: c.desc || '', inputs: c.inputs || [], outputs: c.outputs || [], steps: c.steps || [] };
+      if (!store.titled) want.en = c.en;
+      Object.keys(want).forEach(k => {
+        if (same(n[k] || (Array.isArray(want[k]) ? [] : ''), want[k])) return;
+        n[k] = Array.isArray(want[k]) ? want[k].slice() : want[k]; touched.add(n);
+        if (k === 'ko') renamed.push(n);
+      });
+      local.set(c, n); map[c.id] = n.id;
+    }
+    for (const p of pairs) {
+      const n = local.get(p.s), when = (p.s.when || []).filter(w => !w.ref || map[w.ref]).map(w => (w.ref ? { ref: map[w.ref] } : { text: w.text }));
+      if (!same(n.when || [], when)) { n.when = when; touched.add(n); }
+    }
+    for (const n of drop) {
+      await store.remove(n);
+      const up = ix.byId[ix.parent[n.id]];
+      up.children = up.children.filter(x => x !== n);
+      ix.all.forEach(x => { if ((x.when || []).some(w => w.ref === n.id)) { x.when = x.when.filter(w => w.ref !== n.id); touched.add(x); } });
+    }
+  } catch (e) { toast('가져오다 멈췄다. ' + e.message); }
+  reindex(); unfold();
+  renamed.forEach(n => users(n.id).forEach(u => touched.add(u)));
+  await commit([...touched].filter(n => ix.byId[n.id] === n));
+  toast(store.deferred ? '가져왔다. 저장을 누르면 페이지에 쓴다.' : '가져왔다.');
+}
+
 /* 폴더에 쓰기 */
 function folderStore(handle) {
   const child = async (dir, name) => { try { return await dir.getDirectoryHandle(name); } catch (e) { return null; } };
@@ -219,9 +297,14 @@ function folderStore(handle) {
       return root;
     },
     save: (n, ix) => write(n.h.dir, fileName(n), text(n, ix)),
-    async create(type, n) {
-      await write(type.h.dir, n.name + '.md', serialize(n.doc));
-      return { dir: type.h.dir };
+    async create(parent, n) {
+      if (n.kind !== 'item') {
+        const dir = await parent.h.dir.getDirectoryHandle(n.name, { create: true });
+        await write(dir, 'README.md', serialize(n.doc));
+        return { dir };
+      }
+      await write(parent.h.dir, n.name + '.md', serialize(n.doc));
+      return { dir: parent.h.dir };
     },
     remove: n => n.h.dir.removeEntry(n.name + '.md'),
     async move(n, type, name) {
@@ -386,21 +469,9 @@ function confluenceStore(env) {
       return root;
     },
     save(n) { if (n.h && !n.h.isNew && !n.h.root) dirty.add(n); },
-    create: () => ({ isNew: true }),
+    create: (parent, n) => { n.path = (prefix ? prefix + ' ' : '') + n.en; return { isNew: true }; },
     remove(n) { dirty.delete(n); if (!n.h.isNew) removed.push({ id: n.h.id, title: n.h.title }); },
     move(n) { if (!n.h.isNew) { n.h.moved = true; dirty.add(n); } return n.h; },
-    /* 내장된 작업 프로세스를 새 페이지로 올릴 준비를 한다. */
-    seed(root, data) {
-      const map = {}, made = [];
-      const walk = (src, parent, depth) => {
-        const n = { id: parent.id + '/' + slug(src.en), kind: KINDS[depth], name: slug(src.en), en: src.en, ko: src.ko, desc: src.desc || '', children: [],
-          when: (src.when || []).map(w => Object.assign({}, w)), inputs: (src.inputs || []).slice(), outputs: (src.outputs || []).slice(), steps: (src.steps || []).slice(), path: (prefix ? prefix + ' ' : '') + src.en, h: { isNew: true } };
-        map[src.id] = n.id; made.push(n); parent.children.push(n);
-        if (depth + 1 < KINDS.length) src.children.forEach(c => walk(c, n, depth + 1));
-      };
-      data.children.forEach(c => walk(c, root, 0));
-      made.forEach(n => { n.when = n.when.map(w => (w.ref ? { ref: map[w.ref] || w.ref } : w)); });
-    },
     /* 저장. 페이지마다 다시 읽어 읽은 뒤 바뀌지 않았는지 확인하고, 버전을 하나 올려 쓴다. */
     async flush(message, ix) {
       const log = [], renamed = new Set();
@@ -435,7 +506,7 @@ function confluenceStore(env) {
       for (const r of removed.slice()) await run(r.title + ' 지우기', () => api('DELETE', `/${r.id}`), () => removed.splice(removed.indexOf(r), 1));
       return log;
     },
-    /* 이 탐색기를 다른 페이지의 것으로 바꾼다. HTML Macro 하나만 바꾸고 나머지 본문은 그대로 둔다. */
+    /* 이 편집기를 다른 페이지의 것으로 바꾼다. HTML Macro 하나만 바꾸고 나머지 본문은 그대로 둔다. */
     async update(source) {
       const find = body => {
         const i = body.indexOf(NAME + ' v'), end = '</ac:structured-macro>';
@@ -447,11 +518,11 @@ function confluenceStore(env) {
       if (!m) throw new Error('페이지 ID나 페이지 주소를 적어야 한다.');
       if (m[1] === String(env.id)) throw new Error('이 페이지 자신이다.');
       const src = (await fresh(m[1])).body.storage.value, from = find(src);
-      if (!from) throw new Error('그 페이지에는 탐색기가 없다.');
+      if (!from) throw new Error('그 페이지에는 편집기가 없다.');
       const d = await fresh(env.id), now = d.body.storage.value, to = find(now);
-      if (!to) throw new Error('이 페이지에서 탐색기를 찾지 못했다.');
+      if (!to) throw new Error('이 페이지에서 편집기를 찾지 못했다.');
       const out = now.slice(0, to.a) + src.slice(from.a, from.b).replace(/\sac:macro-id="[^"]*"/, '') + now.slice(to.b);
-      if (out === now) return '이미 같은 탐색기다.';
+      if (out === now) return '이미 같은 편집기다.';
       await api('PUT', `/${env.id}`, { id: String(env.id), type: d.type || 'page', title: d.title,
         version: { number: d.version.number + 1, message: `${NAME} ${from.ver} (page ${m[1]})` }, body: { storage: { value: out, representation: 'storage' } } });
       return `${from.ver}로 바꿨다. 페이지를 새로 고치면 적용된다.`;
@@ -525,8 +596,13 @@ function row(n, withCaret) {
   const has = (n.children || []).length > 0;
   const caret = el('span', { class: 'caret' }, withCaret && has ? (expanded.has(n.id) ? '\u25BE' : '\u25B8') : '');
   if (withCaret && has) caret.addEventListener('click', e => { e.stopPropagation(); toggle(n.id); });
-  return el('button', { class: `row k-${n.kind}${n.id === current ? ' current' : ''}`, 'data-node': n.id, onclick: () => go(n.id) },
+  const b = el('button', { class: `row k-${n.kind}${n.id === current ? ' current' : ''}`, 'data-node': n.id, onclick: () => go(n.id) },
     caret, el('span', { class: 'dot' }), n.ko, n.h && n.h.isNew ? el('span', { class: 'new' }, '새로') : '');
+  if (!['phase', 'type', 'item'].includes(n.kind)) return b;
+  const off = hidden.has(n.id), tip = off ? '그림에 보이기' : '그림에서 숨기기';
+  const eye = el('button', { class: 'eye' + (off ? ' off' : ''), title: tip, 'aria-label': `${n.ko} ${tip}`, onclick: () => { if (off) hidden.delete(n.id); else hidden.add(n.id); saveHidden(); render(true); } });
+  eye.innerHTML = EYE(off);
+  return el('div', { class: 'rowline' + (isHidden(n.id) ? ' dim' : '') }, b, eye);
 }
 $('tree').addEventListener('keydown', e => {
   const rows = [...$('tree').querySelectorAll('.row')], i = rows.indexOf(document.activeElement);
@@ -602,6 +678,10 @@ async function draw(keep) {
     only = new Set(core.map(n => n.id));
     core.forEach(n => { ix.refs(n).forEach(p => only.add(p)); (ix.succs[n.id] || []).forEach(s => only.add(s)); });
   }
+  if (hidden.size) {
+    const shown = ix.items.filter(n => !isHidden(n.id) && (!only || only.has(n.id))).map(n => n.id);
+    only = new Set(shown);
+  }
   G = WP.graph(ix, proc, { expanded, keep: only, data: showData });
   const xml = WP.toBpmn(G), turn = ++drawing;
   if (!viewer) makeViewer();
@@ -637,13 +717,14 @@ function renderTools() {
   const tools = $('tools'), proc = procOf();
   if (!DATA && env.inside) return tools.replaceChildren(el('div', { class: 'blank' }, el('p', {}, 'Confluence 하위 페이지를 읽는 중이다.')));
   if (!DATA) {
-    return tools.replaceChildren(el('div', { class: 'blank' }, el('h2', {}, '작업 프로세스 탐색기'), el('p', {}, '저장소 폴더를 열면 작업 프로세스를 둘러보고 고칠 수 있다.'),
+    return tools.replaceChildren(el('div', { class: 'blank' }, el('h2', {}, '작업 프로세스 편집기'), el('p', {}, '저장소 폴더를 열면 작업 프로세스를 둘러보고 고칠 수 있다.'),
       el('button', { class: 'btn primary', onclick: openFolder }, '폴더 열기')));
   }
   if (!proc) {
-    const seed = store && store.seed && EMBEDDED;
+    const seed = store && store.deferred && EMBEDDED;
     return tools.replaceChildren(el('div', { class: 'blank' }, el('p', {}, '이 페이지 아래에 작업 프로세스 페이지가 없다.'),
-      seed ? el('button', { class: 'btn primary', onclick: () => { store.seed(DATA, EMBEDDED); reindex(); unfold(); render(); toast('저장을 누르면 하위 페이지로 만든다.'); } }, '내장된 작업 프로세스 올리기') : ''));
+      seed ? el('button', { class: 'btn primary', onclick: () => importTree(EMBEDDED, true) }, '내장된 작업 프로세스 올리기') : '', ' ',
+      store ? el('button', { class: 'btn', onclick: pickImport }, '가져오기') : ''));
   }
   const groups = ix.all.filter(n => (n.kind === 'phase' || n.kind === 'type') && ix.processOf(n.id) === proc.id);
   const tool = (label, tip, fn, on) => el('button', { class: 'btn' + (on ? ' on' : ''), title: tip, onclick: fn }, label);
@@ -661,6 +742,9 @@ function renderTools() {
     tool('\u2212', '작게', zoom(-1)), tool('+', '크게', zoom(1)),
     tool('맞춤', '한눈에 들어오게 맞춘다', () => viewer && viewer.get('canvas').zoom('fit-viewport', 'auto')),
     tool('BPMN 받기', '모두 펼친 BPMN 파일을 내려받는다', () => download(proc.name + '.bpmn', WP.toBpmn(WP.graph(ix, proc)))),
+    tool('내보내기', '작업 프로세스를 파일 하나로 내려받는다. 다른 곳의 편집기가 가져올 수 있다', () => download('work_process.json', exportTree())),
+    store ? tool('가져오기', '내보낸 파일에 맞춰 만들고 고치고 지운다', pickImport) : '',
+    hidden.size ? tool('모두 보이기', '숨긴 것을 모두 보인다', () => { hidden.clear(); saveHidden(); render(true); }) : '',
     store ? add : '',
     el('span', { class: 'hint' }, store ? '점을 끌어 잇는다. 선을 눌러 끊는다. 두 번 누르면 펼치거나 접는다.' : '누르면 고른다. 두 번 누르면 펼치거나 접는다.'));
 }
@@ -693,9 +777,9 @@ function renderProps() {
     if ((n.steps || []).length) add('작업 스텝', el('ol', {}, n.steps.map(x => el('li', {}, x))));
     if ((n.children || []).length) add('안에 든 것', `${KIND[n.children[0].kind]} ${n.children.length}개`);
     add('문서', where());
-    if (store && store.update) dl.append(el('dt', {}, '탐색기'), el('dd', {}, `${NAME} ${VER}`), el('dd', {},
-      el('button', { class: 'btn', onclick: async () => toast((await copyText(appSource())) ? '탐색기를 복사했다. 다른 페이지의 HTML Macro에 붙여 넣는다.' : '복사하지 못했다.') }, '탐색기 복사'), ' ',
-      el('button', { class: 'btn', onclick: updateApp }, '탐색기 업데이트'), ' ', el('button', { class: 'btn', onclick: reload }, '다시 읽기')));
+    if (store && store.update) dl.append(el('dt', {}, '편집기'), el('dd', {}, `${NAME} ${VER}`), el('dd', {},
+      el('button', { class: 'btn', onclick: async () => toast((await copyText(appSource())) ? '편집기를 복사했다. 다른 페이지의 HTML Macro에 붙여 넣는다.' : '복사하지 못했다.') }, '편집기 복사'), ' ',
+      el('button', { class: 'btn', onclick: updateApp }, '편집기 업데이트'), ' ', el('button', { class: 'btn', onclick: reload }, '다시 읽기')));
     return box.replaceChildren(dl);
   }
   const field = (key, label) => add(label, el('input', { value: n[key] || '', 'aria-label': label, onchange: e => setField(n, key, e.target.value) }));
@@ -743,7 +827,7 @@ function renderProps() {
 async function updateApp() {
   let saved = '';
   try { saved = localStorage.getItem('wpUpd:' + store.rootKey) || ''; } catch (e) { saved = ''; }
-  const v = await ask('탐색기 업데이트', [{ name: 'src', label: '새 탐색기가 있는 페이지의 ID나 주소', value: saved }], '바꾸기',
+  const v = await ask('편집기 업데이트', [{ name: 'src', label: '새 편집기가 있는 페이지의 ID나 주소', value: saved }], '바꾸기',
     '이 페이지의 HTML Macro를 그 페이지의 것으로 바꾼다. 나머지 본문은 그대로 둔다.' + (store.count(ix) ? ' 저장하지 않은 변경은 새로 고칠 때 사라진다.' : ''));
   if (!v || !v.src) return;
   try {
