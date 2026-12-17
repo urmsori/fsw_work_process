@@ -336,7 +336,7 @@ function confluenceStore(env) {
     async update(source) {
       const FILE = 'work_process_editor.js', MARK = NAME + ' loader', end = '</ac:structured-macro>';
       const get = id => fetch(`${env.base}/download/attachments/${id}/${FILE}`, { credentials: 'same-origin', cache: 'no-cache', headers: env.headers || {} });
-      const verOf = text => (/const VER = '([^']+)'/.exec(text) || [])[1] || '';
+      const verOf = text => (/const VER = '(\d[^']*)'/.exec(text) || [])[1] || '';
       const attach = async (blob, text, note) => {
         const ours = await get(env.id);
         if (ours.ok && (await ours.text()) === text) return false;

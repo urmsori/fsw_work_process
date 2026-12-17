@@ -64,7 +64,7 @@ Node.js가 없으면 Chrome이나 Edge로 `work_process_editor.html`을 열고 `
 
 1. `tool/confluence.json`에 `{"base": "Confluence 주소", "pageId": "맨 위 페이지 ID"}`를 적는다.
 2. 환경 변수 `CONFLUENCE_TOKEN`에 Confluence 개인 액세스 토큰을 넣는다. 토큰은 저장소에 적지 않는다.
-3. PC의 편집기에서 `Confluence 맞추기`를 누른다. 터미널에서는 `node tool/sync.js apply`를 실행한다.
+3. PC의 편집기에서 맨 아래 띠의 `Confluence 맞추기`를 누른다. 터미널에서는 `node tool/sync.js apply`를 실행한다.
 
 - 한쪽만 바뀐 것은 바뀐 쪽을 따라 맞춘다. 양쪽이 다 바뀐 것은 어느 쪽을 남길지 묻는다.
 - 마지막으로 맞춘 모습을 `tool/confluence_base.json`에 적는다. 이 파일도 커밋한다.
@@ -75,3 +75,8 @@ PC에서 Confluence에 접속할 수 없으면 파일로 옮긴다. 편집기의
 ## 보기
 
 트리의 눈 아이콘을 누르면 작업 단계, 작업 유형, 작업 항목을 그림에서 숨긴다. 문서는 바뀌지 않는다.
+
+## 고치기
+
+- 트리나 그림에서 오른쪽 클릭하면 그 자리에서 할 수 있는 일이 나온다.
+- `Ctrl+P`를 누르면 이름으로 찾아가고, `>`를 먼저 적으면 명령을 찾는다. 단축키는 명령 옆에 나온다.
