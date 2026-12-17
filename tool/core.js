@@ -34,6 +34,15 @@
     const rest = s.lines.filter(l => l.trim() && !l.startsWith('- '));
     s.lines = ['', ...list.map(v => '- ' + v), ...(list.length ? [''] : []), ...(rest.length ? [...rest, ''] : [])];
   }
+  /* 작업 스텝은 번호 목록이다. 없으면 절도 두지 않는다. */
+  const getSteps = doc => ((doc.sections.find(s => s.title === '작업 스텝') || {}).lines || []).filter(l => /^\d+\.\s/.test(l)).map(l => l.replace(/^\d+\.\s+/, '').trim());
+  function setSteps(doc, list) {
+    let s = doc.sections.find(x => x.title === '작업 스텝');
+    if (!list.length) { if (s) doc.sections.splice(doc.sections.indexOf(s), 1); return; }
+    if (!s) { s = { title: '작업 스텝', lines: [] }; doc.sections.push(s); const last = doc.sections[doc.sections.length - 2]; if (last && last.lines[last.lines.length - 1] !== '') last.lines.push(''); }
+    const rest = s.lines.filter(l => l.trim() && !/^\d+\.\s/.test(l));
+    s.lines = ['', ...list.map((v, i) => `${i + 1}. ${v}`), '', ...(rest.length ? [...rest, ''] : [])];
+  }
   function norm(path) {
     const out = [];
     path.split('/').forEach(p => { if (p === '..') out.pop(); else if (p && p !== '.') out.push(p); });
@@ -56,7 +65,7 @@
       const m = w.match(/^\[.*\]\((.*)\)$/);
       return m ? { ref: norm(dirOf(n) + '/' + m[1]).replace(/\/README\.md$/, '').replace(/\.md$/, '') } : { text: w };
     });
-    n.inputs = getList(doc, '입력'); n.outputs = getList(doc, '출력'); n.children = n.children || [];
+    n.inputs = getList(doc, '입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.children = n.children || [];
     return n;
   }
 
@@ -94,6 +103,8 @@
   }
   function issues(ix) {
     const out = [];
+    const seen = {};
+    ix.all.filter(n => n.kind !== 'root').forEach(n => { const k = ix.processOf(n.id) + '|' + String(n.en).toLowerCase(); if (seen[k]) out.push({ id: n.id, msg: `영문 이름이 겹친다 (${seen[k].path})` }); else seen[k] = n; });
     ix.all.forEach(n => {
       (n.when || []).forEach(w => { if (w.ref && !ix.byId[w.ref]) out.push({ id: n.id, msg: `시점의 링크가 가리키는 것이 없다 (${w.ref.split('/').pop()})` }); });
       if (n.kind !== 'item') return;
@@ -267,9 +278,9 @@
       const doc = n.unit.node;
       if (n.kind === 'sub') return out.push(`    <bpmn:subProcess id="${n.id}" name=${q(n.name)}>`,
         `      <bpmn:documentation>${esc(doc.desc || '')}</bpmn:documentation>`, ...io(n.id), '    </bpmn:subProcess>');
-      const ins = doc.inputs || [], outs = doc.outputs || [];
+      const ins = doc.inputs || [], outs = doc.outputs || [], steps = (doc.steps || []).map((v, i) => `\n${i + 1}. ${v}`).join('');
       out.push(`    <bpmn:task id="${n.id}" name=${q(n.name)}>`,
-        `      <bpmn:documentation>${esc(`${doc.desc || ''}\n입력: ${ins.join(', ')}\n출력: ${outs.join(', ')}`)}</bpmn:documentation>`, ...io(n.id),
+        `      <bpmn:documentation>${esc(`${doc.desc || ''}\n입력: ${ins.join(', ')}\n출력: ${outs.join(', ')}${steps}`)}</bpmn:documentation>`, ...io(n.id),
         `      <bpmn:ioSpecification id="${n.id}_Io">`,
         ...ins.map((v, i) => `        <bpmn:dataInput id="${n.id}_In_${i}" name=${q(v)} />`),
         ...outs.map((v, i) => `        <bpmn:dataOutput id="${n.id}_Out_${i}" name=${q(v)} />`),
@@ -359,5 +370,5 @@
     return out.join('\n');
   }
 
-  return { TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

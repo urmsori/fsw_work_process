@@ -5,7 +5,7 @@
 
 ## 시점
 
-- [모드 정의](../design/mode_definition.md)
+- [기능 설계](../design/function_design.md)
 
 ## 입력
 

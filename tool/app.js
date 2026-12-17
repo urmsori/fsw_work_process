@@ -186,6 +186,7 @@ function folderStore(handle) {
     if (linkable(n)) {
       setList(n.doc, '시점', n.when.map(w => (w.ref ? (ix.byId[w.ref] ? `[${ix.byId[w.ref].ko}](${WP.href(n, ix.byId[w.ref])})` : `[${w.ref.split('/').pop()}](${WP.href(n, { id: w.ref, kind: n.kind })})`) : w.text)));
       setList(n.doc, '입력', n.inputs); setList(n.doc, '출력', n.outputs);
+      if (n.kind === 'item') WP.setSteps(n.doc, n.steps || []);
     }
     return serialize(n.doc);
   };
@@ -240,7 +241,7 @@ function folderStore(handle) {
 
 /* Confluence 하위 페이지에 쓰기. 페이지 제목이 영문 이름이고, 깊이가 종류를 정한다. */
 function confluenceStore(env) {
-  const KINDS = ['process', 'phase', 'type', 'item'], MAX_PAGES = 3000, CONC = 4, SECTIONS = ['시점', '입력', '출력'];
+  const KINDS = ['process', 'phase', 'type', 'item'], MAX_PAGES = 3000, CONC = 4, SECTIONS = ['시점', '입력', '출력', '작업 스텝'];
   let prefix = '', space = '', count = 0;
   const dirty = new Set(), removed = [];
   const strip = t => String(t).replace(/^\s*\[[^\]]*\]\s*/, '');
@@ -305,7 +306,7 @@ function confluenceStore(env) {
       if (!/^h[1-6]$/.test(e.name)) return;
       const title = plain(s.slice(e.inner, e.innerEnd)).replace(/^[\d.]+\s*/, '');
       if (!SECTIONS.includes(title) || out.sec[title]) return;
-      const ul = els[i + 1] && els[i + 1].name === 'ul' ? els[i + 1] : null, list = [];
+      const ul = els[i + 1] && /^[uo]l$/.test(els[i + 1].name) ? els[i + 1] : null, list = [];
       if (ul) s.slice(ul.inner, ul.innerEnd).replace(/<li\b[^>]*>([\s\S]*?)<\/li>/g, (_, li) => {
         const m = /ri:content-title="([^"]*)"/.exec(li), text = plain(li);
         if (m) list.push({ title: decode(m[1]), text }); else if (text) list.push({ text });
@@ -322,6 +323,7 @@ function confluenceStore(env) {
       시점: refs.map(w => (w.ref ? { sig: 'R:' + key(titleOf(ix.byId[w.ref])) + '|' + ix.byId[w.ref].ko, html: refLi(ix.byId[w.ref], ix) } : { sig: 'T:' + w.text, html: `<li>${esc(w.text)}</li>` })),
       입력: n.inputs.map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
       출력: n.outputs.map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
+      '작업 스텝': (n.steps || []).map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
     };
   }
   function writeBody(s, n, ix) {
@@ -336,8 +338,8 @@ function confluenceStore(env) {
     if (linkable(n)) {
       const want = wanted(n, ix);
       SECTIONS.forEach(title => {
-        const sec = r.sec[title], html = want[title].length ? `<ul>${want[title].map(x => x.html).join('')}</ul>` : '';
-        if (!sec) { tail += `<h2>${title}</h2>${html}`; return; }
+        const tag = title === '작업 스텝' ? 'ol' : 'ul', sec = r.sec[title], html = want[title].length ? `<${tag}>${want[title].map(x => x.html).join('')}</${tag}>` : '';
+        if (!sec) { if (tag === 'ul' || html) tail += `<h2>${title}</h2>${html}`; return; }
         const have = sec.list.map(x => (x.title ? 'R:' + key(x.title) + '|' + x.text : 'T:' + x.text));
         if (have.join('\n') === want[title].map(x => x.sig).join('\n')) return;
         edits.push(sec.ul ? [sec.ul.start, sec.ul.end, html] : [sec.h.end, sec.h.end, html]);
@@ -351,7 +353,7 @@ function confluenceStore(env) {
     const en = strip(page.title), body = (page.body && page.body.storage && page.body.storage.value) || '', b = readBody(body);
     const list = t => ((b.sec[t] || {}).list || []);
     return { id: parent.id + '/' + slug(en), kind, name: slug(en), en, ko: b.ko || en, desc: b.desc, children: [], path: page.title, url: url(page.id),
-      when: list('시점').map(x => (x.title ? { title: x.title } : { text: x.text })), inputs: list('입력').map(x => x.text), outputs: list('출력').map(x => x.text),
+      when: list('시점').map(x => (x.title ? { title: x.title } : { text: x.text })), inputs: list('입력').map(x => x.text), outputs: list('출력').map(x => x.text), steps: list('작업 스텝').map(x => x.text),
       h: { id: String(page.id), base: body, title: page.title } };
   }
   async function fill(parent, depth) {
@@ -392,7 +394,7 @@ function confluenceStore(env) {
       const map = {}, made = [];
       const walk = (src, parent, depth) => {
         const n = { id: parent.id + '/' + slug(src.en), kind: KINDS[depth], name: slug(src.en), en: src.en, ko: src.ko, desc: src.desc || '', children: [],
-          when: (src.when || []).map(w => Object.assign({}, w)), inputs: (src.inputs || []).slice(), outputs: (src.outputs || []).slice(), path: (prefix ? prefix + ' ' : '') + src.en, h: { isNew: true } };
+          when: (src.when || []).map(w => Object.assign({}, w)), inputs: (src.inputs || []).slice(), outputs: (src.outputs || []).slice(), steps: (src.steps || []).slice(), path: (prefix ? prefix + ' ' : '') + src.en, h: { isNew: true } };
         map[src.id] = n.id; made.push(n); parent.children.push(n);
         if (depth + 1 < KINDS.length) src.children.forEach(c => walk(c, n, depth + 1));
       };
@@ -688,6 +690,7 @@ function renderProps() {
     if ((succs[n.id] || []).length) add('다음', list(succs[n.id].map(link)));
     if ((n.inputs || []).length) add('입력', list(n.inputs.map(from)));
     if ((n.outputs || []).length) add('출력', list(n.outputs.map(to)));
+    if ((n.steps || []).length) add('작업 스텝', el('ol', {}, n.steps.map(x => el('li', {}, x))));
     if ((n.children || []).length) add('안에 든 것', `${KIND[n.children[0].kind]} ${n.children.length}개`);
     add('문서', where());
     if (store && store.update) dl.append(el('dt', {}, '탐색기'), el('dd', {}, `${NAME} ${VER}`), el('dd', {},
@@ -726,6 +729,12 @@ function renderProps() {
       ...adder('입력 더하기', names.filter(v => !n.inputs.includes(v)), v => { if (!n.inputs.includes(v)) listEdit(n, 'inputs', [...n.inputs, v]); })]);
     add('출력', [...lines(n.outputs.map(to), i => listEdit(n, 'outputs', n.outputs.filter((_, j) => j !== i))),
       ...adder('출력 더하기', [], v => { if (!n.outputs.includes(v)) listEdit(n, 'outputs', [...n.outputs, v]); })]);
+    if (n.kind === 'item') {
+      const steps = n.steps || [];
+      add('작업 스텝', [...lines(steps.map((v, i) => `${i + 1}. ${v}`), i => listEdit(n, 'steps', steps.filter((_, j) => j !== i))),
+        ...adder('작업 스텝 더하기', [], v => listEdit(n, 'steps', [...steps, v])),
+        el('p', { class: 'hint' }, '작업 항목 안에서 혼자 순서대로 하는 일이다.')]);
+    }
   }
   add('문서', where());
   if (n.kind === 'item') dl.append(el('dd', {}, el('button', { class: 'btn bad', style: 'margin-top:16px', onclick: () => removeItem(n) }, '이 작업 항목 지우기')));

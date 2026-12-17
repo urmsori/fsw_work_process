@@ -5,7 +5,7 @@
 
 ## 시점
 
-- [변경 범위](../design/change_scope.md)
+- [변경 설계](../design/change_design.md)
 
 ## 입력
 

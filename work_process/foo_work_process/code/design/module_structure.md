@@ -5,7 +5,7 @@
 
 ## 시점
 
-- [재사용 확인](../analysis/reuse_check.md)
+- [구현 범위](../analysis/implementation_scope.md)
 - [제약 확인](../analysis/constraint_check.md)
 
 ## 입력

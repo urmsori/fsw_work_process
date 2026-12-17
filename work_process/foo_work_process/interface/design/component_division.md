@@ -5,7 +5,7 @@ FSW를 컴포넌트로 나눈다.
 
 ## 시점
 
-- [데이터 흐름 식별](../analysis/data_flow_identification.md)
+- [기능 분해](../analysis/function_decomposition.md)
 
 ## 입력
 
