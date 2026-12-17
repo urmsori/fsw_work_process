@@ -66,6 +66,6 @@ const loader = `(function () {
     .catch(function (e) { box.textContent = 'FSW Work Process Editor: ' + e.message; });
 })();`;
 fs.writeFileSync(path.join(ROOT, FILE), bundle);
-fs.writeFileSync(path.join(ROOT, 'confluence_macro.html'), `<!-- FSW Work Process Editor loader -->\n${box}\n<script data-wp-src>${loader}</script>\n`);
+fs.writeFileSync(path.join(ROOT, 'confluence_macro.html'), `<!-- FSW Work Process Editor loader -->\n${box}\n<script data-wp-src>document.getElementById('wp').textContent = 'X0A FSW Work Process Editor: loader did not run.';</script>\n<script data-wp-src>${loader}</script>\n`);
 fs.writeFileSync(path.join(ROOT, 'work_process_editor.html'), read('page.html').replace('/*MACRO*/', () => `${box}\n<script>${bundle}</script>`));
 process.exit(found.length ? 1 : 0);
