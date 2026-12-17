@@ -8,6 +8,8 @@ const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
 const NAME = 'FSW Work Process Editor';
 const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 const linkable = n => n.kind === 'item' || n.kind === 'phase';
+/* 입력과 출력에 링크한 파일의 이름들 */
+const filesOf = n => [...new Set([...(n.inputs || []), ...(n.outputs || [])].map(t => WP.fileOfLink(WP.linkOf(t))).filter(Boolean))];
 
 /* 내보내기와 가져오기. 폴더와 Confluence가 같은 모양을 주고받는다. */
 const IO_KINDS = ['process', 'phase', 'type', 'item'], IO_FORMAT = 'fsw_work_process';
@@ -146,6 +148,14 @@ function folderStore(handle, opt) {
   const write = async (dir, name, text) => { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close(); };
   const read = async (dir, name) => { try { return await (await (await dir.getFileHandle(name)).getFile()).text(); } catch (e) { return null; } };
   const fileName = n => (n.kind === 'item' ? n.name + '.md' : 'README.md');
+  /* 있는 폴더는 그대로 쓰고, 없는 폴더만 만든다. */
+  const filesDir = async (at, create) => {
+    let d = real;
+    for (const seg of at.split('/').concat('files')) { let next = null; try { next = await d.getDirectoryHandle(seg); } catch (e) { if (!create) throw e; } d = next || await d.getDirectoryHandle(seg, { create: true }); }
+    return d;
+  };
+  const getFile = async (at, name) => { try { return await (await (await filesDir(at)).getFileHandle(name)).getFile(); } catch (e) { return null; } };
+  const putFile = async (at, name, blob) => { const w = await (await (await filesDir(at, true)).getFileHandle(name, { create: true })).createWritable(); await w.write(blob); await w.close(); };
   const text = (n, ix) => {
     n.doc.h1 = n.en; n.doc.ko = n.ko; setDesc(n.doc, n.desc);
     if (linkable(n)) {
@@ -166,7 +176,7 @@ function folderStore(handle, opt) {
     for (const [name, h] of found.sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
       const dir = kind === 'item' ? parent.h.dir : h, t = await read(dir, kind === 'item' ? name + '.md' : 'README.md');
       if (t === null) continue;
-      const n = fromDoc(parse(t), { id: `${parent.id}/${name}`, kind, h: kind === 'item' ? { dir } : { dir, up: parent.h.dir } });
+      const n = fromDoc(parse(t), { id: `${parent.id}/${name}`, kind, h: kind === 'item' ? { dir, at: parent.h.at } : { dir, up: parent.h.dir, at: `${parent.h.at}/${name}` } });
       parent.children.push(n);
       if (next) await next(n);
     }
@@ -186,7 +196,7 @@ function folderStore(handle, opt) {
       const base = await child(handle, 'work_process'), t = base && await read(base, 'README.md');
       if (!base) throw new Error('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');
       if (t === null) throw new Error('work_process/README.md가 없다.');
-      const root = fromDoc(parse(t), { id: 'work_process', kind: 'root', h: { dir: base } });
+      const root = fromDoc(parse(t), { id: 'work_process', kind: 'root', h: { dir: base, at: 'work_process' } });
       const rank = x => { const i = TYPE_ORDER.indexOf(x.name); return i < 0 ? 99 : i; };
       await fill(root, 'process', proc => fill(proc, 'phase', async phase => {
         await fill(phase, 'type', type => fill(type, 'item'));
@@ -199,18 +209,23 @@ function folderStore(handle, opt) {
       if (n.kind !== 'item') {
         const dir = await parent.h.dir.getDirectoryHandle(n.name, { create: true });
         await write(dir, 'README.md', serialize(n.doc));
-        return { dir, up: parent.h.dir };
+        return { dir, up: parent.h.dir, at: `${parent.h.at}/${n.name}` };
       }
       await write(parent.h.dir, n.name + '.md', serialize(n.doc));
-      return { dir: parent.h.dir };
+      return { dir: parent.h.dir, at: parent.h.at };
     },
     /* 작업 항목은 파일을, 나머지는 디렉토리를 통째로 지운다. */
     remove: n => (n.kind === 'item' ? n.h.dir.removeEntry(n.name + '.md') : n.h.up.removeEntry(n.name, { recursive: true })),
     async move(n, type, name) {
       await write(type.h.dir, name + '.md', serialize(n.doc));
       await n.h.dir.removeEntry(n.name + '.md');
-      return { dir: type.h.dir };
+      /* 링크한 파일은 옮긴 곳에도 둔다. 다른 작업 항목이 같이 쓸 수 있어 원래 것은 그대로 둔다. */
+      if (n.h.at !== type.h.at) for (const f of filesOf(n)) { const b = await getFile(n.h.at, f); if (b) await putFile(type.h.at, f, b); }
+      return { dir: type.h.dir, at: type.h.at };
     },
+    /* 링크한 파일은 그 문서 옆 files 폴더에 둔다. 저장을 기다리지 않고 바로 쓴다. */
+    getFile: (n, name) => getFile(n.h.at, name),
+    putFile: (n, name, blob) => putFile(n.h.at, name, blob),
     async artifacts(ix) {
       for (const proc of ix.all.filter(n => n.kind === 'process')) {
         const g = WP.graph(ix, proc);
@@ -297,20 +312,39 @@ function confluenceStore(env) {
       if (!SECTIONS.includes(title) || out.sec[title]) return;
       const ul = els[i + 1] && /^[uo]l$/.test(els[i + 1].name) ? els[i + 1] : null, list = [];
       if (ul) s.slice(ul.inner, ul.innerEnd).replace(/<li\b[^>]*>([\s\S]*?)<\/li>/g, (_, li) => {
-        const m = /ri:content-title="([^"]*)"/.exec(li), text = plain(li);
+        const m = /ri:content-title="([^"]*)"/.exec(li), text = title === '입력' || title === '출력' ? lineOf(li) : plain(li);
         if (m) list.push({ title: decode(m[1]), text }); else if (text) list.push({ text });
       });
       out.sec[title] = { h: e, ul, list };
     });
     return out;
   }
+  /* 링크는 Confluence의 링크로 옮긴다. `files/파일 이름`은 그 페이지의 첨부 파일이다. */
+  const attr = t => esc(t).replace(/"/g, '&quot;');
+  function linked(t) {
+    const url = WP.linkOf(t), name = WP.inName(t), file = WP.fileOfLink(url), tail = WP.isLoop(t) ? ' (되풀이)' : '';
+    if (!url) return esc(t);
+    if (file) return `<ac:link><ri:attachment ri:filename="${attr(file)}"/><ac:plain-text-link-body>${cdata(name)}</ac:plain-text-link-body></ac:link>${esc(tail)}`;
+    return `<a href="${attr(url)}">${esc(name)}</a>${esc(tail)}`;
+  }
+  /* 목록 한 줄을 읽는다. 링크는 `[이름](주소)`로 읽는다. */
+  function lineOf(li) {
+    const keep = [], hold = md => { keep.push(md); return `\u0001${keep.length - 1}\u0001`; }, clean = x => plain(x).replace(/[\[\]]/g, '');
+    const html = li.replace(/<ac:link\b[^>]*>([\s\S]*?)<\/ac:link>/g, (all, inner) => {
+      const f = /<ri:attachment\b[^>]*ri:filename="([^"]*)"/.exec(inner);
+      if (!f) return all;
+      const file = decode(f[1]), body = /<ac:(?:plain-text-)?link-body>([\s\S]*?)<\/ac:(?:plain-text-)?link-body>/.exec(inner);
+      return hold(`[${(body && clean(body[1])) || file}](${WP.fileLink(file)})`);
+    }).replace(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (all, href, inner) => (clean(inner) ? hold(`[${clean(inner)}](${decode(href).replace(/[\s()]/g, encodeURIComponent)})`) : all));
+    return plain(html).replace(/\u0001(\d+)\u0001/g, (_, i) => keep[i]);
+  }
   const cdata = t => '<![CDATA[' + String(t).replace(/\]\]>/g, ']]]]\x3e<![CDATA[>') + ']]\x3e';
   function wanted(n, ix) {
     const refs = n.when.filter(w => w.text);
     return {
       시점: refs.map(w => ({ sig: 'T:' + w.text, html: `<li>${esc(w.text)}</li>` })),
-      입력: n.inputs.map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
-      출력: n.outputs.map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
+      입력: n.inputs.map(t => ({ sig: 'T:' + t, html: `<li>${linked(t)}</li>` })),
+      출력: n.outputs.map(t => ({ sig: 'T:' + t, html: `<li>${linked(t)}</li>` })),
       '작업 스텝': (n.steps || []).map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
     };
   }
@@ -359,6 +393,15 @@ function confluenceStore(env) {
     await pool(parent.children, c => fill(c, depth + 1));
   }
   const depthOf = (n, ix) => ix.ancestors(n.id).length;
+  /* 링크한 파일은 그 페이지의 첨부 파일이다. */
+  const fileUrl = (id, name) => `${env.base}/download/attachments/${id}/${encodeURIComponent(name)}`;
+  async function upload(id, name, blob) {
+    const list = await api('GET', `/${id}/child/attachment?filename=${encodeURIComponent(name)}`), old = ((list && list.results) || [])[0];
+    const form = new FormData();
+    form.append('file', blob, name); form.append('minorEdit', 'true');
+    const up = await fetch(`${env.base}/rest/api/content/${id}/child/attachment${old ? `/${old.id}/data` : ''}`, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'X-Atlassian-Token': 'nocheck' }, env.headers || {}), body: form });
+    if (!up.ok) throw new Error(`${up.status} 첨부 파일을 올리지 못했다 (${name}).`);
+  }
 
   return {
     deferred: true, titled: true, fixed: true, label: 'Confluence',
@@ -382,6 +425,13 @@ function confluenceStore(env) {
       (function walk(x) { (x.children || []).forEach(walk); dirty.delete(x); if (x.h && !x.h.isNew) removed.push({ id: x.h.id, title: x.h.title }); })(n);
     },
     move(n) { if (!n.h.isNew) { n.h.moved = true; dirty.add(n); } return n.h; },
+    /* 있는 페이지에는 바로 올린다. 새 작업 항목은 페이지가 없으므로 저장할 때 올린다. */
+    async getFile(n, name) {
+      if (n.h.isNew) return (n.h.files || {})[name] || null;
+      const r = await fetch(fileUrl(n.h.id, name), { credentials: 'same-origin', cache: 'no-cache', headers: env.headers || {} });
+      return r.ok ? r.blob() : null;
+    },
+    async putFile(n, name, blob) { if (n.h.isNew) (n.h.files = n.h.files || {})[name] = blob; else await upload(n.h.id, name, blob); },
     /* 저장. 페이지마다 다시 읽어 읽은 뒤 바뀌지 않았는지 확인하고, 버전을 하나 올려 쓴다. */
     async flush(message, ix) {
       const log = [], renamed = new Set();
@@ -407,8 +457,9 @@ function confluenceStore(env) {
         const parent = ix.byId[ix.parent[n.id]];
         if (!parent.h.id) throw new Error('상위 페이지가 만들어지지 않았다.');
         const d = await titled(n, title => api('POST', '', { type: 'page', title, space: { key: space }, ancestors: [{ id: parent.h.id }], body: { storage: { value: writeBody('', n, ix), representation: 'storage' } } }));
-        const after = await fresh(d.id);
+        const after = await fresh(d.id), held = n.h.files || {};
         n.h = { id: String(d.id), base: after.body.storage.value, title: after.title };
+        for (const name of Object.keys(held)) await upload(n.h.id, name, held[name]);
         n.path = after.title; n.url = url(n.h.id);
       };
       const run = async (title, fn, done) => {
@@ -477,8 +528,8 @@ function httpDir(api, path, name, seen) {
   const call = async (method, u, body) => { if (method !== 'GET') seen.clear(); const r = await fetch(u, { method, body }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r; };
   const file = n => ({
     kind: 'file', name: n,
-    getFile: async () => { const r = await call('GET', url('file', join(n))); const t = await r.text(); return { text: async () => t }; },
-    createWritable: async () => { let buf = ''; return { write: async t => { buf += t; }, close: () => call('PUT', url('file', join(n)), buf) }; },
+    getFile: async () => (await call('GET', url('file', join(n)))).blob(),
+    createWritable: async () => { const parts = []; return { write: async t => { parts.push(t); }, close: () => call('PUT', url('file', join(n)), new Blob(parts)) }; },
   });
   const list = () => {
     const hit = seen.get(path);
@@ -502,5 +553,5 @@ function httpDir(api, path, name, seen) {
     removeEntry: (n, o) => call('DELETE', url('entry', join(n), o && o.recursive ? '&recursive=1' : '')),
   };
 }
-return { NAME, slug, linkable, IO_FORMAT, exportTree, planTree, applyPlan, folderStore, confluenceStore, httpDir };
+return { NAME, slug, linkable, filesOf, IO_FORMAT, exportTree, planTree, applyPlan, folderStore, confluenceStore, httpDir };
 });

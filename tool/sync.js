@@ -8,8 +8,8 @@ const ROOT = path.dirname(__dirname), CONFIG = path.join(__dirname, 'confluence.
 function fsDir(dir, name) {
   const file = n => ({
     kind: 'file', name: n,
-    getFile: async () => { const t = fs.readFileSync(path.join(dir, n), 'utf8'); return { text: async () => t }; },
-    createWritable: async () => { let buf = ''; return { write: async t => { buf += t; }, close: async () => fs.writeFileSync(path.join(dir, n), buf) }; },
+    getFile: async () => new Blob([fs.readFileSync(path.join(dir, n))]),
+    createWritable: async () => { const parts = []; return { write: async t => { parts.push(typeof t === 'string' ? Buffer.from(t) : Buffer.from(await t.arrayBuffer())); }, close: async () => fs.writeFileSync(path.join(dir, n), Buffer.concat(parts)) }; },
   });
   const has = n => fs.existsSync(path.join(dir, n));
   return {
@@ -46,6 +46,11 @@ function flat(root) {
     });
   })(root);
   return { map: out, order };
+}
+function flatNodes(root) {
+  const out = {};
+  (function walk(n, k) { (n.children || []).forEach(c => { const ck = (k ? k + '/' : '') + M.slug(c.en); out[ck] = c; walk(c, ck); }); })(root, '');
+  return out;
 }
 const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps]) : '');
 const up = k => k.split('/').slice(0, -1).join('/');
@@ -104,6 +109,21 @@ async function apply(choices, message) {
   /* PC에서는 링크의 글도 이름을 따라가도록 작업 항목을 모두 다시 쓴다. 바뀐 것이 없는 파일은 그대로다. */
   await run(s.local, s.L, async ix => { await s.local.artifacts(ix); }, true);
   await run(s.remote, s.R, async ix => { if (s.remote.count(ix)) log.push(...await s.remote.flush(message || 'PC와 맞춤', ix)); });
+  /* 링크한 파일은 없는 쪽에 채운다. 이름이 같으면 같은 파일로 본다. */
+  if (log.every(x => x.ok)) {
+    const lf = flatNodes(s.L), rf = flatNodes(s.R);
+    for (const k of Object.keys(lf)) {
+      const a = lf[k], b = rf[k];
+      if (!b || !M.linkable(a)) continue;
+      for (const name of M.filesOf(a)) {
+        try {
+          const mine = await s.local.getFile(a, name), theirs = mine ? null : await s.remote.getFile(b, name);
+          if (mine) { if (!(await s.remote.getFile(b, name))) { await s.remote.putFile(b, name, mine); log.push({ title: `${a.en} \u203A ${name}`, ok: true }); } }
+          else if (theirs) { await s.local.putFile(a, name, theirs); log.push({ title: `${a.en} \u203A ${name}`, ok: true }); }
+        } catch (e) { log.push({ title: `${a.en} \u203A ${name}`, ok: false, msg: e.message }); }
+      }
+    }
+  }
   const ok = log.every(x => x.ok);
   if (ok) fs.writeFileSync(BASE, JSON.stringify({ map: merged }, null, 1) + '\n');
   return { ok, log };

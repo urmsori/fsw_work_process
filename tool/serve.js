@@ -22,9 +22,11 @@ http.createServer((q, r) => {
   /* 이 PC의 브라우저가 연 편집기만 받는다. */
   if (!['localhost', '127.0.0.1'].includes(host)) return send(r, 403, '이 PC에서만 쓴다.');
   if (q.method !== 'GET' && q.headers.origin && new URL(q.headers.origin).host !== q.headers.host) return send(r, 403, '다른 사이트의 요청이다.');
-  let raw = '';
-  q.setEncoding('utf8'); q.on('data', c => { raw += c; });
+  const parts = [];
+  q.on('data', c => { parts.push(c); });
   q.on('end', async () => {
+    /* 파일은 글자가 아닐 수 있어 받은 그대로 둔다. */
+    const bytes = Buffer.concat(parts), raw = bytes.toString('utf8');
     try {
       if (u.pathname === '/' && q.method === 'GET') return send(r, 200, page(), 'text/html; charset=utf-8');
       if (u.pathname === '/api/sync/status') return json(r, 200, await sync.status());
@@ -49,8 +51,8 @@ http.createServer((q, r) => {
         return json(r, 200, fs.readdirSync(at.abs, { withFileTypes: true }).map(e => ({ name: e.name, kind: e.isDirectory() ? 'directory' : 'file' })));
       }
       if (at.rel === '' || at.rel === 'work_process') return send(r, 403, '맨 위 폴더는 바꾸지 않는다.');
-      if (m[1] === 'file' && q.method === 'GET') return fs.existsSync(at.abs) ? send(r, 200, fs.readFileSync(at.abs, 'utf8')) : send(r, 404, '없는 파일이다.');
-      if (m[1] === 'file' && q.method === 'PUT') { fs.writeFileSync(at.abs, raw); return send(r, 200, 'ok'); }
+      if (m[1] === 'file' && q.method === 'GET') return fs.existsSync(at.abs) ? send(r, 200, fs.readFileSync(at.abs)) : send(r, 404, '없는 파일이다.');
+      if (m[1] === 'file' && q.method === 'PUT') { fs.writeFileSync(at.abs, bytes); return send(r, 200, 'ok'); }
       if (m[1] === 'dir' && q.method === 'POST') { fs.mkdirSync(at.abs, { recursive: true }); return send(r, 200, 'ok'); }
       if (m[1] === 'entry' && q.method === 'DELETE') { fs.rmSync(at.abs, { recursive: u.searchParams.get('recursive') === '1' }); return send(r, 200, 'ok'); }
       send(r, 405, '쓸 수 없는 방식이다.');

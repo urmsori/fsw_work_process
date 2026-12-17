@@ -87,7 +87,14 @@
   /* 색인 */
   /* 되풀이해서 돌아오는 입력은 끝에 (되풀이)를 적는다. 이름이 같으면 같은 것이지만 순서는 정하지 않는다. */
   const LOOP = /\s*\(되풀이\)\s*$/;
-  const isLoop = text => LOOP.test(String(text)), inName = text => String(text).replace(LOOP, '');
+  /* 입력과 출력에는 `[이름](주소)`로 링크를 걸 수 있다. 이름은 링크를 뗀 글자다. 주소가 `files/파일 이름`이면 그 문서 옆 files 폴더의 파일이다. */
+  const MDLINK = /\[([^\]]*)\]\(([^)]*)\)/g, FILES = 'files/';
+  const isLoop = text => LOOP.test(String(text)), inName = text => String(text).replace(LOOP, '').replace(MDLINK, '$1').trim();
+  const linkOf = text => (new RegExp(MDLINK.source).exec(String(text)) || [])[2] || '';
+  const withLink = (text, url) => { const name = inName(text); return (url ? `[${name.replace(/[\[\]]/g, '')}](${url})` : name) + (isLoop(text) ? ' (되풀이)' : ''); };
+  /* 한글은 그대로 두고, 링크를 깨는 글자만 바꿔 적는다. */
+  const fileLink = name => FILES + String(name).replace(/[%\s()<>[\]]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+  const fileOfLink = url => { if (!String(url).startsWith(FILES)) return ''; try { return decodeURIComponent(url.slice(FILES.length)); } catch (e) { return ''; } };
   function index(data) {
     const ix = { byId: {}, parent: {}, succs: {}, all: [], items: [], io: () => ({ producer: {}, consumers: {} }) };
     if (!data) return ix;
@@ -97,7 +104,7 @@
     /* 순서는 입력이 정한다. 입력을 출력으로 내는 것이 앞이다. 작업 항목은 작업 항목끼리, 작업 페이즈는 작업 페이즈끼리 본다. */
     /* 같은 이름의 출력을 여럿이 내면 받는 쪽은 그 모두의 뒤다. */
     const made = {};
-    ix.all.forEach(n => (n.outputs || []).forEach(o => { const k = n.kind + '|' + ix.ancestors(n.id)[1] + '|' + o; (made[k] = made[k] || []).push(n.id); }));
+    ix.all.forEach(n => (n.outputs || []).forEach(o => { const k = n.kind + '|' + ix.ancestors(n.id)[1] + '|' + inName(o); (made[k] = made[k] || []).push(n.id); }));
     const from = (n, list) => [...new Set(list.flatMap(i => made[n.kind + '|' + ix.ancestors(n.id)[1] + '|' + inName(i)] || []).filter(r => r !== n.id))];
     ix.refs = n => from(n, (n.inputs || []).filter(i => !isLoop(i)));
     ix.loops = n => from(n, (n.inputs || []).filter(isLoop));
@@ -134,7 +141,7 @@
     ix.io = proc => io[proc] || { producer: {}, consumers: {} };
     ix.items.forEach(n => {
       const proc = ix.processOf(n.id), m = io[proc] = io[proc] || { producer: {}, consumers: {} };
-      (n.outputs || []).forEach(o => { if (!m.producer[o]) m.producer[o] = n.id; });
+      (n.outputs || []).map(inName).forEach(o => { if (!m.producer[o]) m.producer[o] = n.id; });
       (n.inputs || []).forEach(i => (m.consumers[inName(i)] = m.consumers[inName(i)] || []).push(n.id));
     });
     return ix;
@@ -311,7 +318,7 @@
         node.out = [x0 + 230 + GW, node.cy]; node.outId = g.id;
       }
       if (withData && !u.group) (u.node.outputs || []).forEach((name, n) => {
-        data.push({ id: `Data_${u.id}_${n}`, name, task: node, n, box: [node.box[0] + 10 + n * (DATA_W + 30), node.box[1] + TASK_H + 20, DATA_W, DATA_H] });
+        data.push({ id: `Data_${u.id}_${n}`, name: inName(name), task: node, n, box: [node.box[0] + 10 + n * (DATA_W + 30), node.box[1] + TASK_H + 20, DATA_W, DATA_H] });
       });
     });
     const route = (src, dst) => {
@@ -379,7 +386,7 @@
       const doc = n.unit.node;
       if (n.kind === 'sub') return out.push(`    <bpmn:subProcess id="${n.id}" name=${q(n.name)}>`,
         `      <bpmn:documentation>${esc(doc.desc || '')}</bpmn:documentation>`, ...io(n.id), '    </bpmn:subProcess>');
-      const ins = doc.inputs || [], outs = doc.outputs || [], steps = (doc.steps || []).map((v, i) => `\n${i + 1}. ${v}`).join('');
+      const bare = t => withLink(t, ''), ins = (doc.inputs || []).map(bare), outs = (doc.outputs || []).map(bare), steps = (doc.steps || []).map((v, i) => `\n${i + 1}. ${v}`).join('');
       out.push(`    <bpmn:task id="${n.id}" name=${q(n.name)}>`,
         `      <bpmn:documentation>${esc(`${doc.desc || ''}${(doc.when || []).length ? '\n시점: ' + doc.when.map(w => w.text).join(', ') : ''}\n입력: ${ins.join(', ')}\n출력: ${outs.join(', ')}${steps}`)}</bpmn:documentation>`, ...io(n.id),
         `      <bpmn:ioSpecification id="${n.id}_Io">`,
@@ -484,5 +491,5 @@
     return out.join('\n');
   }
 
-  return { whenColor, markOf, isLoop, inName, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { whenColor, markOf, isLoop, inName, linkOf, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

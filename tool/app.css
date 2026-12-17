@@ -279,3 +279,7 @@
 .wp .grid.own { grid-template-columns: minmax(0, 1fr) auto; }
 .wp .grid.own .cells { display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-end; }
 .wp .grid.own .cell { width: 16px; }
+
+.wp .lnk, .wp .lk { flex: none; border: 0; background: none; padding: 0 3px; cursor: pointer; color: var(--accent, #1a5fb4); font-size: 13px; line-height: 1; }
+.wp .lk { opacity: .35; font-size: 11px; }
+.wp .line:hover .lk, .wp .line:focus-within .lk, .wp .lk:focus { opacity: 1; }
