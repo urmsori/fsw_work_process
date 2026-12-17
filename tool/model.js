@@ -101,6 +101,10 @@ function folderStore(handle) {
   };
   return {
     label: handle.name || '폴더',
+    /* 처음 여는 폴더인가. work_process/README.md가 없으면 그렇다. */
+    async fresh() { const base = await child(handle, 'work_process'); return !base || (await read(base, 'README.md')) === null; },
+    /* 처음 여는 폴더에 정의를 적은 work_process/README.md를 만든다. */
+    async init(guide) { await write(await handle.getDirectoryHandle('work_process', { create: true }), 'README.md', guide); },
     async load() {
       const base = await child(handle, 'work_process'), t = base && await read(base, 'README.md');
       if (!base) throw new Error('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');

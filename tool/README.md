@@ -45,6 +45,8 @@ node tool/serve.js
 
 Node.js가 없으면 Chrome이나 Edge로 `work_process_editor.html`을 열고 `폴더 열기`로 저장소의 맨 위 폴더를 고른다.
 
+`work_process_editor.html` 하나만 있어도 새로 시작할 수 있다. 빈 폴더를 고르면 편집기가 `work_process/`와 형식을 적은 `README.md`를 만든다. 이어서 `예시 작업 프로세스 넣기`나 `새 작업 프로세스 만들기`를 고른다. 고칠 때마다 문서와 `.bpmn`, `.svg`가 그 폴더에 쓰인다.
+
 ## Confluence에서 고치기
 
 1. 페이지를 만들고 `work_process_editor.js`를 그 페이지에 첨부한다.

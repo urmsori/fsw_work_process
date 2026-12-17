@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.5.0';
+const VER = '0.5.1';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -415,6 +415,11 @@ async function openFolder() {
   if (!window.showDirectoryPicker) return toast('이 브라우저는 폴더를 열 수 없다. Chrome이나 Edge로 열어야 한다.');
   try {
     const next = folderStore(await showDirectoryPicker({ mode: 'readwrite' }));
+    if (await next.fresh()) {
+      if (!window.WP_GUIDE) return toast('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');
+      if (!await ask('여기서 새로 시작하기', [], '시작', `${next.label} 폴더에는 작업 프로세스가 없다. work_process 폴더와 형식을 적은 README.md를 만든다.`)) return;
+      await next.init(window.WP_GUIDE.replace(/\[도구\]\([^)]*\)가 이 형식을 확인한다\./, '편집기가 이 형식을 확인한다.'));
+    }
     if (await mount(next)) toast(`${next.label}을 열었다. 고치면 바로 파일에 쓴다.`);
   } catch (e) { if (e.name !== 'AbortError') toast('폴더를 열지 못했다. ' + e.message); }
 }
@@ -800,11 +805,11 @@ function renderTools() {
   const tools = $('tools'), proc = procOf(), blank = $('blank');
   const say = (...kids) => { blank.hidden = false; blank.replaceChildren(...kids); tools.replaceChildren(); $('palette').replaceChildren(); };
   if (!DATA && (busy || env.inside || window.WP_FOLDER_API)) return say(el('p', {}, env.inside ? 'Confluence 하위 페이지를 읽는 중이다.' : busy || '읽지 못했다. 편집기 서버가 켜져 있는지 본다.'));
-  if (!DATA) return say(el('h2', {}, '작업 프로세스 편집기'), el('p', {}, '저장소 폴더를 열면 작업 프로세스를 둘러보고 고칠 수 있다.'), el('button', { class: 'btn primary', onclick: openFolder }, '폴더 열기'));
+  if (!DATA) return say(el('h2', {}, '작업 프로세스 편집기'), el('p', {}, '폴더를 열면 작업 프로세스를 둘러보고 고칠 수 있다. 빈 폴더를 열면 거기서 새로 시작한다.'), el('button', { class: 'btn primary', onclick: openFolder }, '폴더 열기'));
   if (!proc) {
-    const seed = store && store.deferred && EMBEDDED;
+    const seed = store && EMBEDDED;
     return say(el('p', {}, store && store.deferred ? '이 페이지 아래에 작업 프로세스 페이지가 없다.' : '작업 프로세스가 없다.'),
-      el('div', { class: 'gap' }, seed ? el('button', { class: 'btn primary', onclick: () => importTree(EMBEDDED, true) }, '내장된 작업 프로세스 올리기') : '',
+      el('div', { class: 'gap' }, seed ? el('button', { class: 'btn primary', onclick: () => importTree(EMBEDDED, true) }, '예시 작업 프로세스 넣기') : '',
         store ? el('button', { class: 'btn', onclick: () => createNode(DATA, 'process') }, '새 작업 프로세스 만들기') : '', store ? el('button', { class: 'btn', title: '내보낸 work_process.json을 고른다', onclick: pickImport }, '가져오기') : ''));
   }
   blank.hidden = true;
