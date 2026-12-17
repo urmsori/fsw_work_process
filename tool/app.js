@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.7.0';
+const VER = '0.8.0';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -26,6 +26,7 @@ rootEl.innerHTML = `
     <strong class="name">${NAME}</strong>
     <button class="cmd" data-act="palette" title="작업 항목을 찾아 가거나 명령을 실행한다"><span>작업 항목 찾기 또는 명령 실행</span><kbd>Ctrl+P</kbd></button>
     <span class="grow"></span>
+    <button class="btn" data-act="ai" data-id="aibtn" title="AI에게 시킨다 (I)">AI</button>
     <button class="btn" data-act="open" data-id="open"></button>
     <button class="btn primary" data-act="save" data-id="save" hidden></button>
     <button class="btn" data-act="full" data-id="full" title="창 전체로 넓히거나 되돌린다">넓게</button>
@@ -79,9 +80,10 @@ const el = (tag, attrs = {}, ...kids) => {
   kids.flat(Infinity).forEach(k => { if (k !== '' && k !== null && k !== undefined && k !== false) e.append(k); });
   return e;
 };
-let toastTimer;
+let toastTimer, lastToast = '';
 function toast(msg) {
   const t = $('toast');
+  lastToast = msg;
   t.textContent = msg; t.classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
 }
@@ -93,7 +95,8 @@ function ask(heading, fields, ok, text) {
     fields.forEach((f, i) => {
       const id = 'wp-f-' + f.name;
       inputs[f.name] = f.options ? el('select', { id }, f.options.map(o => el('option', { value: o.value, selected: o.value === f.value ? 'selected' : false }, o.label)))
-        : el('input', { id, placeholder: f.placeholder || '', value: f.value || '', autocomplete: 'off' });
+        : f.area ? el('textarea', { id, rows: 2, placeholder: f.placeholder || '' }, f.value || '')
+        : el('input', { id, type: f.type || 'text', placeholder: f.placeholder || '', value: f.value || '', autocomplete: 'off' });
       form.append(el('label', { for: id }, f.label), inputs[f.name]);
       if (!i) setTimeout(() => { inputs[f.name].focus(); if (inputs[f.name].select) inputs[f.name].select(); }, 0);
     });
@@ -542,6 +545,182 @@ async function syncOpen() {
 }
 
 /* 명령. 메뉴와 단축키와 명령 상자가 같은 것을 쓴다. */
+/* AI. LLM이 편집기의 일을 도구로 부른다. 여러 번 주고받으며 읽고, 만들고, 고치고, 지운다. */
+const AI_API = window.WP_AI_API || '';
+let aiOn = false, aiBusy = null, aiPane = null, aiSet = Object.assign({}, WPAI.DEFAULTS, load('wp-ai', {}));
+const aiMsgs = [];
+const brief = n => ({ id: n.id, kind: KIND[n.kind], en: n.en, ko: n.ko });
+const whole = n => Object.assign(brief(n), { desc: n.desc || '', when: (n.when || []).map(w => w.text), inputs: n.inputs || [], outputs: n.outputs || [], steps: n.steps || [],
+  children: (n.children || []).map(c => c.id), before: ix.refs(n), after: ix.succs[n.id] || [] });
+const need = id => { const n = ix.byId[id]; if (!n) throw new Error(`${id}는 없다. list로 id를 확인한다.`); return n; };
+const texts = v => (Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : null);
+const canWrite = () => { if (!store) throw new Error('읽기 전용이다. 사용자가 폴더를 열어야 고칠 수 있다.'); };
+const problemsOf = id => WP.issues(ix).filter(i => i.id === id).map(i => i.msg);
+/* 편집기의 함수는 안 된 까닭을 알림으로 말한다. 그 말을 LLM에게 돌려준다. */
+async function heard(fn) { lastToast = ''; const r = await fn(); return { r, said: lastToast === '저장했다.' || lastToast === '만들었다.' ? '' : lastToast }; }
+function listsOf(a, kind) {
+  const f = {};
+  ['when', 'inputs', 'outputs', 'steps'].forEach(k => {
+    const v = texts(a[k]);
+    if (!v || !linkable({ kind }) || (kind !== 'item' && (k === 'when' || k === 'steps'))) return;
+    f[k] = k === 'when' ? v.map(text => ({ text })) : v;
+  });
+  return f;
+}
+async function readUrl(a) {
+  let u;
+  try { u = new URL(String(a.url), location.href); } catch (e) { throw new Error('주소가 아니다.'); }
+  if (!/^https?:$/.test(u.protocol)) throw new Error('http나 https 주소만 읽는다.');
+  const same = u.origin === location.origin;
+  if (env.inside && !same) throw new Error('Confluence에서는 같은 Confluence의 주소만 읽는다.');
+  let r;
+  try {
+    r = AI_API && !same ? await fetch(AI_API + '/fetch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: u.href }) })
+      : await fetch(u.href, { credentials: same ? 'same-origin' : 'omit' });
+  } catch (e) { throw new Error('읽지 못했다. 브라우저가 다른 사이트의 주소를 막았을 수 있다. ' + e.message); }
+  if (!r.ok) throw new Error(`읽지 못했다 (${r.status}).`);
+  const raw = await r.text();
+  let text = raw, title = '';
+  if (/html/i.test(r.headers.get('content-type') || '') || /^\s*<(!doctype|html)/i.test(raw)) {
+    const d = new DOMParser().parseFromString(raw, 'text/html');
+    d.querySelectorAll('script, style, noscript, nav, header, footer, svg').forEach(e => e.remove());
+    d.querySelectorAll('td, th').forEach(e => e.append(' | '));
+    d.querySelectorAll('p, div, li, tr, br, h1, h2, h3, h4, h5, h6').forEach(e => e.append('\n'));
+    title = d.title || '';
+    text = ((d.querySelector('#main-content, main, article') || d.body || d.documentElement).textContent || '').replace(/[ \t\u00a0]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+  }
+  const off = Math.max(0, Number(a.offset) || 0), LIMIT = 20000;
+  return { url: u.href, title, text: text.slice(off, off + LIMIT), length: text.length, next: off + LIMIT < text.length ? off + LIMIT : null };
+}
+const AI_DO = {
+  list: a => { const top = a.id ? need(a.id) : DATA; return top ? [top, ...below(top)].map(brief) : []; },
+  read: a => (texts(a.ids) || []).map(id => (ix.byId[id] ? whole(ix.byId[id]) : { id, error: '없다.' })),
+  create: async a => {
+    canWrite();
+    const parent = need(a.parent), kind = CHILD[parent.kind];
+    if (!kind) throw new Error('작업 항목 아래에는 만들 수 없다.');
+    if (kind === 'type' && !store.titled && !TYPE_ORDER.includes(a.name)) throw new Error('작업 유형은 name에 analysis, design, authoring, verification 가운데 하나를 적는다.');
+    if (!String(a.desc || '').trim()) throw new Error('설명을 적어야 한다.');
+    const f = Object.assign({ en: String(a.en || '').trim(), ko: String(a.ko || '').trim(), desc: String(a.desc).trim() }, kind === 'type' && a.name ? { name: a.name } : {}, listsOf(a, kind));
+    const { r, said } = await heard(() => makeNode(parent, kind, f));
+    if (!r) throw new Error(said || '만들지 못했다.');
+    return { ok: true, id: r.id, problems: problemsOf(r.id) };
+  },
+  update: async a => {
+    canWrite();
+    const n = need(a.id), errors = [];
+    if (n.kind === 'root') throw new Error('맨 위는 고치지 않는다.');
+    const f = listsOf(a, n.kind);
+    if (Object.keys(f).length) { Object.assign(n, f); log(`AI가 ${n.ko}${jo(n.ko, '을', '를')} 고쳤다`); await commit([n], true); }
+    for (const key of ['ko', 'desc', 'en']) {
+      const v = String(a[key] || '').trim();
+      if (!v || v === n[key]) continue;
+      const { said } = await heard(() => setField(n, key, v));
+      if (said) errors.push(said);
+    }
+    return Object.assign({ ok: !errors.length, id: n.id, problems: problemsOf(n.id) }, errors.length ? { errors } : {});
+  },
+  move: async a => {
+    canWrite();
+    const n = need(a.id), type = need(a.type);
+    if (n.kind !== 'item' || type.kind !== 'type') throw new Error('작업 항목을 작업 유형으로만 옮긴다.');
+    const { r, said } = await heard(() => moveItem(n, type, n.name));
+    if (ix.parent[r] !== type.id) throw new Error(said || '옮기지 못했다.');
+    log(`AI가 ${n.ko}${jo(n.ko, '을', '를')} ${type.ko}${jo(type.ko, '으로', '로')} 옮겼다`);
+    return { ok: true, id: r };
+  },
+  delete: async a => {
+    canWrite();
+    const n = need(a.id);
+    const { said } = await heard(() => removeNodes([n]));
+    if (ix.byId[a.id]) throw new Error(said && !/지웠다/.test(said) ? said : '사용자가 지우지 않기로 했다.');
+    return { ok: true };
+  },
+  check: () => ({ problems: WP.issues(ix).map(i => ({ id: i.id, msg: i.msg })),
+    external_inputs: Object.fromEntries(ix.all.filter(n => n.kind === 'process').map(p => [p.id, WP.externals(ix, p)])) }),
+  read_url: readUrl,
+};
+const AI_SAY = { list: '목록 보기', read: '읽기', create: '만들기', update: '고치기', move: '옮기기', delete: '지우기', check: '문제 확인', read_url: '주소 읽기' };
+const aiSystem = () => ['너는 FSW Work Process Editor 안에서 사용자의 작업 프로세스를 고친다.',
+  '아래 형식을 그대로 따른다. 지금 있는 것을 list와 read로 먼저 보고 고친다. 사용자가 주소를 주면 read_url로 읽는다.',
+  '이름을 바꾸면 그 이름을 쓰는 입력과 출력도 함께 고친다. 고친 뒤에는 check를 부르고, 문제가 나오면 고친다. 끝나면 한 일을 짧게 말한다.',
+  sel && ix.byId[sel] ? `사용자가 지금 보고 있는 것은 ${sel} (${ix.byId[sel].ko})이다.` : '', store ? '' : '지금은 읽기 전용이다.', '', window.WP_GUIDE || ''].filter((x, i) => x || i === 5).join('\n');
+async function aiSend(req, signal) {
+  let r;
+  try {
+    r = AI_API ? await fetch(AI_API + '/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req), signal })
+      : await fetch(req.url, { method: 'POST', headers: req.headers, body: JSON.stringify(req.body), signal });
+  } catch (e) {
+    if (signal && signal.aborted) throw new Error('멈췄다.');
+    throw new Error('LLM에 닿지 못했다. 주소를 확인한다. 브라우저가 막았으면 PC에서 편집기 서버로 연다. ' + e.message);
+  }
+  const t = await r.text();
+  if (!r.ok) throw new Error(`LLM이 오류로 답했다 (${r.status}). ${t.slice(0, 300)}`);
+  try { return JSON.parse(t); } catch (e) { throw new Error('LLM의 답이 JSON이 아니다. ' + t.slice(0, 200)); }
+}
+async function aiSetup() {
+  const s = aiSet;
+  const v = await ask('AI 설정', [
+    { name: 'url', label: 'LLM 주소', value: s.url, placeholder: 'http://llm.example/v1' },
+    { name: 'model', label: '모델', value: s.model },
+    { name: 'key', label: '키 (없으면 비운다)', value: s.key, type: 'password' },
+    { name: 'remember', label: '키를 이 브라우저에 기억', value: s.remember ? '1' : '', options: [{ value: '', label: '기억하지 않는다' }, { value: '1', label: '기억한다' }] },
+    { name: 'reasoning', label: '추론', value: s.reasoning, options: WPAI.REASONING.map(r => ({ value: r, label: r || '보내지 않는다' })) },
+    { name: 'steps', label: '한 번에 주고받는 횟수', value: String(s.steps) },
+    { name: 'extra', label: '더 보낼 것 (JSON)', value: s.extra, area: true, placeholder: '{ "temperature": 0.2, "max_tokens": 4096 }' },
+    { name: 'headers', label: '더 보낼 헤더 (JSON)', value: s.headers, area: true, placeholder: '{ "x-api-key": "..." }' },
+  ], '저장', 'OpenAI 호환 형식(/v1/chat/completions)으로 보낸다. 설정은 이 브라우저에만 남고 저장소에는 적히지 않는다.');
+  if (!v) return false;
+  aiSet = { url: v.url, model: v.model, key: v.key, remember: !!v.remember, reasoning: v.reasoning, steps: Math.max(1, parseInt(v.steps, 10) || WPAI.DEFAULTS.steps), extra: v.extra, headers: v.headers };
+  keep('wp-ai', Object.assign({}, aiSet, aiSet.remember ? {} : { key: '' }));
+  try { WPAI.request(aiSet, []); toast('AI 설정을 저장했다.'); } catch (e) { toast(e.message); }
+  return true;
+}
+function aiBox() {
+  if (aiPane) return aiPane;
+  const logEl = el('div', { class: 'chatlog', role: 'log', 'aria-live': 'polite' }, el('p', { class: 'hint' }, '할 일을 적으면 AI가 읽고 고친다. 주소를 적으면 그 글도 읽는다. 지울 때는 먼저 묻는다.'));
+  const input = el('textarea', { rows: 3, 'aria-label': 'AI에게 시킬 일', placeholder: '예: 코드 리뷰 작업 항목을 코드 검증에 만들어 줘' });
+  const go_ = el('button', { class: 'btn primary', type: 'button' }, '보내기');
+  const say = (kind, text) => { const m = el('div', { class: 'msg ' + kind }, text); logEl.append(m); logEl.scrollTop = logEl.scrollHeight; return m; };
+  const send = async () => {
+    if (aiBusy) return aiBusy.abort();
+    const text = input.value.trim();
+    if (!text) return undefined;
+    if (!aiSet.url && !(await aiSetup() && aiSet.url)) return undefined;
+    input.value = '';
+    say('me', text);
+    if (!aiMsgs.length) aiMsgs.push({ role: 'system', content: '' });
+    aiMsgs[0].content = aiSystem();
+    aiMsgs.push({ role: 'user', content: text });
+    aiBusy = new AbortController(); go_.textContent = '멈추기'; aiPane.classList.add('busy');
+    const wait = say('note wait', '기다리는 중이다.');
+    try {
+      await WPAI.run({ settings: aiSet, messages: aiMsgs, signal: aiBusy.signal, send: aiSend, call: (name, args) => { if (!AI_DO[name]) throw new Error(`${name}라는 도구는 없다.`); return AI_DO[name](args || {}); },
+        onEvent: e => {
+          if (e.type === 'text') say('ai', e.text);
+          else if (e.type === 'note') say('note', e.text);
+          else {
+            const id = e.args.id || e.args.parent || '', n = ix.byId[id], bad = e.out && e.out.error;
+            const what = e.name === 'read_url' ? e.args.url : e.name === 'read' ? `${(e.args.ids || []).length}개` : e.name === 'create' ? e.args.ko : n ? n.ko : id;
+            say('step' + (bad ? ' bad' : ''), `${AI_SAY[e.name] || e.name}${what ? ' · ' + what : ''}${bad ? ' — ' + bad : ''}`);
+          }
+          logEl.append(wait); logEl.scrollTop = logEl.scrollHeight;
+        } });
+    } catch (e) { say('note bad', e.message); }
+    wait.remove(); aiBusy = null; go_.textContent = '보내기'; aiPane.classList.remove('busy');
+    return undefined;
+  };
+  go_.addEventListener('click', send);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+  aiPane = el('div', { class: 'chatbox' },
+    el('div', { class: 'chathead' }, el('h2', {}, 'AI'), el('span', { class: 'grow' }),
+      el('button', { class: 'btn', type: 'button', title: 'LLM 주소, 모델, 추론을 정한다', onclick: aiSetup }, '설정'),
+      el('button', { class: 'btn', type: 'button', title: '주고받은 것을 지우고 새로 시작한다', onclick: () => { if (aiBusy) return toast('먼저 멈춘다.'); aiMsgs.length = 0; logEl.replaceChildren(el('p', { class: 'hint' }, '새 대화다.')); return undefined; } }, '새 대화'),
+      el('button', { class: 'btn', type: 'button', title: 'AI 창을 닫는다', onclick: () => run('ai') }, '닫기')),
+    logEl, el('div', { class: 'chatform' }, input, go_));
+  return aiPane;
+}
+
 const NEED = '폴더를 열어야 고칠 수 있다.';
 const lock = () => (store ? '' : NEED);
 const some = () => (targets().length ? '' : '먼저 고른다.');
@@ -590,6 +769,7 @@ const CMD = {
   updateApp: { label: '편집기 업데이트', why: () => (store && store.update ? '' : 'Confluence에서만 된다.'), run: updateApp },
   full: { label: '넓게 보기', run: () => { rootEl.classList.toggle('full'); $('full').textContent = rootEl.classList.contains('full') ? '되돌리기' : '넓게'; if (viewer) viewer.get('canvas').resized(); } },
   side: { label: '트리 여닫기', key: 'Ctrl+B', on: () => sideOn, run: () => { sideOn = !sideOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
+  ai: { label: 'AI 여닫기', key: 'I', on: () => aiOn, run: () => { aiOn = !aiOn; render(true); if (viewer) viewer.get('canvas').resized(); if (aiOn) setTimeout(() => aiBox().querySelector('textarea').focus(), 0); } },
   props: { label: '속성 여닫기', on: () => propsOn, run: () => { propsOn = !propsOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
   panel: { label: '아래 창 여닫기', key: 'Ctrl+J', on: () => panelOn, run: () => { panelOn = !panelOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
 };
@@ -668,7 +848,7 @@ function openCmd() {
 }
 
 /* 단축키. 초점이 편집기 안에 있을 때만 듣는다. 한글 입력 상태에서도 되도록 자판 위치로 읽는다. */
-const KEYS = { 'F2': 'rename', 'A': 'create', 'Ctrl+D': 'dup', 'Ctrl+M': 'move', 'L': 'link', 'F': 'focus', 'H': 'hide', 'Alt+H': 'solo', 'Delete': 'del', 'D': 'data', 'M': 'marks', '0': 'fit', '1': 'level1', '2': 'level2', '3': 'level3',
+const KEYS = { 'F2': 'rename', 'A': 'create', 'Ctrl+D': 'dup', 'Ctrl+M': 'move', 'L': 'link', 'F': 'focus', 'H': 'hide', 'Alt+H': 'solo', 'Delete': 'del', 'D': 'data', 'M': 'marks', 'I': 'ai', '0': 'fit', '1': 'level1', '2': 'level2', '3': 'level3',
   '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', 'Ctrl+S': 'save', 'Ctrl+P': 'palette', 'Ctrl+F': 'filter', 'Ctrl+B': 'side', 'Ctrl+J': 'panel' };
 const comboOf = e => {
   const c = e.code || '';
@@ -934,6 +1114,9 @@ const LISTS = [
 let dragRow = null;
 function renderProps() {
   const box = $('props');
+  box.classList.toggle('chat', aiOn);
+  $('aibtn').classList.toggle('on', aiOn);
+  if (aiOn) { box.hidden = false; if (box.firstChild !== aiBox() || box.childNodes.length !== 1) box.replaceChildren(aiBox()); return undefined; }
   box.hidden = !propsOn || !DATA;
   if (box.hidden) return box.replaceChildren();
   const { byId, succs, parent } = ix, n = byId[sel], { producer, consumers } = ix.io(n ? ix.processOf(n.id) : '');
@@ -1261,7 +1444,7 @@ function render(keepView) {
   if (r && follow) r.scrollIntoView({ block: 'nearest' });
   if (had && !rootEl.contains(document.activeElement) && !$('dialog').open) $('tree').focus({ preventScroll: true });
 }
-const acts = { palette: () => openCmd(), open: openFolder, save: saveAll, full: () => run('full') };
+const acts = { ai: () => run('ai'), palette: () => openCmd(), open: openFolder, save: saveAll, full: () => run('full') };
 rootEl.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', acts[b.dataset.act]));
 addEventListener('hashchange', () => render());
 addEventListener('beforeunload', e => { if (store && store.deferred && store.count(ix)) { e.preventDefault(); e.returnValue = ''; } });

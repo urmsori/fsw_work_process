@@ -15,7 +15,7 @@ function resolve(p) {
 const send = (r, code, body, type) => { r.statusCode = code; r.setHeader('content-type', type || 'text/plain; charset=utf-8'); r.end(body); };
 const json = (r, code, d) => send(r, code, JSON.stringify(d), 'application/json; charset=utf-8');
 const page = () => fs.readFileSync(path.join(ROOT, 'work_process_editor.html'), 'utf8')
-  .replace('<script>', () => `<script>window.WP_FOLDER_API='/api/fs';window.WP_FOLDER_NAME=${JSON.stringify(path.basename(ROOT))};window.WP_SYNC_API='/api/sync';</script>\n<script>`);
+  .replace('<script>', () => `<script>window.WP_FOLDER_API='/api/fs';window.WP_FOLDER_NAME=${JSON.stringify(path.basename(ROOT))};window.WP_SYNC_API='/api/sync';window.WP_AI_API='/api/ai';</script>\n<script>`);
 
 http.createServer((q, r) => {
   const u = new URL(q.url, 'http://localhost'), host = String(q.headers.host || '').replace(/:\d+$/, '');
@@ -29,6 +29,17 @@ http.createServer((q, r) => {
       if (u.pathname === '/' && q.method === 'GET') return send(r, 200, page(), 'text/html; charset=utf-8');
       if (u.pathname === '/api/sync/status') return json(r, 200, await sync.status());
       if (u.pathname === '/api/sync/apply' && q.method === 'POST') { const b = raw ? JSON.parse(raw) : {}; return json(r, 200, await sync.apply(b.choices, b.message)); }
+      /* 브라우저가 다른 사이트를 막을 때 LLM과 주소를 대신 부른다. 키는 지나가기만 하고 남기지 않는다. */
+      if (u.pathname === '/api/ai/chat' && q.method === 'POST') {
+        const b = JSON.parse(raw), res = await fetch(b.url, { method: 'POST', headers: b.headers, body: JSON.stringify(b.body) });
+        return send(r, res.status, await res.text(), res.headers.get('content-type') || 'application/json');
+      }
+      if (u.pathname === '/api/ai/fetch' && q.method === 'POST') {
+        const to = new URL(JSON.parse(raw).url);
+        if (!/^https?:$/.test(to.protocol)) return send(r, 400, 'http나 https 주소만 읽는다.');
+        const res = await fetch(to);
+        return send(r, res.status, await res.text(), res.headers.get('content-type') || 'text/plain; charset=utf-8');
+      }
       const m = /^\/api\/fs\/(list|file|dir|entry)$/.exec(u.pathname), at = m && resolve(u.searchParams.get('path'));
       if (!m) return send(r, 404, '없는 주소다.');
       if (!at) return send(r, 403, 'work_process 밖은 쓰지 않는다.');

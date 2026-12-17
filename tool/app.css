@@ -235,3 +235,19 @@
 @media (max-height: 720px) { .wp .panel { height: 110px; } }
 .wp .marks { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 19; pointer-events: none; }
 .wp .marks .ms { position: absolute; top: 4px; transform: translateX(-50%); padding: 0 8px; border: 1px solid; border-radius: 10px; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; pointer-events: auto; }
+.wp .props.chat { display: flex; padding: 0; width: 360px; overflow: hidden; }
+.wp .chatbox { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.wp .chathead { display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.wp .chathead h2 { margin: 0; }
+.wp .chatlog { flex: 1; min-height: 0; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.wp .chatlog .msg { padding: 5px 8px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.wp .chatlog .me { align-self: flex-end; background: var(--accent-bg); }
+.wp .chatlog .ai { background: var(--bg); border: 1px solid var(--line); }
+.wp .chatlog .step, .wp .chatlog .note { font-size: 12px; color: var(--muted); padding: 0 8px; }
+.wp .chatlog .step::before { content: '\2713  '; }
+.wp .chatlog .bad { color: var(--bad); }
+.wp .chatlog .step.bad::before { content: '\2717  '; }
+.wp .chatform { display: flex; gap: 6px; align-items: flex-end; padding: 8px 10px; border-top: 1px solid var(--line); }
+.wp .chatform textarea { flex: 1; min-width: 0; resize: vertical; font: inherit; padding: 4px 6px; border: 1px solid var(--line2); border-radius: 3px; background: var(--bg); color: var(--text); }
+.wp dialog textarea { width: 100%; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 4px 6px; border: 1px solid var(--line2); border-radius: 3px; background: var(--bg); color: var(--text); }
+@media (max-width: 1200px) { .wp .props.chat { width: 300px; } }
