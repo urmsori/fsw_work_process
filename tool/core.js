@@ -78,6 +78,10 @@
     ['#fde4e4', '#b84a4a', '#6e1f1f'], ['#e2f3f3', '#2f8a8a', '#104f4f'], ['#f3f0d8', '#8a7d1f', '#4d4508'], ['#e9e9ee', '#5d5d75', '#2c2c3d']];
   const whenColor = text => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const [bg, line, ink] = WHEN[h % WHEN.length]; return { bg, line, ink }; };
 
+  /* 시점을 `○○부터`, `○○까지`로 적으면 ○○이 기준점이다. 그 밖의 글은 기준점이 아니다. */
+  const markOf = text => { const m = /^(.+?)\s*(부터|까지)$/.exec(String(text).trim()); return m ? { name: m[1].trim(), from: m[2] === '부터' } : null; };
+  const marksOf = n => (n.when || []).map(w => markOf(w.text)).filter(Boolean);
+
   /* 색인 */
   function index(data) {
     const ix = { byId: {}, parent: {}, succs: {}, all: [], items: [], io: () => ({ producer: {}, consumers: {} }) };
@@ -138,6 +142,15 @@
         if (bad !== undefined) say(`\`## ${sec.title}\`에 ${sec.title === STEP ? '`1. `처럼 번호' : '`- `'}로 시작하지 않는 줄이 있다 (${bad.trim().slice(0, 20)})`);
       });
     });
+    /* `○○부터`인 것의 출력이 `○○까지`인 것으로 흘러가면 시점과 순서가 어긋난 것이다. */
+    ix.all.filter(n => n.kind === 'process').forEach(proc => {
+      const marks = {};
+      ix.items.filter(n => ix.processOf(n.id) === proc.id).forEach(n => marksOf(n).forEach(m => { const k = marks[m.name] = marks[m.name] || { until: [], from: [] }; (m.from ? k.from : k.until).push(n); }));
+      Object.entries(marks).forEach(([name, k]) => k.until.forEach(b => {
+        const a = k.from.find(x => x === b || reaches(ix, x.id, b.id));
+        if (a) out.push({ id: b.id, msg: a === b ? `시점에 \`${name}부터\`와 \`${name}까지\`가 함께 있다` : `\`${name}까지\`인데 \`${name}부터\`인 ${a.ko}의 출력이 여기로 온다` });
+      }));
+    });
     ix.all.forEach(n => {
       if (n.kind !== 'item') return;
       if (!n.inputs.length) out.push({ id: n.id, msg: '입력이 없다' });
@@ -153,11 +166,24 @@
     const open = id => !opt.expanded || opt.expanded.has(id), keep = opt.keep || null, withData = opt.data !== false;
     const ROW = withData ? 190 : 110, X0 = HEAD_W * 3;
     const mine = ix.items.filter(n => ix.processOf(n.id) === proc.id), rank = {};
+    /* 기준점은 `○○까지`인 것을 모두 왼쪽에, `○○부터`인 것을 모두 오른쪽에 두고 그 사이에 세로줄로 긋는다. 순서와 어긋나는 기준점은 긋지 않는다. */
+    const marks = {}, bad = new Set(), withMarks = opt.marks !== false;
+    if (withMarks) mine.forEach(n => marksOf(n).forEach(m => { const k = marks[m.name] = marks[m.name] || { name: m.name, until: [], from: [] }; (m.from ? k.from : k.until).push(n); }));
+    Object.values(marks).forEach(k => { if (k.from.some(a => k.until.some(b => a === b || reaches(ix, a.id, b.id)))) bad.add(k.name); });
+    const mrank = {};
+    const rkMark = (k, seen) => {
+      if (mrank[k.name] !== undefined) return mrank[k.name];
+      if (seen.has('|' + k.name)) return 0;
+      seen.add('|' + k.name);
+      return mrank[k.name] = Math.max(-1, ...k.until.map(n => rk(n, seen))) + 1;
+    };
     const rk = (n, seen) => {
       if (rank[n.id] !== undefined) return rank[n.id];
       if (seen.has(n.id)) return 0;
       seen.add(n.id);
-      return rank[n.id] = Math.max(-1, ...ix.refs(n).filter(p => ix.byId[p].kind === 'item').map(p => rk(ix.byId[p], seen))) + 1;
+      /* `까지`인 것이 하나도 없는 기준점은 아무것도 밀지 않는다. */
+      const after = withMarks ? marksOf(n).filter(m => m.from && !bad.has(m.name) && marks[m.name].until.length).map(m => rkMark(marks[m.name], seen) + 1) : [];
+      return rank[n.id] = Math.max(-1, ...after, ...ix.refs(n).filter(p => ix.byId[p].kind === 'item').map(p => rk(ix.byId[p], seen))) + 1;
     };
     mine.forEach(n => rk(n, new Set()));
 
@@ -217,7 +243,15 @@
       nodes.push(...u.starts, u.task);
       if (u.end) { u.endNode = { id: `End_${u.id}`, kind: 'end', name: '', lane: u.lane, rawCol: u.rank + 2 }; nodes.push(u.endNode); }
     });
-    const cols = [...new Set(nodes.map(n => n.rawCol))].sort((a, b) => a - b), stacks = new Map();
+    /* 세로줄은 제 칸을 하나 차지한다. 접힌 묶음이 양쪽에 걸치면 그 그림에서는 긋지 않는다. */
+    const lines = [];
+    Object.values(marks).filter(k => !bad.has(k.name)).forEach(k => {
+      const at = (k.until.length ? rkMark(k, new Set()) + 1.5 : Math.min(...k.from.map(n => rank[n.id] + (ix.refs(n).length ? 0.5 : -0.5)))) + lines.length * 0.001, left = new Set(k.until.map(n => rep[n.id]).filter(Boolean)), right = new Set(k.from.map(n => rep[n.id]).filter(Boolean));
+      if (!left.size && !right.size) return;
+      if ([...left].some(u => right.has(u) || u.rank + (u.end ? 2 : 1) > at) || [...right].some(u => u.rank + (u.preds.length ? 1 : 0) < at)) return;
+      lines.push({ id: 'Mark_' + lines.length, name: k.name, rawCol: at });
+    });
+    const cols = [...new Set([...nodes.map(n => n.rawCol), ...lines.map(l => l.rawCol)])].sort((a, b) => a - b), stacks = new Map();
     lanes.forEach(l => { l.rows = 1; });
     nodes.forEach(n => {
       n.col = cols.indexOf(n.rawCol);
@@ -235,6 +269,8 @@
       n.in = [n.box[0], n.cy]; n.out = [n.box[0] + n.box[2], n.cy];
       n.rowTop = y0; n.inId = n.outId = n.id;
     });
+
+    lines.forEach(l => { l.x = X0 + cols.indexOf(l.rawCol) * COL_W + COL_W / 2; l.y = 0; l.h = Math.max(y, ROW); Object.assign(l, whenColor(l.name)); });
 
     const gateways = [], data = [], flows = [];
     const flow = (s, t, points, pair) => flows.push({ id: 'Flow_' + flows.length, s, t, points, pair: pair || null });
@@ -268,7 +304,7 @@
       u.sources.forEach(src => flow(src.outId, u.task.inId, route(src, u.task), src.unit ? [src.unit.node.id, u.node.id] : null));
       if (u.end) flow(u.task.outId, u.endNode.id, route(u.task, u.endNode));
     });
-    return { name: seg(proc.id), title: proc.ko, nodes, gateways, flows, data, lanes, phases, elements, withData,
+    return { name: seg(proc.id), title: proc.ko, nodes, gateways, flows, data, lanes, phases, elements, withData, marks: lines, clash: [...bad],
       size: [X0 + Math.max(1, cols.length) * COL_W, Math.max(y, ROW)] };
   }
 
@@ -369,6 +405,11 @@
     const header = (x, y, h, text) => out.push(`<text transform="translate(${x + HEAD_W / 2},${y + h / 2}) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">${esc(text)}</text>`);
     const frame = (x, y, w, h) => out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#333"/>`);
     frame(0, 0, width, height); header(0, 0, height, g.title);
+    (g.marks || []).forEach(m => {
+      const w = [...m.name].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 13 : 8), 16);
+      out.push(`<line x1="${m.x}" y1="${m.y}" x2="${m.x}" y2="${m.y + m.h}" stroke="${m.line}" stroke-width="2" stroke-dasharray="8 5"/>`,
+        `<rect x="${m.x - w / 2}" y="${m.y + 4}" width="${w}" height="20" rx="10" fill="${m.bg}" stroke="${m.line}"/>`, `<text x="${m.x}" y="${m.y + 15}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="${m.ink}">${esc(m.name)}</text>`);
+    });
     g.phases.forEach(p => {
       const y = p.lanes[0].y, h = p.lanes.reduce((a, l) => a + l.h, 0);
       frame(HEAD_W, y, width - HEAD_W, h); header(HEAD_W, y, h, p.phase.ko);
@@ -408,5 +449,5 @@
     return out.join('\n');
   }
 
-  return { whenColor, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { whenColor, markOf, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

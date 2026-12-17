@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.6.0';
+const VER = '0.7.0';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -42,7 +42,7 @@ rootEl.innerHTML = `
       <div class="tools" data-id="tools"></div>
       <div class="stage" data-id="stage">
         <div class="palette" data-id="palette"></div>
-        <div class="flow" data-id="flow" tabindex="0" aria-label="BPMN 그림"><div class="lanes" data-id="lanes" hidden></div></div>
+        <div class="flow" data-id="flow" tabindex="0" aria-label="BPMN 그림"><div class="lanes" data-id="lanes" hidden></div><div class="marks" data-id="marks"></div></div>
         <div class="blank" data-id="blank" hidden></div>
       </div>
       <div class="panel" data-id="panel"></div>
@@ -61,7 +61,7 @@ const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 let DATA = EMBEDDED, store = null, ix = WP.index(DATA);
 const expanded = new Set();
 let current = '', sel = '', seen = null, picked = new Set(), anchor = '', selFlow = null;
-let focusOn = false, showData = true, query = '', follow = true, sideOn = true, propsOn = true, panelOn = true, panelTab = 'issues';
+let focusOn = false, showData = true, showMarks = true, query = '', follow = true, sideOn = true, propsOn = true, panelOn = true, panelTab = 'issues';
 let pendingEdit = null, busy = '', sync = null;
 const changed = new Set(), created = new Set(), changes = [];
 /* 숨긴 것. 그림에서만 빠지고 문서는 그대로다. */
@@ -571,6 +571,7 @@ const CMD = {
   level2: { label: '작업 유형까지 펼치기', key: '2', run: () => setLevel(2) },
   level3: { label: '작업 항목까지 펼치기', key: '3', run: () => setLevel(3) },
   data: { label: '산출물 보이기', key: 'D', on: () => showData, run: () => { showData = !showData; render(true); } },
+  marks: { label: '기준점 세로줄 보이기', key: 'M', on: () => showMarks, run: () => { showMarks = !showMarks; render(true); } },
   fit: { label: '그림 맞춤', key: '0', run: () => viewer && viewer.get('canvas').zoom('fit-viewport', 'auto') },
   zoomIn: { label: '크게', key: '+', run: () => zoomBy(1) },
   zoomOut: { label: '작게', key: '-', run: () => zoomBy(-1) },
@@ -667,7 +668,7 @@ function openCmd() {
 }
 
 /* 단축키. 초점이 편집기 안에 있을 때만 듣는다. 한글 입력 상태에서도 되도록 자판 위치로 읽는다. */
-const KEYS = { 'F2': 'rename', 'A': 'create', 'Ctrl+D': 'dup', 'Ctrl+M': 'move', 'L': 'link', 'F': 'focus', 'H': 'hide', 'Alt+H': 'solo', 'Delete': 'del', 'D': 'data', '0': 'fit', '1': 'level1', '2': 'level2', '3': 'level3',
+const KEYS = { 'F2': 'rename', 'A': 'create', 'Ctrl+D': 'dup', 'Ctrl+M': 'move', 'L': 'link', 'F': 'focus', 'H': 'hide', 'Alt+H': 'solo', 'Delete': 'del', 'D': 'data', 'M': 'marks', '0': 'fit', '1': 'level1', '2': 'level2', '3': 'level3',
   '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', 'Ctrl+S': 'save', 'Ctrl+P': 'palette', 'Ctrl+F': 'filter', 'Ctrl+B': 'side', 'Ctrl+J': 'panel' };
 const comboOf = e => {
   const c = e.code || '';
@@ -841,7 +842,7 @@ function renderTools() {
   ix.ancestors(sel).forEach((id, i) => { if (i) crumbs.append(el('span', { class: 'sep' }, '\u203A')); crumbs.append(el('button', { title: `${KIND[ix.byId[id].kind]}로 간다`, onclick: () => pick(id) }, ix.byId[id].ko)); });
   const get = el('button', { class: 'btn', title: '그림을 파일로 내려받는다', 'aria-haspopup': 'menu', onclick: e => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 2, ['getBpmn', 'getSvg', 'getPng']); } }, '받기 \u25BE');
   tools.replaceChildren(crumbs,
-    tool('focus', '포커스', '고른 것과 그 앞뒤만 보인다'), tool('data', '산출물', '작업 항목이 만드는 것을 그린다'),
+    tool('focus', '포커스', '고른 것과 그 앞뒤만 보인다'), tool('data', '산출물', '작업 항목이 만드는 것을 그린다'), tool('marks', '기준점', '○○부터, ○○까지로 적은 시점을 세로줄로 긋는다'),
     el('span', { class: 'bar' }),
     tool('zoomOut', '\u2212', '작게'), el('span', { class: 'zoom', 'data-id': 'zoom', title: '그림 배율' }, zoomText()), tool('zoomIn', '+', '크게'), tool('fit', '맞춤', '한눈에 들어오게 맞춘다'),
     el('span', { class: 'bar' }), get,
@@ -1160,7 +1161,7 @@ async function draw(keepView) {
       if (d < best) { best = d; hook = { id, dx: sh.x - vb.x, dy: sh.y - vb.y }; }
     });
   }
-  G = WP.graph(ix, proc, { expanded, keep: only, data: showData });
+  G = WP.graph(ix, proc, { expanded, keep: only, data: showData, marks: showMarks });
   const xml = WP.toBpmn(G), turn = ++drawing;
   if (!viewer) makeViewer();
   if (xml !== lastXml || handles !== !!store) {
@@ -1177,6 +1178,16 @@ async function draw(keepView) {
     else {
       canvas.zoom('fit-viewport', 'auto');
       if (canvas.zoom() < 0.8) { canvas.zoom(0.8); const vb = canvas.viewbox(); canvas.viewbox({ x: -10, y: -26, width: vb.width, height: vb.height }); lastSel = null; }
+    }
+    {
+      /* 기준점은 그림을 위에서 아래로 가르는 세로줄이다. */
+      const NS = 'http://www.w3.org/2000/svg', layer = canvas.getLayer('wp-marks', 1), svg = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); if (text) e.textContent = text; return e; };
+      layer.replaceChildren();
+      (G.marks || []).forEach(m => {
+        const w = [...m.name].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 13 : 8), 16);
+        layer.append(svg('line', { x1: m.x, y1: m.y, x2: m.x, y2: m.y + m.h, stroke: m.line, 'stroke-width': 2, 'stroke-dasharray': '8 5', 'pointer-events': 'none' }),
+          svg('rect', { x: m.x - w / 2, y: m.y + m.h - 24, width: w, height: 20, rx: 10, fill: m.bg, stroke: m.line }), svg('text', { x: m.x, y: m.y + m.h - 10, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: m.ink }, m.name));
+      });
     }
     {
       /* 시점은 작업 항목 위에 색 딱지로 보인다. 글자가 같으면 색도 같다. */
@@ -1209,6 +1220,11 @@ async function draw(keepView) {
 
 /* 왼쪽으로 밀려 안 보이는 작업 페이즈와 작업 유형의 이름을 그림 왼쪽에 붙여 둔다. */
 function strip() {
+  /* 기준점의 이름은 위아래로 밀어도 그림 맨 위에 붙어 있다. */
+  if (viewer && G && G.marks) {
+    const vb0 = viewer.get('canvas').viewbox(), W = $('flow').clientWidth;
+    $('marks').replaceChildren(...G.marks.map(m => { const x = (m.x - vb0.x) * vb0.scale; return x < 30 || x > W - 30 ? null : el('span', { class: 'ms', style: `left:${x}px;background:${m.bg};border-color:${m.line};color:${m.ink}`, title: `${m.name}까지인 것은 왼쪽, ${m.name}부터인 것은 오른쪽이다` }, m.name); }).filter(Boolean));
+  } else $('marks').replaceChildren();
   const box = $('lanes');
   if (!viewer || !G || !G.phases || !G.phases.length) { box.hidden = true; return; }
   const canvas = viewer.get('canvas'), reg = viewer.get('elementRegistry'), vb = canvas.viewbox(), k = vb.scale, H = $('flow').clientHeight;

@@ -233,3 +233,5 @@
 @media (max-width: 1200px) { .wp .side { width: 220px; } .wp .props { width: 260px; } }
 @media (max-width: 960px) { .wp .side { width: 190px; } .wp .props { width: 220px; } .wp .palette { width: 52px; } }
 @media (max-height: 720px) { .wp .panel { height: 110px; } }
+.wp .marks { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 19; pointer-events: none; }
+.wp .marks .ms { position: absolute; top: 4px; transform: translateX(-50%); padding: 0 8px; border: 1px solid; border-radius: 10px; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; pointer-events: auto; }
