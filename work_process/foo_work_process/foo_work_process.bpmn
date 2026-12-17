@@ -885,7 +885,7 @@
     </bpmn:endEvent>
     <bpmn:task id="Task_code_analysis_constraint_check" name="제약 확인">
       <bpmn:documentation>타깃의 메모리, 실행 시간, 컴파일러 제약을 확인한다.
-시점: PDR 이후
+시점: PDR부터
 입력: 품질 사양, 하드웨어 인터페이스 정의
 출력: 제약 목록</bpmn:documentation>
       <bpmn:incoming>Flow_18</bpmn:incoming>
@@ -1073,7 +1073,7 @@
     </bpmn:task>
     <bpmn:task id="Task_code_analysis_implementation_scope" name="구현 범위">
       <bpmn:documentation>이번에 구현할 인터페이스와 다시 쓸 코드를 고른다.
-시점: PDR 이후
+시점: PDR부터
 입력: 컴포넌트 인터페이스 정의
 출력: 구현 범위, 재사용 목록
 1. 이번에 구현할 인터페이스를 고른다.
@@ -1509,7 +1509,7 @@
     </bpmn:task>
     <bpmn:task id="Task_specification_verification_specification_based_test" name="사양 기반 테스트">
       <bpmn:documentation>FSW를 타깃에서 실행해 사양대로 동작하는지 확인한다.
-시점: CDR 이후
+시점: CDR부터
 입력: 코드, 빌드 설정, SRS, STP
 출력: 사양 기반 테스트 결과</bpmn:documentation>
       <bpmn:incoming>Flow_47</bpmn:incoming>

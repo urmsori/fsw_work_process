@@ -1743,7 +1743,7 @@ function renderPanel() {
     body = whenKeys.length ? el('ul', { class: 'issues' }, whenKeys.map(k => el('li', {},
       el('button', { class: 'when', style: (c => `background:${c.bg};border-color:${c.line};color:${c.ink}`)(WP.whenColor(k)), title: '이 시점의 것을 그림에서 모두 고른다', onclick: () => pick(whens[k]) }, k), el('span', {}, String(whens[k].length)), whens[k].map(n => link(n.id)))),
       bare.length ? el('li', {}, el('strong', {}, '시점 없음'), el('span', {}, `작업 항목 ${bare.length}개`)) : '')
-      : el('p', { class: 'empty' }, '시점을 적은 것이 없다. 시점은 PDR 이후처럼 순서와 다른 때를 글로 적는다.');
+      : el('p', { class: 'empty' }, '시점을 적은 것이 없다. 시점은 PDR부터, CDR까지처럼 순서와 다른 때를 글로 적는다.');
   }
   else if (panelTab === 'ext') body = ext.length ? el('ul', { class: 'issues' }, ext.map(x => el('li', {}, el('strong', {}, x), el('span', {}, '받는 곳'), ix.items.filter(n => inHere(n) && n.inputs.includes(x)).map(n => link(n.id)))))
     : el('p', { class: 'empty' }, '없다. 모든 입력이 어느 작업 항목의 출력이다.');
@@ -1783,7 +1783,7 @@ function renderTop() {
 
 /* 속성 */
 const LISTS = [
-  { key: 'when', label: '시점', add: '시점 더하기', hint: 'PDR 이후처럼 순서와 다른 때를 글로 적는다. 순서는 입력이 정한다.' },
+  { key: 'when', label: '시점', add: '시점 더하기', hint: 'PDR부터, CDR까지처럼 순서와 다른 때를 글로 적는다. 순서는 입력이 정한다.' },
   { key: 'inputs', label: '입력', add: '입력 더하기' },
   { key: 'steps', label: '작업 스텝', add: '작업 스텝 더하기', hint: '작업 항목 안에서 혼자 순서대로 하는 일이다.' },
   { key: 'outputs', label: '출력', add: '출력 더하기' }];
