@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.4.2';
+const VER = '0.4.3';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -42,7 +42,7 @@ rootEl.innerHTML = `
       <div class="tools" data-id="tools"></div>
       <div class="stage" data-id="stage">
         <div class="palette" data-id="palette"></div>
-        <div class="flow" data-id="flow" tabindex="0" aria-label="BPMN 그림"></div>
+        <div class="flow" data-id="flow" tabindex="0" aria-label="BPMN 그림"><div class="lanes" data-id="lanes" hidden></div></div>
         <div class="blank" data-id="blank" hidden></div>
       </div>
       <div class="panel" data-id="panel"></div>
@@ -704,7 +704,7 @@ function renderSide() {
   if (proc) {
     const lv = levelNow();
     kids.push(el('div', { class: 'seg', role: 'group', 'aria-label': '펼침' }, el('span', { class: 'cap' }, '펼침'),
-      [['작업 페이즈', 1], ['작업 유형', 2], ['작업 항목', 3]].map(([label, k]) => el('button', { class: lv === k ? 'on' : '', 'aria-pressed': String(lv === k), title: `${label}까지 펼친다 (${k})`, onclick: () => setLevel(k) }, label))));
+      [['페이즈', 1], ['유형', 2], ['항목', 3]].map(([label, k]) => el('button', { class: lv === k ? 'on' : '', 'aria-pressed': String(lv === k), title: `${label}까지 펼친다 (${k})`, onclick: () => setLevel(k) }, label))));
     const cols = TYPE_ORDER.filter(c => proc.children.some(ph => ph.children.some(t => columnOf(t) === c)));
     if (cols.length) {
       const cell = (ph, c) => {
@@ -1044,6 +1044,7 @@ function makeViewer() {
     if (id && !picked.has(id)) { picked = new Set([id]); anchor = id; selFlow = null; sel = id; go(id); }
     openMenu(oe.clientX, oe.clientY, id && !lane ? MENU_NODE : MENU_SPACE);
   });
+  bus.on('canvas.viewbox.changed', strip);
   bus.on('canvas.viewbox.changed', () => rootEl.querySelectorAll('[data-id="zoom"], [data-id="zoom2"]').forEach(z => { z.textContent = zoomText(); }));
 }
 $('flow').addEventListener('contextmenu', e => e.preventDefault());
@@ -1101,18 +1102,33 @@ async function draw(keepView) {
     core.forEach(n => { ix.refs(n).forEach(p => only.add(p)); (ix.succs[n.id] || []).forEach(s => only.add(s)); });
   }
   if (hidden.size) only = new Set(ix.items.filter(n => !isHidden(n.id) && (!only || only.has(n.id))).map(n => n.id));
+  /* 다시 그려도 보던 것이 제자리에 있게, 화면 안의 도형 하나를 닻으로 삼는다. 고른 것이 보이면 그것이고, 아니면 가운데에 가장 가까운 것이다. */
+  let hook = null;
+  if (viewer && lastXml && lastProc === proc.id) {
+    const vb = viewer.get('canvas').viewbox(), reg = viewer.get('elementRegistry'), cx = vb.x + vb.width / 2, cy = vb.y + vb.height / 2;
+    let best = Infinity;
+    Object.entries(G.elements || {}).forEach(([eid, id]) => {
+      const sh = !eid.startsWith('Lane_') && reg.get(eid);
+      if (!sh || sh.waypoints || sh.x + sh.width < vb.x || sh.x > vb.x + vb.width || sh.y + sh.height < vb.y || sh.y > vb.y + vb.height) return;
+      const d = id === sel ? -1 : Math.hypot(sh.x + sh.width / 2 - cx, sh.y + sh.height / 2 - cy);
+      if (d < best) { best = d; hook = { id, dx: sh.x - vb.x, dy: sh.y - vb.y }; }
+    });
+  }
   G = WP.graph(ix, proc, { expanded, keep: only, data: showData });
   const xml = WP.toBpmn(G), turn = ++drawing;
   if (!viewer) makeViewer();
   if (xml !== lastXml || handles !== !!store) {
-    const canvas = viewer.get('canvas'), box = keepView && lastProc === proc.id && lastXml ? canvas.viewbox() : null;
+    const canvas = viewer.get('canvas'), box = lastProc === proc.id && lastXml ? canvas.viewbox() : null;
     try { await viewer.importXML(xml); } catch (e) { return toast('그림을 그리지 못했다. ' + e.message); }
     if (turn !== drawing) return undefined;
     lastXml = xml; lastProc = proc.id; marked = []; handles = !!store;
-    if (box) canvas.viewbox(box);
+    if (box) {
+      const reg = viewer.get('elementRegistry'), eid = hook && Object.keys(G.elements).find(e => !e.startsWith('Lane_') && G.elements[e] === hook.id), sh = eid && reg.get(eid);
+      canvas.viewbox(sh && !sh.waypoints ? { x: sh.x - hook.dx, y: sh.y - hook.dy, width: box.width, height: box.height } : box);
+    }
     else {
       canvas.zoom('fit-viewport', 'auto');
-      if (canvas.zoom() < 0.5) { canvas.zoom(0.5); const vb = canvas.viewbox(); canvas.viewbox({ x: 0, y: 0, width: vb.width, height: vb.height }); lastSel = null; }
+      if (canvas.zoom() < 0.8) { canvas.zoom(0.8); const vb = canvas.viewbox(); canvas.viewbox({ x: 0, y: 0, width: vb.width, height: vb.height }); lastSel = null; }
     }
     if (store) {
       const overlays = viewer.get('overlays');
@@ -1130,8 +1146,27 @@ async function draw(keepView) {
       });
     }
   }
-  mark();
+  mark(); strip();
   return undefined;
+}
+
+/* 왼쪽으로 밀려 안 보이는 작업 페이즈와 작업 유형의 이름을 그림 왼쪽에 붙여 둔다. */
+function strip() {
+  const box = $('lanes');
+  if (!viewer || !G || !G.phases || !G.phases.length) { box.hidden = true; return; }
+  const canvas = viewer.get('canvas'), reg = viewer.get('elementRegistry'), vb = canvas.viewbox(), k = vb.scale, H = $('flow').clientHeight;
+  const first = reg.get(G.phases[0].id);
+  if (!first || (first.x - vb.x) * k >= 0) { box.hidden = true; return; }
+  const cell = (eid, node, col) => {
+    const sh = reg.get(eid); if (!sh || !node) return null;
+    const top = Math.max(0, (sh.y - vb.y) * k), bottom = Math.min(H, (sh.y + sh.height - vb.y) * k);
+    if (bottom - top < 14) return null;
+    return el('button', { class: 'lane c' + col + (node.id === sel ? ' on' : ''), style: `top:${top}px;height:${bottom - top}px`, title: node.ko + ' (' + node.en + ')', onclick: () => go(node.id) }, el('span', {}, node.ko));
+  };
+  const typed = G.phases.some(p => p.lanes[0].type);
+  box.style.width = typed ? '52px' : '26px';
+  box.replaceChildren(...G.phases.flatMap(p => [cell(p.id, p.phase, 0), ...(p.lanes[0].type ? p.lanes.map(l => cell(l.id, l.type, 1)) : [])]).filter(Boolean));
+  box.hidden = false;
 }
 
 /* 그리기 */
