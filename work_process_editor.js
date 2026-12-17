@@ -36,7 +36,7 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
   /* README.md */
   function parse(text) {
     const lines = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
-    const doc = { h1: (lines[0] || '').replace(/^#\s*/, ''), ko: lines[1] || '', pre: [], sections: [] };
+    const doc = { h1: (lines[0] || '').replace(/^#\s*/, ''), ko: lines[1] || '', pre: [], sections: [], head: /^# \S/.test(lines[0] || '') };
     let cur = null;
     lines.slice(2).forEach(line => {
       if (line.startsWith('## ')) { cur = { title: line.slice(3).trim(), lines: [] }; doc.sections.push(cur); }
@@ -132,6 +132,20 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
     const out = [];
     const seen = {};
     ix.all.filter(n => n.kind !== 'root').forEach(n => { const k = ix.processOf(n.id) + '|' + String(n.en).toLowerCase(); if (seen[k]) out.push({ id: n.id, msg: `영문 이름이 겹친다 (${seen[k].path})` }); else seen[k] = n; });
+    /* 형식. 맨 위 README.md는 정의를 적는 곳이라 보지 않는다. */
+    const LIST = ['시점', '입력', '출력'], STEP = '작업 스텝';
+    ix.all.filter(n => n.kind !== 'root' && n.doc).forEach(n => {
+      const say = msg => out.push({ id: n.id, msg });
+      if (n.doc.head === false) say('첫 줄이 `# 영문 이름`이 아니다');
+      if (!String(n.ko || '').trim() || /^#/.test(n.ko)) say('둘째 줄에 국문 이름이 없다');
+      if (!n.desc) say('설명이 없다');
+      (n.doc.sections || []).forEach(sec => {
+        if (!LIST.includes(sec.title) && sec.title !== STEP) return say(`\`## ${sec.title}\`은 쓰지 않는 제목이다 (시점, 입력, 출력, 작업 스텝만 쓴다)`);
+        const ok = sec.title === STEP ? l => /^\d+\.\s/.test(l) : l => l.startsWith('- ');
+        const bad = sec.lines.find(l => l.trim() && !ok(l));
+        if (bad !== undefined) say(`\`## ${sec.title}\`에 ${sec.title === STEP ? '`1. `처럼 번호' : '`- `'}로 시작하지 않는 줄이 있다 (${bad.trim().slice(0, 20)})`);
+      });
+    });
     ix.all.forEach(n => {
       (n.when || []).forEach(w => { if (w.ref && !ix.byId[w.ref]) out.push({ id: n.id, msg: `시점의 링크가 가리키는 것이 없다 (${w.ref.split('/').pop()})` }); });
       if (n.kind !== 'item') return;
@@ -816,7 +830,7 @@ return { NAME, slug, linkable, IO_FORMAT, exportTree, planTree, applyPlan, folde
 (function () {
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.4.0';
+const VER = '0.4.1';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = (window.WP_DATA || null);
 const { parse, fromDoc, TYPE_ORDER } = WP;
