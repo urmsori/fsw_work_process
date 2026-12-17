@@ -422,7 +422,8 @@ function exportTree(data) {
   return { format: IO_FORMAT, version: 1, root: pick(data) };
 }
 /* src에 맞추려면 무엇을 만들고 지워야 하는지 찾는다. 이름이 같은 것을 같은 것으로 본다. */
-function planTree(data, src) {
+function planTree(data, src, opt) {
+  const all = opt && opt.dropAll;
   const pairs = [], drop = [];
   (function walk(s, n, depth) {
     const used = new Set();
@@ -432,7 +433,7 @@ function planTree(data, src) {
       pairs.push({ s: c, n: m || null, up: s, kind: IO_KINDS[depth] });
       if (depth + 1 < IO_KINDS.length) walk(c, m, depth + 1);
     });
-    if (n) n.children.filter(x => !used.has(x) && x.kind === 'item').forEach(x => drop.push(x));
+    if (n) n.children.filter(x => !used.has(x) && (all || x.kind === 'item')).forEach(x => drop.push(x));
   })(src, data, 0);
   return { src, pairs, drop };
 }
@@ -497,7 +498,7 @@ function folderStore(handle) {
     for (const [name, h] of found.sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
       const dir = kind === 'item' ? parent.h.dir : h, t = await read(dir, kind === 'item' ? name + '.md' : 'README.md');
       if (t === null) continue;
-      const n = fromDoc(parse(t), { id: `${parent.id}/${name}`, kind, h: { dir } });
+      const n = fromDoc(parse(t), { id: `${parent.id}/${name}`, kind, h: kind === 'item' ? { dir } : { dir, up: parent.h.dir } });
       parent.children.push(n);
       if (next) await next(n);
     }
@@ -521,12 +522,13 @@ function folderStore(handle) {
       if (n.kind !== 'item') {
         const dir = await parent.h.dir.getDirectoryHandle(n.name, { create: true });
         await write(dir, 'README.md', serialize(n.doc));
-        return { dir };
+        return { dir, up: parent.h.dir };
       }
       await write(parent.h.dir, n.name + '.md', serialize(n.doc));
       return { dir: parent.h.dir };
     },
-    remove: n => n.h.dir.removeEntry(n.name + '.md'),
+    /* 작업 항목은 파일을, 나머지는 디렉토리를 통째로 지운다. */
+    remove: n => (n.kind === 'item' ? n.h.dir.removeEntry(n.name + '.md') : n.h.up.removeEntry(n.name, { recursive: true })),
     async move(n, type, name) {
       await write(type.h.dir, name + '.md', serialize(n.doc));
       await n.h.dir.removeEntry(n.name + '.md');
@@ -694,7 +696,10 @@ function confluenceStore(env) {
     },
     save(n) { if (n.h && !n.h.isNew && !n.h.root) dirty.add(n); },
     create: (parent, n) => { n.path = (prefix ? prefix + ' ' : '') + n.en; return { isNew: true }; },
-    remove(n) { dirty.delete(n); if (!n.h.isNew) removed.push({ id: n.h.id, title: n.h.title }); },
+    /* 하위 페이지부터 지운다. */
+    remove(n) {
+      (function walk(x) { (x.children || []).forEach(walk); dirty.delete(x); if (x.h && !x.h.isNew) removed.push({ id: x.h.id, title: x.h.title }); })(n);
+    },
     move(n) { if (!n.h.isNew) { n.h.moved = true; dirty.add(n); } return n.h; },
     /* 저장. 페이지마다 다시 읽어 읽은 뒤 바뀌지 않았는지 확인하고, 버전을 하나 올려 쓴다. */
     async flush(message, ix) {
@@ -768,7 +773,33 @@ function confluenceStore(env) {
     },
   };
 }
-return { NAME, slug, linkable, IO_FORMAT, exportTree, planTree, applyPlan, folderStore, confluenceStore };
+/* 로컬 서버의 파일을 폴더 핸들처럼 쓴다. folderStore가 그대로 읽고 쓴다. */
+function httpDir(api, path, name) {
+  path = path || '';
+  const url = (op, p, extra) => `${api}/${op}?path=${encodeURIComponent(p)}${extra || ''}`, join = n => (path ? path + '/' + n : n);
+  const call = async (method, u, body) => { const r = await fetch(u, { method, body }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r; };
+  const file = n => ({
+    kind: 'file', name: n,
+    getFile: async () => { const r = await call('GET', url('file', join(n))); const t = await r.text(); return { text: async () => t }; },
+    createWritable: async () => { let buf = ''; return { write: async t => { buf += t; }, close: () => call('PUT', url('file', join(n)), buf) }; },
+  });
+  const list = async () => (await call('GET', url('list', path))).json();
+  return {
+    kind: 'directory', name: name || path.split('/').pop() || '폴더',
+    async* entries() { for (const e of await list()) yield [e.name, e.kind === 'directory' ? httpDir(api, join(e.name), e.name) : file(e.name)]; },
+    async getDirectoryHandle(n, o) {
+      if (o && o.create) await call('POST', url('dir', join(n)));
+      else if (!(await list()).some(e => e.name === n && e.kind === 'directory')) throw new Error('없는 폴더다.');
+      return httpDir(api, join(n), n);
+    },
+    async getFileHandle(n, o) {
+      if (!(o && o.create) && !(await list()).some(e => e.name === n && e.kind === 'file')) throw new Error('없는 파일이다.');
+      return file(n);
+    },
+    removeEntry: (n, o) => call('DELETE', url('entry', join(n), o && o.recursive ? '&recursive=1' : '')),
+  };
+}
+return { NAME, slug, linkable, IO_FORMAT, exportTree, planTree, applyPlan, folderStore, confluenceStore, httpDir };
 });
 
 }).call(window);
