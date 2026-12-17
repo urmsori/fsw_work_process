@@ -1,15 +1,15 @@
 # FSW Work Process
 FSW 작업 프로세스
 
-FSW를 만들고 고치는 일을 어떻게 하는지 정한다.
+FSW 작업 프로세스를 모아 둔다.
 
 [협업 규칙](collaboration_rule.md)을 따른다.
 [한국어 쓰기](korean_writing.md)를 참고한다.
 
 ## 디렉토리
 
-- 작업 프로세스마다 `{work_process}/`를 둔다. 작업 프로세스는 다른 작업 프로세스를 기반으로 할 수 있다.
 - 디렉토리마다 `README.md`가 그 디렉토리를 정의한다.
+- 디렉토리 이름은 단수로 쓴다.
 
 ## README.md
 
