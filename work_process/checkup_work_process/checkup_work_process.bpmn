@@ -1,0 +1,1197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_checkup_work_process" targetNamespace="https://github.com/urmsori/fsw_work_process">
+  <bpmn:collaboration id="Collaboration_checkup_work_process">
+    <bpmn:participant id="Participant_checkup_work_process" name="종합검진 작업 프로세스" processRef="Process_checkup_work_process" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_checkup_work_process" name="종합검진 작업 프로세스" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_checkup_work_process">
+      <bpmn:lane id="Lane_reception" name="접수">
+        <bpmn:childLaneSet id="LaneSet_Lane_reception">
+          <bpmn:lane id="Lane_reception_identification" name="본인 확인">
+            <bpmn:flowNodeRef>Start_Task_reception_identification_identity_check_0</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_reception_identification_identity_check</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_reception_identification_wristband</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_reception_identification_identity_check</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_reception_identification_wristband</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_reception_guidance" name="안내">
+            <bpmn:flowNodeRef>Task_reception_guidance_chart_issue</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_reception_guidance_fasting_check</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_reception_guidance_chart_issue</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_reception_guidance_fasting_check</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_reception_questionnaire" name="문진">
+            <bpmn:flowNodeRef>Task_reception_questionnaire_history_taking</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_examination" name="검사">
+        <bpmn:childLaneSet id="LaneSet_Lane_examination">
+          <bpmn:lane id="Lane_examination_assist" name="검사 보조">
+            <bpmn:flowNodeRef>Task_examination_assist_endoscopy_prep</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_examination_assist_recovery_watch</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_examination_assist_endoscopy_prep</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_examination_measurement" name="계측">
+            <bpmn:flowNodeRef>Task_examination_measurement_blood_pressure</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_examination_measurement_body_measure</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_examination_measurement_vision_hearing</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_examination_sampling" name="검체 채취">
+            <bpmn:flowNodeRef>Task_examination_sampling_urine_collect</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_examination_sampling_blood_draw</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_examination_sampling_urine_collect</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_examination_sampling_blood_draw</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_examination_handover" name="인계">
+            <bpmn:flowNodeRef>Task_examination_handover_record_check</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_examination_handover_sample_handover</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>End_Task_examination_handover_sample_handover</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_examination_handover_record_check</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Split_Task_examination_handover_record_check</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_examination_handover_sample_handover</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_result" name="결과">
+        <bpmn:childLaneSet id="LaneSet_Lane_result">
+          <bpmn:lane id="Lane_result_review" name="결과 검토">
+            <bpmn:flowNodeRef>Task_result_review_critical_check</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_result_delivery" name="결과 전달">
+            <bpmn:flowNodeRef>Task_result_delivery_report_send</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Task_result_delivery_phone_notice</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="Lane_result_follow_up" name="추적">
+            <bpmn:flowNodeRef>Task_result_follow_up_follow_list</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>End_Task_result_follow_up_follow_list</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>Join_Task_result_follow_up_follow_list</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:dataObject id="Data_Task_reception_identification_identity_check_0_Object" name="수검자 확인" />
+    <bpmn:dataObjectReference id="Data_Task_reception_identification_identity_check_0" name="수검자 확인" dataObjectRef="Data_Task_reception_identification_identity_check_0_Object" />
+    <bpmn:dataObject id="Data_Task_reception_guidance_chart_issue_0_Object" name="검진 차트" />
+    <bpmn:dataObjectReference id="Data_Task_reception_guidance_chart_issue_0" name="검진 차트" dataObjectRef="Data_Task_reception_guidance_chart_issue_0_Object" />
+    <bpmn:dataObject id="Data_Task_reception_guidance_fasting_check_0_Object" name="금식 여부" />
+    <bpmn:dataObjectReference id="Data_Task_reception_guidance_fasting_check_0" name="금식 여부" dataObjectRef="Data_Task_reception_guidance_fasting_check_0_Object" />
+    <bpmn:dataObject id="Data_Task_reception_identification_wristband_0_Object" name="팔찌" />
+    <bpmn:dataObjectReference id="Data_Task_reception_identification_wristband_0" name="팔찌" dataObjectRef="Data_Task_reception_identification_wristband_0_Object" />
+    <bpmn:dataObject id="Data_Task_examination_measurement_blood_pressure_0_Object" name="혈압 기록" />
+    <bpmn:dataObjectReference id="Data_Task_examination_measurement_blood_pressure_0" name="혈압 기록" dataObjectRef="Data_Task_examination_measurement_blood_pressure_0_Object" />
+    <bpmn:dataObject id="Data_Task_examination_measurement_body_measure_0_Object" name="계측 기록" />
+    <bpmn:dataObjectReference id="Data_Task_examination_measurement_body_measure_0" name="계측 기록" dataObjectRef="Data_Task_examination_measurement_body_measure_0_Object" />
+    <bpmn:dataObject id="Data_Task_examination_measurement_vision_hearing_0_Object" name="시력 청력 기록" />
+    <bpmn:dataObjectReference id="Data_Task_examination_measurement_vision_hearing_0" name="시력 청력 기록" dataObjectRef="Data_Task_examination_measurement_vision_hearing_0_Object" />
+    <bpmn:dataObject id="Data_Task_examination_sampling_urine_collect_0_Object" name="소변 검체" />
+    <bpmn:dataObjectReference id="Data_Task_examination_sampling_urine_collect_0" name="소변 검체" dataObjectRef="Data_Task_examination_sampling_urine_collect_0_Object" />
+    <bpmn:dataObject id="Data_Task_reception_questionnaire_history_taking_0_Object" name="문진표" />
+    <bpmn:dataObjectReference id="Data_Task_reception_questionnaire_history_taking_0" name="문진표" dataObjectRef="Data_Task_reception_questionnaire_history_taking_0_Object" />
+    <bpmn:dataObject id="Data_Task_examination_assist_endoscopy_prep_0_Object" name="내시경 준비 기록" />
+    <bpmn:dataObjectReference id="Data_Task_examination_assist_endoscopy_prep_0" name="내시경 준비 기록" dataObjectRef="Data_Task_examination_assist_endoscopy_prep_0_Object" />
+    <bpmn:dataObject id="Data_Task_examination_assist_recovery_watch_0_Object" name="회복 기록" />
+    <bpmn:dataObjectReference id="Data_Task_examination_assist_recovery_watch_0" name="회복 기록" dataObjectRef="Data_Task_examination_assist_recovery_watch_0_Object" />
+    <bpmn:dataObject id="Data_Task_examination_sampling_blood_draw_0_Object" name="혈액 검체" />
+    <bpmn:dataObjectReference id="Data_Task_examination_sampling_blood_draw_0" name="혈액 검체" dataObjectRef="Data_Task_examination_sampling_blood_draw_0_Object" />
+    <bpmn:dataObject id="Data_Task_examination_handover_record_check_0_Object" name="검사 기록" />
+    <bpmn:dataObjectReference id="Data_Task_examination_handover_record_check_0" name="검사 기록" dataObjectRef="Data_Task_examination_handover_record_check_0_Object" />
+    <bpmn:dataObject id="Data_Task_examination_handover_sample_handover_0_Object" name="검체" />
+    <bpmn:dataObjectReference id="Data_Task_examination_handover_sample_handover_0" name="검체" dataObjectRef="Data_Task_examination_handover_sample_handover_0_Object" />
+    <bpmn:dataObject id="Data_Task_result_delivery_report_send_0_Object" name="결과지" />
+    <bpmn:dataObjectReference id="Data_Task_result_delivery_report_send_0" name="결과지" dataObjectRef="Data_Task_result_delivery_report_send_0_Object" />
+    <bpmn:dataObject id="Data_Task_result_review_critical_check_0_Object" name="이상 수치 목록" />
+    <bpmn:dataObjectReference id="Data_Task_result_review_critical_check_0" name="이상 수치 목록" dataObjectRef="Data_Task_result_review_critical_check_0_Object" />
+    <bpmn:dataObject id="Data_Task_result_delivery_phone_notice_0_Object" name="통화 기록" />
+    <bpmn:dataObjectReference id="Data_Task_result_delivery_phone_notice_0" name="통화 기록" dataObjectRef="Data_Task_result_delivery_phone_notice_0_Object" />
+    <bpmn:dataObject id="Data_Task_result_follow_up_follow_list_0_Object" name="추적 명단" />
+    <bpmn:dataObjectReference id="Data_Task_result_follow_up_follow_list_0" name="추적 명단" dataObjectRef="Data_Task_result_follow_up_follow_list_0_Object" />
+    <bpmn:startEvent id="Start_Task_reception_identification_identity_check_0" name="">
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_reception_identification_identity_check" name="신분 확인">
+      <bpmn:documentation>신분증으로 수검자를 확인한다.
+시점: 검진 당일
+입력: 예약
+출력: 수검자 확인
+1. 신분증을 받는다.
+2. 예약 명단과 맞춘다.</bpmn:documentation>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_0</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_reception_identification_identity_check_Io">
+        <bpmn:dataInput id="Task_reception_identification_identity_check_In_0" name="예약" />
+        <bpmn:dataOutput id="Task_reception_identification_identity_check_Out_0" name="수검자 확인" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_reception_identification_identity_check_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_reception_identification_identity_check_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_reception_identification_identity_check_0_Association">
+        <bpmn:sourceRef>Task_reception_identification_identity_check_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_reception_identification_identity_check_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_reception_guidance_chart_issue" name="차트 발급">
+      <bpmn:documentation>검사 항목이 적힌 차트를 준다.
+입력: 수검자 확인, 예약
+출력: 검진 차트
+1. 예약한 검사 항목을 차트에 찍는다.
+2. 수검자에게 준다.</bpmn:documentation>
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_reception_guidance_chart_issue_Io">
+        <bpmn:dataInput id="Task_reception_guidance_chart_issue_In_0" name="수검자 확인" />
+        <bpmn:dataInput id="Task_reception_guidance_chart_issue_In_1" name="예약" />
+        <bpmn:dataOutput id="Task_reception_guidance_chart_issue_Out_0" name="검진 차트" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_reception_guidance_chart_issue_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_reception_guidance_chart_issue_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_reception_guidance_chart_issue_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_reception_guidance_chart_issue_0_Association">
+        <bpmn:sourceRef>Task_reception_guidance_chart_issue_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_reception_guidance_chart_issue_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_reception_guidance_fasting_check" name="금식 확인">
+      <bpmn:documentation>금식을 지켰는지 묻는다.
+시점: 채혈까지
+입력: 수검자 확인
+출력: 금식 여부
+1. 마지막 식사 시간을 묻는다.
+2. 차트에 적는다.</bpmn:documentation>
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_reception_guidance_fasting_check_Io">
+        <bpmn:dataInput id="Task_reception_guidance_fasting_check_In_0" name="수검자 확인" />
+        <bpmn:dataOutput id="Task_reception_guidance_fasting_check_Out_0" name="금식 여부" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_reception_guidance_fasting_check_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_reception_guidance_fasting_check_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_reception_guidance_fasting_check_0_Association">
+        <bpmn:sourceRef>Task_reception_guidance_fasting_check_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_reception_guidance_fasting_check_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_reception_identification_wristband" name="팔찌 발급">
+      <bpmn:documentation>이름과 번호가 적힌 팔찌를 채운다.
+입력: 수검자 확인
+출력: 팔찌
+1. 팔찌를 뽑는다.
+2. 수검자에게 채운다.</bpmn:documentation>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_reception_identification_wristband_Io">
+        <bpmn:dataInput id="Task_reception_identification_wristband_In_0" name="수검자 확인" />
+        <bpmn:dataOutput id="Task_reception_identification_wristband_Out_0" name="팔찌" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_reception_identification_wristband_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_reception_identification_wristband_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_reception_identification_wristband_0_Association">
+        <bpmn:sourceRef>Task_reception_identification_wristband_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_reception_identification_wristband_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_examination_measurement_blood_pressure" name="혈압 측정">
+      <bpmn:documentation>혈압을 잰다.
+입력: 검진 차트
+출력: 혈압 기록
+1. 5분 쉬게 한다.
+2. 혈압을 잰다.
+3. 높으면 다시 잰다.</bpmn:documentation>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_examination_measurement_blood_pressure_Io">
+        <bpmn:dataInput id="Task_examination_measurement_blood_pressure_In_0" name="검진 차트" />
+        <bpmn:dataOutput id="Task_examination_measurement_blood_pressure_Out_0" name="혈압 기록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_examination_measurement_blood_pressure_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_examination_measurement_blood_pressure_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_examination_measurement_blood_pressure_0_Association">
+        <bpmn:sourceRef>Task_examination_measurement_blood_pressure_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_examination_measurement_blood_pressure_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_examination_measurement_body_measure" name="신체 계측">
+      <bpmn:documentation>키와 몸무게와 허리둘레를 잰다.
+입력: 검진 차트
+출력: 계측 기록
+1. 키와 몸무게를 잰다.
+2. 허리둘레를 잰다.
+3. 차트에 적는다.</bpmn:documentation>
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_examination_measurement_body_measure_Io">
+        <bpmn:dataInput id="Task_examination_measurement_body_measure_In_0" name="검진 차트" />
+        <bpmn:dataOutput id="Task_examination_measurement_body_measure_Out_0" name="계측 기록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_examination_measurement_body_measure_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_examination_measurement_body_measure_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_examination_measurement_body_measure_0_Association">
+        <bpmn:sourceRef>Task_examination_measurement_body_measure_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_examination_measurement_body_measure_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_examination_measurement_vision_hearing" name="시력 청력 검사">
+      <bpmn:documentation>시력과 청력을 잰다.
+입력: 검진 차트
+출력: 시력 청력 기록
+1. 시력을 잰다.
+2. 청력을 잰다.</bpmn:documentation>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_30</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_examination_measurement_vision_hearing_Io">
+        <bpmn:dataInput id="Task_examination_measurement_vision_hearing_In_0" name="검진 차트" />
+        <bpmn:dataOutput id="Task_examination_measurement_vision_hearing_Out_0" name="시력 청력 기록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_examination_measurement_vision_hearing_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_examination_measurement_vision_hearing_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_examination_measurement_vision_hearing_0_Association">
+        <bpmn:sourceRef>Task_examination_measurement_vision_hearing_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_examination_measurement_vision_hearing_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_examination_sampling_urine_collect" name="소변 채취">
+      <bpmn:documentation>소변을 받는다.
+입력: 검진 차트, 팔찌
+출력: 소변 검체
+1. 통에 이름표를 붙인다.
+2. 받는 법을 알린다.</bpmn:documentation>
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_34</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_examination_sampling_urine_collect_Io">
+        <bpmn:dataInput id="Task_examination_sampling_urine_collect_In_0" name="검진 차트" />
+        <bpmn:dataInput id="Task_examination_sampling_urine_collect_In_1" name="팔찌" />
+        <bpmn:dataOutput id="Task_examination_sampling_urine_collect_Out_0" name="소변 검체" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_examination_sampling_urine_collect_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_examination_sampling_urine_collect_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_examination_sampling_urine_collect_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_examination_sampling_urine_collect_0_Association">
+        <bpmn:sourceRef>Task_examination_sampling_urine_collect_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_examination_sampling_urine_collect_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_reception_questionnaire_history_taking" name="병력 문진">
+      <bpmn:documentation>앓은 병과 먹는 약을 묻는다.
+입력: 검진 차트
+출력: 문진표
+1. 문진표를 준다.
+2. 빠진 곳을 함께 채운다.</bpmn:documentation>
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_reception_questionnaire_history_taking_Io">
+        <bpmn:dataInput id="Task_reception_questionnaire_history_taking_In_0" name="검진 차트" />
+        <bpmn:dataOutput id="Task_reception_questionnaire_history_taking_Out_0" name="문진표" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_reception_questionnaire_history_taking_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_reception_questionnaire_history_taking_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_reception_questionnaire_history_taking_0_Association">
+        <bpmn:sourceRef>Task_reception_questionnaire_history_taking_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_reception_questionnaire_history_taking_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_examination_assist_endoscopy_prep" name="내시경 준비">
+      <bpmn:documentation>내시경 전에 수검자를 준비시킨다.
+시점: 내시경 예약이 있을 때
+입력: 검진 차트, 문진표, 금식 여부
+출력: 내시경 준비 기록
+1. 동의서를 확인한다.
+2. 약을 준다.
+3. 혈관을 잡는다.</bpmn:documentation>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_examination_assist_endoscopy_prep_Io">
+        <bpmn:dataInput id="Task_examination_assist_endoscopy_prep_In_0" name="검진 차트" />
+        <bpmn:dataInput id="Task_examination_assist_endoscopy_prep_In_1" name="문진표" />
+        <bpmn:dataInput id="Task_examination_assist_endoscopy_prep_In_2" name="금식 여부" />
+        <bpmn:dataOutput id="Task_examination_assist_endoscopy_prep_Out_0" name="내시경 준비 기록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_examination_assist_endoscopy_prep_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_examination_assist_endoscopy_prep_In_1</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_examination_assist_endoscopy_prep_In_2</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_examination_assist_endoscopy_prep_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_examination_assist_endoscopy_prep_0_Association">
+        <bpmn:sourceRef>Task_examination_assist_endoscopy_prep_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_examination_assist_endoscopy_prep_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_examination_assist_recovery_watch" name="회복 관찰">
+      <bpmn:documentation>수면 내시경 뒤에 깨어날 때까지 본다.
+입력: 내시경 준비 기록
+출력: 회복 기록
+1. 산소포화도를 본다.
+2. 깨어나면 걸음을 본다.
+3. 보호자에게 알린다.</bpmn:documentation>
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_examination_assist_recovery_watch_Io">
+        <bpmn:dataInput id="Task_examination_assist_recovery_watch_In_0" name="내시경 준비 기록" />
+        <bpmn:dataOutput id="Task_examination_assist_recovery_watch_Out_0" name="회복 기록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_examination_assist_recovery_watch_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_examination_assist_recovery_watch_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_examination_assist_recovery_watch_0_Association">
+        <bpmn:sourceRef>Task_examination_assist_recovery_watch_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_examination_assist_recovery_watch_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_examination_sampling_blood_draw" name="채혈">
+      <bpmn:documentation>피를 뽑는다.
+시점: 채혈부터
+입력: 검진 차트, 금식 여부, 팔찌
+출력: 혈액 검체
+1. 팔찌로 이름을 확인한다.
+2. 검체 통에 이름표를 붙인다.
+3. 피를 뽑는다.
+4. 누르게 한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_examination_sampling_blood_draw_Io">
+        <bpmn:dataInput id="Task_examination_sampling_blood_draw_In_0" name="검진 차트" />
+        <bpmn:dataInput id="Task_examination_sampling_blood_draw_In_1" name="금식 여부" />
+        <bpmn:dataInput id="Task_examination_sampling_blood_draw_In_2" name="팔찌" />
+        <bpmn:dataOutput id="Task_examination_sampling_blood_draw_Out_0" name="혈액 검체" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_examination_sampling_blood_draw_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_examination_sampling_blood_draw_In_1</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_examination_sampling_blood_draw_In_2</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_examination_sampling_blood_draw_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_examination_sampling_blood_draw_0_Association">
+        <bpmn:sourceRef>Task_examination_sampling_blood_draw_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_examination_sampling_blood_draw_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_examination_handover_record_check" name="기록 확인">
+      <bpmn:documentation>빠진 검사가 없는지 본다.
+입력: 계측 기록, 혈압 기록, 시력 청력 기록, 회복 기록, 검진 차트
+출력: 검사 기록
+1. 차트의 검사 항목을 하나씩 본다.
+2. 빠진 것은 수검자를 다시 부른다.</bpmn:documentation>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_examination_handover_record_check_Io">
+        <bpmn:dataInput id="Task_examination_handover_record_check_In_0" name="계측 기록" />
+        <bpmn:dataInput id="Task_examination_handover_record_check_In_1" name="혈압 기록" />
+        <bpmn:dataInput id="Task_examination_handover_record_check_In_2" name="시력 청력 기록" />
+        <bpmn:dataInput id="Task_examination_handover_record_check_In_3" name="회복 기록" />
+        <bpmn:dataInput id="Task_examination_handover_record_check_In_4" name="검진 차트" />
+        <bpmn:dataOutput id="Task_examination_handover_record_check_Out_0" name="검사 기록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_examination_handover_record_check_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_examination_handover_record_check_In_1</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_examination_handover_record_check_In_2</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_examination_handover_record_check_In_3</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_examination_handover_record_check_In_4</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_examination_handover_record_check_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_examination_handover_record_check_0_Association">
+        <bpmn:sourceRef>Task_examination_handover_record_check_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_examination_handover_record_check_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_examination_handover_sample_handover" name="검체 인계">
+      <bpmn:documentation>검체를 검사실에 넘긴다.
+입력: 혈액 검체, 소변 검체
+출력: 검체
+1. 이름표를 다시 본다.
+2. 검사실에 넘기고 받은 사람을 적는다.</bpmn:documentation>
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_35</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_examination_handover_sample_handover_Io">
+        <bpmn:dataInput id="Task_examination_handover_sample_handover_In_0" name="혈액 검체" />
+        <bpmn:dataInput id="Task_examination_handover_sample_handover_In_1" name="소변 검체" />
+        <bpmn:dataOutput id="Task_examination_handover_sample_handover_Out_0" name="검체" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_examination_handover_sample_handover_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_examination_handover_sample_handover_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_examination_handover_sample_handover_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_examination_handover_sample_handover_0_Association">
+        <bpmn:sourceRef>Task_examination_handover_sample_handover_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_examination_handover_sample_handover_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Task_examination_handover_sample_handover">
+      <bpmn:incoming>Flow_35</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_result_delivery_report_send" name="결과지 발송">
+      <bpmn:documentation>결과지를 보낸다.
+입력: 검사 기록, 검사실 결과
+출력: 결과지
+1. 의사 판정을 확인한다.
+2. 결과지를 뽑는다.
+3. 우편이나 문자로 보낸다.</bpmn:documentation>
+      <bpmn:incoming>Flow_36</bpmn:incoming>
+      <bpmn:outgoing>Flow_40</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_result_delivery_report_send_Io">
+        <bpmn:dataInput id="Task_result_delivery_report_send_In_0" name="검사 기록" />
+        <bpmn:dataInput id="Task_result_delivery_report_send_In_1" name="검사실 결과" />
+        <bpmn:dataOutput id="Task_result_delivery_report_send_Out_0" name="결과지" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_result_delivery_report_send_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_result_delivery_report_send_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_result_delivery_report_send_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_result_delivery_report_send_0_Association">
+        <bpmn:sourceRef>Task_result_delivery_report_send_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_result_delivery_report_send_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_result_review_critical_check" name="이상 수치 확인">
+      <bpmn:documentation>바로 알려야 할 수치를 찾는다.
+시점: 결과가 나온 날
+입력: 검사실 결과, 검사 기록
+출력: 이상 수치 목록
+1. 기준을 넘는 수치를 찾는다.
+2. 의사에게 알린다.</bpmn:documentation>
+      <bpmn:incoming>Flow_37</bpmn:incoming>
+      <bpmn:outgoing>Flow_38</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_result_review_critical_check_Io">
+        <bpmn:dataInput id="Task_result_review_critical_check_In_0" name="검사실 결과" />
+        <bpmn:dataInput id="Task_result_review_critical_check_In_1" name="검사 기록" />
+        <bpmn:dataOutput id="Task_result_review_critical_check_Out_0" name="이상 수치 목록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_result_review_critical_check_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_result_review_critical_check_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_result_review_critical_check_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_result_review_critical_check_0_Association">
+        <bpmn:sourceRef>Task_result_review_critical_check_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_result_review_critical_check_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_result_delivery_phone_notice" name="전화 안내">
+      <bpmn:documentation>이상이 있는 수검자에게 전화한다.
+입력: 이상 수치 목록
+출력: 통화 기록
+1. 전화한다.
+2. 외래 예약을 권한다.
+3. 통화를 적는다.</bpmn:documentation>
+      <bpmn:incoming>Flow_38</bpmn:incoming>
+      <bpmn:outgoing>Flow_39</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_result_delivery_phone_notice_Io">
+        <bpmn:dataInput id="Task_result_delivery_phone_notice_In_0" name="이상 수치 목록" />
+        <bpmn:dataOutput id="Task_result_delivery_phone_notice_Out_0" name="통화 기록" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_result_delivery_phone_notice_In_0</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_result_delivery_phone_notice_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_result_delivery_phone_notice_0_Association">
+        <bpmn:sourceRef>Task_result_delivery_phone_notice_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_result_delivery_phone_notice_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_result_follow_up_follow_list" name="추적 명단 관리">
+      <bpmn:documentation>재검이 필요한 수검자를 명단에 올린다.
+입력: 통화 기록, 결과지
+출력: 추적 명단
+1. 재검 날짜를 적는다.
+2. 날짜가 되면 다시 연락한다.</bpmn:documentation>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_41</bpmn:outgoing>
+      <bpmn:ioSpecification id="Task_result_follow_up_follow_list_Io">
+        <bpmn:dataInput id="Task_result_follow_up_follow_list_In_0" name="통화 기록" />
+        <bpmn:dataInput id="Task_result_follow_up_follow_list_In_1" name="결과지" />
+        <bpmn:dataOutput id="Task_result_follow_up_follow_list_Out_0" name="추적 명단" />
+        <bpmn:inputSet>
+          <bpmn:dataInputRefs>Task_result_follow_up_follow_list_In_0</bpmn:dataInputRefs>
+          <bpmn:dataInputRefs>Task_result_follow_up_follow_list_In_1</bpmn:dataInputRefs>
+        </bpmn:inputSet>
+        <bpmn:outputSet>
+          <bpmn:dataOutputRefs>Task_result_follow_up_follow_list_Out_0</bpmn:dataOutputRefs>
+        </bpmn:outputSet>
+      </bpmn:ioSpecification>
+      <bpmn:dataOutputAssociation id="Data_Task_result_follow_up_follow_list_0_Association">
+        <bpmn:sourceRef>Task_result_follow_up_follow_list_Out_0</bpmn:sourceRef>
+        <bpmn:targetRef>Data_Task_result_follow_up_follow_list_0</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Task_result_follow_up_follow_list">
+      <bpmn:incoming>Flow_41</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:parallelGateway id="Split_Task_reception_identification_identity_check">
+      <bpmn:incoming>Flow_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_reception_guidance_chart_issue">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+      <bpmn:outgoing>Flow_32</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_reception_guidance_fasting_check">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_reception_identification_wristband">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_examination_sampling_urine_collect">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_examination_assist_endoscopy_prep">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_examination_sampling_blood_draw">
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_examination_handover_record_check">
+      <bpmn:incoming>Flow_28</bpmn:incoming>
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+      <bpmn:incoming>Flow_30</bpmn:incoming>
+      <bpmn:incoming>Flow_31</bpmn:incoming>
+      <bpmn:incoming>Flow_32</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Split_Task_examination_handover_record_check">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_36</bpmn:outgoing>
+      <bpmn:outgoing>Flow_37</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_examination_handover_sample_handover">
+      <bpmn:incoming>Flow_33</bpmn:incoming>
+      <bpmn:incoming>Flow_34</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Join_Task_result_follow_up_follow_list">
+      <bpmn:incoming>Flow_39</bpmn:incoming>
+      <bpmn:incoming>Flow_40</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sequenceFlow id="Flow_0" sourceRef="Task_reception_identification_identity_check" targetRef="Split_Task_reception_identification_identity_check" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Task_reception_guidance_chart_issue" targetRef="Split_Task_reception_guidance_chart_issue" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_reception_guidance_fasting_check" targetRef="Split_Task_reception_guidance_fasting_check" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_reception_identification_wristband" targetRef="Split_Task_reception_identification_wristband" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Join_Task_examination_sampling_urine_collect" targetRef="Task_examination_sampling_urine_collect" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Join_Task_examination_assist_endoscopy_prep" targetRef="Task_examination_assist_endoscopy_prep" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Join_Task_examination_sampling_blood_draw" targetRef="Task_examination_sampling_blood_draw" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Join_Task_examination_handover_record_check" targetRef="Task_examination_handover_record_check" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_examination_handover_record_check" targetRef="Split_Task_examination_handover_record_check" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Join_Task_examination_handover_sample_handover" targetRef="Task_examination_handover_sample_handover" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Join_Task_result_follow_up_follow_list" targetRef="Task_result_follow_up_follow_list" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Start_Task_reception_identification_identity_check_0" targetRef="Task_reception_identification_identity_check" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Split_Task_reception_identification_identity_check" targetRef="Task_reception_guidance_chart_issue" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Split_Task_reception_identification_identity_check" targetRef="Task_reception_guidance_fasting_check" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Split_Task_reception_identification_identity_check" targetRef="Task_reception_identification_wristband" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Split_Task_reception_guidance_chart_issue" targetRef="Task_examination_measurement_blood_pressure" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Split_Task_reception_guidance_chart_issue" targetRef="Task_examination_measurement_body_measure" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Split_Task_reception_guidance_chart_issue" targetRef="Task_examination_measurement_vision_hearing" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Split_Task_reception_guidance_chart_issue" targetRef="Join_Task_examination_sampling_urine_collect" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Split_Task_reception_identification_wristband" targetRef="Join_Task_examination_sampling_urine_collect" />
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Split_Task_reception_guidance_chart_issue" targetRef="Task_reception_questionnaire_history_taking" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Split_Task_reception_guidance_chart_issue" targetRef="Join_Task_examination_assist_endoscopy_prep" />
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="Task_reception_questionnaire_history_taking" targetRef="Join_Task_examination_assist_endoscopy_prep" />
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="Split_Task_reception_guidance_fasting_check" targetRef="Join_Task_examination_assist_endoscopy_prep" />
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="Task_examination_assist_endoscopy_prep" targetRef="Task_examination_assist_recovery_watch" />
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="Split_Task_reception_guidance_chart_issue" targetRef="Join_Task_examination_sampling_blood_draw" />
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="Split_Task_reception_guidance_fasting_check" targetRef="Join_Task_examination_sampling_blood_draw" />
+    <bpmn:sequenceFlow id="Flow_27" sourceRef="Split_Task_reception_identification_wristband" targetRef="Join_Task_examination_sampling_blood_draw" />
+    <bpmn:sequenceFlow id="Flow_28" sourceRef="Task_examination_measurement_body_measure" targetRef="Join_Task_examination_handover_record_check" />
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="Task_examination_measurement_blood_pressure" targetRef="Join_Task_examination_handover_record_check" />
+    <bpmn:sequenceFlow id="Flow_30" sourceRef="Task_examination_measurement_vision_hearing" targetRef="Join_Task_examination_handover_record_check" />
+    <bpmn:sequenceFlow id="Flow_31" sourceRef="Task_examination_assist_recovery_watch" targetRef="Join_Task_examination_handover_record_check" />
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="Split_Task_reception_guidance_chart_issue" targetRef="Join_Task_examination_handover_record_check" />
+    <bpmn:sequenceFlow id="Flow_33" sourceRef="Task_examination_sampling_blood_draw" targetRef="Join_Task_examination_handover_sample_handover" />
+    <bpmn:sequenceFlow id="Flow_34" sourceRef="Task_examination_sampling_urine_collect" targetRef="Join_Task_examination_handover_sample_handover" />
+    <bpmn:sequenceFlow id="Flow_35" sourceRef="Task_examination_handover_sample_handover" targetRef="End_Task_examination_handover_sample_handover" />
+    <bpmn:sequenceFlow id="Flow_36" sourceRef="Split_Task_examination_handover_record_check" targetRef="Task_result_delivery_report_send" />
+    <bpmn:sequenceFlow id="Flow_37" sourceRef="Split_Task_examination_handover_record_check" targetRef="Task_result_review_critical_check" />
+    <bpmn:sequenceFlow id="Flow_38" sourceRef="Task_result_review_critical_check" targetRef="Task_result_delivery_phone_notice" />
+    <bpmn:sequenceFlow id="Flow_39" sourceRef="Task_result_delivery_phone_notice" targetRef="Join_Task_result_follow_up_follow_list" />
+    <bpmn:sequenceFlow id="Flow_40" sourceRef="Task_result_delivery_report_send" targetRef="Join_Task_result_follow_up_follow_list" />
+    <bpmn:sequenceFlow id="Flow_41" sourceRef="Task_result_follow_up_follow_list" targetRef="End_Task_result_follow_up_follow_list" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_checkup_work_process">
+    <bpmndi:BPMNPlane id="Plane_checkup_work_process" bpmnElement="Collaboration_checkup_work_process">
+      <bpmndi:BPMNShape id="Participant_checkup_work_process_di" bpmnElement="Participant_checkup_work_process" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="3690" height="2660" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_reception_di" bpmnElement="Lane_reception" isHorizontal="true">
+        <dc:Bounds x="30" y="0" width="3660" height="760" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_reception_identification_di" bpmnElement="Lane_reception_identification" isHorizontal="true">
+        <dc:Bounds x="60" y="0" width="3630" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_reception_guidance_di" bpmnElement="Lane_reception_guidance" isHorizontal="true">
+        <dc:Bounds x="60" y="190" width="3630" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_reception_questionnaire_di" bpmnElement="Lane_reception_questionnaire" isHorizontal="true">
+        <dc:Bounds x="60" y="570" width="3630" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_examination_di" bpmnElement="Lane_examination" isHorizontal="true">
+        <dc:Bounds x="30" y="760" width="3660" height="1330" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_examination_assist_di" bpmnElement="Lane_examination_assist" isHorizontal="true">
+        <dc:Bounds x="60" y="760" width="3630" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_examination_measurement_di" bpmnElement="Lane_examination_measurement" isHorizontal="true">
+        <dc:Bounds x="60" y="950" width="3630" height="570" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_examination_sampling_di" bpmnElement="Lane_examination_sampling" isHorizontal="true">
+        <dc:Bounds x="60" y="1520" width="3630" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_examination_handover_di" bpmnElement="Lane_examination_handover" isHorizontal="true">
+        <dc:Bounds x="60" y="1710" width="3630" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_result_di" bpmnElement="Lane_result" isHorizontal="true">
+        <dc:Bounds x="30" y="2090" width="3660" height="570" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_result_review_di" bpmnElement="Lane_result_review" isHorizontal="true">
+        <dc:Bounds x="60" y="2090" width="3630" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_result_delivery_di" bpmnElement="Lane_result_delivery" isHorizontal="true">
+        <dc:Bounds x="60" y="2280" width="3630" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_result_follow_up_di" bpmnElement="Lane_result_follow_up" isHorizontal="true">
+        <dc:Bounds x="60" y="2470" width="3630" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Task_reception_identification_identity_check_0_di" bpmnElement="Start_Task_reception_identification_identity_check_0">
+        <dc:Bounds x="212" y="37" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_reception_identification_identity_check_di" bpmnElement="Task_reception_identification_identity_check">
+        <dc:Bounds x="470" y="20" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_reception_guidance_chart_issue_di" bpmnElement="Task_reception_guidance_chart_issue">
+        <dc:Bounds x="770" y="210" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_reception_guidance_fasting_check_di" bpmnElement="Task_reception_guidance_fasting_check">
+        <dc:Bounds x="770" y="400" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_reception_identification_wristband_di" bpmnElement="Task_reception_identification_wristband">
+        <dc:Bounds x="770" y="20" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_examination_measurement_blood_pressure_di" bpmnElement="Task_examination_measurement_blood_pressure">
+        <dc:Bounds x="1070" y="970" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_examination_measurement_body_measure_di" bpmnElement="Task_examination_measurement_body_measure">
+        <dc:Bounds x="1070" y="1160" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_examination_measurement_vision_hearing_di" bpmnElement="Task_examination_measurement_vision_hearing">
+        <dc:Bounds x="1070" y="1350" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_examination_sampling_urine_collect_di" bpmnElement="Task_examination_sampling_urine_collect">
+        <dc:Bounds x="1070" y="1540" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_reception_questionnaire_history_taking_di" bpmnElement="Task_reception_questionnaire_history_taking">
+        <dc:Bounds x="1070" y="590" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_examination_assist_endoscopy_prep_di" bpmnElement="Task_examination_assist_endoscopy_prep">
+        <dc:Bounds x="1670" y="780" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_examination_assist_recovery_watch_di" bpmnElement="Task_examination_assist_recovery_watch">
+        <dc:Bounds x="1970" y="780" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_examination_sampling_blood_draw_di" bpmnElement="Task_examination_sampling_blood_draw">
+        <dc:Bounds x="1970" y="1540" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_examination_handover_record_check_di" bpmnElement="Task_examination_handover_record_check">
+        <dc:Bounds x="2270" y="1730" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_examination_handover_sample_handover_di" bpmnElement="Task_examination_handover_sample_handover">
+        <dc:Bounds x="2270" y="1920" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Task_examination_handover_sample_handover_di" bpmnElement="End_Task_examination_handover_sample_handover">
+        <dc:Bounds x="2612" y="1747" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_result_delivery_report_send_di" bpmnElement="Task_result_delivery_report_send">
+        <dc:Bounds x="2570" y="2300" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_result_review_critical_check_di" bpmnElement="Task_result_review_critical_check">
+        <dc:Bounds x="2570" y="2110" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_result_delivery_phone_notice_di" bpmnElement="Task_result_delivery_phone_notice">
+        <dc:Bounds x="2870" y="2300" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_result_follow_up_follow_list_di" bpmnElement="Task_result_follow_up_follow_list">
+        <dc:Bounds x="3170" y="2490" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Task_result_follow_up_follow_list_di" bpmnElement="End_Task_result_follow_up_follow_list">
+        <dc:Bounds x="3512" y="2507" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_reception_identification_identity_check_di" bpmnElement="Split_Task_reception_identification_identity_check">
+        <dc:Bounds x="620" y="35" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_reception_guidance_chart_issue_di" bpmnElement="Split_Task_reception_guidance_chart_issue">
+        <dc:Bounds x="920" y="225" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_reception_guidance_fasting_check_di" bpmnElement="Split_Task_reception_guidance_fasting_check">
+        <dc:Bounds x="920" y="415" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_reception_identification_wristband_di" bpmnElement="Split_Task_reception_identification_wristband">
+        <dc:Bounds x="920" y="35" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_examination_sampling_urine_collect_di" bpmnElement="Join_Task_examination_sampling_urine_collect">
+        <dc:Bounds x="1000" y="1555" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_examination_assist_endoscopy_prep_di" bpmnElement="Join_Task_examination_assist_endoscopy_prep">
+        <dc:Bounds x="1600" y="795" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_examination_sampling_blood_draw_di" bpmnElement="Join_Task_examination_sampling_blood_draw">
+        <dc:Bounds x="1900" y="1555" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_examination_handover_record_check_di" bpmnElement="Join_Task_examination_handover_record_check">
+        <dc:Bounds x="2200" y="1745" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Task_examination_handover_record_check_di" bpmnElement="Split_Task_examination_handover_record_check">
+        <dc:Bounds x="2420" y="1745" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_examination_handover_sample_handover_di" bpmnElement="Join_Task_examination_handover_sample_handover">
+        <dc:Bounds x="2200" y="1935" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Task_result_follow_up_follow_list_di" bpmnElement="Join_Task_result_follow_up_follow_list">
+        <dc:Bounds x="3100" y="2505" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_Task_reception_identification_identity_check_0_di" bpmnElement="Data_Task_reception_identification_identity_check_0">
+        <dc:Bounds x="480" y="110" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_reception_identification_identity_check_0_Association_di" bpmnElement="Data_Task_reception_identification_identity_check_0_Association">
+        <di:waypoint x="498" y="90" />
+        <di:waypoint x="498" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_reception_guidance_chart_issue_0_di" bpmnElement="Data_Task_reception_guidance_chart_issue_0">
+        <dc:Bounds x="780" y="300" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_reception_guidance_chart_issue_0_Association_di" bpmnElement="Data_Task_reception_guidance_chart_issue_0_Association">
+        <di:waypoint x="798" y="280" />
+        <di:waypoint x="798" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_reception_guidance_fasting_check_0_di" bpmnElement="Data_Task_reception_guidance_fasting_check_0">
+        <dc:Bounds x="780" y="490" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_reception_guidance_fasting_check_0_Association_di" bpmnElement="Data_Task_reception_guidance_fasting_check_0_Association">
+        <di:waypoint x="798" y="470" />
+        <di:waypoint x="798" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_reception_identification_wristband_0_di" bpmnElement="Data_Task_reception_identification_wristband_0">
+        <dc:Bounds x="780" y="110" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_reception_identification_wristband_0_Association_di" bpmnElement="Data_Task_reception_identification_wristband_0_Association">
+        <di:waypoint x="798" y="90" />
+        <di:waypoint x="798" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_examination_measurement_blood_pressure_0_di" bpmnElement="Data_Task_examination_measurement_blood_pressure_0">
+        <dc:Bounds x="1080" y="1060" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_examination_measurement_blood_pressure_0_Association_di" bpmnElement="Data_Task_examination_measurement_blood_pressure_0_Association">
+        <di:waypoint x="1098" y="1040" />
+        <di:waypoint x="1098" y="1060" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_examination_measurement_body_measure_0_di" bpmnElement="Data_Task_examination_measurement_body_measure_0">
+        <dc:Bounds x="1080" y="1250" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_examination_measurement_body_measure_0_Association_di" bpmnElement="Data_Task_examination_measurement_body_measure_0_Association">
+        <di:waypoint x="1098" y="1230" />
+        <di:waypoint x="1098" y="1250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_examination_measurement_vision_hearing_0_di" bpmnElement="Data_Task_examination_measurement_vision_hearing_0">
+        <dc:Bounds x="1080" y="1440" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_examination_measurement_vision_hearing_0_Association_di" bpmnElement="Data_Task_examination_measurement_vision_hearing_0_Association">
+        <di:waypoint x="1098" y="1420" />
+        <di:waypoint x="1098" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_examination_sampling_urine_collect_0_di" bpmnElement="Data_Task_examination_sampling_urine_collect_0">
+        <dc:Bounds x="1080" y="1630" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_examination_sampling_urine_collect_0_Association_di" bpmnElement="Data_Task_examination_sampling_urine_collect_0_Association">
+        <di:waypoint x="1098" y="1610" />
+        <di:waypoint x="1098" y="1630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_reception_questionnaire_history_taking_0_di" bpmnElement="Data_Task_reception_questionnaire_history_taking_0">
+        <dc:Bounds x="1080" y="680" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_reception_questionnaire_history_taking_0_Association_di" bpmnElement="Data_Task_reception_questionnaire_history_taking_0_Association">
+        <di:waypoint x="1098" y="660" />
+        <di:waypoint x="1098" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_examination_assist_endoscopy_prep_0_di" bpmnElement="Data_Task_examination_assist_endoscopy_prep_0">
+        <dc:Bounds x="1680" y="870" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_examination_assist_endoscopy_prep_0_Association_di" bpmnElement="Data_Task_examination_assist_endoscopy_prep_0_Association">
+        <di:waypoint x="1698" y="850" />
+        <di:waypoint x="1698" y="870" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_examination_assist_recovery_watch_0_di" bpmnElement="Data_Task_examination_assist_recovery_watch_0">
+        <dc:Bounds x="1980" y="870" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_examination_assist_recovery_watch_0_Association_di" bpmnElement="Data_Task_examination_assist_recovery_watch_0_Association">
+        <di:waypoint x="1998" y="850" />
+        <di:waypoint x="1998" y="870" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_examination_sampling_blood_draw_0_di" bpmnElement="Data_Task_examination_sampling_blood_draw_0">
+        <dc:Bounds x="1980" y="1630" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_examination_sampling_blood_draw_0_Association_di" bpmnElement="Data_Task_examination_sampling_blood_draw_0_Association">
+        <di:waypoint x="1998" y="1610" />
+        <di:waypoint x="1998" y="1630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_examination_handover_record_check_0_di" bpmnElement="Data_Task_examination_handover_record_check_0">
+        <dc:Bounds x="2280" y="1820" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_examination_handover_record_check_0_Association_di" bpmnElement="Data_Task_examination_handover_record_check_0_Association">
+        <di:waypoint x="2298" y="1800" />
+        <di:waypoint x="2298" y="1820" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_examination_handover_sample_handover_0_di" bpmnElement="Data_Task_examination_handover_sample_handover_0">
+        <dc:Bounds x="2280" y="2010" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_examination_handover_sample_handover_0_Association_di" bpmnElement="Data_Task_examination_handover_sample_handover_0_Association">
+        <di:waypoint x="2298" y="1990" />
+        <di:waypoint x="2298" y="2010" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_result_delivery_report_send_0_di" bpmnElement="Data_Task_result_delivery_report_send_0">
+        <dc:Bounds x="2580" y="2390" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_result_delivery_report_send_0_Association_di" bpmnElement="Data_Task_result_delivery_report_send_0_Association">
+        <di:waypoint x="2598" y="2370" />
+        <di:waypoint x="2598" y="2390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_result_review_critical_check_0_di" bpmnElement="Data_Task_result_review_critical_check_0">
+        <dc:Bounds x="2580" y="2200" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_result_review_critical_check_0_Association_di" bpmnElement="Data_Task_result_review_critical_check_0_Association">
+        <di:waypoint x="2598" y="2180" />
+        <di:waypoint x="2598" y="2200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_result_delivery_phone_notice_0_di" bpmnElement="Data_Task_result_delivery_phone_notice_0">
+        <dc:Bounds x="2880" y="2390" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_result_delivery_phone_notice_0_Association_di" bpmnElement="Data_Task_result_delivery_phone_notice_0_Association">
+        <di:waypoint x="2898" y="2370" />
+        <di:waypoint x="2898" y="2390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Data_Task_result_follow_up_follow_list_0_di" bpmnElement="Data_Task_result_follow_up_follow_list_0">
+        <dc:Bounds x="3180" y="2580" width="36" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Data_Task_result_follow_up_follow_list_0_Association_di" bpmnElement="Data_Task_result_follow_up_follow_list_0_Association">
+        <di:waypoint x="3198" y="2560" />
+        <di:waypoint x="3198" y="2580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0_di" bpmnElement="Flow_0">
+        <di:waypoint x="590" y="55" />
+        <di:waypoint x="620" y="55" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="890" y="245" />
+        <di:waypoint x="920" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="890" y="435" />
+        <di:waypoint x="920" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="890" y="55" />
+        <di:waypoint x="920" y="55" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="1040" y="1575" />
+        <di:waypoint x="1070" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="1640" y="815" />
+        <di:waypoint x="1670" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="1940" y="1575" />
+        <di:waypoint x="1970" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="2240" y="1765" />
+        <di:waypoint x="2270" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="2390" y="1765" />
+        <di:waypoint x="2420" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="2240" y="1955" />
+        <di:waypoint x="2270" y="1955" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="3140" y="2525" />
+        <di:waypoint x="3170" y="2525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="248" y="55" />
+        <di:waypoint x="470" y="55" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="660" y="55" />
+        <di:waypoint x="685" y="55" />
+        <di:waypoint x="685" y="245" />
+        <di:waypoint x="770" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="660" y="55" />
+        <di:waypoint x="685" y="55" />
+        <di:waypoint x="685" y="435" />
+        <di:waypoint x="770" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="660" y="55" />
+        <di:waypoint x="770" y="55" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="960" y="245" />
+        <di:waypoint x="985" y="245" />
+        <di:waypoint x="985" y="1005" />
+        <di:waypoint x="1070" y="1005" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="960" y="245" />
+        <di:waypoint x="985" y="245" />
+        <di:waypoint x="985" y="1195" />
+        <di:waypoint x="1070" y="1195" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <di:waypoint x="960" y="245" />
+        <di:waypoint x="985" y="245" />
+        <di:waypoint x="985" y="1385" />
+        <di:waypoint x="1070" y="1385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="960" y="245" />
+        <di:waypoint x="985" y="245" />
+        <di:waypoint x="985" y="1575" />
+        <di:waypoint x="1000" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="960" y="55" />
+        <di:waypoint x="985" y="55" />
+        <di:waypoint x="985" y="1575" />
+        <di:waypoint x="1000" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <di:waypoint x="960" y="245" />
+        <di:waypoint x="985" y="245" />
+        <di:waypoint x="985" y="625" />
+        <di:waypoint x="1070" y="625" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <di:waypoint x="960" y="245" />
+        <di:waypoint x="972" y="245" />
+        <di:waypoint x="972" y="198" />
+        <di:waypoint x="1585" y="198" />
+        <di:waypoint x="1585" y="815" />
+        <di:waypoint x="1600" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
+        <di:waypoint x="1190" y="625" />
+        <di:waypoint x="1202" y="625" />
+        <di:waypoint x="1202" y="578" />
+        <di:waypoint x="1585" y="578" />
+        <di:waypoint x="1585" y="815" />
+        <di:waypoint x="1600" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
+        <di:waypoint x="960" y="435" />
+        <di:waypoint x="972" y="435" />
+        <di:waypoint x="972" y="388" />
+        <di:waypoint x="1585" y="388" />
+        <di:waypoint x="1585" y="815" />
+        <di:waypoint x="1600" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24">
+        <di:waypoint x="1790" y="815" />
+        <di:waypoint x="1970" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25">
+        <di:waypoint x="960" y="245" />
+        <di:waypoint x="972" y="245" />
+        <di:waypoint x="972" y="198" />
+        <di:waypoint x="1885" y="198" />
+        <di:waypoint x="1885" y="1575" />
+        <di:waypoint x="1900" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26">
+        <di:waypoint x="960" y="435" />
+        <di:waypoint x="972" y="435" />
+        <di:waypoint x="972" y="388" />
+        <di:waypoint x="1885" y="388" />
+        <di:waypoint x="1885" y="1575" />
+        <di:waypoint x="1900" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27">
+        <di:waypoint x="960" y="55" />
+        <di:waypoint x="972" y="55" />
+        <di:waypoint x="972" y="8" />
+        <di:waypoint x="1885" y="8" />
+        <di:waypoint x="1885" y="1575" />
+        <di:waypoint x="1900" y="1575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_28_di" bpmnElement="Flow_28">
+        <di:waypoint x="1190" y="1195" />
+        <di:waypoint x="1202" y="1195" />
+        <di:waypoint x="1202" y="1148" />
+        <di:waypoint x="2185" y="1148" />
+        <di:waypoint x="2185" y="1765" />
+        <di:waypoint x="2200" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29">
+        <di:waypoint x="1190" y="1005" />
+        <di:waypoint x="1202" y="1005" />
+        <di:waypoint x="1202" y="958" />
+        <di:waypoint x="2185" y="958" />
+        <di:waypoint x="2185" y="1765" />
+        <di:waypoint x="2200" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_30_di" bpmnElement="Flow_30">
+        <di:waypoint x="1190" y="1385" />
+        <di:waypoint x="1202" y="1385" />
+        <di:waypoint x="1202" y="1338" />
+        <di:waypoint x="2185" y="1338" />
+        <di:waypoint x="2185" y="1765" />
+        <di:waypoint x="2200" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_31_di" bpmnElement="Flow_31">
+        <di:waypoint x="2090" y="815" />
+        <di:waypoint x="2185" y="815" />
+        <di:waypoint x="2185" y="1765" />
+        <di:waypoint x="2200" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_32_di" bpmnElement="Flow_32">
+        <di:waypoint x="960" y="245" />
+        <di:waypoint x="972" y="245" />
+        <di:waypoint x="972" y="198" />
+        <di:waypoint x="2185" y="198" />
+        <di:waypoint x="2185" y="1765" />
+        <di:waypoint x="2200" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_33_di" bpmnElement="Flow_33">
+        <di:waypoint x="2090" y="1575" />
+        <di:waypoint x="2185" y="1575" />
+        <di:waypoint x="2185" y="1955" />
+        <di:waypoint x="2200" y="1955" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_34_di" bpmnElement="Flow_34">
+        <di:waypoint x="1190" y="1575" />
+        <di:waypoint x="1202" y="1575" />
+        <di:waypoint x="1202" y="1528" />
+        <di:waypoint x="2185" y="1528" />
+        <di:waypoint x="2185" y="1955" />
+        <di:waypoint x="2200" y="1955" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_35_di" bpmnElement="Flow_35">
+        <di:waypoint x="2390" y="1955" />
+        <di:waypoint x="2485" y="1955" />
+        <di:waypoint x="2485" y="1765" />
+        <di:waypoint x="2612" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_36_di" bpmnElement="Flow_36">
+        <di:waypoint x="2460" y="1765" />
+        <di:waypoint x="2485" y="1765" />
+        <di:waypoint x="2485" y="2335" />
+        <di:waypoint x="2570" y="2335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_37_di" bpmnElement="Flow_37">
+        <di:waypoint x="2460" y="1765" />
+        <di:waypoint x="2485" y="1765" />
+        <di:waypoint x="2485" y="2145" />
+        <di:waypoint x="2570" y="2145" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_38_di" bpmnElement="Flow_38">
+        <di:waypoint x="2690" y="2145" />
+        <di:waypoint x="2785" y="2145" />
+        <di:waypoint x="2785" y="2335" />
+        <di:waypoint x="2870" y="2335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_39_di" bpmnElement="Flow_39">
+        <di:waypoint x="2990" y="2335" />
+        <di:waypoint x="3085" y="2335" />
+        <di:waypoint x="3085" y="2525" />
+        <di:waypoint x="3100" y="2525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_40_di" bpmnElement="Flow_40">
+        <di:waypoint x="2690" y="2335" />
+        <di:waypoint x="2702" y="2335" />
+        <di:waypoint x="2702" y="2288" />
+        <di:waypoint x="3085" y="2288" />
+        <di:waypoint x="3085" y="2525" />
+        <di:waypoint x="3100" y="2525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_41_di" bpmnElement="Flow_41">
+        <di:waypoint x="3290" y="2525" />
+        <di:waypoint x="3512" y="2525" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

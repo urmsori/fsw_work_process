@@ -14,6 +14,621 @@
   "steps": [],
   "children": [
    {
+    "id": "work_process/checkup_work_process",
+    "kind": "process",
+    "name": "checkup_work_process",
+    "en": "Checkup Work Process",
+    "ko": "종합검진 작업 프로세스",
+    "desc": "예시로 둔 작업 프로세스다. 종합검진센터에서 간호사가 수검자를 맞아 검사하고 결과를 전하는 일을 정한다. 지워도 된다.",
+    "when": [],
+    "inputs": [],
+    "outputs": [],
+    "steps": [],
+    "children": [
+     {
+      "id": "work_process/checkup_work_process/reception",
+      "kind": "phase",
+      "name": "reception",
+      "en": "Reception",
+      "ko": "접수",
+      "desc": "수검자를 맞아 검진을 준비한다.",
+      "when": [],
+      "inputs": [
+       "예약"
+      ],
+      "outputs": [
+       "검진 차트",
+       "문진표"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/checkup_work_process/reception/identification",
+        "kind": "type",
+        "name": "identification",
+        "en": "Identification",
+        "ko": "본인 확인",
+        "desc": "수검자가 예약한 사람인지 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/checkup_work_process/reception/identification/identity_check",
+          "kind": "item",
+          "name": "identity_check",
+          "en": "Identity Check",
+          "ko": "신분 확인",
+          "desc": "신분증으로 수검자를 확인한다.",
+          "when": [
+           {
+            "text": "검진 당일"
+           }
+          ],
+          "inputs": [
+           "예약"
+          ],
+          "outputs": [
+           "수검자 확인"
+          ],
+          "steps": [
+           "신분증을 받는다.",
+           "예약 명단과 맞춘다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/checkup_work_process/reception/identification/wristband",
+          "kind": "item",
+          "name": "wristband",
+          "en": "Wristband Issue",
+          "ko": "팔찌 발급",
+          "desc": "이름과 번호가 적힌 팔찌를 채운다.",
+          "when": [],
+          "inputs": [
+           "수검자 확인"
+          ],
+          "outputs": [
+           "팔찌"
+          ],
+          "steps": [
+           "팔찌를 뽑는다.",
+           "수검자에게 채운다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/checkup_work_process/reception/guidance",
+        "kind": "type",
+        "name": "guidance",
+        "en": "Guidance",
+        "ko": "안내",
+        "desc": "검진 순서와 주의할 것을 알린다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/checkup_work_process/reception/guidance/chart_issue",
+          "kind": "item",
+          "name": "chart_issue",
+          "en": "Chart Issue",
+          "ko": "차트 발급",
+          "desc": "검사 항목이 적힌 차트를 준다.",
+          "when": [],
+          "inputs": [
+           "수검자 확인",
+           "예약"
+          ],
+          "outputs": [
+           "검진 차트"
+          ],
+          "steps": [
+           "예약한 검사 항목을 차트에 찍는다.",
+           "수검자에게 준다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/checkup_work_process/reception/guidance/fasting_check",
+          "kind": "item",
+          "name": "fasting_check",
+          "en": "Fasting Check",
+          "ko": "금식 확인",
+          "desc": "금식을 지켰는지 묻는다.",
+          "when": [
+           {
+            "text": "채혈까지"
+           }
+          ],
+          "inputs": [
+           "수검자 확인"
+          ],
+          "outputs": [
+           "금식 여부"
+          ],
+          "steps": [
+           "마지막 식사 시간을 묻는다.",
+           "차트에 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/checkup_work_process/reception/questionnaire",
+        "kind": "type",
+        "name": "questionnaire",
+        "en": "Questionnaire",
+        "ko": "문진",
+        "desc": "수검자의 상태를 묻는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/checkup_work_process/reception/questionnaire/history_taking",
+          "kind": "item",
+          "name": "history_taking",
+          "en": "History Taking",
+          "ko": "병력 문진",
+          "desc": "앓은 병과 먹는 약을 묻는다.",
+          "when": [],
+          "inputs": [
+           "검진 차트"
+          ],
+          "outputs": [
+           "문진표"
+          ],
+          "steps": [
+           "문진표를 준다.",
+           "빠진 곳을 함께 채운다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/checkup_work_process/examination",
+      "kind": "phase",
+      "name": "examination",
+      "en": "Examination",
+      "ko": "검사",
+      "desc": "수검자를 검사한다.",
+      "when": [],
+      "inputs": [
+       "검진 차트",
+       "문진표"
+      ],
+      "outputs": [
+       "검사 기록",
+       "검체"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/checkup_work_process/examination/assist",
+        "kind": "type",
+        "name": "assist",
+        "en": "Examination Assist",
+        "ko": "검사 보조",
+        "desc": "의사와 기사가 하는 검사를 돕는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/checkup_work_process/examination/assist/endoscopy_prep",
+          "kind": "item",
+          "name": "endoscopy_prep",
+          "en": "Endoscopy Preparation",
+          "ko": "내시경 준비",
+          "desc": "내시경 전에 수검자를 준비시킨다.",
+          "when": [
+           {
+            "text": "내시경 예약이 있을 때"
+           }
+          ],
+          "inputs": [
+           "검진 차트",
+           "문진표",
+           "금식 여부"
+          ],
+          "outputs": [
+           "내시경 준비 기록"
+          ],
+          "steps": [
+           "동의서를 확인한다.",
+           "약을 준다.",
+           "혈관을 잡는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/checkup_work_process/examination/assist/recovery_watch",
+          "kind": "item",
+          "name": "recovery_watch",
+          "en": "Recovery Watch",
+          "ko": "회복 관찰",
+          "desc": "수면 내시경 뒤에 깨어날 때까지 본다.",
+          "when": [],
+          "inputs": [
+           "내시경 준비 기록"
+          ],
+          "outputs": [
+           "회복 기록"
+          ],
+          "steps": [
+           "산소포화도를 본다.",
+           "깨어나면 걸음을 본다.",
+           "보호자에게 알린다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/checkup_work_process/examination/measurement",
+        "kind": "type",
+        "name": "measurement",
+        "en": "Measurement",
+        "ko": "계측",
+        "desc": "몸을 잰다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/checkup_work_process/examination/measurement/blood_pressure",
+          "kind": "item",
+          "name": "blood_pressure",
+          "en": "Blood Pressure",
+          "ko": "혈압 측정",
+          "desc": "혈압을 잰다.",
+          "when": [],
+          "inputs": [
+           "검진 차트"
+          ],
+          "outputs": [
+           "혈압 기록"
+          ],
+          "steps": [
+           "5분 쉬게 한다.",
+           "혈압을 잰다.",
+           "높으면 다시 잰다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/checkup_work_process/examination/measurement/body_measure",
+          "kind": "item",
+          "name": "body_measure",
+          "en": "Body Measurement",
+          "ko": "신체 계측",
+          "desc": "키와 몸무게와 허리둘레를 잰다.",
+          "when": [],
+          "inputs": [
+           "검진 차트"
+          ],
+          "outputs": [
+           "계측 기록"
+          ],
+          "steps": [
+           "키와 몸무게를 잰다.",
+           "허리둘레를 잰다.",
+           "차트에 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/checkup_work_process/examination/measurement/vision_hearing",
+          "kind": "item",
+          "name": "vision_hearing",
+          "en": "Vision And Hearing",
+          "ko": "시력 청력 검사",
+          "desc": "시력과 청력을 잰다.",
+          "when": [],
+          "inputs": [
+           "검진 차트"
+          ],
+          "outputs": [
+           "시력 청력 기록"
+          ],
+          "steps": [
+           "시력을 잰다.",
+           "청력을 잰다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/checkup_work_process/examination/sampling",
+        "kind": "type",
+        "name": "sampling",
+        "en": "Sampling",
+        "ko": "검체 채취",
+        "desc": "피와 소변을 받는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/checkup_work_process/examination/sampling/blood_draw",
+          "kind": "item",
+          "name": "blood_draw",
+          "en": "Blood Draw",
+          "ko": "채혈",
+          "desc": "피를 뽑는다.",
+          "when": [
+           {
+            "text": "채혈부터"
+           }
+          ],
+          "inputs": [
+           "검진 차트",
+           "금식 여부",
+           "팔찌"
+          ],
+          "outputs": [
+           "혈액 검체"
+          ],
+          "steps": [
+           "팔찌로 이름을 확인한다.",
+           "검체 통에 이름표를 붙인다.",
+           "피를 뽑는다.",
+           "누르게 한다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/checkup_work_process/examination/sampling/urine_collect",
+          "kind": "item",
+          "name": "urine_collect",
+          "en": "Urine Collection",
+          "ko": "소변 채취",
+          "desc": "소변을 받는다.",
+          "when": [],
+          "inputs": [
+           "검진 차트",
+           "팔찌"
+          ],
+          "outputs": [
+           "소변 검체"
+          ],
+          "steps": [
+           "통에 이름표를 붙인다.",
+           "받는 법을 알린다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/checkup_work_process/examination/handover",
+        "kind": "type",
+        "name": "handover",
+        "en": "Handover",
+        "ko": "인계",
+        "desc": "검체와 기록을 넘긴다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/checkup_work_process/examination/handover/record_check",
+          "kind": "item",
+          "name": "record_check",
+          "en": "Record Check",
+          "ko": "기록 확인",
+          "desc": "빠진 검사가 없는지 본다.",
+          "when": [],
+          "inputs": [
+           "계측 기록",
+           "혈압 기록",
+           "시력 청력 기록",
+           "회복 기록",
+           "검진 차트"
+          ],
+          "outputs": [
+           "검사 기록"
+          ],
+          "steps": [
+           "차트의 검사 항목을 하나씩 본다.",
+           "빠진 것은 수검자를 다시 부른다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/checkup_work_process/examination/handover/sample_handover",
+          "kind": "item",
+          "name": "sample_handover",
+          "en": "Sample Handover",
+          "ko": "검체 인계",
+          "desc": "검체를 검사실에 넘긴다.",
+          "when": [],
+          "inputs": [
+           "혈액 검체",
+           "소변 검체"
+          ],
+          "outputs": [
+           "검체"
+          ],
+          "steps": [
+           "이름표를 다시 본다.",
+           "검사실에 넘기고 받은 사람을 적는다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/checkup_work_process/result",
+      "kind": "phase",
+      "name": "result",
+      "en": "Result",
+      "ko": "결과",
+      "desc": "결과를 수검자에게 전한다.",
+      "when": [],
+      "inputs": [
+       "검사 기록",
+       "검사실 결과"
+      ],
+      "outputs": [
+       "결과지",
+       "추적 명단"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/checkup_work_process/result/review",
+        "kind": "type",
+        "name": "review",
+        "en": "Result Review",
+        "ko": "결과 검토",
+        "desc": "결과에서 급한 것을 찾는다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/checkup_work_process/result/review/critical_check",
+          "kind": "item",
+          "name": "critical_check",
+          "en": "Critical Value Check",
+          "ko": "이상 수치 확인",
+          "desc": "바로 알려야 할 수치를 찾는다.",
+          "when": [
+           {
+            "text": "결과가 나온 날"
+           }
+          ],
+          "inputs": [
+           "검사실 결과",
+           "검사 기록"
+          ],
+          "outputs": [
+           "이상 수치 목록"
+          ],
+          "steps": [
+           "기준을 넘는 수치를 찾는다.",
+           "의사에게 알린다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/checkup_work_process/result/delivery",
+        "kind": "type",
+        "name": "delivery",
+        "en": "Result Delivery",
+        "ko": "결과 전달",
+        "desc": "결과를 전한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/checkup_work_process/result/delivery/phone_notice",
+          "kind": "item",
+          "name": "phone_notice",
+          "en": "Phone Notice",
+          "ko": "전화 안내",
+          "desc": "이상이 있는 수검자에게 전화한다.",
+          "when": [],
+          "inputs": [
+           "이상 수치 목록"
+          ],
+          "outputs": [
+           "통화 기록"
+          ],
+          "steps": [
+           "전화한다.",
+           "외래 예약을 권한다.",
+           "통화를 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/checkup_work_process/result/delivery/report_send",
+          "kind": "item",
+          "name": "report_send",
+          "en": "Report Send",
+          "ko": "결과지 발송",
+          "desc": "결과지를 보낸다.",
+          "when": [],
+          "inputs": [
+           "검사 기록",
+           "검사실 결과"
+          ],
+          "outputs": [
+           "결과지"
+          ],
+          "steps": [
+           "의사 판정을 확인한다.",
+           "결과지를 뽑는다.",
+           "우편이나 문자로 보낸다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/checkup_work_process/result/follow_up",
+        "kind": "type",
+        "name": "follow_up",
+        "en": "Follow Up",
+        "ko": "추적",
+        "desc": "다시 봐야 할 수검자를 챙긴다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/checkup_work_process/result/follow_up/follow_list",
+          "kind": "item",
+          "name": "follow_list",
+          "en": "Follow Up List",
+          "ko": "추적 명단 관리",
+          "desc": "재검이 필요한 수검자를 명단에 올린다.",
+          "when": [],
+          "inputs": [
+           "통화 기록",
+           "결과지"
+          ],
+          "outputs": [
+           "추적 명단"
+          ],
+          "steps": [
+           "재검 날짜를 적는다.",
+           "날짜가 되면 다시 연락한다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
     "id": "work_process/foo_work_process",
     "kind": "process",
     "name": "foo_work_process",
@@ -1309,6 +1924,481 @@
            "해결방안 리뷰 결과"
           ],
           "steps": [],
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "work_process/kitchen_work_process",
+    "kind": "process",
+    "name": "kitchen_work_process",
+    "en": "Kitchen Work Process",
+    "ko": "주방 작업 프로세스",
+    "desc": "예시로 둔 작업 프로세스다. 식당 주방에서 재료를 준비하고 주문을 받아 음식을 내는 일을 정한다. 지워도 된다.",
+    "when": [],
+    "inputs": [],
+    "outputs": [],
+    "steps": [],
+    "children": [
+     {
+      "id": "work_process/kitchen_work_process/preparation",
+      "kind": "phase",
+      "name": "preparation",
+      "en": "Preparation",
+      "ko": "준비",
+      "desc": "영업 전에 재료를 갖춘다.",
+      "when": [],
+      "inputs": [
+       "발주서"
+      ],
+      "outputs": [
+       "손질한 재료",
+       "소스"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/kitchen_work_process/preparation/receiving",
+        "kind": "type",
+        "name": "receiving",
+        "en": "Receiving",
+        "ko": "검수",
+        "desc": "들어온 재료를 확인한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/kitchen_work_process/preparation/receiving/delivery_check",
+          "kind": "item",
+          "name": "delivery_check",
+          "en": "Delivery Check",
+          "ko": "입고 확인",
+          "desc": "들어온 재료를 발주서와 맞춘다.",
+          "when": [
+           {
+            "text": "영업 전까지"
+           }
+          ],
+          "inputs": [
+           "발주서"
+          ],
+          "outputs": [
+           "입고한 재료"
+          ],
+          "steps": [
+           "수량을 센다.",
+           "온도와 유통기한을 본다.",
+           "모자란 것을 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/kitchen_work_process/preparation/receiving/storage",
+          "kind": "item",
+          "name": "storage",
+          "en": "Storage",
+          "ko": "보관",
+          "desc": "재료를 제자리에 넣는다.",
+          "when": [],
+          "inputs": [
+           "입고한 재료"
+          ],
+          "outputs": [
+           "보관한 재료"
+          ],
+          "steps": [
+           "냉장과 냉동을 나눈다.",
+           "먼저 들어온 것을 앞에 둔다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/kitchen_work_process/preparation/prep",
+        "kind": "type",
+        "name": "prep",
+        "en": "Prep",
+        "ko": "밑준비",
+        "desc": "재료를 손질해 둔다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/kitchen_work_process/preparation/prep/cutting",
+          "kind": "item",
+          "name": "cutting",
+          "en": "Cutting",
+          "ko": "재료 손질",
+          "desc": "채소와 고기를 썬다.",
+          "when": [
+           {
+            "text": "영업 전까지"
+           }
+          ],
+          "inputs": [
+           "보관한 재료"
+          ],
+          "outputs": [
+           "손질한 재료"
+          ],
+          "steps": [
+           "씻는다.",
+           "메뉴에 맞게 썬다.",
+           "통에 담아 날짜를 적는다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/kitchen_work_process/preparation/prep/sauce",
+          "kind": "item",
+          "name": "sauce",
+          "en": "Sauce Making",
+          "ko": "소스 만들기",
+          "desc": "그날 쓸 소스를 만든다.",
+          "when": [
+           {
+            "text": "영업 전까지"
+           }
+          ],
+          "inputs": [
+           "보관한 재료"
+          ],
+          "outputs": [
+           "소스"
+          ],
+          "steps": [
+           "계량한다.",
+           "끓인다.",
+           "식혀서 담는다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/kitchen_work_process/service",
+      "kind": "phase",
+      "name": "service",
+      "en": "Service",
+      "ko": "영업",
+      "desc": "주문을 받아 음식을 낸다.",
+      "when": [],
+      "inputs": [
+       "손질한 재료",
+       "소스",
+       "주문"
+      ],
+      "outputs": [
+       "음식"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/kitchen_work_process/service/ordering",
+        "kind": "type",
+        "name": "ordering",
+        "en": "Ordering",
+        "ko": "주문",
+        "desc": "주문을 받아 주방에 전한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/kitchen_work_process/service/ordering/order_taking",
+          "kind": "item",
+          "name": "order_taking",
+          "en": "Order Taking",
+          "ko": "주문 받기",
+          "desc": "손님에게 주문을 받는다.",
+          "when": [
+           {
+            "text": "영업 전부터"
+           }
+          ],
+          "inputs": [
+           "주문"
+          ],
+          "outputs": [
+           "주문서"
+          ],
+          "steps": [
+           "메뉴와 수량을 적는다.",
+           "알레르기를 묻는다.",
+           "주방에 넘긴다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/kitchen_work_process/service/cooking",
+        "kind": "type",
+        "name": "cooking",
+        "en": "Cooking",
+        "ko": "조리",
+        "desc": "음식을 만든다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/kitchen_work_process/service/cooking/cold",
+          "kind": "item",
+          "name": "cold",
+          "en": "Cold Dish",
+          "ko": "찬 음식",
+          "desc": "샐러드와 찬 음식을 만든다.",
+          "when": [],
+          "inputs": [
+           "주문서",
+           "손질한 재료",
+           "소스"
+          ],
+          "outputs": [
+           "찬 음식"
+          ],
+          "steps": [
+           "담는다.",
+           "소스를 뿌린다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/kitchen_work_process/service/cooking/grill",
+          "kind": "item",
+          "name": "grill",
+          "en": "Grill",
+          "ko": "굽기",
+          "desc": "고기와 생선을 굽는다.",
+          "when": [],
+          "inputs": [
+           "주문서",
+           "손질한 재료"
+          ],
+          "outputs": [
+           "구운 것"
+          ],
+          "steps": [
+           "주문서의 굽기를 본다.",
+           "굽는다.",
+           "쉬게 둔다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/kitchen_work_process/service/cooking/saute",
+          "kind": "item",
+          "name": "saute",
+          "en": "Saute",
+          "ko": "볶기",
+          "desc": "팬으로 볶는다.",
+          "when": [],
+          "inputs": [
+           "주문서",
+           "손질한 재료",
+           "소스"
+          ],
+          "outputs": [
+           "볶은 것"
+          ],
+          "steps": [
+           "팬을 달군다.",
+           "볶는다.",
+           "간을 본다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/kitchen_work_process/service/plating",
+        "kind": "type",
+        "name": "plating",
+        "en": "Plating",
+        "ko": "담기",
+        "desc": "접시에 담아 낸다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/kitchen_work_process/service/plating/pass_check",
+          "kind": "item",
+          "name": "pass_check",
+          "en": "Pass Check",
+          "ko": "내기 전 확인",
+          "desc": "나가기 전에 주문서와 맞춘다.",
+          "when": [],
+          "inputs": [
+           "담은 접시",
+           "주문서"
+          ],
+          "outputs": [
+           "음식"
+          ],
+          "steps": [
+           "빠진 것이 없는지 본다.",
+           "온도를 본다.",
+           "홀에 넘긴다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/kitchen_work_process/service/plating/plate",
+          "kind": "item",
+          "name": "plate",
+          "en": "Plate",
+          "ko": "접시 담기",
+          "desc": "만든 것을 접시에 담는다.",
+          "when": [],
+          "inputs": [
+           "구운 것",
+           "볶은 것",
+           "찬 음식",
+           "주문서"
+          ],
+          "outputs": [
+           "담은 접시"
+          ],
+          "steps": [
+           "주문서의 한 상을 모은다.",
+           "담는다.",
+           "가장자리를 닦는다."
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/kitchen_work_process/closing",
+      "kind": "phase",
+      "name": "closing",
+      "en": "Closing",
+      "ko": "마감",
+      "desc": "영업 뒤에 정리한다.",
+      "when": [],
+      "inputs": [
+       "손질한 재료",
+       "소스"
+      ],
+      "outputs": [
+       "다음 날 발주서",
+       "위생 기록"
+      ],
+      "steps": [],
+      "children": [
+       {
+        "id": "work_process/kitchen_work_process/closing/inventory",
+        "kind": "type",
+        "name": "inventory",
+        "en": "Inventory",
+        "ko": "재고",
+        "desc": "남은 것을 세고 주문한다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/kitchen_work_process/closing/inventory/ordering_next",
+          "kind": "item",
+          "name": "ordering_next",
+          "en": "Next Day Order",
+          "ko": "다음 날 발주",
+          "desc": "다음 날 쓸 재료를 주문한다.",
+          "when": [],
+          "inputs": [
+           "남은 재료 기록"
+          ],
+          "outputs": [
+           "다음 날 발주서"
+          ],
+          "steps": [
+           "예약을 본다.",
+           "모자란 것을 적는다.",
+           "업체에 보낸다."
+          ],
+          "children": []
+         },
+         {
+          "id": "work_process/kitchen_work_process/closing/inventory/stock_count",
+          "kind": "item",
+          "name": "stock_count",
+          "en": "Stock Count",
+          "ko": "재고 세기",
+          "desc": "남은 재료와 소스를 센다.",
+          "when": [
+           {
+            "text": "영업 후부터"
+           }
+          ],
+          "inputs": [
+           "손질한 재료",
+           "소스"
+          ],
+          "outputs": [
+           "남은 재료 기록"
+          ],
+          "steps": [
+           "남은 것을 센다.",
+           "버릴 것을 버리고 적는다."
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/kitchen_work_process/closing/cleaning",
+        "kind": "type",
+        "name": "cleaning",
+        "en": "Cleaning",
+        "ko": "청소",
+        "desc": "주방을 치운다.",
+        "when": [],
+        "inputs": [],
+        "outputs": [],
+        "steps": [],
+        "children": [
+         {
+          "id": "work_process/kitchen_work_process/closing/cleaning/station_clean",
+          "kind": "item",
+          "name": "station_clean",
+          "en": "Station Clean",
+          "ko": "자리 청소",
+          "desc": "각자 자리를 닦는다.",
+          "when": [
+           {
+            "text": "영업 후부터"
+           }
+          ],
+          "inputs": [
+           "남은 재료 기록"
+          ],
+          "outputs": [
+           "위생 기록"
+          ],
+          "steps": [
+           "도마와 칼을 씻는다.",
+           "바닥을 닦는다.",
+           "기록에 서명한다."
+          ],
           "children": []
          }
         ]

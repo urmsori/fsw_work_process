@@ -561,7 +561,79 @@ async function applyPlan(data, store, plan) {
 }
 
 /* 폴더에 쓰기 */
-function folderStore(handle) {
+/* 폴더에 쓸 것을 모아 두었다가 한 번에 쓴다. 읽을 때는 모아 둔 것을 먼저 본다. */
+function buffer(real) {
+  const over = new Map(), ops = [];
+  const notFound = () => { const e = new Error('없다.'); e.name = 'NotFoundError'; return e; };
+  const up = p => p.split('/').slice(0, -1).join('/'), last = p => p.split('/').pop(), join = (a, b) => (a ? a + '/' + b : b);
+  /* 위쪽이 지워졌거나 새로 만든 것이면 폴더에 있던 것은 보이지 않는다. */
+  const masked = p => { for (let a = up(p); ; a = up(a)) { const s = over.get(a); if (s && (s.kind === 'gone' || s.fresh)) return true; if (!a) return false; } };
+  const dirs = new Map();
+  const realDir = async (p, create) => {
+    if (!create && dirs.has(p)) return dirs.get(p);
+    let d = real;
+    /* 있는 폴더는 그대로 쓰고, 없는 폴더만 만든다. */
+    for (const seg of p ? p.split('/') : []) {
+      let next = null;
+      try { next = await d.getDirectoryHandle(seg); } catch (e) { if (!create) throw e; }
+      d = next || await d.getDirectoryHandle(seg, { create: true });
+    }
+    dirs.set(p, d);
+    return d;
+  };
+  const inReal = async (p, kind) => { if (masked(p)) return false; try { const d = await realDir(up(p)); if (kind === 'file') await d.getFileHandle(last(p)); else await d.getDirectoryHandle(last(p)); return true; } catch (e) { return false; } };
+  const fileAt = p => ({ kind: 'file', name: last(p),
+    async getFile() { const s = over.get(p); if (s && s.kind === 'file') return { text: async () => s.text }; return (await (await realDir(up(p))).getFileHandle(last(p))).getFile(); },
+    async createWritable() { let text = ''; return { write: async t => { text += t; }, close: async () => { for (let i = ops.length - 1; i >= 0; i--) if (ops[i].op === 'write' && ops[i].path === p) ops.splice(i, 1); over.set(p, { kind: 'file', text }); ops.push({ op: 'write', path: p, text }); } }; } });
+  const dirAt = p => ({ kind: 'directory', name: p ? last(p) : real.name,
+    async getDirectoryHandle(name, opt) {
+      const q = join(p, name), s = over.get(q);
+      if (s && s.kind === 'dir') return dirAt(q);
+      if (!s && await inReal(q, 'dir')) return dirAt(q);
+      if (!(opt && opt.create)) throw notFound();
+      over.set(q, { kind: 'dir', fresh: true }); ops.push({ op: 'mkdir', path: q });
+      return dirAt(q);
+    },
+    async getFileHandle(name, opt) {
+      const q = join(p, name), s = over.get(q);
+      if ((s && s.kind === 'file') || (!s && await inReal(q, 'file')) || (opt && opt.create)) return fileAt(q);
+      throw notFound();
+    },
+    async removeEntry(name) {
+      const q = join(p, name), was = await inReal(q, 'file') || await inReal(q, 'dir');
+      [...over.keys()].forEach(k => { if (k === q || k.startsWith(q + '/')) over.delete(k); });
+      for (let i = ops.length - 1; i >= 0; i--) if (ops[i].path === q || ops[i].path.startsWith(q + '/')) ops.splice(i, 1);
+      over.set(q, { kind: 'gone' });
+      if (was) ops.push({ op: 'remove', path: q });
+    },
+    async* entries() {
+      const names = new Map();
+      if (!masked(join(p, 'x')) && !(over.get(p) && over.get(p).fresh)) { let d = null; try { d = await realDir(p); } catch (e) { d = null; } if (d) for await (const [n, h] of d.entries()) names.set(n, h.kind); }
+      over.forEach((s, k) => { if (up(k) !== p || k === p) return; if (s.kind === 'gone') names.delete(last(k)); else names.set(last(k), s.kind === 'dir' ? 'directory' : 'file'); });
+      for (const [n, kind] of names) yield [n, kind === 'directory' ? dirAt(join(p, n)) : fileAt(join(p, n))];
+    } });
+  return { root: dirAt(''), ops,
+    discard() { over.clear(); ops.length = 0; dirs.clear(); },
+    /* 모아 둔 차례대로 쓴다. 쓰지 못한 것은 남긴다. */
+    async flush() {
+      const done = [], left = [];
+      for (const o of ops) {
+        try {
+          if (o.op === 'mkdir') await realDir(o.path, true);
+          else if (o.op === 'write') { const w = await (await (await realDir(up(o.path), true)).getFileHandle(last(o.path), { create: true })).createWritable(); await w.write(o.text); await w.close(); }
+          else { try { await (await realDir(up(o.path))).removeEntry(last(o.path), { recursive: true }); } catch (e) { if (e.name !== 'NotFoundError') throw e; } }
+          done.push({ ok: true, title: o.path });
+        } catch (e) { left.push(o); done.push({ ok: false, title: o.path, msg: e.message }); }
+      }
+      ops.length = 0; ops.push(...left); dirs.clear();
+      if (!left.length) over.clear();
+      return done;
+    } };
+}
+/* opt.buffered이면 저장을 부를 때까지 폴더에 쓰지 않는다. */
+function folderStore(handle, opt) {
+  const real = handle, buf = opt && opt.buffered ? buffer(handle) : null;
+  if (buf) handle = buf.root;
   const child = async (dir, name) => { try { return await dir.getDirectoryHandle(name); } catch (e) { return null; } };
   const write = async (dir, name, text) => { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close(); };
   const read = async (dir, name) => { try { return await (await (await dir.getFileHandle(name)).getFile()).text(); } catch (e) { return null; } };
@@ -592,11 +664,16 @@ function folderStore(handle) {
     }
   };
   return {
-    label: handle.name || '폴더',
+    label: real.name || '폴더',
+    deferred: !!buf,
+    /* 그림 파일은 따라 바뀌는 것이라 세지 않는다. */
+    count: () => (buf ? new Set(buf.ops.filter(o => o.op !== 'mkdir').map(o => o.path).filter(p => !/\.(bpmn|svg)$/.test(p))).size : 0),
+    flush: () => buf.flush(),
+    discard: () => buf && buf.discard(),
     /* 처음 여는 폴더인가. work_process/README.md가 없으면 그렇다. */
     async fresh() { const base = await child(handle, 'work_process'); return !base || (await read(base, 'README.md')) === null; },
     /* 처음 여는 폴더에 정의를 적은 work_process/README.md를 만든다. */
-    async init(guide) { await write(await handle.getDirectoryHandle('work_process', { create: true }), 'README.md', guide); },
+    async init(guide) { await write(await real.getDirectoryHandle('work_process', { create: true }), 'README.md', guide); },
     async load() {
       const base = await child(handle, 'work_process'), t = base && await read(base, 'README.md');
       if (!base) throw new Error('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');
@@ -982,7 +1059,7 @@ return { NAME, slug, linkable, IO_FORMAT, exportTree, planTree, applyPlan, folde
 (function () {
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.10.0';
+const VER = '0.11.0';
 const { NAME, slug, linkable, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = (window.WP_DATA || null);
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -1042,7 +1119,7 @@ rootEl.innerHTML = `
 const $ = id => rootEl.querySelector(`[data-id="${id}"]`);
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장하지 못해도 쓸 수 있다 */ } };
-let DATA = EMBEDDED, store = null, ix = WP.index(DATA);
+let DATA = null, store = null, ix = WP.index(DATA);
 const expanded = new Set();
 let current = '', sel = '', seen = null, picked = new Set(), anchor = '', selFlow = null;
 /* 좁은 화면에서는 트리, 그림, 속성, AI를 하나씩 본다. */
@@ -1274,7 +1351,7 @@ async function removeNodes(list) {
   const used = ix.all.filter(x => !gone.has(x.id) && ix.refs(x).some(r => gone.has(r)));
   const what = list.length === 1 ? `${list[0].ko}(${list[0].en}) 하나` : `고른 ${list.length}개`;
   const v = await ask(list.length === 1 ? `${list[0].ko} 지우기` : `${list.length}개 지우기`, [], '지우기',
-    `${what}를 지운다.` + (inside ? ` 그 안의 ${inside}개도 함께 지운다.` : '') + (used.length ? ` 지우는 것의 출력을 받던 ${used.length}곳의 입력은 밖에서 받는 입력이 된다.` : '') + (store.deferred ? ' 저장을 눌러야 페이지에서 지워진다.' : ' 파일을 바로 지운다. 되돌릴 수 없다.'));
+    `${what}를 지운다.` + (inside ? ` 그 안의 ${inside}개도 함께 지운다.` : '') + (used.length ? ` 지우는 것의 출력을 받던 ${used.length}곳의 입력은 밖에서 받는 입력이 된다.` : '') + (store.titled ? ' 저장을 눌러야 페이지에서 지워진다.' : store.deferred ? ' 저장을 눌러야 파일에서 지워진다.' : ' 파일을 바로 지운다. 되돌릴 수 없다.'));
   if (!v) return;
   const up = ix.parent[list[0].id];
   try {
@@ -1385,12 +1462,28 @@ function pickImport() {
   });
   f.click();
 }
+/* 편집기에 든 예시. 폴더를 열었으면 폴더에 넣고, 아니면 읽기 전용으로 보인다. */
+const examples = () => (EMBEDDED ? EMBEDDED.children : []);
+async function loadExample(name) {
+  const proc = examples().find(p => p.name === name);
+  if (!proc) return undefined;
+  const src = Object.assign({}, EMBEDDED, { children: [proc] });
+  if (store) return importTree(src, true);
+  DATA = JSON.parse(JSON.stringify(src)); reindex(); unfold();
+  toast(`${proc.ko}${jo(proc.ko, '을', '를')} 읽기 전용으로 열었다. 고치려면 폴더를 연다.`);
+  return go(proc.id);
+}
+async function pickExample() {
+  const v = await ask('예시 불러오기', [{ name: 'name', label: '예시', options: examples().map(p => ({ value: p.name, label: `${p.ko} (${p.en})` })) }], '불러오기', store ? '고른 예시를 지금 폴더에 넣는다.' : '고른 예시를 읽기 전용으로 연다.');
+  if (v && v.name) await loadExample(v.name);
+}
+const exampleButtons = () => (examples().length ? el('div', { class: 'gap' }, el('span', { class: 'hint' }, '예시'), examples().map(p => el('button', { class: 'btn', title: p.desc, onclick: () => loadExample(p.name) }, p.ko))) : '');
 /* 파일에 있는 것은 만들거나 고치고, 파일에 없는 작업 항목은 지운다. */
 async function importTree(src, quiet) {
   if (!src || src.kind !== 'root' || !Array.isArray(src.children)) return toast('편집기에서 내보낸 파일이 아니다.');
   const plan = WPModel.planTree(DATA, src);
   if (!quiet) {
-    const v = await ask('가져오기', [], '가져오기', `파일에만 있는 ${plan.pairs.filter(p => !p.n).length}개를 만들고, 파일에 없는 작업 항목 ${plan.drop.length}개를 지운다. 나머지는 파일의 내용으로 고친다. ` + (store.deferred ? '저장을 눌러야 페이지에 쓴다.' : '파일에 바로 쓴다.'));
+    const v = await ask('가져오기', [], '가져오기', `파일에만 있는 ${plan.pairs.filter(p => !p.n).length}개를 만들고, 파일에 없는 작업 항목 ${plan.drop.length}개를 지운다. 나머지는 파일의 내용으로 고친다. ` + (store.titled ? '저장을 눌러야 페이지에 쓴다.' : store.deferred ? '저장을 눌러야 파일에 쓴다.' : '파일에 바로 쓴다.'));
     if (!v) return;
   }
   let touched = [];
@@ -1398,7 +1491,7 @@ async function importTree(src, quiet) {
   reindex(); unfold();
   log('파일에서 가져왔다');
   await commit(touched.filter(n => ix.byId[n.id] === n), true);
-  toast(store.deferred ? '가져왔다. 저장을 누르면 페이지에 쓴다.' : '가져왔다.');
+  toast(store.titled ? '가져왔다. 저장을 누르면 페이지에 쓴다.' : store.deferred ? '가져왔다. 저장을 누르면 파일에 쓴다.' : '가져왔다.');
 }
 
 function detect() {
@@ -1424,32 +1517,34 @@ async function mount(next) {
 async function openFolder() {
   if (!window.showDirectoryPicker) return toast('이 브라우저는 폴더를 열 수 없다. Chrome이나 Edge로 열어야 한다.');
   try {
-    const next = folderStore(await showDirectoryPicker({ mode: 'readwrite' }));
+    const next = folderStore(await showDirectoryPicker({ mode: 'readwrite' }), { buffered: true });
     if (await next.fresh()) {
       if (!window.WP_GUIDE) return toast('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');
       if (!await ask('여기서 새로 시작하기', [], '시작', `${next.label} 폴더에는 작업 프로세스가 없다. work_process 폴더와 형식을 적은 README.md를 만든다.`)) return;
       await next.init(window.WP_GUIDE.replace(/\[도구\]\([^)]*\)가 이 형식을 확인한다\./, '편집기가 이 형식을 확인한다.'));
     }
-    if (await mount(next)) toast(`${next.label}${jo(next.label, '을', '를')} 열었다. 고치면 바로 파일에 쓴다.`);
+    if (await mount(next)) toast(`${next.label}${jo(next.label, '을', '를')} 열었다. 고친 뒤 저장을 눌러야 파일에 쓴다.`);
   } catch (e) { if (e.name !== 'AbortError') toast('폴더를 열지 못했다. ' + e.message); }
 }
 async function saveAll() {
   if (!store || !store.deferred) return;
   const n = store.count(ix);
   if (!n) return toast('저장할 것이 없다.');
-  const v = await ask('저장', [{ name: 'msg', label: '변경 설명 (페이지 버전에 남는다)' }], '저장 확인', `바뀐 페이지 ${n}개를 Confluence에 쓴다.`);
+  const what = store.titled ? '페이지' : '파일';
+  const v = store.titled ? await ask('저장', [{ name: 'msg', label: '변경 설명 (페이지 버전에 남는다)' }], '저장 확인', `바뀐 페이지 ${n}개를 Confluence에 쓴다.`) : { msg: '' };
   if (!v) return;
   $('save').disabled = true; $('save').textContent = '저장하는 중';
   const done = await store.flush(v.msg, ix), bad = done.filter(l => !l.ok);
   $('save').disabled = false;
-  if (done.length > bad.length) log(`${done.length - bad.length}개 페이지를 저장했다`);
+  if (done.length > bad.length) log(`${what} ${n}개를 저장했다`);
   if (!bad.length) { changed.clear(); created.clear(); }
   reindex(); render(true);
-  if (!bad.length) return toast(`${done.length}개 페이지를 저장했다.`);
-  await ask('저장하지 못한 페이지', [], '', el('ul', {}, bad.map(l => el('li', {}, `${l.title} — ${l.msg}`))));
+  if (!bad.length) return toast(`${what} ${n}개를 저장했다.`);
+  await ask(`저장하지 못한 ${what}`, [], '', el('ul', {}, bad.map(l => el('li', {}, `${l.title} — ${l.msg}`))));
 }
 async function reload() {
   if (store.count && store.count(ix) && !(await ask('다시 읽기', [], '버리고 다시 읽기', `저장하지 않은 변경 ${store.count(ix)}개를 버린다.`))) return;
+  if (store.discard) store.discard();
   if (await mount(store)) toast('다시 읽었다.');
 }
 async function updateApp() {
@@ -1491,6 +1586,7 @@ async function syncStatus(quiet) {
   return sync;
 }
 async function syncOpen() {
+  if (store && store.count && store.count(ix)) return toast('먼저 저장한다. Confluence와는 저장한 파일을 맞춘다.');
   const s = await syncStatus(true);
   if (!s) return;
   if (!s.configured) return ask('Confluence 맞추기', [], '', s.error || 'tool/confluence.json과 CONFLUENCE_TOKEN을 두어야 한다.');
@@ -1745,13 +1841,14 @@ const CMD = {
   getPng: { label: 'PNG 받기', why: () => (procOf() ? '' : '작업 프로세스가 없다.'), run: () => savePicture(procOf().name, 'png') },
   exportAll: { label: '내보내기', why: () => (DATA ? '' : '읽은 것이 없다.'), run: () => download('work_process.json', exportTree()) },
   importAll: { label: '가져오기', why: lock, run: pickImport },
-  save: { label: '저장', key: 'Ctrl+S', why: () => (!store ? NEED : store.deferred ? '' : '폴더에서는 고치면 바로 저장한다.'), run: saveAll },
+  save: { label: '저장', key: 'Ctrl+S', why: () => (!store ? NEED : ''), run: saveAll },
   palette: { label: '명령 상자 열기', key: 'Ctrl+P', run: () => openCmd() },
   filter: { label: '트리에서 이름으로 거르기', key: 'Ctrl+F', run: () => { sideOn = true; render(true); const s = $('sidetools').querySelector('input'); if (s) { s.focus(); s.select(); } } },
   openFolder: { label: '폴더 열기', why: () => (env.inside || window.WP_FOLDER_API ? '여기서는 폴더를 고르지 않는다.' : ''), run: openFolder },
   reload: { label: '다시 읽기', why: lock, run: reload },
+  example: { label: '예시 불러오기', why: () => (examples().length ? '' : '이 편집기에는 예시가 없다.'), run: pickExample },
   sync: { label: 'Confluence 맞추기', why: () => (SYNC ? '' : 'PC에서 편집기 서버로 열었을 때만 된다.'), run: syncOpen },
-  copyApp: { label: '편집기 복사', why: () => (store && store.deferred ? '' : 'Confluence에서만 된다.'), run: async () => toast((await copyText(appSource())) ? '편집기를 복사했다. 다른 페이지의 HTML Macro에 붙여 넣는다.' : '복사하지 못했다.') },
+  copyApp: { label: '편집기 복사', why: () => (store && store.titled ? '' : 'Confluence에서만 된다.'), run: async () => toast((await copyText(appSource())) ? '편집기를 복사했다. 다른 페이지의 HTML Macro에 붙여 넣는다.' : '복사하지 못했다.') },
   updateApp: { label: '편집기 업데이트', why: () => (store && store.update ? '' : 'Confluence에서만 된다.'), run: updateApp },
   full: { label: '넓게 보기', run: () => { rootEl.classList.toggle('full'); $('full').textContent = rootEl.classList.contains('full') ? '되돌리기' : '넓게'; if (viewer) viewer.get('canvas').resized(); } },
   side: { label: '트리 여닫기', key: 'Ctrl+B', on: () => sideOn, run: () => { sideOn = !sideOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
@@ -2001,12 +2098,12 @@ function renderTools() {
   const tools = $('tools'), proc = procOf(), blank = $('blank');
   const say = (...kids) => { blank.hidden = false; blank.replaceChildren(...kids); tools.replaceChildren(); $('palette').replaceChildren(); };
   if (!DATA && (busy || env.inside || window.WP_FOLDER_API)) return say(el('p', {}, env.inside ? 'Confluence 하위 페이지를 읽는 중이다.' : busy || '읽지 못했다. 편집기 서버가 켜져 있는지 본다.'));
-  if (!DATA) return say(el('h2', {}, '작업 프로세스 편집기'), el('p', {}, '폴더를 열면 작업 프로세스를 둘러보고 고칠 수 있다. 빈 폴더를 열면 거기서 새로 시작한다.'), el('button', { class: 'btn primary', onclick: openFolder }, '폴더 열기'));
+  if (!DATA) return say(el('h2', {}, '작업 프로세스 편집기'), el('p', {}, '폴더를 열면 작업 프로세스를 둘러보고 고칠 수 있다. 빈 폴더를 열면 거기서 새로 시작한다. 예시는 폴더 없이도 볼 수 있다.'), el('button', { class: 'btn primary', onclick: openFolder }, '폴더 열기'), exampleButtons());
   if (!proc) {
     const seed = store && EMBEDDED;
-    return say(el('p', {}, store && store.deferred ? '이 페이지 아래에 작업 프로세스 페이지가 없다.' : '작업 프로세스가 없다.'),
-      el('div', { class: 'gap' }, seed ? el('button', { class: 'btn primary', onclick: () => importTree(EMBEDDED, true) }, '예시 작업 프로세스 넣기') : '',
-        store ? el('button', { class: 'btn', onclick: () => createNode(DATA, 'process') }, '새 작업 프로세스 만들기') : '', store ? el('button', { class: 'btn', title: '내보낸 work_process.json을 고른다', onclick: pickImport }, '가져오기') : ''));
+    return say(el('p', {}, store && store.titled ? '이 페이지 아래에 작업 프로세스 페이지가 없다.' : '작업 프로세스가 없다.'),
+      el('div', { class: 'gap' },
+        store ? el('button', { class: 'btn', onclick: () => createNode(DATA, 'process') }, '새 작업 프로세스 만들기') : '', store ? el('button', { class: 'btn', title: '내보낸 work_process.json을 고른다', onclick: pickImport }, '가져오기') : ''), seed ? exampleButtons() : '');
   }
   blank.hidden = true;
   const tool = (id, label, tip) => { const c = CMD[id], why = c.why ? c.why() : ''; return el('button', { class: 'btn' + (c.on && c.on() ? ' on' : '') + (why ? ' off' : ''), 'aria-pressed': c.on ? String(!!c.on()) : false, title: why || `${tip}${c.key ? ` (${c.key})` : ''}`, onclick: () => run(id) }, label); };
@@ -2074,8 +2171,8 @@ function renderStatus() {
   const off = DATA ? ix.items.filter(n => isHidden(n.id)).length : 0;
   const part = (text, tip, fn, cls) => el(fn ? 'button' : 'span', { class: 'st' + (cls ? ' ' + cls : ''), title: tip, onclick: fn || false }, text);
   bar.replaceChildren(
-    part(store ? (store.deferred ? 'Confluence' : store.label === '폴더' ? '폴더' : `폴더 ${store.label}`) : '읽기 전용', store ? (store.deferred ? '하위 페이지를 고친다. 저장을 눌러야 쓴다' : '고치면 바로 파일에 쓴다') : '폴더를 열면 고칠 수 있다'),
-    store ? part(store.deferred ? `저장 안 한 페이지 ${pending}` : `연 뒤로 고친 것 ${pending}`, store.deferred ? '저장을 누르면 Confluence에 쓴다' : '파일에는 이미 썼다. git으로 커밋한다', store.deferred && pending ? saveAll : () => { panelOn = true; panelTab = 'log'; render(true); }, pending ? 'warn' : '') : '',
+    part(store ? (store.titled ? 'Confluence' : store.label === '폴더' ? '폴더' : `폴더 ${store.label}`) : '읽기 전용', store ? (store.titled ? '하위 페이지를 고친다. 저장을 눌러야 쓴다' : '폴더의 파일을 고친다. 저장을 눌러야 쓴다') : '폴더를 열면 고칠 수 있다'),
+    store ? part(store.titled ? `저장 안 한 페이지 ${pending}` : store.deferred ? `저장 안 한 파일 ${pending}` : `연 뒤로 고친 것 ${pending}`, store.titled ? '저장을 누르면 Confluence에 쓴다' : store.deferred ? '저장을 누르면 폴더에 쓴다' : '파일에는 이미 썼다. git으로 커밋한다', store.deferred && pending ? saveAll : () => { panelOn = true; panelTab = 'log'; render(true); }, pending ? 'warn' : '') : '',
     SYNC ? part(sync ? (sync.configured ? `Confluence와 다름 ${sync.changes.length} · 맞추기` : 'Confluence 맞추기 설정 필요') : 'Confluence 맞추기', 'PC의 폴더와 Confluence를 같게 만든다', syncOpen, sync && sync.changes.length ? 'warn' : '') : '',
     DATA ? part(`문제 ${count}`, '검사 결과를 본다', () => { panelOn = true; panelTab = 'issues'; render(true); }, count ? 'warn' : '') : '',
     el('span', { class: 'grow' }),
@@ -2093,7 +2190,7 @@ function renderTop() {
   const pending = store && store.deferred ? store.count(ix) : 0;
   save.hidden = !(store && store.deferred);
   save.disabled = !pending;
-  save.title = pending ? '바뀐 페이지를 Confluence에 쓴다 (Ctrl+S)' : '저장할 것이 없다';
+  save.title = pending ? (store.titled ? '바뀐 페이지를 Confluence에 쓴다 (Ctrl+S)' : '바뀐 파일을 폴더에 쓴다 (Ctrl+S)') : '저장할 것이 없다';
   save.textContent = `저장 ${pending}`;
 }
 
@@ -2137,7 +2234,7 @@ function renderProps() {
     if ((n.outputs || []).length) add('출력', list(n.outputs.map(to)));
     if ((n.children || []).length) add('안에 든 것', `${KIND[n.children[0].kind]} ${n.children.length}개`);
     add('문서', where());
-    if (store && store.deferred) dl.append(el('dt', {}, '편집기'), el('dd', {}, `${NAME} ${VER}`), el('dd', { class: 'gap' },
+    if (store && store.titled) dl.append(el('dt', {}, '편집기'), el('dd', {}, `${NAME} ${VER}`), el('dd', { class: 'gap' },
       el('button', { class: 'btn', onclick: () => run('copyApp') }, '편집기 복사'), el('button', { class: 'btn', onclick: updateApp }, '편집기 업데이트'), el('button', { class: 'btn', onclick: reload }, '다시 읽기')));
     if (store && CHILD[n.kind]) dl.append(el('dd', { class: 'gap' }, el('button', { class: 'btn', onclick: () => run('create') }, `새 ${KIND[CHILD[n.kind]]}`)));
     if (!store) dl.append(el('dd', { class: 'hint' }, env.inside ? '' : '읽기 전용이다. 폴더를 열면 고칠 수 있다.'));
@@ -2471,11 +2568,11 @@ rootEl.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', a
 addEventListener('hashchange', () => render());
 addEventListener('beforeunload', e => { if (store && store.deferred && store.count(ix)) { e.preventDefault(); e.returnValue = ''; } });
 const env = detect();
-window.WPApp = { mount, folderStore, confluenceStore, appSource, saveAll, state: () => ({ ix, G, sel, store, DATA, viewer, picked, selFlow, sync }) };
+window.WPApp = { mount, folderStore, confluenceStore, appSource, saveAll, loadExample, state: () => ({ ix, G, sel, store, DATA, viewer, picked, selFlow, sync }) };
 
 if (window.WP_FOLDER_API) {
   DATA = null; reindex(); busy = '폴더를 읽는 중이다.'; render();
-  mount(folderStore(WPModel.httpDir(window.WP_FOLDER_API, '', window.WP_FOLDER_NAME))).then(ok => { if (ok) syncStatus(true); });
+  mount(folderStore(WPModel.httpDir(window.WP_FOLDER_API, '', window.WP_FOLDER_NAME), { buffered: true })).then(ok => { if (ok) syncStatus(true); });
 } else if (env.inside) {
   rootEl.classList.add('embedded');
   DATA = null; reindex(); render();

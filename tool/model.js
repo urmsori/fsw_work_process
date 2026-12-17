@@ -69,7 +69,79 @@ async function applyPlan(data, store, plan) {
 }
 
 /* 폴더에 쓰기 */
-function folderStore(handle) {
+/* 폴더에 쓸 것을 모아 두었다가 한 번에 쓴다. 읽을 때는 모아 둔 것을 먼저 본다. */
+function buffer(real) {
+  const over = new Map(), ops = [];
+  const notFound = () => { const e = new Error('없다.'); e.name = 'NotFoundError'; return e; };
+  const up = p => p.split('/').slice(0, -1).join('/'), last = p => p.split('/').pop(), join = (a, b) => (a ? a + '/' + b : b);
+  /* 위쪽이 지워졌거나 새로 만든 것이면 폴더에 있던 것은 보이지 않는다. */
+  const masked = p => { for (let a = up(p); ; a = up(a)) { const s = over.get(a); if (s && (s.kind === 'gone' || s.fresh)) return true; if (!a) return false; } };
+  const dirs = new Map();
+  const realDir = async (p, create) => {
+    if (!create && dirs.has(p)) return dirs.get(p);
+    let d = real;
+    /* 있는 폴더는 그대로 쓰고, 없는 폴더만 만든다. */
+    for (const seg of p ? p.split('/') : []) {
+      let next = null;
+      try { next = await d.getDirectoryHandle(seg); } catch (e) { if (!create) throw e; }
+      d = next || await d.getDirectoryHandle(seg, { create: true });
+    }
+    dirs.set(p, d);
+    return d;
+  };
+  const inReal = async (p, kind) => { if (masked(p)) return false; try { const d = await realDir(up(p)); if (kind === 'file') await d.getFileHandle(last(p)); else await d.getDirectoryHandle(last(p)); return true; } catch (e) { return false; } };
+  const fileAt = p => ({ kind: 'file', name: last(p),
+    async getFile() { const s = over.get(p); if (s && s.kind === 'file') return { text: async () => s.text }; return (await (await realDir(up(p))).getFileHandle(last(p))).getFile(); },
+    async createWritable() { let text = ''; return { write: async t => { text += t; }, close: async () => { for (let i = ops.length - 1; i >= 0; i--) if (ops[i].op === 'write' && ops[i].path === p) ops.splice(i, 1); over.set(p, { kind: 'file', text }); ops.push({ op: 'write', path: p, text }); } }; } });
+  const dirAt = p => ({ kind: 'directory', name: p ? last(p) : real.name,
+    async getDirectoryHandle(name, opt) {
+      const q = join(p, name), s = over.get(q);
+      if (s && s.kind === 'dir') return dirAt(q);
+      if (!s && await inReal(q, 'dir')) return dirAt(q);
+      if (!(opt && opt.create)) throw notFound();
+      over.set(q, { kind: 'dir', fresh: true }); ops.push({ op: 'mkdir', path: q });
+      return dirAt(q);
+    },
+    async getFileHandle(name, opt) {
+      const q = join(p, name), s = over.get(q);
+      if ((s && s.kind === 'file') || (!s && await inReal(q, 'file')) || (opt && opt.create)) return fileAt(q);
+      throw notFound();
+    },
+    async removeEntry(name) {
+      const q = join(p, name), was = await inReal(q, 'file') || await inReal(q, 'dir');
+      [...over.keys()].forEach(k => { if (k === q || k.startsWith(q + '/')) over.delete(k); });
+      for (let i = ops.length - 1; i >= 0; i--) if (ops[i].path === q || ops[i].path.startsWith(q + '/')) ops.splice(i, 1);
+      over.set(q, { kind: 'gone' });
+      if (was) ops.push({ op: 'remove', path: q });
+    },
+    async* entries() {
+      const names = new Map();
+      if (!masked(join(p, 'x')) && !(over.get(p) && over.get(p).fresh)) { let d = null; try { d = await realDir(p); } catch (e) { d = null; } if (d) for await (const [n, h] of d.entries()) names.set(n, h.kind); }
+      over.forEach((s, k) => { if (up(k) !== p || k === p) return; if (s.kind === 'gone') names.delete(last(k)); else names.set(last(k), s.kind === 'dir' ? 'directory' : 'file'); });
+      for (const [n, kind] of names) yield [n, kind === 'directory' ? dirAt(join(p, n)) : fileAt(join(p, n))];
+    } });
+  return { root: dirAt(''), ops,
+    discard() { over.clear(); ops.length = 0; dirs.clear(); },
+    /* 모아 둔 차례대로 쓴다. 쓰지 못한 것은 남긴다. */
+    async flush() {
+      const done = [], left = [];
+      for (const o of ops) {
+        try {
+          if (o.op === 'mkdir') await realDir(o.path, true);
+          else if (o.op === 'write') { const w = await (await (await realDir(up(o.path), true)).getFileHandle(last(o.path), { create: true })).createWritable(); await w.write(o.text); await w.close(); }
+          else { try { await (await realDir(up(o.path))).removeEntry(last(o.path), { recursive: true }); } catch (e) { if (e.name !== 'NotFoundError') throw e; } }
+          done.push({ ok: true, title: o.path });
+        } catch (e) { left.push(o); done.push({ ok: false, title: o.path, msg: e.message }); }
+      }
+      ops.length = 0; ops.push(...left); dirs.clear();
+      if (!left.length) over.clear();
+      return done;
+    } };
+}
+/* opt.buffered이면 저장을 부를 때까지 폴더에 쓰지 않는다. */
+function folderStore(handle, opt) {
+  const real = handle, buf = opt && opt.buffered ? buffer(handle) : null;
+  if (buf) handle = buf.root;
   const child = async (dir, name) => { try { return await dir.getDirectoryHandle(name); } catch (e) { return null; } };
   const write = async (dir, name, text) => { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close(); };
   const read = async (dir, name) => { try { return await (await (await dir.getFileHandle(name)).getFile()).text(); } catch (e) { return null; } };
@@ -100,11 +172,16 @@ function folderStore(handle) {
     }
   };
   return {
-    label: handle.name || '폴더',
+    label: real.name || '폴더',
+    deferred: !!buf,
+    /* 그림 파일은 따라 바뀌는 것이라 세지 않는다. */
+    count: () => (buf ? new Set(buf.ops.filter(o => o.op !== 'mkdir').map(o => o.path).filter(p => !/\.(bpmn|svg)$/.test(p))).size : 0),
+    flush: () => buf.flush(),
+    discard: () => buf && buf.discard(),
     /* 처음 여는 폴더인가. work_process/README.md가 없으면 그렇다. */
     async fresh() { const base = await child(handle, 'work_process'); return !base || (await read(base, 'README.md')) === null; },
     /* 처음 여는 폴더에 정의를 적은 work_process/README.md를 만든다. */
-    async init(guide) { await write(await handle.getDirectoryHandle('work_process', { create: true }), 'README.md', guide); },
+    async init(guide) { await write(await real.getDirectoryHandle('work_process', { create: true }), 'README.md', guide); },
     async load() {
       const base = await child(handle, 'work_process'), t = base && await read(base, 'README.md');
       if (!base) throw new Error('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');

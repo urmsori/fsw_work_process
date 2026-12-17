@@ -24,7 +24,7 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 - `work_process_editor.js`는 편집기다. Confluence에서 편집기를 새 버전으로 바꿀 때는 이 파일 하나만 옮긴다.
 - `confluence_macro.html`은 HTML Macro에 넣는 로더다. 처음 한 번만 쓴다.
 - `work_process_editor.html`은 PC에서 여는 편집기다.
-- `example_work_process.json`은 예시 작업 프로세스다. 편집기에 들어 있지 않으므로 필요하면 `가져오기`로 넣는다.
+- `example_work_process.json`은 예시 작업 프로세스를 모은 것이다. 편집기의 `가져오기`로 넣는다.
 
 GitHub Actions는 편집기를 GitHub Pages에도 올린다. 주소는 `https://urmsori.github.io/fsw_work_process/`이다. 저장소의 Settings > Pages > Source를 GitHub Actions로 한 번 정해야 한다.
 
@@ -44,11 +44,13 @@ GitHub Actions는 편집기를 GitHub Pages에도 올린다. 주소는 `https://
 node tool/serve.js
 ```
 
-브라우저로 `http://localhost:8770/`을 열면 편집기가 저장소의 문서를 바로 읽고 쓴다. VSCode에서는 `편집기 열기` 작업으로 띄우고 `Simple Browser: Show`로 같은 주소를 연다. 커밋과 push는 git으로 한다.
+브라우저로 `http://localhost:8770/`을 열면 편집기가 저장소의 문서를 읽는다. 고친 것은 `저장`을 눌러야 파일에 쓴다. VSCode에서는 `편집기 열기` 작업으로 띄우고 `Simple Browser: Show`로 같은 주소를 연다. 커밋과 push는 git으로 한다.
 
 Node.js가 없으면 Chrome이나 Edge로 `work_process_editor.html`을 열고 `폴더 열기`로 저장소의 맨 위 폴더를 고른다.
 
-`work_process_editor.html` 하나만 있어도 새로 시작할 수 있다. 빈 폴더를 고르면 편집기가 `work_process/`와 형식을 적은 `README.md`를 만든다. 이어서 `예시 작업 프로세스 넣기`나 `새 작업 프로세스 만들기`를 고른다. 고칠 때마다 문서와 `.bpmn`, `.svg`가 그 폴더에 쓰인다.
+`work_process_editor.html` 하나만 있어도 새로 시작할 수 있다. 빈 폴더를 고르면 편집기가 `work_process/`와 형식을 적은 `README.md`를 만든다. 이어서 예시를 고르거나 `새 작업 프로세스 만들기`를 고른다. `저장`을 누르면 문서와 `.bpmn`, `.svg`가 그 폴더에 쓰인다. 저장하지 않고 닫으면 고친 것이 사라진다.
+
+편집기는 처음에 비어 있다. 폴더를 열지 않아도 예시는 읽기 전용으로 볼 수 있다. 예시는 `work_process/`에 있는 작업 프로세스다. 명령 창의 `예시 불러오기`로도 고른다.
 
 ## Confluence에서 고치기
 

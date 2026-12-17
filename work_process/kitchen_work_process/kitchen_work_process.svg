@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3990 1900" width="3990" height="1900" font-family="sans-serif" font-size="12">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+<rect width="3990" height="1900" fill="#fff"/>
+<rect x="0" y="0" width="3990" height="1900" fill="none" stroke="#333"/>
+<text transform="translate(15,950) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">주방 작업 프로세스</text>
+<line x1="1440" y1="0" x2="1440" y2="1900" stroke="#2f6fb7" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="1408.5" y="4" width="63" height="20" rx="10" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="1440" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#12406f">영업 후</text>
+<line x1="2040" y1="0" x2="2040" y2="1900" stroke="#2f6fb7" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="2008.5" y="4" width="63" height="20" rx="10" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="2040" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#12406f">영업 전</text>
+<rect x="30" y="0" width="3960" height="570" fill="none" stroke="#333"/>
+<text transform="translate(45,285) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">준비</text>
+<rect x="60" y="0" width="3930" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,95) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">검수</text>
+<rect x="60" y="190" width="3930" height="380" fill="none" stroke="#333"/>
+<text transform="translate(75,380) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">밑준비</text>
+<rect x="30" y="570" width="3960" height="950" fill="none" stroke="#333"/>
+<text transform="translate(45,1045) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">영업</text>
+<rect x="60" y="570" width="3930" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,665) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">주문</text>
+<rect x="60" y="760" width="3930" height="570" fill="none" stroke="#333"/>
+<text transform="translate(75,1045) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">조리</text>
+<rect x="60" y="1330" width="3930" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,1425) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">담기</text>
+<rect x="30" y="1520" width="3960" height="380" fill="none" stroke="#333"/>
+<text transform="translate(45,1710) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">마감</text>
+<rect x="60" y="1520" width="3930" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,1615) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">재고</text>
+<rect x="60" y="1710" width="3930" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,1805) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">청소</text>
+<polyline points="890,55 920,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1190,245 1220,245" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1190,435 1220,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1640,1575 1670,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1790,1575 1820,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2690,625 2720,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2840,815 2870,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2840,1005 2870,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2840,1195 2870,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3140,1385 3170,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3440,1385 3470,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="248,55 470,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="590,55 770,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 985,55 985,245 1070,245" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 985,55 985,435 1070,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,245 1272,245 1272,198 1585,198 1585,1575 1600,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1272,435 1272,388 1585,388 1585,1575 1600,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1860,1575 1872,1575 1872,1528 2185,1528 2185,1765 2270,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2390,1765 2612,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1860,1575 1872,1575 1872,1528 2185,1528 2185,1575 2270,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2390,1575 2612,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2348,625 2570,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,625 2785,625 2785,815 2800,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,245 1272,245 1272,198 2785,198 2785,815 2800,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1272,435 1272,388 2785,388 2785,815 2800,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,625 2785,625 2785,1005 2800,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,245 1272,245 1272,198 2785,198 2785,1005 2800,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,625 2785,625 2785,1195 2800,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,245 1272,245 1272,198 2785,198 2785,1195 2800,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1272,435 1272,388 2785,388 2785,1195 2800,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2990,1005 3085,1005 3085,1385 3100,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2990,1195 3085,1195 3085,1385 3100,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2990,815 3085,815 3085,1385 3100,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,625 2772,625 2772,578 3085,578 3085,1385 3100,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3290,1385 3400,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,625 2772,625 2772,578 3385,578 3385,1385 3400,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3590,1385 3812,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<line x1="498" y1="90" x2="498" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M480,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="498" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">입고한 재료</text>
+<line x1="798" y1="90" x2="798" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M780,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="798" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">보관한 재료</text>
+<line x1="1098" y1="280" x2="1098" y2="300" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1080,300 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1098" y="356" text-anchor="middle" dominant-baseline="middle" font-size="11">손질한 재료</text>
+<line x1="1098" y1="470" x2="1098" y2="490" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1080,490 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1098" y="546" text-anchor="middle" dominant-baseline="middle" font-size="11">소스</text>
+<line x1="1698" y1="1610" x2="1698" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1680,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1698" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">남은 재료</text>
+<text x="1698" y="1699" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="2298" y1="1800" x2="2298" y2="1820" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2280,1820 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2298" y="1876" text-anchor="middle" dominant-baseline="middle" font-size="11">위생 기록</text>
+<line x1="2298" y1="1610" x2="2298" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2280,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2298" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">다음 날</text>
+<text x="2298" y="1699" text-anchor="middle" dominant-baseline="middle" font-size="11">발주서</text>
+<line x1="2598" y1="660" x2="2598" y2="680" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2580,680 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2598" y="736" text-anchor="middle" dominant-baseline="middle" font-size="11">주문서</text>
+<line x1="2898" y1="850" x2="2898" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2880,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2898" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">찬 음식</text>
+<line x1="2898" y1="1040" x2="2898" y2="1060" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2880,1060 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2898" y="1116" text-anchor="middle" dominant-baseline="middle" font-size="11">구운 것</text>
+<line x1="2898" y1="1230" x2="2898" y2="1250" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2880,1250 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2898" y="1306" text-anchor="middle" dominant-baseline="middle" font-size="11">볶은 것</text>
+<line x1="3198" y1="1420" x2="3198" y2="1440" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3180,1440 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3198" y="1496" text-anchor="middle" dominant-baseline="middle" font-size="11">담은 접시</text>
+<line x1="3498" y1="1420" x2="3498" y2="1440" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3480,1440 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3498" y="1496" text-anchor="middle" dominant-baseline="middle" font-size="11">음식</text>
+<circle cx="230" cy="55" r="18" fill="#fff" stroke="#333" stroke-width="1"/>
+<rect x="470" y="20" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="530" y="55" text-anchor="middle" dominant-baseline="middle" font-size="12">입고 확인</text>
+<rect x="470" y="4" width="66" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="503" y="14.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">영업 전까지</text>
+<rect x="770" y="20" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="830" y="55" text-anchor="middle" dominant-baseline="middle" font-size="12">보관</text>
+<rect x="1070" y="210" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1130" y="245" text-anchor="middle" dominant-baseline="middle" font-size="12">재료 손질</text>
+<rect x="1070" y="194" width="66" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="1103" y="204.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">영업 전까지</text>
+<rect x="1070" y="400" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1130" y="435" text-anchor="middle" dominant-baseline="middle" font-size="12">소스 만들기</text>
+<rect x="1070" y="384" width="66" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="1103" y="394.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">영업 전까지</text>
+<rect x="1670" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1730" y="1575" text-anchor="middle" dominant-baseline="middle" font-size="12">재고 세기</text>
+<rect x="1670" y="1524" width="66" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="1703" y="1534.5" font-size="9.5" text-anchor="middle" fill="#12406f">영업 후부터</text>
+<rect x="2270" y="1730" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2330" y="1765" text-anchor="middle" dominant-baseline="middle" font-size="12">자리 청소</text>
+<rect x="2270" y="1714" width="66" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="2303" y="1724.5" font-size="9.5" text-anchor="middle" fill="#12406f">영업 후부터</text>
+<circle cx="2630" cy="1765" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<rect x="2270" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2330" y="1575" text-anchor="middle" dominant-baseline="middle" font-size="12">다음 날 발주</text>
+<circle cx="2630" cy="1575" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<circle cx="2330" cy="625" r="18" fill="#fff" stroke="#333" stroke-width="1"/>
+<rect x="2570" y="590" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2630" y="625" text-anchor="middle" dominant-baseline="middle" font-size="12">주문 받기</text>
+<rect x="2570" y="574" width="66" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="2603" y="584.5" font-size="9.5" text-anchor="middle" fill="#12406f">영업 전부터</text>
+<rect x="2870" y="780" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2930" y="815" text-anchor="middle" dominant-baseline="middle" font-size="12">찬 음식</text>
+<rect x="2870" y="970" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2930" y="1005" text-anchor="middle" dominant-baseline="middle" font-size="12">굽기</text>
+<rect x="2870" y="1160" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2930" y="1195" text-anchor="middle" dominant-baseline="middle" font-size="12">볶기</text>
+<rect x="3170" y="1350" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="3230" y="1385" text-anchor="middle" dominant-baseline="middle" font-size="12">접시 담기</text>
+<rect x="3470" y="1350" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="3530" y="1385" text-anchor="middle" dominant-baseline="middle" font-size="12">내기 전 확인</text>
+<circle cx="3830" cy="1385" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<path d="M940,35 L960,55 L940,75 L920,55 z" fill="#fff" stroke="#333"/>
+<path d="M931,55 h18 M940,46 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1240,225 L1260,245 L1240,265 L1220,245 z" fill="#fff" stroke="#333"/>
+<path d="M1231,245 h18 M1240,236 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1240,415 L1260,435 L1240,455 L1220,435 z" fill="#fff" stroke="#333"/>
+<path d="M1231,435 h18 M1240,426 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1620,1555 L1640,1575 L1620,1595 L1600,1575 z" fill="#fff" stroke="#333"/>
+<path d="M1611,1575 h18 M1620,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1840,1555 L1860,1575 L1840,1595 L1820,1575 z" fill="#fff" stroke="#333"/>
+<path d="M1831,1575 h18 M1840,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2740,605 L2760,625 L2740,645 L2720,625 z" fill="#fff" stroke="#333"/>
+<path d="M2731,625 h18 M2740,616 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2820,795 L2840,815 L2820,835 L2800,815 z" fill="#fff" stroke="#333"/>
+<path d="M2811,815 h18 M2820,806 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2820,985 L2840,1005 L2820,1025 L2800,1005 z" fill="#fff" stroke="#333"/>
+<path d="M2811,1005 h18 M2820,996 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2820,1175 L2840,1195 L2820,1215 L2800,1195 z" fill="#fff" stroke="#333"/>
+<path d="M2811,1195 h18 M2820,1186 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3120,1365 L3140,1385 L3120,1405 L3100,1385 z" fill="#fff" stroke="#333"/>
+<path d="M3111,1385 h18 M3120,1376 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3420,1365 L3440,1385 L3420,1405 L3400,1385 z" fill="#fff" stroke="#333"/>
+<path d="M3411,1385 h18 M3420,1376 v18" stroke="#333" stroke-width="2.5"/>
+</svg>
