@@ -170,7 +170,7 @@ async function commit(nodes, quiet) {
 }
 async function setField(n, key, value) {
   value = value.trim();
-  if (!value || n[key] === value) return render(true);
+  if ((!value && key !== 'desc') || (n[key] || '') === value) return render(true);
   const label = { ko: '국문 이름', en: '영문 이름', desc: '설명' }[key];
   if (key === 'en') {
     if (ix.all.some(x => x !== n && ix.processOf(x.id) === ix.processOf(n.id) && slug(x.en) === slug(value))) { toast('같은 영문 이름이 이미 있다.'); return render(true); }
@@ -244,10 +244,9 @@ const HINT = { item: ['Code Review', '코드 리뷰', '코드를 읽고 인터�
 async function createNode(parent, kind, extra) {
   const fields = [], hint = HINT[kind];
   if (kind === 'type' && !store.titled) fields.push({ name: 'name', label: '종류 (디렉토리 이름, 비우면 영문 이름으로 짓는다)', placeholder: 'analysis', list: missing(parent) });
-  fields.push({ name: 'en', label: '영문 이름', placeholder: hint[0] }, { name: 'ko', label: '국문 이름', placeholder: hint[1] }, { name: 'desc', label: '설명 한 문장', placeholder: hint[2] });
+  fields.push({ name: 'en', label: '영문 이름', placeholder: hint[0] }, { name: 'ko', label: '국문 이름', placeholder: hint[1] }, { name: 'desc', label: '설명 (없어도 된다)', area: true, placeholder: hint[2] });
   const v = await ask(`${parent.ko}에 새 ${KIND[kind]}`, fields, '만들기');
   if (!v) return null;
-  if (!v.desc) { toast('설명을 적어야 한다.'); return null; }
   const n = await makeNode(parent, kind, Object.assign(v, extra || {}));
   if (n) { if (!store.deferred) toast('만들었다.'); pick(n.id); }
   return n;
@@ -626,8 +625,7 @@ const AI_DO = {
     canWrite();
     const parent = need(a.parent), kind = CHILD[parent.kind];
     if (!kind) throw new Error('작업 항목 아래에는 만들 수 없다.');
-    if (!String(a.desc || '').trim()) throw new Error('설명을 적어야 한다.');
-    const f = Object.assign({ en: String(a.en || '').trim(), ko: String(a.ko || '').trim(), desc: String(a.desc).trim() }, kind === 'type' && a.name ? { name: String(a.name).trim() } : {}, listsOf(a, kind));
+    const f = Object.assign({ en: String(a.en || '').trim(), ko: String(a.ko || '').trim(), desc: String(a.desc || '').trim() }, kind === 'type' && a.name ? { name: String(a.name).trim() } : {}, listsOf(a, kind));
     const { r, said } = await heard(() => makeNode(parent, kind, f));
     if (!r) throw new Error(said || '만들지 못했다.');
     return { ok: true, id: r.id, problems: problemsOf(r.id) };
@@ -1187,7 +1185,9 @@ function renderProps() {
   const field = (key, label) => add(label, el('input', { value: n[key] || '', 'aria-label': label, onchange: e => setField(n, key, e.target.value), onkeydown: e => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.target.value = n[key] || ''; e.target.blur(); } } }));
   field('ko', '국문 이름');
   if (store.titled && n.kind !== 'item') add('영문 이름', el('span', { title: 'Confluence 페이지 제목이라 페이지에서 바꾼다' }, n.en)); else field('en', '영문 이름');
-  field('desc', '설명');
+  /* 설명은 여러 줄로 적을 수 있다. 칸을 벗어나거나 Ctrl+Enter를 누르면 적힌다. */
+  add('설명', el('textarea', { 'aria-label': '설명', rows: Math.min(12, Math.max(2, String(n.desc || '').split('\n').length + 1)), onchange: e => setField(n, 'desc', e.target.value),
+    onkeydown: e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) e.target.blur(); else if (e.key === 'Escape') { e.target.value = n.desc || ''; e.target.blur(); } } }, n.desc || ''));
   if (n.kind === 'item') {
     if (!store.titled) add('파일 이름', el('input', { value: n.name, 'aria-label': '파일 이름', onchange: async e => { const id = await moveItem(n, byId[parent[n.id]], e.target.value.trim()); if (id !== sel) { log(`${n.ko}의 파일 이름을 바꿨다`); go(id); } } }));
     const types = ix.all.filter(t => t.kind === 'type' && ix.processOf(t.id) === ix.processOf(n.id));

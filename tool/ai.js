@@ -6,7 +6,7 @@
   const str = d => ({ type: 'string', description: d }), list = d => ({ type: 'array', items: { type: 'string' }, description: d });
   const fn = (name, description, properties, required) => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties, required: required || [] } } });
   const body = {
-    en: str('영문 이름. 예: Code Review'), ko: str('국문 이름. 예: 코드 리뷰'), desc: str('설명 한 문장'),
+    en: str('영문 이름. 예: Code Review'), ko: str('국문 이름. 예: 코드 리뷰'), desc: str('설명. 없어도 되고 여러 줄이어도 된다'),
     when: list('시점. 예: PDR부터, CDR까지. 없으면 빈 목록'), inputs: list('입력의 이름'), outputs: list('출력의 이름'), steps: list('작업 스텝. 번호 없이 한 문장씩'),
   };
   /* LLM에게 내어 주는 도구. 편집기가 하는 일과 같다. */
@@ -14,7 +14,7 @@
     fn('list', '있는 것의 목록을 본다. id, 종류, 이름이 나온다.', { id: str('이 아래만 본다. 비우면 전부') }),
     fn('read', '고른 것의 내용을 모두 읽는다. 시점, 입력, 출력, 작업 스텝, 앞뒤 작업 항목이 나온다.', { ids: list('읽을 것의 id') }, ['ids']),
     fn('create', '새로 만든다. parent가 저장소이면 작업 프로세스, 작업 프로세스이면 작업 페이즈, 작업 페이즈이면 작업 유형, 작업 유형이면 작업 항목이 된다.',
-      Object.assign({ parent: str('만들 곳의 id'), name: str('작업 유형을 만들 때만 적는다. 종류를 나타내는 디렉토리 이름이다. 예: analysis') }, body), ['parent', 'en', 'ko', 'desc']),
+      Object.assign({ parent: str('만들 곳의 id'), name: str('작업 유형을 만들 때만 적는다. 종류를 나타내는 디렉토리 이름이다. 예: analysis') }, body), ['parent', 'en', 'ko']),
     fn('update', '있는 것을 고친다. 적은 것만 바뀐다. 목록은 통째로 바뀐다.', Object.assign({ id: str('고칠 것의 id') }, body), ['id']),
     fn('move', '작업 항목을 다른 작업 유형으로 옮긴다.', { id: str('작업 항목의 id'), type: str('옮길 작업 유형의 id') }, ['id', 'type']),
     fn('delete', '지운다. 안에 든 것도 함께 지워진다. 사용자에게 먼저 묻는다.', { id: str('지울 것의 id') }, ['id']),

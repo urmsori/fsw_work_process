@@ -135,6 +135,8 @@
 .wp .props dd { margin: 2px 0 0; overflow-wrap: anywhere; }
 .wp .props ol { padding-left: 20px; }
 .wp .props input, .wp .props select { width: 100%; }
+.wp .props dd { white-space: pre-wrap; }
+.wp .props dd > textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line2); border-radius: 3px; padding: 3px 6px; resize: vertical; box-sizing: border-box; }
 .wp .sec { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
 .wp .sec h3 { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
 .wp .sec .hint { margin-top: 4px; }

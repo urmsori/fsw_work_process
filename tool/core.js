@@ -23,10 +23,12 @@
     doc.sections.forEach(s => out.push('## ' + s.title, ...s.lines));
     return out.join('\n').replace(/\n+$/, '') + '\n';
   }
-  const getDesc = doc => (doc.pre.find(l => l.trim()) || '').trim();
+  /* 설명은 이름 다음부터 첫 `## ` 제목 앞까지다. 없어도 되고, 여러 줄이어도 된다. */
+  const getDesc = doc => doc.pre.map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
   function setDesc(doc, value) {
-    const i = doc.pre.findIndex(l => l.trim());
-    if (i >= 0) doc.pre[i] = value; else doc.pre = ['', value, ''];
+    value = String(value || '').replace(/\r/g, '').replace(/^\n+|\s+$/g, '');
+    if (getDesc(doc) === value && doc.pre.length) return;
+    doc.pre = value ? ['', ...value.split('\n'), ''] : [''];
   }
   const getList = (doc, title) => ((doc.sections.find(s => s.title === title) || {}).lines || []).filter(l => l.startsWith('- ')).map(l => l.slice(2).trim());
   function setList(doc, title, list) {
@@ -153,7 +155,6 @@
       const say = msg => out.push({ id: n.id, msg });
       if (n.doc.head === false) say('첫 줄이 `# 영문 이름`이 아니다');
       if (!String(n.ko || '').trim() || /^#/.test(n.ko)) say('둘째 줄에 국문 이름이 없다');
-      if (!n.desc) say('설명이 없다');
       (n.outputs || []).filter(isLoop).forEach(o => say(`출력에는 \`(되풀이)\`를 적지 않는다. 받는 쪽 입력에 적는다 (${o})`));
       (n.doc.sections || []).forEach(sec => {
         if (!LIST.includes(sec.title) && sec.title !== STEP) return say(`\`## ${sec.title}\`은 쓰지 않는 제목이다 (시점, 입력, 출력, 작업 스텝만 쓴다)`);

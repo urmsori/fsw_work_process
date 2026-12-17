@@ -288,7 +288,9 @@ function confluenceStore(env) {
   function readBody(s) {
     const els = top(s), firstHead = els.findIndex(e => /^h[1-6]$/.test(e.name));
     const ps = els.slice(0, firstHead < 0 ? els.length : firstHead).filter(e => e.name === 'p' && plain(s.slice(e.inner, e.innerEnd)));
-    const out = { koEl: ps[0], descEl: ps[1], ko: ps[0] ? plain(s.slice(ps[0].inner, ps[0].innerEnd)) : '', desc: ps[1] ? plain(s.slice(ps[1].inner, ps[1].innerEnd)) : '', sec: {} };
+    /* 국문 이름 다음의 문단이 모두 설명이다. 문단은 빈 줄로, 문단 안의 줄바꿈은 줄바꿈으로 읽는다. */
+    const descEls = ps.slice(1), par = e => s.slice(e.inner, e.innerEnd).split(/<br\s*\/?>/i).map(plain).filter(Boolean).join('\n');
+    const out = { koEl: ps[0], descEls, ko: ps[0] ? plain(s.slice(ps[0].inner, ps[0].innerEnd)) : '', desc: descEls.map(par).filter(Boolean).join('\n\n'), sec: {} };
     els.forEach((e, i) => {
       if (!/^h[1-6]$/.test(e.name)) return;
       const title = plain(s.slice(e.inner, e.innerEnd)).replace(/^[\d.]+\s*/, '');
@@ -316,10 +318,12 @@ function confluenceStore(env) {
     const r = readBody(s), edits = [];
     let tail = '';
     const p = t => `<p>${esc(t)}</p>`;
-    if (!r.koEl) edits.push([0, 0, p(n.ko) + (n.desc ? p(n.desc) : '')]);
+    const desc = String(n.desc || ''), descHtml = desc ? desc.split(/\n\s*\n/).map(x => `<p>${x.split('\n').map(esc).join('<br/>')}</p>`).join('') : '';
+    if (!r.koEl) edits.push([0, 0, p(n.ko) + descHtml]);
     else {
       if (r.ko !== n.ko) edits.push([r.koEl.start, r.koEl.end, p(n.ko)]);
-      if (!r.descEl) { if (n.desc) edits.push([r.koEl.end, r.koEl.end, p(n.desc)]); } else if (r.desc !== n.desc) edits.push([r.descEl.start, r.descEl.end, p(n.desc)]);
+      if (!r.descEls.length) { if (desc) edits.push([r.koEl.end, r.koEl.end, descHtml]); }
+      else if (r.desc !== desc) r.descEls.forEach((e, i) => edits.push([e.start, e.end, i ? '' : descHtml]));
     }
     if (linkable(n)) {
       const want = wanted(n, ix);
