@@ -3,10 +3,6 @@
 
 SRS를 읽고 요구사항을 충족하는지 확인한다.
 
-## 시점
-
-- [SRS 작성](../authoring/srs_authoring.md)
-
 ## 입력
 
 - 요구사항 목록

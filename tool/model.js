@@ -13,7 +13,7 @@ const linkable = n => n.kind === 'item' || n.kind === 'phase';
 const IO_KINDS = ['process', 'phase', 'type', 'item'], IO_FORMAT = 'fsw_work_process';
 function exportTree(data) {
   const pick = n => ({ id: n.id, kind: n.kind, name: n.name, en: n.en, ko: n.ko, desc: n.desc || '',
-    when: (n.when || []).map(w => (w.ref ? { ref: w.ref } : { text: w.text })), inputs: (n.inputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(),
+    when: (n.when || []).filter(w => w.text).map(w => ({ text: w.text })), inputs: (n.inputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(),
     children: (n.children || []).map(pick) });
   return { format: IO_FORMAT, version: 1, root: pick(data) };
 }
@@ -41,7 +41,7 @@ async function applyPlan(data, store, plan) {
     let n = p.n;
     if (!n) {
       const name = store.titled || !/^[a-z][a-z0-9_]*$/.test(c.name || '') ? slug(c.en) : c.name;
-      n = fromDoc(parse(`# ${c.en}\n${c.ko}\n\n${c.desc || ''}\n` + (linkable({ kind: p.kind }) ? '\n## 시점\n\n## 입력\n\n## 출력\n' : '')), { id: `${up.id}/${name}`, kind: p.kind });
+      n = fromDoc(parse(`# ${c.en}\n${c.ko}\n\n${c.desc || ''}\n` + (linkable({ kind: p.kind }) ? '\n## 입력\n\n## 출력\n' : '')), { id: `${up.id}/${name}`, kind: p.kind });
       n.h = await store.create(up, n);
       up.children.push(n); touched.add(n);
     }
@@ -55,7 +55,7 @@ async function applyPlan(data, store, plan) {
     local.set(c, n); map[c.id] = n.id;
   }
   for (const p of plan.pairs) {
-    const n = local.get(p.s), when = (p.s.when || []).filter(w => !w.ref || map[w.ref]).map(w => (w.ref ? { ref: map[w.ref] } : { text: w.text }));
+    const n = local.get(p.s), when = (p.s.when || []).filter(w => w.text).map(w => ({ text: w.text }));
     if (!same(n.when || [], when)) { n.when = when; touched.add(n); }
   }
   const ix = WP.index(data);
@@ -63,10 +63,8 @@ async function applyPlan(data, store, plan) {
     await store.remove(n);
     const up = ix.byId[ix.parent[n.id]];
     up.children = up.children.filter(x => x !== n);
-    ix.all.forEach(x => { if ((x.when || []).some(w => w.ref === n.id)) { x.when = x.when.filter(w => w.ref !== n.id); touched.add(x); } });
   }
   const after = WP.index(data);
-  renamed.forEach(n => after.all.filter(x => (x.when || []).some(w => w.ref === n.id)).forEach(u => touched.add(u)));
   return [...touched].filter(n => after.byId[n.id] === n);
 }
 
@@ -79,7 +77,9 @@ function folderStore(handle) {
   const text = (n, ix) => {
     n.doc.h1 = n.en; n.doc.ko = n.ko; setDesc(n.doc, n.desc);
     if (linkable(n)) {
-      setList(n.doc, '시점', n.when.map(w => (w.ref ? (ix.byId[w.ref] ? `[${ix.byId[w.ref].ko}](${WP.href(n, ix.byId[w.ref])})` : `[${w.ref.split('/').pop()}](${WP.href(n, { id: w.ref, kind: n.kind })})`) : w.text)));
+      const when = n.when.filter(w => w.text).map(w => w.text);
+      /* 시점은 없으면 제목도 적지 않는다. */
+      if (when.length) setList(n.doc, '시점', when); else n.doc.sections = n.doc.sections.filter(x => x.title !== '시점');
       setList(n.doc, '입력', n.inputs); setList(n.doc, '출력', n.outputs);
       if (n.kind === 'item') WP.setSteps(n.doc, n.steps || []);
     }
@@ -221,11 +221,10 @@ function confluenceStore(env) {
     return out;
   }
   const cdata = t => '<![CDATA[' + String(t).replace(/\]\]>/g, ']]]]\x3e<![CDATA[>') + ']]\x3e';
-  const refLi = (target, ix) => `<li><ac:link><ri:page ri:content-title="${esc(titleOf(target)).replace(/"/g, '&quot;')}" /><ac:plain-text-link-body>${cdata(target.ko)}</ac:plain-text-link-body></ac:link></li>`;
   function wanted(n, ix) {
-    const refs = n.when.filter(w => !w.ref || ix.byId[w.ref]);
+    const refs = n.when.filter(w => w.text);
     return {
-      시점: refs.map(w => (w.ref ? { sig: 'R:' + key(titleOf(ix.byId[w.ref])) + '|' + ix.byId[w.ref].ko, html: refLi(ix.byId[w.ref], ix) } : { sig: 'T:' + w.text, html: `<li>${esc(w.text)}</li>` })),
+      시점: refs.map(w => ({ sig: 'T:' + w.text, html: `<li>${esc(w.text)}</li>` })),
       입력: n.inputs.map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
       출력: n.outputs.map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
       '작업 스텝': (n.steps || []).map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
@@ -287,7 +286,7 @@ function confluenceStore(env) {
       await fill(root, 0);
       const byTitle = {};
       (function walk(n) { byTitle[key(n.path)] = n.id; n.children.forEach(walk); })(root);
-      (function walk(n) { n.when = n.when.map(w => (w.title ? { ref: byTitle[key(w.title)] || 'missing/' + w.title } : w)); n.children.forEach(walk); })(root);
+      (function walk(n) { /* 예전에 시점에 건 링크는 버린다. 순서는 입력이 정한다. */ n.when = n.when.filter(w => !w.title); n.children.forEach(walk); })(root);
       return root;
     },
     save(n) { if (n.h && !n.h.isNew && !n.h.root) dirty.add(n); },

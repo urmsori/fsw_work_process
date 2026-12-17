@@ -3,11 +3,6 @@
 
 요구사항을 FSW로 충족할 수 있는지 확인한다.
 
-## 시점
-
-- [요구사항 분류](requirement_classification.md)
-- [요구사항 질의](requirement_question.md)
-
 ## 입력
 
 - 요구사항 분류표

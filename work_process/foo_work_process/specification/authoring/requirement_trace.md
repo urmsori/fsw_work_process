@@ -3,11 +3,6 @@
 
 사양 항목마다 근거가 되는 요구사항을 잇는다.
 
-## 시점
-
-- [기능 사양](function_specification.md)
-- [품질 사양](quality_specification.md)
-
 ## 입력
 
 - 요구사항 목록

@@ -3,10 +3,6 @@
 
 사양대로 동작하는 모델을 돌려 요구사항을 충족하는지 확인한다.
 
-## 시점
-
-- [기능 사양](../authoring/function_specification.md)
-
 ## 입력
 
 - 기능 사양

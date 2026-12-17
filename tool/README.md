@@ -13,7 +13,7 @@ node tool/build.js
 - PC에서 여는 편집기 `work_process_editor.html`을 만든다.
 - Confluence에 첨부하는 `work_process_editor.js`와 HTML Macro에 넣는 `confluence_macro.html`을 만든다.
 - 다른 곳의 편집기가 가져올 수 있는 `work_process.json`을 만든다.
-- 시점의 링크가 깨졌거나 시점, 입력, 출력이 빠진 작업 항목을 오류로 알린다. 영문 이름이 겹쳐도 알린다.
+- 형식이 어긋났거나 입력, 출력이 빠진 작업 항목을 오류로 알린다. 영문 이름이 겹치거나 순서가 돌아도 알린다.
 
 push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 

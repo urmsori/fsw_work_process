@@ -61,10 +61,8 @@
   function fromDoc(doc, n) {
     n.doc = doc; n.en = doc.h1; n.ko = doc.ko; n.desc = getDesc(doc); n.path = fileOf(n);
     n.name = n.id.split('/').pop();
-    n.when = getList(doc, '시점').map(w => {
-      const m = w.match(/^\[.*\]\((.*)\)$/);
-      return m ? { ref: norm(dirOf(n) + '/' + m[1]).replace(/\/README\.md$/, '').replace(/\.md$/, '') } : { text: w };
-    });
+    /* 시점은 순서와 다른 축이다. 글로만 적는다. */
+    n.when = getList(doc, '시점').map(text => ({ text }));
     n.inputs = getList(doc, '입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.children = n.children || [];
     return n;
   }
@@ -75,9 +73,12 @@
     if (!data) return ix;
     (function walk(n, p) { ix.byId[n.id] = n; if (p) ix.parent[n.id] = p.id; (n.children || []).forEach(c => walk(c, n)); })(data, null);
     ix.all = Object.values(ix.byId);
-    ix.refs = n => (n.when || []).filter(w => w.ref && ix.byId[w.ref]).map(w => w.ref);
-    ix.texts = n => (n.when || []).filter(w => w.text).map(w => w.text);
     ix.ancestors = id => { const a = []; for (let x = id; x; x = ix.parent[x]) a.unshift(x); return a; };
+    /* 순서는 입력이 정한다. 입력을 출력으로 내는 것이 앞이다. 작업 항목은 작업 항목끼리, 작업 페이즈는 작업 페이즈끼리 본다. */
+    const made = {};
+    ix.all.forEach(n => (n.outputs || []).forEach(o => { const k = n.kind + '|' + ix.ancestors(n.id)[1] + '|' + o; if (!made[k]) made[k] = n.id; }));
+    ix.refs = n => [...new Set((n.inputs || []).map(i => made[n.kind + '|' + ix.ancestors(n.id)[1] + '|' + i]).filter(r => r && r !== n.id))];
+    ix.texts = n => (n.when || []).filter(w => w.text).map(w => w.text);
     const up = kind => id => ix.ancestors(id).find(x => ix.byId[x].kind === kind);
     ix.phaseOf = up('phase'); ix.typeOf = up('type'); ix.processOf = up('process');
     ix.all.filter(n => n.kind === 'process').forEach(proc => {
@@ -120,9 +121,7 @@
       });
     });
     ix.all.forEach(n => {
-      (n.when || []).forEach(w => { if (w.ref && !ix.byId[w.ref]) out.push({ id: n.id, msg: `시점의 링크가 가리키는 것이 없다 (${w.ref.split('/').pop()})` }); });
       if (n.kind !== 'item') return;
-      if (!n.when.length) out.push({ id: n.id, msg: '시점이 없다' });
       if (!n.inputs.length) out.push({ id: n.id, msg: '입력이 없다' });
       if (!n.outputs.length) out.push({ id: n.id, msg: '출력이 없다' });
       if (ix.refs(n).some(p => reaches(ix, n.id, p))) out.push({ id: n.id, msg: '순서가 돌고 돈다' });

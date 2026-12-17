@@ -3,13 +3,6 @@
 
 인터페이스 항목마다 근거가 되는 사양을 잇는다.
 
-## 시점
-
-- [텔레커맨드 정의](telecommand_definition.md)
-- [텔레메트리 정의](telemetry_definition.md)
-- [하드웨어 인터페이스 정의](hardware_interface_definition.md)
-- [컴포넌트 인터페이스 정의](component_interface_definition.md)
-
 ## 입력
 
 - 기능 사양

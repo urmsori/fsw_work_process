@@ -3,10 +3,6 @@
 
 FSW가 할 기능과 운용 모드를 정한다.
 
-## 시점
-
-- [실현 가능성 확인](../analysis/feasibility_check.md)
-
 ## 입력
 
 - 요구사항 분류표

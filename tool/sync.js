@@ -40,7 +40,7 @@ function flat(root) {
   (function walk(n) {
     (n.children || []).forEach(c => {
       out[key[c.id]] = { kind: c.kind, name: c.name, en: c.en, ko: c.ko || c.en, desc: c.desc || '',
-        when: (c.when || []).filter(w => !w.ref || key[w.ref]).map(w => (w.ref ? { ref: key[w.ref] } : { text: w.text })),
+        when: (c.when || []).filter(w => w.text).map(w => ({ text: w.text })),
         inputs: (c.inputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice() };
       order.push(key[c.id]); walk(c);
     });
