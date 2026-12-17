@@ -31,6 +31,7 @@ jobs:
           mkdir site
           cp work_process_editor.html site/index.html
           cp work_process.json site/example_work_process.json
+          cp work_process_editor.js confluence_macro.html site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
