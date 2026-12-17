@@ -20,14 +20,20 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 
 - `core.js`는 문서를 읽고 BPMN을 만든다.
 - `model.js`는 폴더와 Confluence를 읽고 쓴다.
+- `serve.js`는 PC에서 편집기를 띄운다.
+- `sync.js`는 PC와 Confluence를 맞춘다.
 - `app.js`, `app.css`, `page.html`은 편집기다.
 - `vendor/`에는 BPMN을 그리는 라이브러리를 둔다.
 
 ## PC에서 고치기
 
-[VSCode](../.vscode/README.md)로 고친다.
+```
+node tool/serve.js
+```
 
-편집기로 고치려면 Chrome이나 Edge로 `work_process_editor.html`을 열고 `폴더 열어 고치기`를 눌러 저장소의 맨 위 폴더를 고른다. 편집기는 고친 내용을 파일에 바로 쓴다. 커밋과 push는 git으로 한다.
+브라우저로 `http://localhost:8770/`을 열면 편집기가 저장소의 문서를 바로 읽고 쓴다. VSCode에서는 `편집기 열기` 작업으로 띄우고 `Simple Browser: Show`로 같은 주소를 연다. 커밋과 push는 git으로 한다.
+
+Node.js가 없으면 Chrome이나 Edge로 `work_process_editor.html`을 열고 `폴더 열기`로 저장소의 맨 위 폴더를 고른다.
 
 ## Confluence에서 고치기
 
@@ -43,14 +49,17 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 - 편집기를 새 버전으로 바꾸려면 맨 위 페이지를 고르고 `편집기 업데이트`를 눌러 새 편집기가 있는 페이지를 적는다. 그 페이지의 첨부 파일과 HTML Macro를 가져온다. 나머지 본문은 그대로 둔다.
 - `X00`이 보이면 HTML Macro가 스크립트를 실행하지 않은 것이다. `X0A`가 보이면 붙여 넣은 로더가 바뀐 것이다. `X01`이 보이면 첨부 파일이 없는 것이다.
 
-## PC와 Confluence 사이에 옮기기
+## PC와 Confluence 맞추기
 
-편집기의 `내보내기`는 작업 프로세스를 `work_process.json` 하나로 내려받는다. `가져오기`는 그 파일에 맞춰 만들고 고치고 지운다. PC의 편집기와 Confluence의 편집기가 같은 파일을 주고받는다.
+1. `tool/confluence.json`에 `{"base": "Confluence 주소", "pageId": "맨 위 페이지 ID"}`를 적는다.
+2. 환경 변수 `CONFLUENCE_TOKEN`에 Confluence 개인 액세스 토큰을 넣는다. 토큰은 저장소에 적지 않는다.
+3. PC의 편집기에서 `Confluence 맞추기`를 누른다. 터미널에서는 `node tool/sync.js apply`를 실행한다.
 
-- Confluence에서 PC로 옮기려면 Confluence에서 `내보내기`를 누르고, PC의 편집기로 저장소 폴더를 열어 `가져오기`를 누른 뒤 git으로 커밋한다.
-- PC에서 Confluence로 옮기려면 PC의 편집기에서 `내보내기`를 누르고, Confluence에서 `가져오기`와 `저장`을 누른다.
-- 이름이 같은 것을 같은 것으로 본다. 파일에 없는 작업 항목은 지운다.
-- 가져오기 전에 받는 쪽에서 따로 고친 것이 있으면 덮어쓴다. 한 번에 한쪽에서만 고친다.
+- 한쪽만 바뀐 것은 바뀐 쪽을 따라 맞춘다. 양쪽이 다 바뀐 것은 어느 쪽을 남길지 묻는다.
+- 마지막으로 맞춘 모습을 `tool/confluence_base.json`에 적는다. 이 파일도 커밋한다.
+- 영문 이름이 같은 것을 같은 것으로 본다. 영문 이름을 바꾸면 지우고 새로 만든 것으로 본다.
+
+PC에서 Confluence에 접속할 수 없으면 파일로 옮긴다. 편집기의 `내보내기`가 `work_process.json`을 내려받고, 다른 쪽 편집기의 `가져오기`가 그 파일에 맞춘다. 이때는 받는 쪽에서 따로 고친 것을 덮어쓴다.
 
 ## 보기
 

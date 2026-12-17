@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+/* PC에서 편집기를 띄운다. 편집기가 저장소의 문서를 바로 읽고 쓰고, Confluence와 맞춘다. */
+const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const sync = require('./sync.js');
+const ROOT = sync.ROOT, PORT = Number(process.env.PORT) || 8770;
+
+try { execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { stdio: 'ignore' }); } catch (e) { /* 문서에 오류가 있어도 편집기는 띄운다 */ }
+
+/* work_process/ 아래만 읽고 쓴다. */
+function resolve(p) {
+  const rel = path.posix.normalize('/' + String(p || '')).slice(1);
+  if (rel !== '' && rel !== 'work_process' && !rel.startsWith('work_process/')) return null;
+  return { rel, abs: path.join(ROOT, rel) };
+}
+const send = (r, code, body, type) => { r.statusCode = code; r.setHeader('content-type', type || 'text/plain; charset=utf-8'); r.end(body); };
+const json = (r, code, d) => send(r, code, JSON.stringify(d), 'application/json; charset=utf-8');
+const page = () => fs.readFileSync(path.join(ROOT, 'work_process_editor.html'), 'utf8')
+  .replace('<script>', () => `<script>window.WP_FOLDER_API='/api/fs';window.WP_FOLDER_NAME=${JSON.stringify(path.basename(ROOT))};window.WP_SYNC_API='/api/sync';</script>\n<script>`);
+
+http.createServer((q, r) => {
+  const u = new URL(q.url, 'http://localhost'), host = String(q.headers.host || '').replace(/:\d+$/, '');
+  /* 이 PC의 브라우저가 연 편집기만 받는다. */
+  if (!['localhost', '127.0.0.1'].includes(host)) return send(r, 403, '이 PC에서만 쓴다.');
+  if (q.method !== 'GET' && q.headers.origin && new URL(q.headers.origin).host !== q.headers.host) return send(r, 403, '다른 사이트의 요청이다.');
+  let raw = '';
+  q.setEncoding('utf8'); q.on('data', c => { raw += c; });
+  q.on('end', async () => {
+    try {
+      if (u.pathname === '/' && q.method === 'GET') return send(r, 200, page(), 'text/html; charset=utf-8');
+      if (u.pathname === '/api/sync/status') return json(r, 200, await sync.status());
+      if (u.pathname === '/api/sync/apply' && q.method === 'POST') { const b = raw ? JSON.parse(raw) : {}; return json(r, 200, await sync.apply(b.choices, b.message)); }
+      const m = /^\/api\/fs\/(list|file|dir|entry)$/.exec(u.pathname), at = m && resolve(u.searchParams.get('path'));
+      if (!m) return send(r, 404, '없는 주소다.');
+      if (!at) return send(r, 403, 'work_process 밖은 쓰지 않는다.');
+      if (m[1] === 'list') {
+        if (at.rel === '') return json(r, 200, [{ name: 'work_process', kind: 'directory' }]);
+        if (!fs.existsSync(at.abs)) return send(r, 404, '없는 폴더다.');
+        return json(r, 200, fs.readdirSync(at.abs, { withFileTypes: true }).map(e => ({ name: e.name, kind: e.isDirectory() ? 'directory' : 'file' })));
+      }
+      if (at.rel === '' || at.rel === 'work_process') return send(r, 403, '맨 위 폴더는 바꾸지 않는다.');
+      if (m[1] === 'file' && q.method === 'GET') return fs.existsSync(at.abs) ? send(r, 200, fs.readFileSync(at.abs, 'utf8')) : send(r, 404, '없는 파일이다.');
+      if (m[1] === 'file' && q.method === 'PUT') { fs.writeFileSync(at.abs, raw); return send(r, 200, 'ok'); }
+      if (m[1] === 'dir' && q.method === 'POST') { fs.mkdirSync(at.abs, { recursive: true }); return send(r, 200, 'ok'); }
+      if (m[1] === 'entry' && q.method === 'DELETE') { fs.rmSync(at.abs, { recursive: u.searchParams.get('recursive') === '1' }); return send(r, 200, 'ok'); }
+      send(r, 405, '쓸 수 없는 방식이다.');
+    } catch (e) { send(r, 500, e.message); }
+  });
+}).listen(PORT, '127.0.0.1', () => console.log(`편집기: http://localhost:${PORT}/`));

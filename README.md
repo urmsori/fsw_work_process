@@ -6,7 +6,7 @@ FSW 작업 프로세스를 모아 둔다.
 [협업 규칙](collaboration_rule.md)을 따른다.
 [한국어 쓰기](korean_writing.md)를 참고한다.
 
-고치는 방법은 두 가지다. PC에서는 [VSCode](.vscode/README.md)와 git으로 고친다. Confluence에서는 HTML Macro에 넣은 [편집기](tool/README.md)로 고친다.
+PC에서는 [VSCode](.vscode/README.md)와 git으로 고치고, Confluence에서는 페이지에 넣은 편집기로 고친다. 두 곳은 같은 [편집기](tool/README.md)를 쓰고, 편집기가 두 곳을 맞춘다.
 
 [작업 프로세스 편집기](work_process_editor.html)를 내려받아 브라우저로 열면 전체를 BPMN으로 둘러볼 수 있다.
 

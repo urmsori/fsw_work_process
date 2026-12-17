@@ -5,13 +5,57 @@
       "label": "BPMN 만들기",
       "type": "shell",
       "command": "node tool/build.js",
-      "group": { "kind": "build", "isDefault": true },
-      "presentation": { "reveal": "silent" },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "silent"
+      },
       "problemMatcher": {
         "owner": "work_process",
-        "fileLocation": ["relative", "${workspaceFolder}"],
-        "pattern": { "regexp": "^오류: (.+?\\.md): (.*)$", "kind": "file", "file": 1, "message": 2 }
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^오류: (.+?\\.md): (.*)$",
+          "kind": "file",
+          "file": 1,
+          "message": 2
+        }
       }
+    },
+    {
+      "label": "편집기 열기",
+      "type": "shell",
+      "command": "node tool/serve.js",
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "owner": "work_process_editor",
+        "pattern": {
+          "regexp": "^오류: (.*)$",
+          "message": 1
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^편집기",
+          "endsPattern": "^편집기: http"
+        }
+      }
+    },
+    {
+      "label": "Confluence와 맞추기",
+      "type": "shell",
+      "command": "node tool/sync.js apply",
+      "presentation": {
+        "reveal": "always"
+      },
+      "problemMatcher": []
     }
   ]
 }
