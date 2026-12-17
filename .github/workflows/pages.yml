@@ -32,8 +32,8 @@ jobs:
           cp work_process_editor.html site/index.html
           cp work_process.json site/example_work_process.json
           cp work_process_editor.js confluence_macro.html site/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
