@@ -1,4 +1,4 @@
 # Integration Execution
 조립 수행
 
-조립한다.
+조립하고 연결한다.
