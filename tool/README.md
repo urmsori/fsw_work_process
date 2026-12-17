@@ -30,7 +30,7 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 ## Confluence에서 고치기
 
 1. 페이지를 만들고 HTML Macro를 넣는다.
-2. `confluence_macro.html`의 내용을 HTML Macro 본문에 그대로 붙여 넣는다.
+2. `confluence_macro.html`의 내용을 HTML Macro 본문에 그대로 붙여 넣는다. CSS와 스크립트는 base64로 실려 있어 붙여 넣을 때 글자가 바뀌지 않는다.
 3. 페이지를 열어 `내장된 작업 프로세스 올리기`를 누르고 `저장`을 누른다. 하위 페이지가 생긴다.
 4. 고친 뒤에는 `저장`을 누르고 변경 설명을 적는다. 변경 설명은 페이지 버전에 남는다.
 
