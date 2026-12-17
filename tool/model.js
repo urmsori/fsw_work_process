@@ -244,9 +244,10 @@ function confluenceStore(env) {
   }
   async function children(id) {
     const all = [], lim = 100;
-    for (let start = 0; ; start += lim) {
+    /* 서버가 달라는 수보다 적게 줄 수 있다. 받은 만큼만 나아간다. */
+    for (let start = 0; ; ) {
       const d = await api('GET', `/${id}/child/page?limit=${lim}&start=${start}`), r = (d && d.results) || [];
-      all.push(...r);
+      all.push(...r); start += r.length;
       if (!(r.length && ((d._links && d._links.next) || r.length >= lim))) break;
     }
     return all;

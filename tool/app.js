@@ -260,7 +260,8 @@ async function copyProcess(n) {
   if (!top) return;
   let count = 0;
   const walk = async (src, dst) => {
-    for (const c of src.children) {
+    /* 만들 때마다 순서를 다시 매기므로, 처음 순서를 잡아 두고 돈다. */
+    for (const c of src.children.slice()) {
       const m = await makeNode(dst, c.kind, { name: store.titled ? '' : c.name, en: c.en, ko: c.ko, desc: c.desc, when: (c.when || []).map(w => ({ text: w.text })), inputs: (c.inputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice() });
       if (!m) throw new Error(`${c.ko}에서 멈췄다.`);
       count++; await walk(c, m);

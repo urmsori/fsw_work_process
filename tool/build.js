@@ -33,9 +33,8 @@ ix.all.filter(n => n.kind === 'process').forEach(proc => {
   const g = WP.graph(ix, proc), base = path.join(ROOT, proc.id, proc.name);
   fs.writeFileSync(base + '.bpmn', WP.toBpmn(g));
   fs.writeFileSync(base + '.svg', WP.toSvg(g));
-  console.log(`${proc.name}: 작업 항목 ${ix.items.filter(n => ix.processOf(n.id) === proc.id).length}개, 흐름 ${g.flows.length}개`);
+  console.log(`${proc.name}: 작업 항목 ${ix.items.filter(n => ix.processOf(n.id) === proc.id).length}개, 흐름 ${g.flows.length}개, 밖에서 받는 입력: ${WP.externals(ix, proc.id).join(', ')}`);
 });
-console.log(`밖에서 받는 입력: ${WP.externals(ix).join(', ')}`);
 
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 /* Confluence에는 AMD(define)가 있어서 라이브러리가 전역으로 나오지 않을 수 있다. define을 가린 채로 실행한다. */

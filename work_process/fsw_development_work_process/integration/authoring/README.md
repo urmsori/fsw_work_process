@@ -1,4 +1,4 @@
 # Integration Authoring
 통합 작성
 
-합쳐서 이미지를 만든다.
+이미지와 통합 시험 절차를 만든다.

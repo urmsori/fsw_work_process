@@ -1,4 +1,4 @@
-# Solution Authoring
-해결방안 작성
+# Maintenance Authoring
+유지보수 작성
 
-설계대로 해결방안을 만든다.
+고친 것과 올릴 것을 만든다.

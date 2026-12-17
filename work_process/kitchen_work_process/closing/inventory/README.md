@@ -1,4 +1,4 @@
-# Inventory
-재고
+# Closing Inventory
+재고와 발주
 
-남은 것을 세고 주문한다.
+재고를 세고 다음 재료를 발주한다.

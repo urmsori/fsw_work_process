@@ -1,4 +1,4 @@
 # Qualification Verification
 인증 검증
 
-시험을 돌려 확인한다.
+확인 시험을 하고 결과를 판정한다.

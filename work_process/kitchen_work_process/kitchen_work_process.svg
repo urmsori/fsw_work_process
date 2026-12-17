@@ -1,178 +1,842 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4590 1900" width="4590" height="1900" font-family="sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8790 5130" width="8790" height="5130" font-family="sans-serif" font-size="12">
 <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
-<rect width="4590" height="1900" fill="#fff"/>
-<rect x="0" y="0" width="4590" height="1900" fill="none" stroke="#333"/>
-<text transform="translate(15,950) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">주방 작업 프로세스</text>
-<line x1="3540" y1="0" x2="3540" y2="1900" stroke="#2f6fb7" stroke-width="2" stroke-dasharray="8 5"/>
-<rect x="3508.5" y="4" width="63" height="20" rx="10" fill="#e7f0fb" stroke="#2f6fb7"/>
-<text x="3540" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#12406f">영업 후</text>
-<line x1="1440" y1="0" x2="1440" y2="1900" stroke="#2f6fb7" stroke-width="2" stroke-dasharray="8 5"/>
-<rect x="1408.5" y="4" width="63" height="20" rx="10" fill="#e7f0fb" stroke="#2f6fb7"/>
-<text x="1440" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#12406f">영업 전</text>
-<rect x="30" y="0" width="4560" height="570" fill="none" stroke="#333"/>
-<text transform="translate(45,285) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">준비</text>
-<rect x="60" y="0" width="4530" height="190" fill="none" stroke="#333"/>
-<text transform="translate(75,95) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">검수</text>
-<rect x="60" y="190" width="4530" height="380" fill="none" stroke="#333"/>
-<text transform="translate(75,380) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">밑준비</text>
-<rect x="30" y="570" width="4560" height="950" fill="none" stroke="#333"/>
-<text transform="translate(45,1045) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">영업</text>
-<rect x="60" y="570" width="4530" height="190" fill="none" stroke="#333"/>
-<text transform="translate(75,665) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">주문</text>
-<rect x="60" y="760" width="4530" height="570" fill="none" stroke="#333"/>
-<text transform="translate(75,1045) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">조리</text>
-<rect x="60" y="1330" width="4530" height="190" fill="none" stroke="#333"/>
-<text transform="translate(75,1425) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">담기</text>
-<rect x="30" y="1520" width="4560" height="380" fill="none" stroke="#333"/>
-<text transform="translate(45,1710) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">마감</text>
-<rect x="60" y="1520" width="4530" height="190" fill="none" stroke="#333"/>
-<text transform="translate(75,1615) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">재고</text>
-<rect x="60" y="1710" width="4530" height="190" fill="none" stroke="#333"/>
-<text transform="translate(75,1805) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">청소</text>
+<rect width="8790" height="5130" fill="#fff"/>
+<rect x="0" y="0" width="8790" height="5130" fill="none" stroke="#333"/>
+<text transform="translate(15,2565) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">주방 작업 프로세스</text>
+<line x1="5940" y1="0" x2="5940" y2="5130" stroke="#8d4aa3" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="5895.5" y="4" width="89" height="20" rx="10" fill="#f4e6f7" stroke="#8d4aa3"/>
+<text x="5940" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#532063">마지막 주문</text>
+<line x1="7740" y1="0" x2="7740" y2="5130" stroke="#2f6fb7" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="7661.5" y="4" width="157" height="20" rx="10" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="7740" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#12406f">업체의 주문 마감 시각</text>
+<line x1="4440" y1="0" x2="4440" y2="5130" stroke="#b9741a" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="4402" y="4" width="76" height="20" rx="10" fill="#fdebd3" stroke="#b9741a"/>
+<text x="4440" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#6b3f05">영업 시작</text>
+<rect x="30" y="0" width="8760" height="760" fill="none" stroke="#333"/>
+<text transform="translate(45,380) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">기획</text>
+<rect x="60" y="0" width="8730" height="380" fill="none" stroke="#333"/>
+<text transform="translate(75,190) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">메뉴 기획</text>
+<rect x="60" y="380" width="8730" height="380" fill="none" stroke="#333"/>
+<text transform="translate(75,570) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">기준 정하기</text>
+<rect x="30" y="760" width="8760" height="570" fill="none" stroke="#333"/>
+<text transform="translate(45,1045) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">입고</text>
+<rect x="60" y="760" width="8730" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,855) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">검수</text>
+<rect x="60" y="950" width="8730" height="380" fill="none" stroke="#333"/>
+<text transform="translate(75,1140) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">보관</text>
+<rect x="30" y="1330" width="8760" height="950" fill="none" stroke="#333"/>
+<text transform="translate(45,1805) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">개점 준비</text>
+<rect x="60" y="1330" width="8730" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,1425) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">개점 점검</text>
+<rect x="60" y="1520" width="8730" height="570" fill="none" stroke="#333"/>
+<text transform="translate(75,1805) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">밑준비</text>
+<rect x="60" y="2090" width="8730" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,2185) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">라인 준비</text>
+<rect x="30" y="2280" width="8760" height="1330" fill="none" stroke="#333"/>
+<text transform="translate(45,2945) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">영업</text>
+<rect x="60" y="2280" width="8730" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,2375) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">주문</text>
+<rect x="60" y="2470" width="8730" height="950" fill="none" stroke="#333"/>
+<text transform="translate(75,2945) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">조리</text>
+<rect x="60" y="3420" width="8730" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,3515) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">패스</text>
+<rect x="30" y="3610" width="8760" height="760" fill="none" stroke="#333"/>
+<text transform="translate(45,3990) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">마감</text>
+<rect x="60" y="3610" width="8730" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,3705) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">정리 보관</text>
+<rect x="60" y="3800" width="8730" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,3895) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">청소</text>
+<rect x="60" y="3990" width="8730" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,4085) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">재고와 발주</text>
+<rect x="60" y="4180" width="8730" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,4275) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">마감 점검</text>
+<rect x="30" y="4370" width="8760" height="760" fill="none" stroke="#333"/>
+<text transform="translate(45,4750) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">주기 관리</text>
+<rect x="60" y="4370" width="8730" height="570" fill="none" stroke="#333"/>
+<text transform="translate(75,4655) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">경영 관리</text>
+<rect x="60" y="4940" width="8730" height="190" fill="none" stroke="#333"/>
+<text transform="translate(75,5035) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">위생 관리</text>
+<polyline points="590,55 620,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="890,55 920,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="1190,245 1220,245" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="890,245 920,245" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1040,55 1070,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1190,55 1220,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="1190,435 1220,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2090,625 2120,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2240,815 2270,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2240,1005 2270,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2240,1195 2270,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2540,1385 2570,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2840,1385 2870,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="3740,1575 3770,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="3890,1575 3920,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1040,625 1070,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1190,625 1220,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1340,1385 1370,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1490,1385 1520,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1490,1575 1520,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1490,435 1520,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1490,815 1520,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1490,1005 1520,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1790,1385 1820,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1790,1005 1820,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2090,1005 2120,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2090,1195 2120,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2240,1575 2270,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2390,1575 2420,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2240,1765 2270,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2240,1955 2270,1955" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2540,1575 2570,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2540,1765 2570,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2690,1765 2720,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2840,1575 2870,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3140,1575 3170,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3290,1575 3320,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3440,2145 3470,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3590,2145 3620,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3740,2145 3770,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3740,2525 3770,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3890,2525 3920,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4040,2145 4070,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4640,2335 4670,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4790,2335 4820,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4940,2525 4970,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5090,2335 5120,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5240,2525 5270,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5240,2715 5270,2715" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5390,2715 5420,2715" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5240,2905 5270,2905" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5390,2905 5420,2905" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5240,3095 5270,3095" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5240,3285 5270,3285" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5540,3475 5570,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6140,3475 6170,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6290,3475 6320,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6440,3665 6470,3665" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6590,3665 6620,3665" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6440,3855 6470,3855" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6590,3475 6620,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6740,3665 6770,3665" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6890,3665 6920,3665" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6740,3855 6770,3855" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6740,4045 6770,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6890,4045 6920,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7040,3855 7070,3855" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7190,3855 7220,3855" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7040,4045 7070,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7040,4235 7070,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7190,4235 7220,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7340,4235 7370,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7340,4425 7370,4425" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7340,4615 7370,4615" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7340,4995 7370,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7940,4805 7970,4805" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7940,4995 7970,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="248,55 470,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="590,55 770,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="960,55 985,55 985,245 1070,245" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="248,435 470,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="660,55 770,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="660,55 685,55 685,245 770,245" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 1000,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,245 985,245 985,55 1000,55" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="960,55 985,55 985,435 1070,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="1748,625 1970,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2160,625 2185,625 2185,815 2200,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="1260,245 1272,245 1272,198 2185,198 2185,815 2200,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="1260,435 1272,435 1272,388 2185,388 2185,815 2200,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2160,625 2185,625 2185,1005 2200,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="1260,245 1272,245 1272,198 2185,198 2185,1005 2200,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2160,625 2185,625 2185,1195 2200,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="1260,245 1272,245 1272,198 2185,198 2185,1195 2200,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="1260,435 1272,435 1272,388 2185,388 2185,1195 2200,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2390,1005 2485,1005 2485,1385 2500,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2390,1195 2485,1195 2485,1385 2500,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2390,815 2485,815 2485,1385 2500,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2160,625 2172,625 2172,578 2485,578 2485,1385 2500,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2690,1385 2800,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2160,625 2172,625 2172,578 2785,578 2785,1385 2800,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="2990,1385 3212,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="1260,245 1272,245 1272,198 3685,198 3685,1575 3700,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="1260,435 1272,435 1272,388 3685,388 3685,1575 3700,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="3960,1575 3985,1575 3985,1765 4070,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="4190,1765 4412,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="3960,1575 4070,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="4190,1575 4412,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="4150,1540 4150,1521.5 596,1521.5 596,1.5 582,1.5 582,20" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
-<text x="601" y="13.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<polyline points="960,55 985,55 985,625 1000,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,245 985,245 985,625 1000,625" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="590,435 602,435 602,388 1285,388 1285,1385 1300,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1285,435 1285,1385 1300,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,625 1285,625 1285,1575 1370,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1285,435 1285,4995 1370,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1370,435" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1285,435 1285,815 1370,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1285,435 1285,1005 1370,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,1005 1585,1005 1585,1385 1670,1385" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,435 1585,435 1585,4995 1670,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,815 1670,815" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,815 1585,815 1585,1005 1670,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1860,1005 1970,1005" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1860,1005 1885,1005 1885,1195 1970,1195" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2160,1005 2185,1005 2185,1575 2200,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 972,55 972,8 2185,8 2185,1575 2200,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,1575 1572,1575 1572,1528 2185,1528 2185,1575 2200,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2160,1005 2185,1005 2185,1765 2200,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,1575 1572,1575 1572,1528 2185,1528 2185,1765 2200,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2160,1005 2185,1005 2185,1955 2200,1955" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,1575 1572,1575 1572,1528 2185,1528 2185,1955 2200,1955" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2390,1765 2485,1765 2485,1575 2500,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 972,55 972,8 2485,8 2485,1575 2500,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2390,1955 2485,1955 2485,1765 2500,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2160,1195 2172,1195 2172,1148 2485,1148 2485,1765 2500,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 972,55 972,8 2485,8 2485,1765 2500,1765" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2460,1575 2472,1575 2472,1528 2785,1528 2785,1575 2800,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,1765 2785,1765 2785,1575 2800,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 972,55 972,8 2785,8 2785,1575 2800,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2460,1575 2472,1575 2472,1528 3085,1528 3085,1575 3100,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2990,1575 3100,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1272,435 1272,388 3085,388 3085,1575 3100,1575" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2760,1765 2772,1765 2772,1718 3385,1718 3385,2145 3400,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2690,1575 2702,1575 2702,1528 3385,1528 3385,2145 3400,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3360,1575 3385,1575 3385,2145 3400,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,1575 1572,1575 1572,1528 3385,1528 3385,2145 3400,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3660,2145 3700,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1860,1385 1872,1385 1872,1338 3685,1338 3685,2145 3700,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3660,2145 3685,2145 3685,2525 3700,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1272,435 1272,388 3685,388 3685,2525 3700,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3890,2145 4000,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,1385 1572,1385 1572,1338 3985,1338 3985,2145 4000,2145" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4190,2145 4202,2145 4202,2098 4585,2098 4585,2335 4600,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 972,55 972,8 4585,8 4585,2335 4600,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4860,2335 4885,2335 4885,2525 4900,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 972,55 972,8 4885,8 4885,2525 4900,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3660,2145 3672,2145 3672,2098 4885,2098 4885,2525 4900,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4860,2335 4970,2335" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5160,2335 5185,2335 5185,2525 5200,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3660,2145 3672,2145 3672,2098 5185,2098 5185,2525 5200,2525" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5160,2335 5185,2335 5185,2715 5200,2715" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3660,2145 3672,2145 3672,2098 5185,2098 5185,2715 5200,2715" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5160,2335 5185,2335 5185,2905 5200,2905" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3660,2145 3672,2145 3672,2098 5185,2098 5185,2905 5200,2905" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,435 1272,435 1272,388 5185,388 5185,2905 5200,2905" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5160,2335 5185,2335 5185,3095 5200,3095" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3660,2145 3672,2145 3672,2098 5185,2098 5185,3095 5200,3095" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3660,2145 3672,2145 3672,2098 5185,2098 5185,3285 5200,3285" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5160,2335 5185,2335 5185,3285 5200,3285" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5460,2715 5485,2715 5485,3665 5570,3665" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5460,2905 5485,2905 5485,3475 5500,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5390,3095 5485,3095 5485,3475 5500,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5460,2715 5485,2715 5485,3475 5500,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5390,2525 5485,2525 5485,3475 5500,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,55 972,55 972,8 5485,8 5485,3475 5500,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5690,3475 5702,3475 5702,3428 6085,3428 6085,3475 6100,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5090,2525 5102,2525 5102,2478 6085,2478 6085,3475 6100,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4860,2335 4872,2335 4872,2288 6085,2288 6085,3475 6100,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3660,2145 3672,2145 3672,2098 6385,2098 6385,3665 6400,3665" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3960,2525 3972,2525 3972,2478 6385,2478 6385,3665 6400,3665" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6360,3475 6385,3475 6385,3855 6400,3855" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,435 1572,435 1572,388 6385,388 6385,3855 6400,3855" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6360,3475 6470,3475" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6660,3665 6700,3665" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6360,3475 6372,3475 6372,3428 6685,3428 6685,3665 6700,3665" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6660,3475 6685,3475 6685,3665 6700,3665" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6660,3665 6685,3665 6685,3855 6700,3855" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,435 1572,435 1572,388 6685,388 6685,3855 6700,3855" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6660,3665 6685,3665 6685,4045 6700,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2160,1005 2172,1005 2172,958 6685,958 6685,4045 6700,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="2160,1195 2172,1195 2172,1148 6685,1148 6685,4045 6700,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,625 1272,625 1272,578 6685,578 6685,4045 6700,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6890,3855 7000,3855" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,435 1572,435 1572,388 6985,388 6985,3855 7000,3855" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6960,4045 7000,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,625 1272,625 1272,578 6985,578 6985,4045 7000,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="960,245 972,245 972,198 6985,198 6985,4045 7000,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7190,4045 7412,4045" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="4860,2335 4872,2335 4872,2288 6985,2288 6985,4235 7000,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6960,3665 6985,3665 6985,4235 7000,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5390,3285 5402,3285 5402,3238 6985,3238 6985,4235 7000,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6660,3475 6672,3475 6672,3428 6985,3428 6985,4235 7000,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7260,3855 7285,3855 7285,4235 7300,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6590,3855 6602,3855 6602,3808 7285,3808 7285,4235 7300,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,1005 1572,1005 1572,958 7285,958 7285,4235 7300,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5690,3665 5702,3665 5702,3618 7285,3618 7285,4235 7300,4235" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6960,4045 6972,4045 6972,3998 7285,3998 7285,4425 7300,4425" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,815 1572,815 1572,768 7285,768 7285,4425 7300,4425" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1790,815 1802,815 1802,768 7285,768 7285,4425 7300,4425" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7260,4235 7285,4235 7285,4425 7300,4425" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,55 1272,55 1272,8 7285,8 7285,4425 7300,4425" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7490,4425 7502,4425 7502,4378 7885,4378 7885,4425 8012,4425" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7260,4235 7285,4235 7285,4615 7300,4615" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260,55 1272,55 1272,8 7285,8 7285,4615 7300,4615" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="6960,3665 6972,3665 6972,3618 7285,3618 7285,4615 7300,4615" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7490,4615 7502,4615 7502,4568 7885,4568 7885,4615 8012,4615" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,435 1572,435 1572,388 7285,388 7285,4995 7300,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7260,3855 7285,3855 7285,4995 7300,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1860,1385 1872,1385 1872,1338 7885,1338 7885,4805 7900,4805" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7490,4235 7502,4235 7502,4188 7885,4188 7885,4805 7900,4805" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="8090,4805 8185,4805 8185,4425 8312,4425" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,815 1572,815 1572,768 7885,768 7885,4995 7900,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,1005 1572,1005 1572,958 7885,958 7885,4995 7900,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="5460,2905 5472,2905 5472,2858 7885,2858 7885,4995 7900,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3360,1575 3372,1575 3372,1528 7885,1528 7885,4995 7900,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="3960,2525 3972,2525 3972,2478 7885,2478 7885,4995 7900,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1560,1385 1572,1385 1572,1338 7885,1338 7885,4995 7900,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7490,4995 7502,4995 7502,4948 7885,4948 7885,4995 7900,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1790,4995 1802,4995 1802,4948 7885,4948 7885,4995 7900,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1490,4995 1502,4995 1502,4948 7885,4948 7885,4995 7900,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="8090,4995 8270,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="8390,4995 8612,4995" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="7450,4200 7450,4181.5 1796,4181.5 1796,1331.5 1782,1331.5 1782,1350" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="5350,3250 5350,3231.5 4196,3231.5 4196,2091.5 4182,2091.5 4182,2110" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="8050,4960 8050,4941.5 4200,4941.5 4200,2093.1 4173,2093.1 4173,2110" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="6850,4010 6850,3991.5 1496,3991.5 1496,1521.5 1482,1521.5 1482,1540" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="7450,4390 7450,4371.5 1196,4371.5 1196,1.5 1182,1.5 1182,20" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="7450,4580 7450,4561.5 596,4561.5 596,3.1 582,3.1 582,20" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="8050,4960 8050,4943.1 1196,4943.1 1196,381.5 1182,381.5 1182,400" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="7450,4580 7450,4563.1 1196,4563.1 1196,571.5 1182,571.5 1182,590" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="7450,4580 7450,4564.7 596,4564.7 596,383.1 582,383.1 582,400" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="7150,4010 7150,3993.1 1496,3993.1 1496,761.5 1482,761.5 1482,780" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<polyline points="6250,3440 6250,3421.5 5096,3421.5 5096,2281.5 5082,2281.5 5082,2300" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<text x="1801" y="1343.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="4201" y="2103.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="1501" y="1533.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="1201" y="13.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="601" y="15.1" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="1201" y="393.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="1201" y="583.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="601" y="395.1" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="1501" y="773.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="5101" y="2293.5" font-size="10" fill="#7a3fb5">되풀이</text>
 <line x1="498" y1="90" x2="498" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M480,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="498" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">입고한 재료</text>
+<text x="498" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">메뉴</text>
+<line x1="498" y1="470" x2="498" y2="490" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M480,490 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="498" y="546" text-anchor="middle" dominant-baseline="middle" font-size="11">근무표</text>
 <line x1="798" y1="90" x2="798" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M780,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="798" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">보관한 재료</text>
-<line x1="1098" y1="280" x2="1098" y2="300" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M1080,300 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="1098" y="356" text-anchor="middle" dominant-baseline="middle" font-size="11">손질한 재료</text>
+<text x="798" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">표준 레시피</text>
+<line x1="864" y1="90" x2="864" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M846,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="864" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">알레르기 표</text>
+<line x1="798" y1="280" x2="798" y2="300" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M780,300 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="798" y="356" text-anchor="middle" dominant-baseline="middle" font-size="11">납품 단가표</text>
+<line x1="864" y1="280" x2="864" y2="300" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M846,300 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="864" y="356" text-anchor="middle" dominant-baseline="middle" font-size="11">납품 일정</text>
+<line x1="1098" y1="90" x2="1098" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1080,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1098" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">원가표</text>
+<line x1="1164" y1="90" x2="1164" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1146,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1164" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">판매가</text>
 <line x1="1098" y1="470" x2="1098" y2="490" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M1080,490 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="1098" y="546" text-anchor="middle" dominant-baseline="middle" font-size="11">소스</text>
-<line x1="1998" y1="660" x2="1998" y2="680" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M1980,680 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="1998" y="736" text-anchor="middle" dominant-baseline="middle" font-size="11">주문서</text>
-<line x1="2298" y1="850" x2="2298" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M2280,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="2298" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">찬 음식</text>
-<line x1="2298" y1="1040" x2="2298" y2="1060" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M2280,1060 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="2298" y="1116" text-anchor="middle" dominant-baseline="middle" font-size="11">구운 것</text>
-<line x1="2298" y1="1230" x2="2298" y2="1250" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M2280,1250 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="2298" y="1306" text-anchor="middle" dominant-baseline="middle" font-size="11">볶은 것</text>
-<line x1="2598" y1="1420" x2="2598" y2="1440" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M2580,1440 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="2598" y="1496" text-anchor="middle" dominant-baseline="middle" font-size="11">담은 접시</text>
-<line x1="2898" y1="1420" x2="2898" y2="1440" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M2880,1440 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="2898" y="1496" text-anchor="middle" dominant-baseline="middle" font-size="11">음식</text>
-<line x1="3798" y1="1610" x2="3798" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M3780,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="3798" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">남은 재료</text>
-<text x="3798" y="1699" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
-<line x1="4098" y1="1800" x2="4098" y2="1820" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M4080,1820 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="4098" y="1876" text-anchor="middle" dominant-baseline="middle" font-size="11">위생 기록</text>
-<line x1="4098" y1="1610" x2="4098" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M4080,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="4098" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">발주서</text>
+<text x="1098" y="546" text-anchor="middle" dominant-baseline="middle" font-size="11">위생 관리</text>
+<text x="1098" y="559" text-anchor="middle" dominant-baseline="middle" font-size="11">기준표</text>
+<line x1="1098" y1="660" x2="1098" y2="680" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1080,680 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1098" y="736" text-anchor="middle" dominant-baseline="middle" font-size="11">기준 재고표</text>
+<line x1="1398" y1="1420" x2="1398" y2="1440" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1380,1440 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1398" y="1496" text-anchor="middle" dominant-baseline="middle" font-size="11">건강 확인</text>
+<text x="1398" y="1509" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="1398" y1="1610" x2="1398" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1380,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1398" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">밑준비 목록</text>
+<line x1="1398" y1="5030" x2="1398" y2="5050" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1380,5050 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1398" y="5106" text-anchor="middle" dominant-baseline="middle" font-size="11">교정 기록</text>
+<line x1="1398" y1="470" x2="1398" y2="490" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1380,490 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1398" y="546" text-anchor="middle" dominant-baseline="middle" font-size="11">청소 일정표</text>
+<line x1="1398" y1="850" x2="1398" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1380,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1398" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">검수한 재료</text>
+<line x1="1464" y1="850" x2="1464" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1446,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1464" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">검수 기록</text>
+<line x1="1530" y1="850" x2="1530" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1512,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1530" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">반품 목록</text>
+<line x1="1398" y1="1040" x2="1398" y2="1060" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1380,1060 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1398" y="1116" text-anchor="middle" dominant-baseline="middle" font-size="11">온도 기록</text>
+<line x1="1698" y1="1420" x2="1698" y2="1440" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1680,1440 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1698" y="1496" text-anchor="middle" dominant-baseline="middle" font-size="11">개점 점검</text>
+<text x="1698" y="1509" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="1698" y1="5030" x2="1698" y2="5050" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1680,5050 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1698" y="5106" text-anchor="middle" dominant-baseline="middle" font-size="11">방역 점검</text>
+<text x="1698" y="5119" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="1698" y1="850" x2="1698" y2="870" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1680,870 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1698" y="926" text-anchor="middle" dominant-baseline="middle" font-size="11">반품 기록</text>
+<line x1="1698" y1="1040" x2="1698" y2="1060" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1680,1060 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1698" y="1116" text-anchor="middle" dominant-baseline="middle" font-size="11">표시한 재료</text>
+<line x1="1998" y1="1040" x2="1998" y2="1060" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1980,1060 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1998" y="1116" text-anchor="middle" dominant-baseline="middle" font-size="11">보관한 재료</text>
+<line x1="1998" y1="1230" x2="1998" y2="1250" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1980,1250 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1998" y="1306" text-anchor="middle" dominant-baseline="middle" font-size="11">보관한 건재료</text>
+<line x1="2298" y1="1610" x2="2298" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2280,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2298" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">육수</text>
+<line x1="2298" y1="1800" x2="2298" y2="1820" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2280,1820 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2298" y="1876" text-anchor="middle" dominant-baseline="middle" font-size="11">해동한 재료</text>
+<line x1="2298" y1="1990" x2="2298" y2="2010" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2280,2010 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2298" y="2066" text-anchor="middle" dominant-baseline="middle" font-size="11">씻은 채소</text>
+<line x1="2598" y1="1610" x2="2598" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2580,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2598" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">손질한 고기와</text>
+<text x="2598" y="1699" text-anchor="middle" dominant-baseline="middle" font-size="11">생선</text>
+<line x1="2598" y1="1800" x2="2598" y2="1820" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2580,1820 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2598" y="1876" text-anchor="middle" dominant-baseline="middle" font-size="11">손질한 재료</text>
+<line x1="2898" y1="1610" x2="2898" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2880,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2898" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">소스</text>
+<line x1="3198" y1="1610" x2="3198" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3180,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3198" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">식힌 육수와</text>
+<text x="3198" y="1699" text-anchor="middle" dominant-baseline="middle" font-size="11">소스</text>
+<line x1="3264" y1="1610" x2="3264" y2="1630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3246,1630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3264" y="1686" text-anchor="middle" dominant-baseline="middle" font-size="11">냉각 기록</text>
+<line x1="3498" y1="2180" x2="3498" y2="2200" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3480,2200 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3498" y="2256" text-anchor="middle" dominant-baseline="middle" font-size="11">차린 스테이션</text>
+<line x1="3798" y1="2180" x2="3798" y2="2200" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3780,2200 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3798" y="2256" text-anchor="middle" dominant-baseline="middle" font-size="11">라인 점검</text>
+<text x="3798" y="2269" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="3798" y1="2560" x2="3798" y2="2580" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3780,2580 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3798" y="2636" text-anchor="middle" dominant-baseline="middle" font-size="11">보온 온도</text>
+<text x="3798" y="2649" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="4098" y1="2180" x2="4098" y2="2200" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4080,2200 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4098" y="2256" text-anchor="middle" dominant-baseline="middle" font-size="11">당일 전달</text>
+<text x="4098" y="2269" text-anchor="middle" dominant-baseline="middle" font-size="11">사항</text>
+<line x1="4698" y1="2370" x2="4698" y2="2390" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4680,2390 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4698" y="2446" text-anchor="middle" dominant-baseline="middle" font-size="11">주문서</text>
+<line x1="4764" y1="2370" x2="4764" y2="2390" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4746,2390 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4764" y="2446" text-anchor="middle" dominant-baseline="middle" font-size="11">알레르기</text>
+<text x="4764" y="2459" text-anchor="middle" dominant-baseline="middle" font-size="11">주문서</text>
+<line x1="4998" y1="2560" x2="4998" y2="2580" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4980,2580 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4998" y="2636" text-anchor="middle" dominant-baseline="middle" font-size="11">알레르기 대응</text>
+<text x="4998" y="2649" text-anchor="middle" dominant-baseline="middle" font-size="11">접시</text>
+<line x1="4998" y1="2370" x2="4998" y2="2390" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4980,2390 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4998" y="2446" text-anchor="middle" dominant-baseline="middle" font-size="11">스테이션별</text>
+<text x="4998" y="2459" text-anchor="middle" dominant-baseline="middle" font-size="11">주문</text>
+<line x1="5298" y1="2560" x2="5298" y2="2580" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5280,2580 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5298" y="2636" text-anchor="middle" dominant-baseline="middle" font-size="11">찬 요리</text>
+<line x1="5298" y1="2750" x2="5298" y2="2770" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5280,2770 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5298" y="2826" text-anchor="middle" dominant-baseline="middle" font-size="11">튀긴 요리</text>
+<line x1="5298" y1="2940" x2="5298" y2="2960" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5280,2960 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5298" y="3016" text-anchor="middle" dominant-baseline="middle" font-size="11">구운 요리</text>
+<line x1="5364" y1="2940" x2="5364" y2="2960" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5346,2960 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5364" y="3016" text-anchor="middle" dominant-baseline="middle" font-size="11">중심 온도</text>
+<text x="5364" y="3029" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="5298" y1="3130" x2="5298" y2="3150" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5280,3150 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5298" y="3206" text-anchor="middle" dominant-baseline="middle" font-size="11">볶은 요리</text>
+<line x1="5298" y1="3320" x2="5298" y2="3340" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5280,3340 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5298" y="3396" text-anchor="middle" dominant-baseline="middle" font-size="11">품절 목록</text>
+<line x1="5598" y1="3700" x2="5598" y2="3720" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5580,3720 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5598" y="3776" text-anchor="middle" dominant-baseline="middle" font-size="11">기름 점검</text>
+<text x="5598" y="3789" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="5598" y1="3510" x2="5598" y2="3530" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5580,3530 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5598" y="3586" text-anchor="middle" dominant-baseline="middle" font-size="11">담은 접시</text>
+<line x1="6198" y1="3510" x2="6198" y2="3530" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6180,3530 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6198" y="3586" text-anchor="middle" dominant-baseline="middle" font-size="11">나간 접시</text>
+<line x1="6264" y1="3510" x2="6264" y2="3530" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6246,3530 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6264" y="3586" text-anchor="middle" dominant-baseline="middle" font-size="11">다시 만들</text>
+<text x="6264" y="3599" text-anchor="middle" dominant-baseline="middle" font-size="11">주문</text>
+<line x1="6498" y1="3700" x2="6498" y2="3720" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6480,3720 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6498" y="3776" text-anchor="middle" dominant-baseline="middle" font-size="11">보관한 남은</text>
+<text x="6498" y="3789" text-anchor="middle" dominant-baseline="middle" font-size="11">재료</text>
+<line x1="6564" y1="3700" x2="6564" y2="3720" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6546,3720 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6564" y="3776" text-anchor="middle" dominant-baseline="middle" font-size="11">폐기할 재료</text>
+<text x="6564" y="3789" text-anchor="middle" dominant-baseline="middle" font-size="11">목록</text>
+<line x1="6498" y1="3890" x2="6498" y2="3910" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6480,3910 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6498" y="3966" text-anchor="middle" dominant-baseline="middle" font-size="11">소독한 식기</text>
+<line x1="6498" y1="3510" x2="6498" y2="3530" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6480,3530 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6498" y="3586" text-anchor="middle" dominant-baseline="middle" font-size="11">돌아온 접시</text>
+<text x="6498" y="3599" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="6798" y1="3700" x2="6798" y2="3720" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6780,3720 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6798" y="3776" text-anchor="middle" dominant-baseline="middle" font-size="11">폐기 기록</text>
+<line x1="6798" y1="3890" x2="6798" y2="3910" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6780,3910 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6798" y="3966" text-anchor="middle" dominant-baseline="middle" font-size="11">청소한</text>
+<text x="6798" y="3979" text-anchor="middle" dominant-baseline="middle" font-size="11">스테이션</text>
+<line x1="6798" y1="4080" x2="6798" y2="4100" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6780,4100 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6798" y="4156" text-anchor="middle" dominant-baseline="middle" font-size="11">재고 조사표</text>
+<line x1="7098" y1="3890" x2="7098" y2="3910" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7080,3910 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7098" y="3966" text-anchor="middle" dominant-baseline="middle" font-size="11">청소 기록</text>
+<line x1="7098" y1="4080" x2="7098" y2="4100" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7080,4100 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7098" y="4156" text-anchor="middle" dominant-baseline="middle" font-size="11">발주서</text>
+<line x1="7098" y1="4270" x2="7098" y2="4290" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7080,4290 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7098" y="4346" text-anchor="middle" dominant-baseline="middle" font-size="11">영업 일지</text>
+<line x1="7398" y1="4270" x2="7398" y2="4290" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7380,4290 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7398" y="4346" text-anchor="middle" dominant-baseline="middle" font-size="11">마감 점검</text>
+<text x="7398" y="4359" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="7398" y1="4460" x2="7398" y2="4480" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7380,4480 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7398" y="4536" text-anchor="middle" dominant-baseline="middle" font-size="11">실제 원가율</text>
+<line x1="7398" y1="4650" x2="7398" y2="4670" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7380,4670 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7398" y="4726" text-anchor="middle" dominant-baseline="middle" font-size="11">판매 분석</text>
+<line x1="7398" y1="5030" x2="7398" y2="5050" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7380,5050 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7398" y="5106" text-anchor="middle" dominant-baseline="middle" font-size="11">대청소 기록</text>
+<line x1="7998" y1="4840" x2="7998" y2="4860" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7980,4860 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7998" y="4916" text-anchor="middle" dominant-baseline="middle" font-size="11">설비 점검</text>
+<text x="7998" y="4929" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="7998" y1="5030" x2="7998" y2="5050" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7980,5050 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7998" y="5106" text-anchor="middle" dominant-baseline="middle" font-size="11">위생 검토</text>
+<text x="7998" y="5119" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="8298" y1="5030" x2="8298" y2="5050" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M8280,5050 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="8298" y="5106" text-anchor="middle" dominant-baseline="middle" font-size="11">교육 기록</text>
 <circle cx="230" cy="55" r="18" fill="#fff" stroke="#333" stroke-width="1"/>
 <rect x="470" y="20" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="530" y="55" text-anchor="middle" dominant-baseline="middle" font-size="12">입고 확인</text>
-<rect x="470" y="4" width="66" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
-<text x="503" y="14.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">영업 전까지</text>
+<text x="530" y="55" text-anchor="middle" dominant-baseline="middle" font-size="12">메뉴 구성</text>
+<rect x="470" y="4" width="40" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="490" y="14.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">철마다</text>
+<circle cx="230" cy="435" r="18" fill="#fff" stroke="#333" stroke-width="1"/>
+<rect x="470" y="400" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="530" y="435" text-anchor="middle" dominant-baseline="middle" font-size="12">근무표 짜기</text>
+<rect x="470" y="384" width="40" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="490" y="394.5" font-size="9.5" text-anchor="middle" fill="#12406f">주마다</text>
 <rect x="770" y="20" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="830" y="55" text-anchor="middle" dominant-baseline="middle" font-size="12">보관</text>
-<rect x="1070" y="210" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="1130" y="245" text-anchor="middle" dominant-baseline="middle" font-size="12">재료 손질</text>
-<rect x="1070" y="194" width="66" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
-<text x="1103" y="204.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">영업 전까지</text>
+<text x="830" y="48" text-anchor="middle" dominant-baseline="middle" font-size="12">표준 레시피</text>
+<text x="830" y="62" text-anchor="middle" dominant-baseline="middle" font-size="12">작성</text>
+<rect x="770" y="210" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="830" y="238" text-anchor="middle" dominant-baseline="middle" font-size="12">납품 업체</text>
+<text x="830" y="252" text-anchor="middle" dominant-baseline="middle" font-size="12">정하기</text>
+<rect x="1070" y="20" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1130" y="55" text-anchor="middle" dominant-baseline="middle" font-size="12">원가 계산</text>
 <rect x="1070" y="400" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="1130" y="435" text-anchor="middle" dominant-baseline="middle" font-size="12">소스 만들기</text>
-<rect x="1070" y="384" width="66" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
-<text x="1103" y="394.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">영업 전까지</text>
-<circle cx="1730" cy="625" r="18" fill="#fff" stroke="#333" stroke-width="1"/>
-<rect x="1970" y="590" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="2030" y="625" text-anchor="middle" dominant-baseline="middle" font-size="12">주문 받기</text>
-<rect x="1970" y="574" width="66" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
-<text x="2003" y="584.5" font-size="9.5" text-anchor="middle" fill="#12406f">영업 전부터</text>
-<rect x="2270" y="780" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="2330" y="815" text-anchor="middle" dominant-baseline="middle" font-size="12">찬 음식</text>
-<rect x="2270" y="970" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="2330" y="1005" text-anchor="middle" dominant-baseline="middle" font-size="12">굽기</text>
-<rect x="2270" y="1160" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="2330" y="1195" text-anchor="middle" dominant-baseline="middle" font-size="12">볶기</text>
-<rect x="2570" y="1350" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="2630" y="1385" text-anchor="middle" dominant-baseline="middle" font-size="12">접시 담기</text>
-<rect x="2870" y="1350" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="2930" y="1385" text-anchor="middle" dominant-baseline="middle" font-size="12">내기 전 확인</text>
-<rect x="2870" y="1334" width="66" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
-<text x="2903" y="1344.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">영업 후까지</text>
-<circle cx="3230" cy="1385" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
-<rect x="3770" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="3830" y="1575" text-anchor="middle" dominant-baseline="middle" font-size="12">재고 세기</text>
-<rect x="3770" y="1524" width="66" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
-<text x="3803" y="1534.5" font-size="9.5" text-anchor="middle" fill="#12406f">영업 후부터</text>
-<rect x="4070" y="1730" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="4130" y="1765" text-anchor="middle" dominant-baseline="middle" font-size="12">자리 청소</text>
-<rect x="4070" y="1714" width="66" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
-<text x="4103" y="1724.5" font-size="9.5" text-anchor="middle" fill="#12406f">영업 후부터</text>
-<circle cx="4430" cy="1765" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
-<rect x="4070" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
-<text x="4130" y="1575" text-anchor="middle" dominant-baseline="middle" font-size="12">다음 날 발주</text>
-<circle cx="4430" cy="1575" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1130" y="428" text-anchor="middle" dominant-baseline="middle" font-size="12">위생 관리 기준</text>
+<text x="1130" y="442" text-anchor="middle" dominant-baseline="middle" font-size="12">정하기</text>
+<rect x="1070" y="590" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1130" y="618" text-anchor="middle" dominant-baseline="middle" font-size="12">기준 재고</text>
+<text x="1130" y="632" text-anchor="middle" dominant-baseline="middle" font-size="12">정하기</text>
+<rect x="1370" y="1350" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1430" y="1378" text-anchor="middle" dominant-baseline="middle" font-size="12">조리원 건강</text>
+<text x="1430" y="1392" text-anchor="middle" dominant-baseline="middle" font-size="12">확인</text>
+<rect x="1370" y="1334" width="40" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="1390" y="1344.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">날마다</text>
+<rect x="1413" y="1334" width="76" height="14" rx="7" fill="#e2f3f3" stroke="#2f8a8a"/>
+<text x="1451" y="1344.5" font-size="9.5" text-anchor="middle" fill="#104f4f">영업 시작까지</text>
+<rect x="1370" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1430" y="1568" text-anchor="middle" dominant-baseline="middle" font-size="12">밑준비 목록</text>
+<text x="1430" y="1582" text-anchor="middle" dominant-baseline="middle" font-size="12">작성</text>
+<rect x="1370" y="4960" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1430" y="4995" text-anchor="middle" dominant-baseline="middle" font-size="12">온도계 교정</text>
+<rect x="1370" y="4944" width="40" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="1390" y="4954.5" font-size="9.5" text-anchor="middle" fill="#12406f">달마다</text>
+<rect x="1370" y="400" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1430" y="428" text-anchor="middle" dominant-baseline="middle" font-size="12">청소 일정</text>
+<text x="1430" y="442" text-anchor="middle" dominant-baseline="middle" font-size="12">정하기</text>
+<rect x="1370" y="780" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1430" y="815" text-anchor="middle" dominant-baseline="middle" font-size="12">검수</text>
+<rect x="1370" y="764" width="40" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="1390" y="774.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">날마다</text>
+<rect x="1413" y="764" width="76" height="14" rx="7" fill="#e2f3f3" stroke="#2f8a8a"/>
+<text x="1451" y="774.5" font-size="9.5" text-anchor="middle" fill="#104f4f">영업 시작까지</text>
+<rect x="1370" y="970" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1430" y="1005" text-anchor="middle" dominant-baseline="middle" font-size="12">보관 온도 기록</text>
+<rect x="1370" y="954" width="40" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="1390" y="964.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">날마다</text>
+<rect x="1413" y="954" width="82" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="1454" y="964.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">아침과 마감 때</text>
+<rect x="1670" y="1350" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1730" y="1385" text-anchor="middle" dominant-baseline="middle" font-size="12">개점 설비 점검</text>
+<rect x="1670" y="1334" width="40" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="1690" y="1344.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">날마다</text>
+<rect x="1713" y="1334" width="76" height="14" rx="7" fill="#e2f3f3" stroke="#2f8a8a"/>
+<text x="1751" y="1344.5" font-size="9.5" text-anchor="middle" fill="#104f4f">영업 시작까지</text>
+<rect x="1670" y="4960" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1730" y="4995" text-anchor="middle" dominant-baseline="middle" font-size="12">방충 방서 점검</text>
+<rect x="1670" y="4944" width="40" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="1690" y="4954.5" font-size="9.5" text-anchor="middle" fill="#12406f">달마다</text>
+<rect x="1670" y="780" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1730" y="815" text-anchor="middle" dominant-baseline="middle" font-size="12">반품 처리</text>
+<rect x="1670" y="764" width="120" height="14" rx="7" fill="#e9e9ee" stroke="#5d5d75"/>
+<text x="1730" y="774.5" font-size="9.5" text-anchor="middle" fill="#2c2c3d">받지 않은 재료가 있을 때</text>
+<rect x="1670" y="970" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1730" y="1005" text-anchor="middle" dominant-baseline="middle" font-size="12">날짜 표시</text>
+<rect x="1970" y="970" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2030" y="1005" text-anchor="middle" dominant-baseline="middle" font-size="12">냉장 냉동 보관</text>
+<rect x="1970" y="1160" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2030" y="1195" text-anchor="middle" dominant-baseline="middle" font-size="12">상온 보관</text>
+<rect x="2270" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2330" y="1575" text-anchor="middle" dominant-baseline="middle" font-size="12">육수 끓이기</text>
+<rect x="2270" y="1730" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2330" y="1765" text-anchor="middle" dominant-baseline="middle" font-size="12">해동</text>
+<rect x="2270" y="1714" width="66" height="14" rx="7" fill="#f4e6f7" stroke="#8d4aa3"/>
+<text x="2303" y="1724.5" font-size="9.5" text-anchor="middle" fill="#532063">전날 저녁에</text>
+<rect x="2270" y="1920" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2330" y="1955" text-anchor="middle" dominant-baseline="middle" font-size="12">채소 세척 소독</text>
+<rect x="2570" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2630" y="1575" text-anchor="middle" dominant-baseline="middle" font-size="12">고기 생선 손질</text>
+<rect x="2570" y="1730" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2630" y="1765" text-anchor="middle" dominant-baseline="middle" font-size="12">재료 손질</text>
+<rect x="2870" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="2930" y="1575" text-anchor="middle" dominant-baseline="middle" font-size="12">소스 만들기</text>
+<rect x="3170" y="1540" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="3230" y="1575" text-anchor="middle" dominant-baseline="middle" font-size="12">식히기</text>
+<rect x="3470" y="2110" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="3530" y="2145" text-anchor="middle" dominant-baseline="middle" font-size="12">스테이션 차리기</text>
+<rect x="3770" y="2110" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="3830" y="2145" text-anchor="middle" dominant-baseline="middle" font-size="12">라인 점검</text>
+<rect x="3770" y="2094" width="76" height="14" rx="7" fill="#e2f3f3" stroke="#2f8a8a"/>
+<text x="3808" y="2104.5" font-size="9.5" text-anchor="middle" fill="#104f4f">영업 시작까지</text>
+<rect x="3770" y="2490" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="3830" y="2525" text-anchor="middle" dominant-baseline="middle" font-size="12">보온 온도 확인</text>
+<rect x="3770" y="2474" width="66" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="3803" y="2484.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">두 시간마다</text>
+<rect x="4070" y="2110" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="4130" y="2145" text-anchor="middle" dominant-baseline="middle" font-size="12">영업 전 회의</text>
+<rect x="4070" y="2094" width="76" height="14" rx="7" fill="#e2f3f3" stroke="#2f8a8a"/>
+<text x="4108" y="2104.5" font-size="9.5" text-anchor="middle" fill="#104f4f">영업 시작까지</text>
+<rect x="4670" y="2300" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="4730" y="2335" text-anchor="middle" dominant-baseline="middle" font-size="12">주문서 받기</text>
+<rect x="4670" y="2284" width="76" height="14" rx="7" fill="#fdebd3" stroke="#b9741a"/>
+<text x="4708" y="2294.5" font-size="9.5" text-anchor="middle" fill="#6b3f05">영업 시작부터</text>
+<rect x="4970" y="2490" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5030" y="2518" text-anchor="middle" dominant-baseline="middle" font-size="12">알레르기 주문</text>
+<text x="5030" y="2532" text-anchor="middle" dominant-baseline="middle" font-size="12">조리</text>
+<rect x="4970" y="2474" width="120" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="5030" y="2484.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">알레르기 주문이 들어왔을 때</text>
+<rect x="4970" y="2300" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5030" y="2335" text-anchor="middle" dominant-baseline="middle" font-size="12">주문 부르기</text>
+<rect x="5270" y="2490" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5330" y="2525" text-anchor="middle" dominant-baseline="middle" font-size="12">찬 요리</text>
+<rect x="5270" y="2474" width="86" height="14" rx="7" fill="#e9e9ee" stroke="#5d5d75"/>
+<text x="5313" y="2484.5" font-size="9.5" text-anchor="middle" fill="#2c2c3d">마지막 주문까지</text>
+<rect x="5270" y="2680" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5330" y="2715" text-anchor="middle" dominant-baseline="middle" font-size="12">튀기기</text>
+<rect x="5270" y="2664" width="86" height="14" rx="7" fill="#e9e9ee" stroke="#5d5d75"/>
+<text x="5313" y="2674.5" font-size="9.5" text-anchor="middle" fill="#2c2c3d">마지막 주문까지</text>
+<rect x="5270" y="2870" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5330" y="2905" text-anchor="middle" dominant-baseline="middle" font-size="12">굽기</text>
+<rect x="5270" y="2854" width="86" height="14" rx="7" fill="#e9e9ee" stroke="#5d5d75"/>
+<text x="5313" y="2864.5" font-size="9.5" text-anchor="middle" fill="#2c2c3d">마지막 주문까지</text>
+<rect x="5270" y="3060" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5330" y="3095" text-anchor="middle" dominant-baseline="middle" font-size="12">볶기</text>
+<rect x="5270" y="3044" width="86" height="14" rx="7" fill="#e9e9ee" stroke="#5d5d75"/>
+<text x="5313" y="3054.5" font-size="9.5" text-anchor="middle" fill="#2c2c3d">마지막 주문까지</text>
+<rect x="5270" y="3250" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5330" y="3285" text-anchor="middle" dominant-baseline="middle" font-size="12">스테이션 채우기</text>
+<rect x="5270" y="3234" width="108" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="5324" y="3244.5" font-size="9.5" text-anchor="middle" fill="#12406f">재료가 떨어져 갈 때</text>
+<rect x="5570" y="3630" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5630" y="3665" text-anchor="middle" dominant-baseline="middle" font-size="12">튀김 기름 확인</text>
+<rect x="5570" y="3614" width="40" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="5590" y="3624.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">날마다</text>
+<rect x="5570" y="3440" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="5630" y="3475" text-anchor="middle" dominant-baseline="middle" font-size="12">담기</text>
+<rect x="6170" y="3440" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="6230" y="3475" text-anchor="middle" dominant-baseline="middle" font-size="12">패스 확인</text>
+<rect x="6470" y="3630" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="6530" y="3665" text-anchor="middle" dominant-baseline="middle" font-size="12">남은 재료 정리</text>
+<rect x="6470" y="3614" width="86" height="14" rx="7" fill="#f4e6f7" stroke="#8d4aa3"/>
+<text x="6513" y="3624.5" font-size="9.5" text-anchor="middle" fill="#532063">마지막 주문부터</text>
+<rect x="6470" y="3820" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="6530" y="3855" text-anchor="middle" dominant-baseline="middle" font-size="12">식기 세척 소독</text>
+<rect x="6470" y="3804" width="82" height="14" rx="7" fill="#f3f0d8" stroke="#8a7d1f"/>
+<text x="6511" y="3814.5" font-size="9.5" text-anchor="middle" fill="#4d4508">영업 중에 계속</text>
+<rect x="6470" y="3440" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="6530" y="3468" text-anchor="middle" dominant-baseline="middle" font-size="12">돌아온 접시</text>
+<text x="6530" y="3482" text-anchor="middle" dominant-baseline="middle" font-size="12">처리</text>
+<rect x="6470" y="3424" width="102" height="14" rx="7" fill="#e9e9ee" stroke="#5d5d75"/>
+<text x="6521" y="3434.5" font-size="9.5" text-anchor="middle" fill="#2c2c3d">접시가 돌아왔을 때</text>
+<rect x="6770" y="3630" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="6830" y="3665" text-anchor="middle" dominant-baseline="middle" font-size="12">폐기 기록</text>
+<rect x="6770" y="3820" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="6830" y="3855" text-anchor="middle" dominant-baseline="middle" font-size="12">스테이션 청소</text>
+<rect x="6770" y="4010" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="6830" y="4045" text-anchor="middle" dominant-baseline="middle" font-size="12">재고 조사</text>
+<rect x="7070" y="3820" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="7130" y="3848" text-anchor="middle" dominant-baseline="middle" font-size="12">바닥과 배수구</text>
+<text x="7130" y="3862" text-anchor="middle" dominant-baseline="middle" font-size="12">청소</text>
+<rect x="7070" y="4010" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="7130" y="4045" text-anchor="middle" dominant-baseline="middle" font-size="12">발주</text>
+<rect x="7070" y="3994" width="120" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="7130" y="4004.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">업체의 주문 마감 시각까지</text>
+<circle cx="7430" cy="4045" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<rect x="7070" y="4200" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="7130" y="4235" text-anchor="middle" dominant-baseline="middle" font-size="12">영업 일지</text>
+<rect x="7070" y="4184" width="40" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="7090" y="4194.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">날마다</text>
+<rect x="7370" y="4200" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="7430" y="4235" text-anchor="middle" dominant-baseline="middle" font-size="12">마감 점검</text>
+<rect x="7370" y="4184" width="40" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="7390" y="4194.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">날마다</text>
+<rect x="7370" y="4390" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="7430" y="4425" text-anchor="middle" dominant-baseline="middle" font-size="12">월말 실사</text>
+<rect x="7370" y="4374" width="40" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="7390" y="4384.5" font-size="9.5" text-anchor="middle" fill="#12406f">달마다</text>
+<circle cx="8030" cy="4425" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<rect x="7370" y="4580" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="7430" y="4615" text-anchor="middle" dominant-baseline="middle" font-size="12">판매 분석</text>
+<rect x="7370" y="4564" width="40" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="7390" y="4574.5" font-size="9.5" text-anchor="middle" fill="#12406f">주마다</text>
+<circle cx="8030" cy="4615" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<rect x="7370" y="4960" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="7430" y="4995" text-anchor="middle" dominant-baseline="middle" font-size="12">주간 대청소</text>
+<rect x="7370" y="4944" width="92" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="7416" y="4954.5" font-size="9.5" text-anchor="middle" fill="#12406f">주마다 쉬는 날에</text>
+<rect x="7970" y="4770" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="8030" y="4805" text-anchor="middle" dominant-baseline="middle" font-size="12">설비 점검</text>
+<rect x="7970" y="4754" width="50" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="7995" y="4764.5" font-size="9.5" text-anchor="middle" fill="#12406f">분기마다</text>
+<circle cx="8330" cy="4425" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<rect x="7970" y="4960" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="8030" y="4995" text-anchor="middle" dominant-baseline="middle" font-size="12">위생 기록 검토</text>
+<rect x="7970" y="4944" width="40" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="7990" y="4954.5" font-size="9.5" text-anchor="middle" fill="#12406f">주마다</text>
+<rect x="8270" y="4960" width="120" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="8330" y="4995" text-anchor="middle" dominant-baseline="middle" font-size="12">위생 교육</text>
+<rect x="8270" y="4944" width="40" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="8290" y="4954.5" font-size="9.5" text-anchor="middle" fill="#12406f">달마다</text>
+<circle cx="8630" cy="4995" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<path d="M640,35 L660,55 L640,75 L620,55 z" fill="#fff" stroke="#333"/>
+<path d="M631,55 h18 M640,46 v18" stroke="#333" stroke-width="2.5"/>
 <path d="M940,35 L960,55 L940,75 L920,55 z" fill="#fff" stroke="#333"/>
 <path d="M931,55 h18 M940,46 v18" stroke="#333" stroke-width="2.5"/>
-<path d="M1240,225 L1260,245 L1240,265 L1220,245 z" fill="#fff" stroke="#333"/>
-<path d="M1231,245 h18 M1240,236 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M940,225 L960,245 L940,265 L920,245 z" fill="#fff" stroke="#333"/>
+<path d="M931,245 h18 M940,236 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1020,35 L1040,55 L1020,75 L1000,55 z" fill="#fff" stroke="#333"/>
+<path d="M1011,55 h18 M1020,46 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1240,35 L1260,55 L1240,75 L1220,55 z" fill="#fff" stroke="#333"/>
+<path d="M1231,55 h18 M1240,46 v18" stroke="#333" stroke-width="2.5"/>
 <path d="M1240,415 L1260,435 L1240,455 L1220,435 z" fill="#fff" stroke="#333"/>
 <path d="M1231,435 h18 M1240,426 v18" stroke="#333" stroke-width="2.5"/>
-<path d="M2140,605 L2160,625 L2140,645 L2120,625 z" fill="#fff" stroke="#333"/>
-<path d="M2131,625 h18 M2140,616 v18" stroke="#333" stroke-width="2.5"/>
-<path d="M2220,795 L2240,815 L2220,835 L2200,815 z" fill="#fff" stroke="#333"/>
-<path d="M2211,815 h18 M2220,806 v18" stroke="#333" stroke-width="2.5"/>
-<path d="M2220,985 L2240,1005 L2220,1025 L2200,1005 z" fill="#fff" stroke="#333"/>
-<path d="M2211,1005 h18 M2220,996 v18" stroke="#333" stroke-width="2.5"/>
-<path d="M2220,1175 L2240,1195 L2220,1215 L2200,1195 z" fill="#fff" stroke="#333"/>
-<path d="M2211,1195 h18 M2220,1186 v18" stroke="#333" stroke-width="2.5"/>
-<path d="M2520,1365 L2540,1385 L2520,1405 L2500,1385 z" fill="#fff" stroke="#333"/>
-<path d="M2511,1385 h18 M2520,1376 v18" stroke="#333" stroke-width="2.5"/>
-<path d="M2820,1365 L2840,1385 L2820,1405 L2800,1385 z" fill="#fff" stroke="#333"/>
-<path d="M2811,1385 h18 M2820,1376 v18" stroke="#333" stroke-width="2.5"/>
-<path d="M3720,1555 L3740,1575 L3720,1595 L3700,1575 z" fill="#fff" stroke="#333"/>
-<path d="M3711,1575 h18 M3720,1566 v18" stroke="#333" stroke-width="2.5"/>
-<path d="M3940,1555 L3960,1575 L3940,1595 L3920,1575 z" fill="#fff" stroke="#333"/>
-<path d="M3931,1575 h18 M3940,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1020,605 L1040,625 L1020,645 L1000,625 z" fill="#fff" stroke="#333"/>
+<path d="M1011,625 h18 M1020,616 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1240,605 L1260,625 L1240,645 L1220,625 z" fill="#fff" stroke="#333"/>
+<path d="M1231,625 h18 M1240,616 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1320,1365 L1340,1385 L1320,1405 L1300,1385 z" fill="#fff" stroke="#333"/>
+<path d="M1311,1385 h18 M1320,1376 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1540,1365 L1560,1385 L1540,1405 L1520,1385 z" fill="#fff" stroke="#333"/>
+<path d="M1531,1385 h18 M1540,1376 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1540,1555 L1560,1575 L1540,1595 L1520,1575 z" fill="#fff" stroke="#333"/>
+<path d="M1531,1575 h18 M1540,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1540,415 L1560,435 L1540,455 L1520,435 z" fill="#fff" stroke="#333"/>
+<path d="M1531,435 h18 M1540,426 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1540,795 L1560,815 L1540,835 L1520,815 z" fill="#fff" stroke="#333"/>
+<path d="M1531,815 h18 M1540,806 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1540,985 L1560,1005 L1540,1025 L1520,1005 z" fill="#fff" stroke="#333"/>
+<path d="M1531,1005 h18 M1540,996 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1840,1365 L1860,1385 L1840,1405 L1820,1385 z" fill="#fff" stroke="#333"/>
+<path d="M1831,1385 h18 M1840,1376 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1840,985 L1860,1005 L1840,1025 L1820,1005 z" fill="#fff" stroke="#333"/>
+<path d="M1831,1005 h18 M1840,996 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2140,985 L2160,1005 L2140,1025 L2120,1005 z" fill="#fff" stroke="#333"/>
+<path d="M2131,1005 h18 M2140,996 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2140,1175 L2160,1195 L2140,1215 L2120,1195 z" fill="#fff" stroke="#333"/>
+<path d="M2131,1195 h18 M2140,1186 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2220,1555 L2240,1575 L2220,1595 L2200,1575 z" fill="#fff" stroke="#333"/>
+<path d="M2211,1575 h18 M2220,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2440,1555 L2460,1575 L2440,1595 L2420,1575 z" fill="#fff" stroke="#333"/>
+<path d="M2431,1575 h18 M2440,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2220,1745 L2240,1765 L2220,1785 L2200,1765 z" fill="#fff" stroke="#333"/>
+<path d="M2211,1765 h18 M2220,1756 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2220,1935 L2240,1955 L2220,1975 L2200,1955 z" fill="#fff" stroke="#333"/>
+<path d="M2211,1955 h18 M2220,1946 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2520,1555 L2540,1575 L2520,1595 L2500,1575 z" fill="#fff" stroke="#333"/>
+<path d="M2511,1575 h18 M2520,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2520,1745 L2540,1765 L2520,1785 L2500,1765 z" fill="#fff" stroke="#333"/>
+<path d="M2511,1765 h18 M2520,1756 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2740,1745 L2760,1765 L2740,1785 L2720,1765 z" fill="#fff" stroke="#333"/>
+<path d="M2731,1765 h18 M2740,1756 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2820,1555 L2840,1575 L2820,1595 L2800,1575 z" fill="#fff" stroke="#333"/>
+<path d="M2811,1575 h18 M2820,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3120,1555 L3140,1575 L3120,1595 L3100,1575 z" fill="#fff" stroke="#333"/>
+<path d="M3111,1575 h18 M3120,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3340,1555 L3360,1575 L3340,1595 L3320,1575 z" fill="#fff" stroke="#333"/>
+<path d="M3331,1575 h18 M3340,1566 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3420,2125 L3440,2145 L3420,2165 L3400,2145 z" fill="#fff" stroke="#333"/>
+<path d="M3411,2145 h18 M3420,2136 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3640,2125 L3660,2145 L3640,2165 L3620,2145 z" fill="#fff" stroke="#333"/>
+<path d="M3631,2145 h18 M3640,2136 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3720,2125 L3740,2145 L3720,2165 L3700,2145 z" fill="#fff" stroke="#333"/>
+<path d="M3711,2145 h18 M3720,2136 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3720,2505 L3740,2525 L3720,2545 L3700,2525 z" fill="#fff" stroke="#333"/>
+<path d="M3711,2525 h18 M3720,2516 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3940,2505 L3960,2525 L3940,2545 L3920,2525 z" fill="#fff" stroke="#333"/>
+<path d="M3931,2525 h18 M3940,2516 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M4020,2125 L4040,2145 L4020,2165 L4000,2145 z" fill="#fff" stroke="#333"/>
+<path d="M4011,2145 h18 M4020,2136 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M4620,2315 L4640,2335 L4620,2355 L4600,2335 z" fill="#fff" stroke="#333"/>
+<path d="M4611,2335 h18 M4620,2326 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M4840,2315 L4860,2335 L4840,2355 L4820,2335 z" fill="#fff" stroke="#333"/>
+<path d="M4831,2335 h18 M4840,2326 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M4920,2505 L4940,2525 L4920,2545 L4900,2525 z" fill="#fff" stroke="#333"/>
+<path d="M4911,2525 h18 M4920,2516 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5140,2315 L5160,2335 L5140,2355 L5120,2335 z" fill="#fff" stroke="#333"/>
+<path d="M5131,2335 h18 M5140,2326 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5220,2505 L5240,2525 L5220,2545 L5200,2525 z" fill="#fff" stroke="#333"/>
+<path d="M5211,2525 h18 M5220,2516 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5220,2695 L5240,2715 L5220,2735 L5200,2715 z" fill="#fff" stroke="#333"/>
+<path d="M5211,2715 h18 M5220,2706 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5440,2695 L5460,2715 L5440,2735 L5420,2715 z" fill="#fff" stroke="#333"/>
+<path d="M5431,2715 h18 M5440,2706 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5220,2885 L5240,2905 L5220,2925 L5200,2905 z" fill="#fff" stroke="#333"/>
+<path d="M5211,2905 h18 M5220,2896 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5440,2885 L5460,2905 L5440,2925 L5420,2905 z" fill="#fff" stroke="#333"/>
+<path d="M5431,2905 h18 M5440,2896 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5220,3075 L5240,3095 L5220,3115 L5200,3095 z" fill="#fff" stroke="#333"/>
+<path d="M5211,3095 h18 M5220,3086 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5220,3265 L5240,3285 L5220,3305 L5200,3285 z" fill="#fff" stroke="#333"/>
+<path d="M5211,3285 h18 M5220,3276 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5520,3455 L5540,3475 L5520,3495 L5500,3475 z" fill="#fff" stroke="#333"/>
+<path d="M5511,3475 h18 M5520,3466 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6120,3455 L6140,3475 L6120,3495 L6100,3475 z" fill="#fff" stroke="#333"/>
+<path d="M6111,3475 h18 M6120,3466 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6340,3455 L6360,3475 L6340,3495 L6320,3475 z" fill="#fff" stroke="#333"/>
+<path d="M6331,3475 h18 M6340,3466 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6420,3645 L6440,3665 L6420,3685 L6400,3665 z" fill="#fff" stroke="#333"/>
+<path d="M6411,3665 h18 M6420,3656 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6640,3645 L6660,3665 L6640,3685 L6620,3665 z" fill="#fff" stroke="#333"/>
+<path d="M6631,3665 h18 M6640,3656 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6420,3835 L6440,3855 L6420,3875 L6400,3855 z" fill="#fff" stroke="#333"/>
+<path d="M6411,3855 h18 M6420,3846 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6640,3455 L6660,3475 L6640,3495 L6620,3475 z" fill="#fff" stroke="#333"/>
+<path d="M6631,3475 h18 M6640,3466 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6720,3645 L6740,3665 L6720,3685 L6700,3665 z" fill="#fff" stroke="#333"/>
+<path d="M6711,3665 h18 M6720,3656 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6940,3645 L6960,3665 L6940,3685 L6920,3665 z" fill="#fff" stroke="#333"/>
+<path d="M6931,3665 h18 M6940,3656 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6720,3835 L6740,3855 L6720,3875 L6700,3855 z" fill="#fff" stroke="#333"/>
+<path d="M6711,3855 h18 M6720,3846 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6720,4025 L6740,4045 L6720,4065 L6700,4045 z" fill="#fff" stroke="#333"/>
+<path d="M6711,4045 h18 M6720,4036 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6940,4025 L6960,4045 L6940,4065 L6920,4045 z" fill="#fff" stroke="#333"/>
+<path d="M6931,4045 h18 M6940,4036 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7020,3835 L7040,3855 L7020,3875 L7000,3855 z" fill="#fff" stroke="#333"/>
+<path d="M7011,3855 h18 M7020,3846 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7240,3835 L7260,3855 L7240,3875 L7220,3855 z" fill="#fff" stroke="#333"/>
+<path d="M7231,3855 h18 M7240,3846 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7020,4025 L7040,4045 L7020,4065 L7000,4045 z" fill="#fff" stroke="#333"/>
+<path d="M7011,4045 h18 M7020,4036 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7020,4215 L7040,4235 L7020,4255 L7000,4235 z" fill="#fff" stroke="#333"/>
+<path d="M7011,4235 h18 M7020,4226 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7240,4215 L7260,4235 L7240,4255 L7220,4235 z" fill="#fff" stroke="#333"/>
+<path d="M7231,4235 h18 M7240,4226 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7320,4215 L7340,4235 L7320,4255 L7300,4235 z" fill="#fff" stroke="#333"/>
+<path d="M7311,4235 h18 M7320,4226 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7320,4405 L7340,4425 L7320,4445 L7300,4425 z" fill="#fff" stroke="#333"/>
+<path d="M7311,4425 h18 M7320,4416 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7320,4595 L7340,4615 L7320,4635 L7300,4615 z" fill="#fff" stroke="#333"/>
+<path d="M7311,4615 h18 M7320,4606 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7320,4975 L7340,4995 L7320,5015 L7300,4995 z" fill="#fff" stroke="#333"/>
+<path d="M7311,4995 h18 M7320,4986 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7920,4785 L7940,4805 L7920,4825 L7900,4805 z" fill="#fff" stroke="#333"/>
+<path d="M7911,4805 h18 M7920,4796 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M7920,4975 L7940,4995 L7920,5015 L7900,4995 z" fill="#fff" stroke="#333"/>
+<path d="M7911,4995 h18 M7920,4986 v18" stroke="#333" stroke-width="2.5"/>
 </svg>

@@ -117,7 +117,11 @@
         ph.children.forEach(t => t.children.forEach(n => ix.refs(n).forEach(r => { const a = ix.typeOf(r); if (a && a !== t.id && ix.phaseOf(r) === ph.id) cnt[a + '>' + t.id] = (cnt[a + '>' + t.id] || 0) + 1; })));
         const before = t => ph.children.filter(a => (cnt[a.id + '>' + t.id] || 0) > (cnt[t.id + '>' + a.id] || 0));
         const trank = (t, seen) => (tr[t.id] !== undefined ? tr[t.id] : seen.includes(t.id) ? 0 : (tr[t.id] = Math.max(-1, ...before(t).map(a => trank(a, seen.concat(t.id)))) + 1));
-        const tk = t => { const k = TYPE_ORDER.indexOf(t.name); return [trank(t, []), k < 0 ? 99 : k, t.id]; };
+        /* 서로 도는 작업 유형이 있어도 읽은 차례와 상관없이 같은 순서가 나오게, 정한 차례로 먼저 센다. */
+        const base = t => { const k = TYPE_ORDER.indexOf(t.name); return k < 0 ? 99 : k; };
+        ph.children.sort((a, b) => base(a) - base(b) || (a.id < b.id ? -1 : 1));
+        ph.children.forEach(t => trank(t, []));
+        const tk = t => [trank(t, []), base(t), t.id];
         ph.children.sort((a, b) => { const x = tk(a), y = tk(b); return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : 1); });
       });
     });

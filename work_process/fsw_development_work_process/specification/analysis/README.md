@@ -1,4 +1,4 @@
-# Requirements Analysis
-요구사항 분석
+# Specification Analysis
+사양 분석
 
-요구사항을 읽고 사양이 충족할 것을 찾는다.
+시스템 요구사항을 읽고 소프트웨어가 충족할 것을 찾는다.

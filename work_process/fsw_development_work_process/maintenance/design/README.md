@@ -1,4 +1,4 @@
-# Solution Design
-해결방안 설계
+# Maintenance Design
+유지보수 설계
 
-해결방안의 구조를 정한다.
+고칠 방법을 정한다.

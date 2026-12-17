@@ -1,4 +1,4 @@
 # Specification Authoring
 사양 작성
 
-설계대로 사양을 만든다.
+정한 것을 요구사항으로 쓴다.

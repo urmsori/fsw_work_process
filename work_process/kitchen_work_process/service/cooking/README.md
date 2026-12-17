@@ -1,4 +1,4 @@
-# Cooking
+# Service Cooking
 조리
 
-음식을 만든다.
+스테이션에서 요리한다.
