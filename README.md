@@ -1,8 +1,6 @@
 # FSW Work Process
 
-국문: FSW 작업 프로세스
-
-FSW를 만들고 고치는 일을 어떻게 하는지 정한다.
+FSW 작업 프로세스는 FSW를 만들고 고치는 일을 어떻게 하는지 정한다.
 
 [rule.md](rule.md)를 따른다.
 
