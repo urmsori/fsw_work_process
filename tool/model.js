@@ -74,7 +74,7 @@ async function applyPlan(data, store, plan) {
 /* 폴더에 쓸 것을 모아 두었다가 한 번에 쓴다. 읽을 때는 모아 둔 것을 먼저 본다. */
 function buffer(real) {
   const over = new Map(), ops = [];
-  const notFound = () => { const e = new Error('없다.'); e.name = 'NotFoundError'; return e; };
+  const notFound = () => { const e = new Error('없습니다.'); e.name = 'NotFoundError'; return e; };
   const up = p => p.split('/').slice(0, -1).join('/'), last = p => p.split('/').pop(), join = (a, b) => (a ? a + '/' + b : b);
   /* 위쪽이 지워졌거나 새로 만든 것이면 폴더에 있던 것은 보이지 않는다. */
   const masked = p => { for (let a = up(p); ; a = up(a)) { const s = over.get(a); if (s && (s.kind === 'gone' || s.fresh)) return true; if (!a) return false; } };
@@ -184,8 +184,8 @@ function folderStore(handle, opt) {
     async init(guide) { await write(await real.getDirectoryHandle('work_process', { create: true }), 'README.md', guide); },
     async load() {
       const base = await child(handle, 'work_process'), t = base && await read(base, 'README.md');
-      if (!base) throw new Error('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');
-      if (t === null) throw new Error('work_process/README.md가 없다.');
+      if (!base) throw new Error('이 폴더에는 work_process 폴더가 없습니다. 저장소의 맨 위 폴더를 골라야 합니다.');
+      if (t === null) throw new Error('work_process/README.md가 없습니다.');
       const root = fromDoc(parse(t), { id: 'work_process', kind: 'root', h: { dir: base, at: 'work_process' } });
       const rank = x => { const i = TYPE_ORDER.indexOf(x.name); return i < 0 ? 99 : i; };
       await fill(root, 'process', proc => fill(proc, 'phase', async phase => {
@@ -244,7 +244,7 @@ function confluenceStore(env) {
     const raw = await r.text();
     let d = null;
     try { d = raw ? JSON.parse(raw) : null; } catch (e) { d = null; }
-    if (!r.ok) throw new Error(`${r.status} ${(d && d.message) || (r.status === 401 || r.status === 403 ? '권한이 없다' : '요청이 실패했다')}`);
+    if (!r.ok) throw new Error(`${r.status} ${(d && d.message) || (r.status === 401 || r.status === 403 ? '권한이 없습니다' : '요청이 실패했습니다')}`);
     return d;
   }
   async function children(id) {
@@ -386,7 +386,7 @@ function confluenceStore(env) {
     if (depth >= KINDS.length) return;
     const kids = await children(parent.h.id);
     count += kids.length;
-    if (count > MAX_PAGES) throw new Error(`페이지가 ${MAX_PAGES}개를 넘는다.`);
+    if (count > MAX_PAGES) throw new Error(`페이지가 ${MAX_PAGES}개를 넘습니다.`);
     parent.children = await pool(kids, async k => nodeOf(await fresh(k.id), parent, KINDS[depth]));
     if (KINDS[depth] === 'type') {
       const rank = t => { const i = TYPE_ORDER.findIndex(x => t.name === x || t.name.endsWith('_' + x)); return i < 0 ? 99 : i; };
@@ -402,7 +402,7 @@ function confluenceStore(env) {
     const form = new FormData();
     form.append('file', blob, name); form.append('minorEdit', 'true');
     const up = await fetch(`${env.base}/rest/api/content/${id}/child/attachment${old ? `/${old.id}/data` : ''}`, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'X-Atlassian-Token': 'nocheck' }, env.headers || {}), body: form });
-    if (!up.ok) throw new Error(`${up.status} 첨부 파일을 올리지 못했다 (${name}).`);
+    if (!up.ok) throw new Error(`${up.status} 첨부 파일을 올리지 못했습니다 (${name}).`);
   }
 
   return {
@@ -446,7 +446,7 @@ function confluenceStore(env) {
       const put = async n => {
         const d = await fresh(n.h.id), now = d.body.storage.value;
         const ours = n.when.some(w => renamed.has(w.ref));
-        if (now !== n.h.base && !ours) throw new Error('읽은 뒤에 페이지가 바뀌었다. 다시 읽어야 한다.');
+        if (now !== n.h.base && !ours) throw new Error('읽은 뒤에 페이지가 바뀌었습니다. 다시 읽어야 합니다.');
         const body = { id: n.h.id, type: d.type || 'page', title: d.title, version: version(d), body: { storage: { value: writeBody(now, n, n.h.id), representation: 'storage' } } };
         if (n.h.moved) body.ancestors = [{ id: ix.byId[ix.parent[n.id]].h.id }];
         if (n.h.moved) await titled(n, title => api('PUT', `/${n.h.id}`, Object.assign({}, body, { title }))); else await api('PUT', `/${n.h.id}`, body);
@@ -457,7 +457,7 @@ function confluenceStore(env) {
       };
       const post = async n => {
         const parent = ix.byId[ix.parent[n.id]];
-        if (!parent.h.id) throw new Error('상위 페이지가 만들어지지 않았다.');
+        if (!parent.h.id) throw new Error('상위 페이지가 만들어지지 않았습니다.');
         const d = await titled(n, title => api('POST', '', { type: 'page', title, space: { key: space }, ancestors: [{ id: parent.h.id }], body: { storage: { value: writeBody('', n, ''), representation: 'storage' } } }));
         let after = await fresh(d.id);
         const held = n.h.files || {}, id = String(d.id);
@@ -493,13 +493,13 @@ function confluenceStore(env) {
         const form = new FormData();
         form.append('file', blob, FILE); form.append('minorEdit', 'true'); form.append('comment', note);
         const up = await fetch(`${env.base}/rest/api/content/${env.id}/child/attachment${old ? `/${old.id}/data` : ''}`, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'X-Atlassian-Token': 'nocheck' }, env.headers || {}), body: form });
-        if (!up.ok) throw new Error(`${up.status} 첨부 파일을 올리지 못했다.`);
+        if (!up.ok) throw new Error(`${up.status} 첨부 파일을 올리지 못했습니다.`);
         return true;
       };
       if (typeof source !== 'string') {
         const text = await source.text(), ver = verOf(text);
-        if (!ver || !text.includes(NAME)) throw new Error(`${FILE}이 아니다.`);
-        return (await attach(source, text, `${NAME} ${ver}`)) ? `${ver}로 바꿨다 (첨부 파일). 페이지를 새로 고치면 적용된다.` : '이미 같은 편집기다.';
+        if (!ver || !text.includes(NAME)) throw new Error(`${FILE}이 아닙니다.`);
+        return (await attach(source, text, `${NAME} ${ver}`)) ? `${ver}로 바꿨습니다 (첨부 파일). 페이지를 새로 고치면 적용됩니다.` : '이미 같은 편집기입니다.';
       }
       const find = body => {
         const i = body.indexOf(MARK);
@@ -508,23 +508,23 @@ function confluenceStore(env) {
         return a < 0 || b < 0 ? null : { a, b: b + end.length };
       };
       const m = /^\d+$/.test(source) ? [0, source] : /[?&]pageId=(\d+)/.exec(source) || /\/pages\/(\d+)/.exec(source);
-      if (!m) throw new Error('페이지 ID나 페이지 주소를 적어야 한다.');
-      if (m[1] === String(env.id)) throw new Error('이 페이지 자신이다.');
+      if (!m) throw new Error('페이지 ID나 페이지 주소를 적어야 합니다.');
+      if (m[1] === String(env.id)) throw new Error('이 페이지 자신입니다.');
       const theirs = await get(m[1]);
-      if (!theirs.ok) throw new Error(`그 페이지에는 첨부 파일 ${FILE}이 없다.`);
+      if (!theirs.ok) throw new Error(`그 페이지에는 첨부 파일 ${FILE}이 없습니다.`);
       const blob = await theirs.blob(), text = await blob.text(), ver = verOf(text), note = `${NAME} ${ver} (page ${m[1]})`;
       const src = (await fresh(m[1])).body.storage.value, from = find(src);
-      if (!from) throw new Error('그 페이지에는 편집기의 HTML Macro가 없다.');
+      if (!from) throw new Error('그 페이지에는 편집기의 HTML Macro가 없습니다.');
       const done = [];
       if (await attach(blob, text, note)) done.push('첨부 파일');
       const d = await fresh(env.id), now = d.body.storage.value, to = find(now);
-      if (!to) throw new Error('이 페이지에서 편집기의 HTML Macro를 찾지 못했다.');
+      if (!to) throw new Error('이 페이지에서 편집기의 HTML Macro를 찾지 못했습니다.');
       const out = now.slice(0, to.a) + src.slice(from.a, from.b).replace(/\sac:macro-id="[^"]*"/, '') + now.slice(to.b);
       if (out !== now) {
         await api('PUT', `/${env.id}`, { id: String(env.id), type: d.type || 'page', title: d.title, version: { number: d.version.number + 1, message: note }, body: { storage: { value: out, representation: 'storage' } } });
         done.push('HTML Macro');
       }
-      return done.length ? `${ver}로 바꿨다 (${done.join(', ')}). 페이지를 새로 고치면 적용된다.` : '이미 같은 편집기다.';
+      return done.length ? `${ver}로 바꿨습니다 (${done.join(', ')}). 페이지를 새로 고치면 적용됩니다.` : '이미 같은 편집기입니다.';
     },
   };
 }
@@ -551,11 +551,11 @@ function httpDir(api, path, name, seen) {
     async* entries() { for (const e of await list()) yield [e.name, e.kind === 'directory' ? httpDir(api, join(e.name), e.name, seen) : file(e.name)]; },
     async getDirectoryHandle(n, o) {
       if (o && o.create) await call('POST', url('dir', join(n)));
-      else if (!(await list()).some(e => e.name === n && e.kind === 'directory')) throw new Error('없는 폴더다.');
+      else if (!(await list()).some(e => e.name === n && e.kind === 'directory')) throw new Error('없는 폴더입니다.');
       return httpDir(api, join(n), n, seen);
     },
     async getFileHandle(n, o) {
-      if (!(o && o.create) && !(await list()).some(e => e.name === n && e.kind === 'file')) throw new Error('없는 파일이다.');
+      if (!(o && o.create) && !(await list()).some(e => e.name === n && e.kind === 'file')) throw new Error('없는 파일입니다.');
       return file(n);
     },
     removeEntry: (n, o) => call('DELETE', url('entry', join(n), o && o.recursive ? '&recursive=1' : '')),

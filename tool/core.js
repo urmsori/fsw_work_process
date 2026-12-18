@@ -186,19 +186,19 @@
   function issues(ix) {
     const out = [];
     const seen = {};
-    ix.all.filter(n => n.kind !== 'root').forEach(n => { const k = ix.processOf(n.id) + '|' + String(n.en).toLowerCase(); if (seen[k]) out.push({ id: n.id, msg: `영문 이름이 겹친다 (${seen[k].path})` }); else seen[k] = n; });
+    ix.all.filter(n => n.kind !== 'root').forEach(n => { const k = ix.processOf(n.id) + '|' + String(n.en).toLowerCase(); if (seen[k]) out.push({ id: n.id, msg: `영문 이름이 겹칩니다 (${seen[k].path})` }); else seen[k] = n; });
     /* 형식. 맨 위 README.md는 정의를 적는 곳이라 보지 않는다. */
     const LIST = ['시점', '입력', '재입력', '출력'], STEP = '작업 스텝';
     ix.all.filter(n => n.kind !== 'root' && n.doc).forEach(n => {
       const say = msg => out.push({ id: n.id, msg });
-      if (n.doc.head === false) say('첫 줄이 `# 영문 이름`이 아니다');
-      if (!String(n.ko || '').trim() || /^#/.test(n.ko)) say('둘째 줄에 국문 이름이 없다');
+      if (n.doc.head === false) say('첫 줄이 `# 영문 이름`이 아닙니다');
+      if (!String(n.ko || '').trim() || /^#/.test(n.ko)) say('둘째 줄에 국문 이름이 없습니다');
       (n.doc.sections || []).forEach(sec => {
         /* 다른 제목은 설명이라 보지 않는다. */
         if (!LIST.includes(sec.title) && sec.title !== STEP) return undefined;
         const ok = sec.title === STEP ? l => /^\d+\.\s/.test(l) : l => l.startsWith('- ');
         const bad = sec.lines.find(l => l.trim() && !ok(l));
-        if (bad !== undefined) say(`\`## ${sec.title}\`에 ${sec.title === STEP ? '`1. `처럼 번호' : '`- `'}로 시작하지 않는 줄이 있다 (${bad.trim().slice(0, 20)})`);
+        if (bad !== undefined) say(`\`## ${sec.title}\`에 ${sec.title === STEP ? '`1. `처럼 번호' : '`- `'}로 시작하지 않는 줄이 있습니다 (${bad.trim().slice(0, 20)})`);
       });
     });
     /* `○○부터`인 것의 출력이 `○○까지`인 것으로 흘러가면 시점과 순서가 어긋난 것이다. */
@@ -207,14 +207,14 @@
       ix.items.filter(n => ix.processOf(n.id) === proc.id).forEach(n => marksOf(n).forEach(m => { const k = marks[m.name] = marks[m.name] || { until: [], from: [] }; (m.from ? k.from : k.until).push(n); }));
       Object.entries(marks).forEach(([name, k]) => k.until.forEach(b => {
         const a = k.from.find(x => x === b || reaches(ix, x.id, b.id));
-        if (a) out.push({ id: b.id, msg: a === b ? `시점에 \`${name}부터\`와 \`${name}까지\`가 함께 있다` : `\`${name}까지\`인데 \`${name}부터\`인 ${a.ko}의 출력이 여기로 온다` });
+        if (a) out.push({ id: b.id, msg: a === b ? `시점에 \`${name}부터\`와 \`${name}까지\`가 함께 있습니다` : `\`${name}까지\`인데 \`${name}부터\`인 ${a.ko}의 출력이 여기로 옵니다` });
       }));
     });
     ix.all.forEach(n => {
       if (n.kind !== 'item') return;
-      if (!n.inputs.length && !(n.reinputs || []).length) out.push({ id: n.id, msg: '입력이 없다' });
-      if (!n.outputs.length) out.push({ id: n.id, msg: '출력이 없다' });
-      if (ix.refs(n).some(p => reaches(ix, n.id, p))) out.push({ id: n.id, msg: '순서가 돌고 돈다. 뒤에서 돌아와 다시 받는 것은 `## 재입력`에 적는다' });
+      if (!n.inputs.length && !(n.reinputs || []).length) out.push({ id: n.id, msg: '입력이 없습니다' });
+      if (!n.outputs.length) out.push({ id: n.id, msg: '출력이 없습니다' });
+      if (ix.refs(n).some(p => reaches(ix, n.id, p))) out.push({ id: n.id, msg: '순서가 돌고 돕니다. 뒤에서 돌아와 다시 받는 것은 `## 재입력`에 적으세요' });
     });
     return out;
   }

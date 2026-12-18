@@ -26,14 +26,14 @@
   const obj = (text, what) => {
     if (!String(text || '').trim()) return {};
     let v;
-    try { v = JSON.parse(text); } catch (e) { throw new Error(`${what}이 JSON이 아니다. ${e.message}`); }
-    if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error(`${what}은 { }로 적는다.`);
+    try { v = JSON.parse(text); } catch (e) { throw new Error(`${what}이 JSON이 아닙니다. ${e.message}`); }
+    if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error(`${what}은 { }로 적어야 합니다.`);
     return v;
   };
   /* 보낼 것을 만든다. 추론은 고른 때만 넣는다. 더 보낼 것은 맨 뒤에 덮어쓴다. */
   function request(s, messages) {
     let url = String(s.url || '').trim().replace(/\/+$/, '');
-    if (!url) throw new Error('LLM 주소를 적어야 한다.');
+    if (!url) throw new Error('LLM 주소를 적어야 합니다.');
     if (!/\/chat\/completions$/.test(url)) url += '/chat/completions';
     const headers = Object.assign({ 'content-type': 'application/json' }, s.key ? { authorization: 'Bearer ' + s.key } : {}, obj(s.headers, '더 보낼 헤더'));
     const b = Object.assign({ messages, tools: TOOLS }, s.model ? { model: s.model } : {}, s.reasoning ? { reasoning_effort: s.reasoning } : {}, obj(s.extra, '더 보낼 것'));
@@ -43,21 +43,21 @@
   async function run(o) {
     const max = Math.max(1, Number(o.settings.steps) || DEFAULTS.steps), say = o.onEvent || (() => {}), stopped = () => !!(o.signal && o.signal.aborted);
     for (let step = 0; step < max; step++) {
-      if (stopped()) throw new Error('멈췄다.');
+      if (stopped()) throw new Error('멈췄습니다.');
       const res = await o.send(request(o.settings, o.messages), o.signal);
       const choice = res && res.choices && res.choices[0], m = choice && choice.message;
-      if (!m) throw new Error('LLM의 답을 읽지 못했다. ' + JSON.stringify(res && res.error ? res.error : res).slice(0, 300));
+      if (!m) throw new Error('LLM의 답을 읽지 못했습니다. ' + JSON.stringify(res && res.error ? res.error : res).slice(0, 300));
       const calls = Array.isArray(m.tool_calls) ? m.tool_calls.filter(c => c && c.function && c.function.name) : [];
       const text = typeof m.content === 'string' ? m.content : Array.isArray(m.content) ? m.content.map(p => (p && p.text) || '').join('') : '';
       calls.forEach((c, i) => { if (!c.id) c.id = `call_${step}_${i}`; if (!c.type) c.type = 'function'; });
       o.messages.push(Object.assign({ role: 'assistant', content: text }, calls.length ? { tool_calls: calls } : {}));
       if (text) say({ type: 'text', text });
-      if (!calls.length) { if (choice.finish_reason === 'length') say({ type: 'note', text: 'LLM의 답이 길이 제한에 잘렸다.' }); return text; }
+      if (!calls.length) { if (choice.finish_reason === 'length') say({ type: 'note', text: 'LLM의 답이 길이 제한에 잘렸습니다.' }); return text; }
       for (const c of calls) {
         let args = {}, out;
-        if (stopped()) out = { error: '사용자가 멈췄다.' };
+        if (stopped()) out = { error: '사용자가 멈췄습니다.' };
         else {
-          try { args = typeof c.function.arguments === 'string' ? (c.function.arguments.trim() ? JSON.parse(c.function.arguments) : {}) : c.function.arguments || {}; } catch (e) { out = { error: '인자가 JSON이 아니다. ' + e.message }; }
+          try { args = typeof c.function.arguments === 'string' ? (c.function.arguments.trim() ? JSON.parse(c.function.arguments) : {}) : c.function.arguments || {}; } catch (e) { out = { error: '인자가 JSON이 아닙니다. ' + e.message }; }
           if (!out) { try { out = await o.call(c.function.name, args); } catch (e) { out = { error: e.message }; } }
           if (out === undefined) out = { ok: true };
         }
@@ -65,7 +65,7 @@
         o.messages.push({ role: 'tool', tool_call_id: c.id, content: typeof out === 'string' ? out : JSON.stringify(out) });
       }
     }
-    say({ type: 'note', text: `${max}번 주고받고 멈췄다. 이어서 하려면 다시 보낸다.` });
+    say({ type: 'note', text: `${max}번 주고받고 멈췄습니다. 이어서 하려면 다시 보내세요.` });
     return '';
   }
   return { TOOLS, DEFAULTS, REASONING, request, run };

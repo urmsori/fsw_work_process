@@ -16,10 +16,10 @@ function fsDir(dir, name) {
     kind: 'directory', name: name || path.basename(dir),
     async* entries() { for (const e of fs.readdirSync(dir, { withFileTypes: true })) yield [e.name, e.isDirectory() ? fsDir(path.join(dir, e.name), e.name) : file(e.name)]; },
     async getDirectoryHandle(n, o) {
-      if (o && o.create) fs.mkdirSync(path.join(dir, n), { recursive: true }); else if (!has(n)) throw new Error('없는 폴더다.');
+      if (o && o.create) fs.mkdirSync(path.join(dir, n), { recursive: true }); else if (!has(n)) throw new Error('없는 폴더입니다.');
       return fsDir(path.join(dir, n), n);
     },
-    async getFileHandle(n, o) { if (!(o && o.create) && !has(n)) throw new Error('없는 파일이다.'); return file(n); },
+    async getFileHandle(n, o) { if (!(o && o.create) && !has(n)) throw new Error('없는 파일입니다.'); return file(n); },
     removeEntry: async (n, o) => fs.rmSync(path.join(dir, n), { recursive: !!(o && o.recursive) }),
   };
 }
@@ -28,8 +28,8 @@ function config() {
   let c = null;
   try { c = JSON.parse(fs.readFileSync(CONFIG, 'utf8')); } catch (e) { c = null; }
   const token = process.env.CONFLUENCE_TOKEN || '';
-  if (!c || !c.base || !c.pageId) return { error: 'tool/confluence.json에 {"base": "Confluence 주소", "pageId": "맨 위 페이지 ID"}를 적어야 한다.' };
-  if (!token) return { error: '환경 변수 CONFLUENCE_TOKEN에 Confluence 개인 액세스 토큰을 넣어야 한다.' };
+  if (!c || !c.base || !c.pageId) return { error: 'tool/confluence.json에 {"base": "Confluence 주소", "pageId": "맨 위 페이지 ID"}를 적어야 합니다.' };
+  if (!token) return { error: '환경 변수 CONFLUENCE_TOKEN에 Confluence 개인 액세스 토큰을 넣어야 합니다.' };
   return { env: { base: String(c.base).replace(/\/$/, ''), id: String(c.pageId), headers: { Authorization: 'Bearer ' + token } } };
 }
 
@@ -90,7 +90,7 @@ async function apply(choices, message) {
   const changes = compare(s), pick = {};
   for (const c of changes) {
     const side = c.dir === 'pull' ? 'remote' : c.dir === 'push' ? 'local' : (choices || {})[c.key];
-    if (side !== 'local' && side !== 'remote') return { ok: false, error: `양쪽이 다 바뀐 것을 고르지 않았다 (${c.path})`, log: [] };
+    if (side !== 'local' && side !== 'remote') return { ok: false, error: `양쪽이 다 바뀐 것을 고르지 않았습니다 (${c.path})`, log: [] };
     pick[c.key] = side;
   }
   const merged = {}, order = [...new Set([...s.l.order, ...s.r.order])];
@@ -132,19 +132,19 @@ module.exports = { ROOT, fsDir, status, apply };
 
 if (require.main === module) {
   const args = process.argv.slice(2), opt = name => { const i = args.indexOf(name); return i < 0 ? '' : args[i + 1] || ''; };
-  const label = { pull: 'PC로 받는다', push: 'Confluence로 올린다', conflict: '양쪽이 다 바뀌었다' }, what = { create: '새로', update: '고침', delete: '지움' };
+  const label = { pull: 'PC로 받습니다', push: 'Confluence로 올립니다', conflict: '양쪽이 다 바뀌었습니다' }, what = { create: '새로', update: '고침', delete: '지움' };
   (async () => {
     const st = await status();
     if (!st.configured) { console.error(st.error); process.exit(1); }
-    if (!st.changes.length) return console.log('PC와 Confluence가 같다.');
+    if (!st.changes.length) return console.log('PC와 Confluence가 같습니다.');
     st.changes.forEach(c => console.log(`${label[c.dir]}: ${c.path} (${what[c.what]})`));
-    if (args[0] !== 'apply') return console.log('맞추려면 node tool/sync.js apply 를 실행한다. 양쪽이 다 바뀐 것은 --prefer local 이나 --prefer remote 로 정한다.');
+    if (args[0] !== 'apply') return console.log('맞추려면 node tool/sync.js apply 를 실행하세요. 양쪽이 다 바뀐 것은 --prefer local 이나 --prefer remote 로 정하세요.');
     const prefer = opt('--prefer'), choices = {};
     st.changes.filter(c => c.dir === 'conflict').forEach(c => { choices[c.key] = prefer; });
     const r = await apply(choices, opt('-m'));
     if (r.error) { console.error(r.error); process.exit(1); }
     r.log.filter(x => !x.ok).forEach(x => console.error(`저장하지 못했다: ${x.title} — ${x.msg}`));
-    console.log(r.ok ? '맞췄다.' : '일부를 맞추지 못했다. 다시 실행한다.');
+    console.log(r.ok ? '맞췄습니다.' : '일부를 맞추지 못했습니다. 다시 실행하세요.');
     process.exit(r.ok ? 0 : 1);
   })().catch(e => { console.error(e.message); process.exit(1); });
 }

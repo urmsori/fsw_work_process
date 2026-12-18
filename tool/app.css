@@ -169,8 +169,11 @@
 .wp .status button.st:hover { background: rgba(255, 255, 255, .18); }
 .wp .status .st.warn { background: rgba(255, 255, 255, .2); font-weight: 600; }
 
-.wp .toast { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); padding: 6px 14px; border-radius: 4px; background: #2b2b2b; color: #fff; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; max-width: 80%; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
-.wp .toast.on { opacity: .96; }
+.wp .toast { position: absolute; left: 50%; top: 84px; transform: translate(-50%, -8px); display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 6px; background: #2b2b2b; color: #fff; font-size: 13px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 60; max-width: 80%; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
+.wp .toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; cursor: pointer; }
+.wp .toast b { flex: none; width: 18px; height: 18px; border-radius: 50%; background: rgba(255, 255, 255, .25); text-align: center; line-height: 18px; font-size: 12px; }
+.wp .toast.ok { background: #1a7f37; }
+.wp .toast.bad { background: #b42318; }
 .wp dialog { border: 1px solid var(--line2); border-radius: 6px; background: var(--panel); color: var(--text); padding: 16px; min-width: 340px; max-width: 560px; box-shadow: 0 8px 28px rgba(0, 0, 0, .25); }
 .wp dialog::backdrop { background: rgba(0, 0, 0, .3); }
 .wp dialog h3 { margin: 0 0 10px; font-size: 14px; }
@@ -303,3 +306,8 @@
 .wp .act .ic b { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
 .wp .mini { position: absolute; right: 12px; top: 10px; z-index: 6; background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); cursor: pointer; touch-action: none; }
 .wp .top [data-id="undo"], .wp .top [data-id="redo"] { padding: 2px 7px; font-size: 15px; line-height: 1; }
+.wp .linkbar { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 7; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border-radius: 6px; background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); white-space: nowrap; max-width: 90%; }
+.wp .linkbar .btn { background: rgba(255, 255, 255, .18); color: #fff; border-color: rgba(255, 255, 255, .5); }
+.wp.linking .flow, .wp.linking .flow .djs-element { cursor: crosshair; }
+.wp.linking .flow .djs-shape.hover[data-element-id^="Task_"] .djs-visual > rect { stroke: var(--accent) !important; stroke-width: 3px !important; }
+.wp.linking .handle { opacity: 1; }

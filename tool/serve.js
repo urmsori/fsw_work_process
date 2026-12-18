@@ -20,8 +20,8 @@ const page = () => fs.readFileSync(path.join(ROOT, 'work_process_editor.html'), 
 http.createServer((q, r) => {
   const u = new URL(q.url, 'http://localhost'), host = String(q.headers.host || '').replace(/:\d+$/, '');
   /* 이 PC의 브라우저가 연 편집기만 받는다. */
-  if (!['localhost', '127.0.0.1'].includes(host)) return send(r, 403, '이 PC에서만 쓴다.');
-  if (q.method !== 'GET' && q.headers.origin && new URL(q.headers.origin).host !== q.headers.host) return send(r, 403, '다른 사이트의 요청이다.');
+  if (!['localhost', '127.0.0.1'].includes(host)) return send(r, 403, '이 PC에서만 씁니다.');
+  if (q.method !== 'GET' && q.headers.origin && new URL(q.headers.origin).host !== q.headers.host) return send(r, 403, '다른 사이트의 요청입니다.');
   const parts = [];
   q.on('data', c => { parts.push(c); });
   q.on('end', async () => {
@@ -38,24 +38,24 @@ http.createServer((q, r) => {
       }
       if (u.pathname === '/api/ai/fetch' && q.method === 'POST') {
         const to = new URL(JSON.parse(raw).url);
-        if (!/^https?:$/.test(to.protocol)) return send(r, 400, 'http나 https 주소만 읽는다.');
+        if (!/^https?:$/.test(to.protocol)) return send(r, 400, 'http나 https 주소만 읽습니다.');
         const res = await fetch(to);
         return send(r, res.status, await res.text(), res.headers.get('content-type') || 'text/plain; charset=utf-8');
       }
       const m = /^\/api\/fs\/(list|file|dir|entry)$/.exec(u.pathname), at = m && resolve(u.searchParams.get('path'));
-      if (!m) return send(r, 404, '없는 주소다.');
-      if (!at) return send(r, 403, 'work_process 밖은 쓰지 않는다.');
+      if (!m) return send(r, 404, '없는 주소입니다.');
+      if (!at) return send(r, 403, 'work_process 밖은 쓰지 않습니다.');
       if (m[1] === 'list') {
         if (at.rel === '') return json(r, 200, [{ name: 'work_process', kind: 'directory' }]);
-        if (!fs.existsSync(at.abs)) return send(r, 404, '없는 폴더다.');
+        if (!fs.existsSync(at.abs)) return send(r, 404, '없는 폴더입니다.');
         return json(r, 200, fs.readdirSync(at.abs, { withFileTypes: true }).map(e => ({ name: e.name, kind: e.isDirectory() ? 'directory' : 'file' })));
       }
-      if (at.rel === '' || at.rel === 'work_process') return send(r, 403, '맨 위 폴더는 바꾸지 않는다.');
-      if (m[1] === 'file' && q.method === 'GET') return fs.existsSync(at.abs) ? send(r, 200, fs.readFileSync(at.abs)) : send(r, 404, '없는 파일이다.');
+      if (at.rel === '' || at.rel === 'work_process') return send(r, 403, '맨 위 폴더는 바꾸지 않습니다.');
+      if (m[1] === 'file' && q.method === 'GET') return fs.existsSync(at.abs) ? send(r, 200, fs.readFileSync(at.abs)) : send(r, 404, '없는 파일입니다.');
       if (m[1] === 'file' && q.method === 'PUT') { fs.writeFileSync(at.abs, bytes); return send(r, 200, 'ok'); }
       if (m[1] === 'dir' && q.method === 'POST') { fs.mkdirSync(at.abs, { recursive: true }); return send(r, 200, 'ok'); }
       if (m[1] === 'entry' && q.method === 'DELETE') { fs.rmSync(at.abs, { recursive: u.searchParams.get('recursive') === '1' }); return send(r, 200, 'ok'); }
-      send(r, 405, '쓸 수 없는 방식이다.');
+      send(r, 405, '쓸 수 없는 방식입니다.');
     } catch (e) { send(r, 500, e.message); }
   });
 }).listen(PORT, '127.0.0.1', () => console.log(`편집기: http://localhost:${PORT}/`));

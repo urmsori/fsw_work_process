@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.20.0';
+const VER = '0.21.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -24,14 +24,14 @@ const ICON = {
 rootEl.innerHTML = `
   <div class="top">
     <strong class="name">${NAME}</strong>
-    <button class="cmd" data-act="palette" title="작업 항목을 찾아 가거나 명령을 실행한다"><span>작업 항목 찾기 또는 명령 실행</span><kbd>Ctrl+P</kbd></button>
+    <button class="cmd" data-act="palette" title="작업 항목을 찾아 가거나 명령을 실행합니다"><span>작업 항목 찾기 또는 명령 실행</span><kbd>Ctrl+P</kbd></button>
     <span class="grow"></span>
     <button class="btn" data-act="undo" data-id="undo" aria-label="되돌리기">\u21B6</button>
     <button class="btn" data-act="redo" data-id="redo" aria-label="다시 하기">\u21B7</button>
     <button class="btn" data-act="open" data-id="open"></button>
     <button class="btn" data-act="file" data-id="file" aria-haspopup="menu" title="폴더, 가져오기와 내보내기, 맞추기">파일 \u25BE</button>
     <button class="btn primary" data-act="save" data-id="save" hidden></button>
-    <button class="btn" data-act="full" data-id="full" title="창 전체로 넓히거나 되돌린다">넓게</button>
+    <button class="btn" data-act="full" data-id="full" title="창 전체로 넓히거나 되돌립니다">넓게</button>
   </div>
   <div class="body">
     <div class="act" data-id="act"></div>
@@ -41,19 +41,20 @@ rootEl.innerHTML = `
       <div class="tree" data-id="tree" role="tree" tabindex="0" aria-label="작업 프로세스 트리"></div>
       <div class="side-foot" data-id="sidefoot"></div>
     </nav>
-    <div class="split v" data-split="side" title="끌어서 너비를 바꾼다. 두 번 누르면 되돌린다"></div>
+    <div class="split v" data-split="side" title="끌어서 너비를 바꿉니다. 두 번 누르면 되돌립니다"></div>
     <main class="main">
       <div class="tools" data-id="tools"></div>
       <div class="stage" data-id="stage">
         <div class="palette" data-id="palette"></div>
         <div class="flow" data-id="flow" tabindex="0" aria-label="BPMN 그림"><div class="lanes" data-id="lanes" hidden></div><div class="marks" data-id="marks"></div></div>
-        <canvas class="mini" data-id="mini" hidden aria-label="미니맵" title="전체 그림이다. 네모가 지금 보는 곳이다. 누르거나 끌면 그리로 간다"></canvas>
+        <canvas class="mini" data-id="mini" hidden aria-label="미니맵" title="전체 그림입니다. 네모가 지금 보는 곳입니다. 누르거나 끌면 그리로 갑니다"></canvas>
+        <div class="linkbar" data-id="linkbar" role="status" hidden></div>
         <div class="blank" data-id="blank" hidden></div>
       </div>
-      <div class="split h" data-split="panel" title="끌어서 높이를 바꾼다. 두 번 누르면 되돌린다"></div>
+      <div class="split h" data-split="panel" title="끌어서 높이를 바꿉니다. 두 번 누르면 되돌립니다"></div>
       <div class="panel" data-id="panel"></div>
     </main>
-    <div class="split v" data-split="right" title="끌어서 너비를 바꾼다. 두 번 누르면 되돌린다"></div>
+    <div class="split v" data-split="right" title="끌어서 너비를 바꿉니다. 두 번 누르면 되돌립니다"></div>
     <aside class="props" data-id="props" aria-label="속성"></aside>
   </div>
   <nav class="mnav" data-id="mnav" aria-label="화면 고르기"></nav>
@@ -91,11 +92,15 @@ const el = (tag, attrs = {}, ...kids) => {
   return e;
 };
 let toastTimer, lastToast = '';
-function toast(msg) {
+/* 알림은 그림 위 가운데에 뜬다. 된 일은 초록, 안 된 일은 빨강이고 안 된 일은 더 오래 보인다. 누르면 닫힌다. */
+function toast(msg, kind) {
   const t = $('toast');
   lastToast = msg;
-  t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
+  const k = kind || (/못했|멈췄|수 없|아닙니다|해야 합니다|없습니다|이미 /.test(msg) ? 'bad' : /(했|였|었|았|왔|웠|꿨|겼|췄|렸|놓았|뺐)습니다\.?$/.test(msg.split(/\. /)[0]) ? 'ok' : 'info');
+  t.className = 'toast on ' + k;
+  t.replaceChildren(el('b', { 'aria-hidden': 'true' }, k === 'ok' ? '\u2713' : k === 'bad' ? '!' : 'i'), el('span', {}, msg));
+  t.onclick = () => t.classList.remove('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), k === 'bad' ? 6000 : 3500);
 }
 const log = msg => { changes.unshift(msg); if (changes.length > 200) changes.pop(); };
 /* 창은 한 번에 하나만 뜬다. 창이 떠 있는데 또 물으면 앞의 창이 닫힌 뒤에 뜬다. */
@@ -142,14 +147,14 @@ async function savePicture(name, kind) {
     const out = await viewer.saveSVG();
     if (kind === 'svg') return download(name + '.svg', out.svg);
     const img = new Image(), url = URL.createObjectURL(new Blob([out.svg], { type: 'image/svg+xml' }));
-    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('그림을 읽지 못했다.')); img.src = url; });
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('그림을 읽지 못했습니다.')); img.src = url; });
     const scale = Math.min(2, 16000 / Math.max(img.width, img.height, 1)), c = el('canvas');
     c.width = Math.ceil(img.width * scale); c.height = Math.ceil(img.height * scale);
     const g = c.getContext('2d');
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
     URL.revokeObjectURL(url);
     c.toBlob(b => { const a = el('a', { href: URL.createObjectURL(b), download: name + '.png' }); document.body.append(a); a.click(); a.remove(); }, 'image/png');
-  } catch (e) { toast('그림을 받지 못했다. ' + e.message); }
+  } catch (e) { toast('그림을 받지 못했습니다. ' + e.message); }
 }
 function download(name, text) {
   const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/xml' })), download: name });
@@ -159,7 +164,7 @@ const rootId = () => (DATA ? DATA.id : '');
 const route = () => { const m = location.hash.match(/^#wp=(.*)$/); return m ? decodeURIComponent(m[1]) : ''; };
 const go = id => { if (route() === id) render(true); else location.hash = 'wp=' + encodeURIComponent(id); };
 const pick = id => { picked = new Set([id]); anchor = id; selFlow = null; go(id); };
-const link = id => el('button', { class: 'chip', title: '이 항목으로 간다', onclick: () => pick(id) }, ix.byId[id].ko);
+const link = id => el('button', { class: 'chip', title: '이 항목으로 갑니다', onclick: () => pick(id) }, ix.byId[id].ko);
 const unfold = () => ix.all.forEach(n => { if (n.kind !== 'type' && n.kind !== 'item') expanded.add(n.id); });
 function toggle(id) { if (expanded.has(id)) expanded.delete(id); else expanded.add(id); render(true); }
 function reindex() { ix = WP.index(DATA); }
@@ -188,7 +193,7 @@ function track() {
 }
 async function stepBack(from, to, done) {
   const text = from.pop(), src = JSON.parse(text), plan = WPModel.planTree(DATA, src, { dropAll: true });
-  if (store.titled && (plan.drop.length || plan.pairs.some(p => !p.n))) { from.push(text); return toast('Confluence에서는 만들기, 지우기, 옮기기, 영문 이름 바꾸기를 되돌리지 못한다. 저장하기 전이면 `다시 읽기`로 버린다.'); }
+  if (store.titled && (plan.drop.length || plan.pairs.some(p => !p.n))) { from.push(text); return toast('Confluence에서는 만들기, 지우기, 옮기기, 영문 이름 바꾸기를 되돌리지 못합니다. 저장하기 전이라면 `다시 읽기`로 버리세요.'); }
   const trail = ix.ancestors(sel);
   to.push(hist.snap); hist.busy = true;
   try {
@@ -196,7 +201,7 @@ async function stepBack(from, to, done) {
     ix.all.forEach(n => { if (n.kind === 'type') n.children.sort((x, y) => (x.id < y.id ? -1 : 1)); });
     reindex(); log(done);
     await commit(touched.filter(n => ix.byId[n.id] === n), true);
-  } catch (e) { toast('되돌리다 멈췄다. ' + e.message); }
+  } catch (e) { toast('되돌리다 멈췄습니다. ' + e.message); }
   hist.busy = false;
   toast(done + '.');
   const back = trail.slice().reverse().find(id => ix.byId[id]);
@@ -208,8 +213,8 @@ async function commit(nodes, quiet) {
   try {
     for (const n of new Set(nodes)) { await store.save(n, ix); if (!created.has(n.id)) changed.add(n.id); }
     if (store.artifacts) await store.artifacts(ix);
-    if (!store.deferred && !quiet) toast('저장했다.');
-  } catch (e) { toast('저장하지 못했다. ' + e.message); }
+    if (!store.deferred && !quiet) toast('저장했습니다.');
+  } catch (e) { toast('저장하지 못했습니다. ' + e.message); }
   render(true);
 }
 async function setField(n, key, value) {
@@ -217,13 +222,13 @@ async function setField(n, key, value) {
   if ((!value && key !== 'desc') || (n[key] || '') === value) return render(true);
   const label = { ko: '국문 이름', en: '영문 이름', desc: '설명' }[key];
   if (key === 'en') {
-    if (ix.all.some(x => x !== n && ix.processOf(x.id) === ix.processOf(n.id) && slug(x.en) === slug(value))) { toast('같은 영문 이름이 이미 있다.'); return render(true); }
+    if (ix.all.some(x => x !== n && ix.processOf(x.id) === ix.processOf(n.id) && slug(x.en) === slug(value))) { toast('같은 영문 이름이 이미 있습니다.'); return render(true); }
     if (store.titled) {
-      n.en = value; log(`${n.ko}의 영문 이름을 ${value}${jo(value, '으로', '로')} 바꿨다`);
+      n.en = value; log(`${n.ko}의 영문 이름을 ${value}${jo(value, '으로', '로')} 바꿨습니다`);
       return go(await moveItem(n, ix.byId[ix.parent[n.id]], slug(value), true));
     }
   }
-  log(`${n.ko}의 ${label}을 고쳤다`);
+  log(`${n.ko}의 ${label}을 고쳤습니다`);
   n[key] = value;
   return commit([n]);
 }
@@ -232,11 +237,16 @@ async function connect(a, b) {
   const n = ix.byId[b], from = ix.byId[a];
   if (!n || !from || a === b || from.kind !== n.kind) return undefined;
   const outs = (from.outputs || []).map(WP.inName);
-  if (outs.some(o => [...n.inputs, ...(n.reinputs || [])].map(WP.inName).includes(o))) return toast('이미 이어져 있다.');
-  if (!outs.length) return toast(`${from.ko}에 출력이 없다. 출력을 먼저 적는다.`);
+  if (outs.some(o => [...n.inputs, ...(n.reinputs || [])].map(WP.inName).includes(o))) return toast('이미 이어져 있습니다.');
   /* 뒤에서 앞으로 이으면 재입력이다. */
   const loop = WP.reaches(ix, b, a);
-  if (loop && !(await ask('재입력으로 잇기', [], '재입력으로 잇기', `${n.ko}${jo(n.ko, '이', '가')} ${from.ko}보다 앞이다. 뒤에서 돌아와 다시 받는 것으로 잇는다. 재입력에 적힌다.`))) return undefined;
+  /* 넘길 것이 아직 없으면 그 자리에서 이름을 묻는다. 주는 쪽의 출력과 받는 쪽의 입력에 함께 적는다. */
+  if (!outs.length) {
+    const name = await newOutput(from, n.ko);
+    if (!name) return undefined;
+    outs.push(name);
+  }
+  if (loop && !(await ask('재입력으로 잇기', [], '재입력으로 잇기', `${n.ko}${jo(n.ko, '이', '가')} ${from.ko}보다 앞입니다. 뒤에서 돌아와 다시 받는 것으로 잇습니다. 재입력에 적힙니다.`))) return undefined;
   let out = outs[0];
   if (outs.length > 1) {
     const v = await ask(`${n.ko}${jo(n.ko, '이', '가')} 받을 것`, [{ name: 'out', label: `${from.ko}의 출력`, options: outs.map(o => ({ value: o, label: o })) }], '잇기');
@@ -244,15 +254,72 @@ async function connect(a, b) {
     out = v.out;
   }
   if (loop) n.reinputs = [...(n.reinputs || []), out]; else n.inputs.push(out);
-  log(`${n.ko}${jo(n.ko, '이', '가')} ${from.ko}의 ${out}${jo(out, '을', '를')} 받게 했다`);
-  return commit([n]);
+  log(`${n.ko}${jo(n.ko, '이', '가')} ${from.ko}의 ${out}${jo(out, '을', '를')} 받게 했습니다`);
+  return commit([from, n]);
 }
+async function newOutput(from, toKo) {
+  const v = await ask(`${from.ko}에서 ${toKo}${jo(toKo, '으로', '로')} 넘기는 것`, [{ name: 'out', label: '넘기는 것의 이름', placeholder: '예: 설계서' }], '잇기',
+    `${from.ko}에 아직 출력이 없습니다. 이름을 적으면 ${from.ko}의 출력과 ${toKo}의 입력에 함께 적습니다.`);
+  if (!v || !v.out) return '';
+  from.outputs = [...(from.outputs || []), v.out];
+  return v.out;
+}
+/* 선의 받는 쪽을 다른 작업 항목으로 바꾼다. */
+function relink(a, b, c) {
+  const from = ix.byId[a], old = ix.byId[b], n = ix.byId[c];
+  if (!from || !old || !n || c === a || c === b) return undefined;
+  const outs = (from.outputs || []).map(WP.inName), moved = [...old.inputs, ...(old.reinputs || [])].map(WP.inName).filter(x => outs.includes(x)), loop = WP.reaches(ix, c, a);
+  const keepIt = x => !outs.includes(WP.inName(x)), have = [...n.inputs, ...(n.reinputs || [])].map(WP.inName);
+  old.inputs = old.inputs.filter(keepIt); old.reinputs = (old.reinputs || []).filter(keepIt);
+  moved.filter(x => !have.includes(x)).forEach(x => { if (loop) n.reinputs = [...(n.reinputs || []), x]; else n.inputs.push(x); });
+  selFlow = null;
+  log(`${from.ko}의 출력을 받는 곳을 ${old.ko}에서 ${n.ko}${jo(n.ko, '으로', '로')} 바꿨습니다`);
+  return commit([old, n]);
+}
+/* 잇기. 파란 점을 누르면 선이 마우스를 따라온다. 받을 작업 항목을 누르면 이어진다. 그 사이에 그림을 밀거나 다른 단추를 눌러도 된다. Esc나 오른쪽 클릭으로 그만둔다. */
+let linking = null;
+function linkDraw() {
+  const line = $('wire').querySelector('line');
+  if (!linking || !viewer || !G || linking.x === null) { line.hidden = true; return; }
+  const eid = Object.keys(G.elements).find(k => !k.startsWith('Lane_') && G.elements[k] === linking.from), sh = eid && viewer.get('elementRegistry').get(eid);
+  if (!sh) { line.hidden = true; return; }
+  const v = viewer.get('canvas').viewbox(), r = $('flow').getBoundingClientRect();
+  line.setAttribute('x1', r.left + (sh.x + sh.width - v.x) * v.scale); line.setAttribute('y1', r.top + (sh.y + sh.height / 2 - v.y) * v.scale);
+  line.setAttribute('x2', linking.x); line.setAttribute('y2', linking.y);
+  line.hidden = false;
+}
+function linkBar() {
+  const bar = $('linkbar'), from = linking && ix.byId[linking.from];
+  bar.hidden = !from;
+  if (!from) return;
+  bar.replaceChildren(el('span', {}, linking.swap ? `${from.ko}의 출력을 새로 받을 작업 항목을 누르세요.` : `${from.ko}의 출력을 받을 작업 항목을 누르세요.`),
+    el('button', { class: 'btn', title: 'Esc나 오른쪽 클릭으로도 그만둘 수 있습니다', onclick: linkStop }, '그만두기'));
+}
+function linkStart(from, swap, e) {
+  linking = { from, swap: swap || null, x: e ? e.clientX : null, y: e ? e.clientY : null };
+  rootEl.classList.add('linking'); closeMenu(); linkDraw(); linkBar();
+}
+function linkStop() {
+  if (!linking) return;
+  linking = null; rootEl.classList.remove('linking'); linkDraw(); linkBar();
+}
+function linkPick(to) {
+  if (!linking) return undefined;
+  const { from, swap } = linking;
+  if (to === from) return undefined;
+  if (!isItem(to)) return toast('접힌 것에는 이을 수 없습니다. 펼친 뒤 작업 항목에 이으세요.');
+  linkStop();
+  return swap ? relink(swap.a, swap.b, to) : connect(from, to);
+}
+addEventListener('pointermove', e => { if (linking) { linking.x = e.clientX; linking.y = e.clientY; linkDraw(); } });
+addEventListener('keydown', e => { if (linking && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); linkStop(); } }, true);
+addEventListener('contextmenu', e => { if (linking) { e.preventDefault(); e.stopPropagation(); linkStop(); } }, true);
 function cut(a, b) {
   const n = ix.byId[b], from = ix.byId[a];
   if (!n || !from) return undefined;
   { const outs = (from.outputs || []).map(WP.inName), keep = x => !outs.includes(WP.inName(x)); n.inputs = n.inputs.filter(keep); n.reinputs = (n.reinputs || []).filter(keep); }
   selFlow = null;
-  log(`${n.ko}의 입력에서 ${from.ko}의 출력을 뺐다`);
+  log(`${n.ko}의 입력에서 ${from.ko}의 출력을 뺐습니다`);
   return commit([n]);
 }
 /* 문서 원본. 편집기가 쓰는 md 그대로다. */
@@ -263,29 +330,29 @@ async function editMd(n) {
   const v = await ask(`${n.ko}의 md`, [{ name: 'md', label: n.path || '', area: true, rows: 22, value: was, readonly: !can }], can ? '적기' : '');
   if (!v || !can || v.md.trim() === was.trim()) return undefined;
   const doc = parse(v.md + '\n'), m = fromDoc(doc, { id: n.id, kind: n.kind });
-  if (doc.head === false || !String(m.en || '').trim()) return toast('첫 줄이 `# 영문 이름`이 아니다. 고치지 않았다.');
-  if (!String(m.ko || '').trim() || /^#/.test(m.ko)) return toast('둘째 줄에 국문 이름이 없다. 고치지 않았다.');
+  if (doc.head === false || !String(m.en || '').trim()) return toast('첫 줄이 `# 영문 이름`이 아닙니다. 고치지 않았습니다.');
+  if (!String(m.ko || '').trim() || /^#/.test(m.ko)) return toast('둘째 줄에 국문 이름이 없습니다. 고치지 않았습니다.');
   const en = m.en.trim() !== n.en ? m.en.trim() : '';
-  if (en && store.titled && n.kind !== 'item') return toast('영문 이름은 Confluence 페이지 제목이라 페이지에서 바꾼다. 고치지 않았다.');
+  if (en && store.titled && n.kind !== 'item') return toast('영문 이름은 Confluence 페이지 제목이라 페이지에서 바꿔야 합니다. 고치지 않았습니다.');
   n.ko = m.ko.trim(); n.desc = m.desc;
   if (linkable(n)) { n.when = m.when; n.inputs = m.inputs; n.reinputs = m.reinputs; n.outputs = m.outputs; if (n.kind === 'item') n.steps = m.steps; }
   n.notes = m.notes;
   if (n.doc) { doc.h1 = n.en; n.doc = doc; }
-  log(`${n.ko}의 md를 고쳤다`);
+  log(`${n.ko}의 md를 고쳤습니다`);
   await commit([n]);
   return en ? setField(n, 'en', en) : undefined;
 }
 /* 입력과 출력의 링크. 웹 주소는 새 창으로 열고, 파일은 내려받는다. */
 function openLink(n, url) {
   const f = WP.fileOfLink(url);
-  if (!f) return /^https?:\/\//i.test(url) ? void window.open(url, '_blank', 'noopener') : toast(`웹 주소가 아니다 (${url}).`);
-  if (!store || !store.getFile) return toast('폴더나 Confluence를 열어야 파일을 받을 수 있다.');
+  if (!f) return /^https?:\/\//i.test(url) ? void window.open(url, '_blank', 'noopener') : toast(`웹 주소가 아닙니다 (${url}).`);
+  if (!store || !store.getFile) return toast('폴더나 Confluence를 열어야 파일을 받을 수 있습니다.');
   return store.getFile(n, f).then(b => {
-    if (!b) return toast(`파일이 없다 (${f}).`);
+    if (!b) return toast(`파일이 없습니다 (${f}).`);
     const a = el('a', { href: URL.createObjectURL(b), download: f });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     return undefined;
-  }, e => toast('받지 못했다. ' + e.message));
+  }, e => toast('받지 못했습니다. ' + e.message));
 }
 function linkMark(n, t) {
   const url = WP.linkOf(t), f = WP.fileOfLink(url);
@@ -294,12 +361,12 @@ function linkMark(n, t) {
 /* 링크를 걸거나 파일을 올린다. 파일은 저장을 기다리지 않고 바로 올라간다. */
 async function linkRow(n, key, i, what) {
   const was = n[key][i], url = WP.linkOf(was), f = WP.fileOfLink(url);
-  const v = await ask(`${WP.inName(was)}의 링크`, [{ name: 'url', label: '주소. 비우면 링크를 뗀다', value: f ? '' : url, placeholder: 'https://' }, { name: 'file', label: '또는 파일 올리기', type: 'file' }], '적기', f ? `지금은 파일 ${f}${jo(f, '이', '가')} 달려 있다.` : '');
+  const v = await ask(`${WP.inName(was)}의 링크`, [{ name: 'url', label: '주소. 비우면 링크를 뗍니다', value: f ? '' : url, placeholder: 'https://' }, { name: 'file', label: '또는 파일 올리기', type: 'file' }], '적기', f ? `지금은 파일 ${f}${jo(f, '이', '가')} 달려 있습니다.` : '');
   if (!v) return undefined;
   let next = v.url;
   if (v.file) {
-    busy = '파일을 올리는 중이다.';
-    try { await store.putFile(n, v.file.name, v.file); next = WP.fileLink(v.file.name); } catch (e) { busy = ''; return toast('올리지 못했다. ' + e.message); }
+    busy = '파일을 올리는 중입니다.';
+    try { await store.putFile(n, v.file.name, v.file); next = WP.fileLink(v.file.name); } catch (e) { busy = ''; return toast('올리지 못했습니다. ' + e.message); }
     busy = '';
   }
   if (next === url) return undefined;
@@ -308,17 +375,17 @@ async function linkRow(n, key, i, what) {
 /* 복사한 것에도 링크한 파일을 둔다. */
 async function carry(src, dst) {
   if (!store.getFile || (src.h && dst.h && src.h.at && src.h.at === dst.h.at)) return;
-  for (const f of filesOf(dst)) { try { const b = await store.getFile(src, f); if (b) await store.putFile(dst, f, b); } catch (e) { toast(`파일을 복사하지 못했다 (${f}).`); } }
+  for (const f of filesOf(dst)) { try { const b = await store.getFile(src, f); if (b) await store.putFile(dst, f, b); } catch (e) { toast(`파일을 복사하지 못했습니다 (${f}).`); } }
 }
-function listEdit(n, key, list, what) { n[key] = list; log(`${n.ko}의 ${what}을 고쳤다`); return commit([n]); }
+function listEdit(n, key, list, what) { n[key] = list; log(`${n.ko}의 ${what}을 고쳤습니다`); return commit([n]); }
 const NAME_OK = /^[a-z][a-z0-9_]*$/;
 /* 종류에 상관없이 하나를 만든다. */
 async function makeNode(parent, kind, f) {
   const name = f.name || slug(f.en), id = `${parent.id}/${name}`;
-  if (!name || !f.ko || !f.en) { toast('영문 이름과 국문 이름을 적어야 한다.'); return null; }
-  if (!store.titled && !NAME_OK.test(name)) { toast(f.name ? '디렉토리 이름은 영문 소문자로 시작하고 영문 소문자, 숫자, 밑줄로 적는다.' : '영문 이름은 영문자로 시작하고 영문자와 숫자로 적는다.'); return null; }
+  if (!name || !f.ko || !f.en) { toast('영문 이름과 국문 이름을 적어야 합니다.'); return null; }
+  if (!store.titled && !NAME_OK.test(name)) { toast(f.name ? '디렉토리 이름은 영문 소문자로 시작하고 영문 소문자, 숫자, 밑줄로 적어야 합니다.' : '영문 이름은 영문자로 시작하고 영문자와 숫자로 적어야 합니다.'); return null; }
   const proc = kind === 'process' ? '' : ix.processOf(parent.id);
-  if (ix.byId[id] || ix.all.some(x => x.kind !== 'root' && (kind === 'process' ? x.kind === 'process' : ix.processOf(x.id) === proc) && slug(x.en) === slug(f.en))) { toast('같은 영문 이름이 이미 있다.'); return null; }
+  if (ix.byId[id] || ix.all.some(x => x.kind !== 'root' && (kind === 'process' ? x.kind === 'process' : ix.processOf(x.id) === proc) && slug(x.en) === slug(f.en))) { toast('같은 영문 이름이 이미 있습니다.'); return null; }
   try {
     const n = fromDoc(parse(`# ${f.en}\n${f.ko}\n\n${f.desc || ''}\n` + (linkable({ kind }) ? '\n## 입력\n\n## 출력\n' : '')), { id, kind });
     ['when', 'inputs', 'reinputs', 'outputs', 'steps', 'notes'].forEach(k => { if (f[k]) n[k] = f[k]; });
@@ -329,10 +396,10 @@ async function makeNode(parent, kind, f) {
     if (kind === 'type') { const rank = x => { const i = TYPE_ORDER.indexOf(x.name); return i < 0 ? 99 : i; }; parent.children.sort((a, b) => rank(a) - rank(b)); }
     created.add(id); reindex();
     ix.ancestors(id).slice(0, -1).forEach(a => expanded.add(a));
-    log(`${KIND[kind]} ${n.ko}${jo(n.ko, '을', '를')} 만들었다`);
+    log(`${KIND[kind]} ${n.ko}${jo(n.ko, '을', '를')} 만들었습니다`);
     await commit([n], true);
     return n;
-  } catch (e) { toast('만들지 못했다. ' + e.message); return null; }
+  } catch (e) { toast('만들지 못했습니다. ' + e.message); return null; }
 }
 /* 고른 것 아래에 만든다. 작업 항목을 골랐으면 같은 작업 유형에 만든다. */
 const spot = n => (!n ? null : n.kind === 'item' ? { parent: ix.byId[ix.parent[n.id]], kind: 'item' } : { parent: n, kind: CHILD[n.kind] });
@@ -342,17 +409,17 @@ const HINT = { item: ['Code Review', '코드 리뷰', '코드를 읽고 인터�
   phase: ['Code', '코드', '인터페이스를 충족하는 코드를 만든다.'], process: ['Bar Work Process', 'Bar 작업 프로세스', '무엇을 위한 작업 프로세스인지 적는다.'] };
 async function createNode(parent, kind, extra) {
   const fields = [], hint = HINT[kind];
-  if (kind === 'type' && !store.titled) fields.push({ name: 'name', label: '종류 (디렉토리 이름, 비우면 영문 이름으로 짓는다)', placeholder: 'analysis', list: missing(parent) });
-  fields.push({ name: 'en', label: '영문 이름', placeholder: hint[0] }, { name: 'ko', label: '국문 이름', placeholder: hint[1] }, { name: 'desc', label: '설명 (없어도 된다)', area: true, placeholder: hint[2] });
+  if (kind === 'type' && !store.titled) fields.push({ name: 'name', label: '종류 (디렉토리 이름, 비우면 영문 이름으로 짓습니다)', placeholder: 'analysis', list: missing(parent) });
+  fields.push({ name: 'en', label: '영문 이름', placeholder: hint[0] }, { name: 'ko', label: '국문 이름', placeholder: hint[1] }, { name: 'desc', label: '설명 (없어도 됩니다)', area: true, placeholder: hint[2] });
   const v = await ask(`${parent.ko}에 새 ${KIND[kind]}`, fields, '만들기');
   if (!v) return null;
   const n = await makeNode(parent, kind, Object.assign(v, extra || {}));
-  if (n) { if (!store.deferred) toast('만들었다.'); pick(n.id); }
+  if (n) { if (!store.deferred) toast('만들었습니다.'); pick(n.id); }
   return n;
 }
 /* 작업 프로세스를 통째로 복사한다. 판을 나눠 고쳐 볼 때 쓴다. */
 async function copyProcess(n) {
-  const v = await ask(`${n.ko} 복제`, [{ name: 'en', label: '영문 이름', value: n.en + ' V2' }, { name: 'ko', label: '국문 이름', value: n.ko + ' 2판' }], '복제', '작업 페이즈, 작업 유형, 작업 항목을 모두 복사한다. 원래 것은 그대로다.');
+  const v = await ask(`${n.ko} 복제`, [{ name: 'en', label: '영문 이름', value: n.en + ' V2' }, { name: 'ko', label: '국문 이름', value: n.ko + ' 2판' }], '복제', '작업 페이즈, 작업 유형, 작업 항목을 모두 복사합니다. 원래 것은 그대로입니다.');
   if (!v) return;
   const top = await makeNode(ix.byId[ix.parent[n.id]], 'process', { en: v.en, ko: v.ko, desc: n.desc });
   if (!top) return;
@@ -361,13 +428,13 @@ async function copyProcess(n) {
     /* 만들 때마다 순서를 다시 매기므로, 처음 순서를 잡아 두고 돈다. */
     for (const c of src.children.slice()) {
       const m = await makeNode(dst, c.kind, { name: store.titled ? '' : c.name, en: c.en, ko: c.ko, desc: c.desc, when: (c.when || []).map(w => ({ text: w.text })), inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), notes: (c.notes || []).map(x => Object.assign({}, x)) });
-      if (!m) throw new Error(`${c.ko}에서 멈췄다.`);
+      if (!m) throw new Error(`${c.ko}에서 멈췄습니다.`);
       await carry(c, m);
       count++; await walk(c, m);
     }
   };
-  busy = '복제하는 중이다.';
-  try { await walk(n, top); toast(`${count}개를 복사했다.`); } catch (e) { toast('다 복사하지 못했다. ' + e.message); }
+  busy = '복제하는 중입니다.';
+  try { await walk(n, top); toast(`${count}개를 복사했습니다.`); } catch (e) { toast('다 복사하지 못했습니다. ' + e.message); }
   busy = '';
   pick(top.id);
 }
@@ -382,7 +449,7 @@ async function duplicate(list) {
     if (c) { await carry(n, c); made.push(c.id); }
   }
   if (!made.length) return;
-  toast(`${made.length}개를 복제했다. 출력은 비워 두었다.`);
+  toast(`${made.length}개를 복제했습니다. 출력은 비워 두었습니다.`);
   picked = new Set(made); anchor = made[0]; go(made[0]);
 }
 /* 하위까지 지운다. 지운 것의 출력을 받던 곳의 입력은 그대로 둔다. 밖에서 받는 입력이 된다. */
@@ -394,7 +461,7 @@ async function removeNodes(list) {
   const used = ix.all.filter(x => !gone.has(x.id) && ix.refs(x).some(r => gone.has(r)));
   const what = list.length === 1 ? `${list[0].ko}(${list[0].en}) 하나` : `고른 ${list.length}개`;
   const v = await ask(list.length === 1 ? `${list[0].ko} 지우기` : `${list.length}개 지우기`, [], '지우기',
-    `${what}를 지운다.` + (inside ? ` 그 안의 ${inside}개도 함께 지운다.` : '') + (used.length ? ` 지우는 것의 출력을 받던 ${used.length}곳의 입력은 밖에서 받는 입력이 된다.` : '') + (store.titled ? ' 저장을 눌러야 페이지에서 지워진다.' : store.deferred ? ' 저장을 눌러야 파일에서 지워진다.' : ' 파일을 바로 지운다. 되돌릴 수 없다.'));
+    `${what}를 지웁니다.` + (inside ? ` 그 안의 ${inside}개도 함께 지웁니다.` : '') + (used.length ? ` 지우는 것의 출력을 받던 ${used.length}곳의 입력은 밖에서 받는 입력이 됩니다.` : '') + (store.titled ? ' 저장을 눌러야 페이지에서 지워집니다.' : store.deferred ? ' 저장을 눌러야 파일에서 지워집니다.' : ' 파일을 바로 지웁니다. 되돌릴 수 없습니다.'));
   if (!v) return;
   const up = ix.parent[list[0].id];
   try {
@@ -402,21 +469,21 @@ async function removeNodes(list) {
       await store.remove(n);
       const p = ix.byId[ix.parent[n.id]];
       p.children = p.children.filter(c => c !== n);
-      log(`${KIND[n.kind]} ${n.ko}${jo(n.ko, '을', '를')} 지웠다`);
+      log(`${KIND[n.kind]} ${n.ko}${jo(n.ko, '을', '를')} 지웠습니다`);
     }
     gone.forEach(id => { hidden.delete(id); changed.delete(id); created.delete(id); });
     saveHidden();
     picked = new Set([up]); anchor = up;
     await commit(used, true);
-    toast(`${gone.size}개를 지웠다.`);
+    toast(`${gone.size}개를 지웠습니다.`);
     go(up);
-  } catch (e) { reindex(); render(true); toast('지우지 못했다. ' + e.message); }
+  } catch (e) { reindex(); render(true); toast('지우지 못했습니다. ' + e.message); }
 }
 async function moveItem(n, type, name, renamed) {
   const id = `${type.id}/${name}`, old = n.id;
   if (id === old && !renamed) return old;
-  if (!store.titled && !NAME_OK.test(name)) { toast('파일 이름은 영문 소문자, 숫자, 밑줄로 적는다.'); render(true); return old; }
-  if (id !== old && ix.byId[id]) { toast('같은 이름이 이미 있다.'); render(true); return old; }
+  if (!store.titled && !NAME_OK.test(name)) { toast('파일 이름은 영문 소문자, 숫자, 밑줄로 적어야 합니다.'); render(true); return old; }
+  if (id !== old && ix.byId[id]) { toast('같은 이름이 이미 있습니다.'); render(true); return old; }
   try {
     n.h = await store.move(n, type, name);
     const from = ix.byId[ix.parent[old]];
@@ -431,7 +498,7 @@ async function moveItem(n, type, name, renamed) {
     saveHidden(); reindex();
     await commit([n], true);
     return id;
-  } catch (e) { toast('옮기지 못했다. ' + e.message); return old; }
+  } catch (e) { toast('옮기지 못했습니다. ' + e.message); return old; }
 }
 async function moveTo(list) {
   const proc = ix.processOf(list[0].id), types = ix.all.filter(t => t.kind === 'type' && ix.processOf(t.id) === proc);
@@ -439,10 +506,10 @@ async function moveTo(list) {
     options: types.map(t => ({ value: t.id, label: `${ix.byId[ix.phaseOf(t.id)].ko} \u203A ${t.ko}` })) }], '옮기기');
   if (!v || !ix.byId[v.to]) return;
   const ids = [];
-  for (const n of list) { const was = n.id, id = await moveItem(n, ix.byId[v.to], n.name); ids.push(id); if (id !== was) log(`${n.ko}${jo(n.ko, '을', '를')} ${ix.byId[v.to].ko}${jo(ix.byId[v.to].ko, '으로', '로')} 옮겼다`); }
+  for (const n of list) { const was = n.id, id = await moveItem(n, ix.byId[v.to], n.name); ids.push(id); if (id !== was) log(`${n.ko}${jo(n.ko, '을', '를')} ${ix.byId[v.to].ko}${jo(ix.byId[v.to].ko, '으로', '로')} 옮겼습니다`); }
   expanded.add(v.to);
   picked = new Set(ids); anchor = ids[0];
-  toast(`${ids.length}개를 옮겼다.`);
+  toast(`${ids.length}개를 옮겼습니다.`);
   go(ids[0]);
 }
 /* 이름과 주는 곳은 속성 창에서 고친다. 창을 따로 띄우지 않는다. */
@@ -462,7 +529,7 @@ function setHidden(list, off) {
 function solo(list) {
   const want = new Set(list.flatMap(n => (n.kind === 'item' ? [n] : below(n).filter(x => x.kind === 'item'))).map(n => n.id));
   const proc = ix.byId[ix.processOf(list[0].id)];
-  if (!proc || !want.size) return toast('작업 항목이 든 것을 골라야 한다.');
+  if (!proc || !want.size) return toast('작업 항목이 든 것을 골라야 합니다.');
   [proc, ...below(proc)].forEach(n => hidden.delete(n.id));
   const has = n => below(n).some(x => want.has(x.id));
   proc.children.forEach(ph => {
@@ -470,7 +537,7 @@ function solo(list) {
     ph.children.forEach(ty => { if (!has(ty)) hidden.add(ty.id); else ty.children.forEach(it => { if (!want.has(it.id)) hidden.add(it.id); }); });
   });
   saveHidden(); render(true);
-  toast('고른 것만 보인다. 모두 보이기로 되돌린다.');
+  toast('고른 것만 보입니다. `모두 보이기`로 되돌릴 수 있습니다.');
 }
 function setLevel(level) {
   const proc = procOf();
@@ -507,28 +574,28 @@ async function loadExample(name) {
   const src = Object.assign({}, EMBEDDED, { children: [proc] });
   if (store) return importTree(src, true);
   DATA = JSON.parse(JSON.stringify(src)); held = {}; reindex(); unfold();
-  toast(`${proc.ko}${jo(proc.ko, '을', '를')} 읽기 전용으로 열었다. 고치려면 폴더를 연다.`);
+  toast(`${proc.ko}${jo(proc.ko, '을', '를')} 읽기 전용으로 열었습니다. 고치려면 폴더를 여세요.`);
   return go(proc.id);
 }
 async function pickExample() {
-  const v = await ask('예시 불러오기', [{ name: 'name', label: '예시', options: examples().map(p => ({ value: p.name, label: `${p.ko} (${p.en})` })) }], '불러오기', store ? '고른 예시를 지금 폴더에 넣는다.' : '고른 예시를 읽기 전용으로 연다.');
+  const v = await ask('예시 불러오기', [{ name: 'name', label: '예시', options: examples().map(p => ({ value: p.name, label: `${p.ko} (${p.en})` })) }], '불러오기', store ? '고른 예시를 지금 폴더에 넣습니다.' : '고른 예시를 읽기 전용으로 엽니다.');
   if (v && v.name) await loadExample(v.name);
 }
 const exampleButtons = () => (examples().length ? el('div', { class: 'gap' }, el('span', { class: 'hint' }, '예시'), examples().map(p => el('button', { class: 'btn', title: p.desc, onclick: () => loadExample(p.name) }, p.ko))) : '');
 /* 파일에 있는 것은 만들거나 고치고, 파일에 없는 작업 항목은 지운다. */
 async function importTree(src, quiet) {
-  if (!src || src.kind !== 'root' || !Array.isArray(src.children)) return toast('편집기에서 내보낸 파일이 아니다.');
+  if (!src || src.kind !== 'root' || !Array.isArray(src.children)) return toast('편집기에서 내보낸 파일이 아닙니다.');
   const plan = WPModel.planTree(DATA, src);
   if (!quiet) {
-    const v = await ask('가져오기', [], '가져오기', `파일에만 있는 ${plan.pairs.filter(p => !p.n).length}개를 만들고, 파일에 없는 작업 항목 ${plan.drop.length}개를 지운다. 나머지는 파일의 내용으로 고친다. ` + (store.titled ? '저장을 눌러야 페이지에 쓴다.' : store.deferred ? '저장을 눌러야 파일에 쓴다.' : '파일에 바로 쓴다.'));
+    const v = await ask('가져오기', [], '가져오기', `파일에만 있는 ${plan.pairs.filter(p => !p.n).length}개를 만들고, 파일에 없는 작업 항목 ${plan.drop.length}개를 지웁니다. 나머지는 파일의 내용으로 고칩니다. ` + (store.titled ? '저장을 눌러야 페이지에 씁니다.' : store.deferred ? '저장을 눌러야 파일에 씁니다.' : '파일에 바로 씁니다.'));
     if (!v) return;
   }
   let touched = [];
-  try { touched = await WPModel.applyPlan(DATA, store, plan); } catch (e) { toast('가져오다 멈췄다. ' + e.message); }
+  try { touched = await WPModel.applyPlan(DATA, store, plan); } catch (e) { toast('가져오다 멈췄습니다. ' + e.message); }
   held = {}; reindex(); unfold();
-  log('파일에서 가져왔다');
+  log('파일에서 가져왔습니다');
   await commit(touched.filter(n => ix.byId[n.id] === n), true);
-  toast(store.titled ? '가져왔다. 저장을 누르면 페이지에 쓴다.' : store.deferred ? '가져왔다. 저장을 누르면 파일에 쓴다.' : '가져왔다.');
+  toast(store.titled ? '가져왔습니다. 저장을 누르면 페이지에 씁니다.' : store.deferred ? '가져왔습니다. 저장을 누르면 파일에 씁니다.' : '가져왔습니다.');
 }
 
 function detect() {
@@ -544,7 +611,7 @@ function detect() {
   return { base, id, inside };
 }
 async function mount(next) {
-  busy = '읽는 중이다.';
+  busy = '읽는 중입니다.';
   held = {};
   try { DATA = await next.load(); } catch (e) { busy = ''; toast(e.message); render(); return false; }
   busy = '';
@@ -553,57 +620,57 @@ async function mount(next) {
   return true;
 }
 async function openFolder() {
-  if (!window.showDirectoryPicker) return toast('이 브라우저는 폴더를 열 수 없다. Chrome이나 Edge로 열어야 한다.');
+  if (!window.showDirectoryPicker) return toast('이 브라우저는 폴더를 열 수 없습니다. Chrome이나 Edge로 열어야 합니다.');
   try {
     const next = folderStore(await showDirectoryPicker({ mode: 'readwrite' }), { buffered: true });
     if (await next.fresh()) {
-      if (!window.WP_GUIDE) return toast('이 폴더에는 work_process 폴더가 없다. 저장소의 맨 위 폴더를 골라야 한다.');
-      if (!await ask('여기서 새로 시작하기', [], '시작', `${next.label} 폴더에는 작업 프로세스가 없다. work_process 폴더와 형식을 적은 README.md를 만든다.`)) return;
-      await next.init(window.WP_GUIDE.replace(/\[도구\]\([^)]*\)가 이 형식을 확인한다\./, '편집기가 이 형식을 확인한다.'));
+      if (!window.WP_GUIDE) return toast('이 폴더에는 work_process 폴더가 없습니다. 저장소의 맨 위 폴더를 골라야 합니다.');
+      if (!await ask('여기서 새로 시작하기', [], '시작', `${next.label} 폴더에는 작업 프로세스가 없습니다. work_process 폴더와 형식을 적은 README.md를 만듭니다.`)) return;
+      await next.init(window.WP_GUIDE.replace(/\[도구\]\([^)]*\)가 이 형식을 확인한다\./, '편집기가 이 형식을 확인합니다.'));
     }
-    if (await mount(next)) toast(`${next.label}${jo(next.label, '을', '를')} 열었다. 고친 뒤 저장을 눌러야 파일에 쓴다.`);
-  } catch (e) { if (e.name !== 'AbortError') toast('폴더를 열지 못했다. ' + e.message); }
+    if (await mount(next)) toast(`${next.label}${jo(next.label, '을', '를')} 열었습니다. 고친 뒤 저장을 눌러야 파일에 씁니다.`);
+  } catch (e) { if (e.name !== 'AbortError') toast('폴더를 열지 못했습니다. ' + e.message); }
 }
 async function saveAll() {
   if (!store || !store.deferred) return;
   const n = store.count(ix);
-  if (!n) return toast('저장할 것이 없다.');
+  if (!n) return toast('저장할 것이 없습니다.');
   const what = store.titled ? '페이지' : '파일';
-  const v = store.titled ? await ask('저장', [{ name: 'msg', label: '변경 설명 (페이지 버전에 남는다)' }], '저장 확인', `바뀐 페이지 ${n}개를 Confluence에 쓴다.`) : { msg: '' };
+  const v = store.titled ? await ask('저장', [{ name: 'msg', label: '변경 설명 (페이지 버전에 남습니다)' }], '저장 확인', `바뀐 페이지 ${n}개를 Confluence에 씁니다.`) : { msg: '' };
   if (!v) return;
   $('save').disabled = true; $('save').textContent = '저장하는 중';
   const done = await store.flush(v.msg, ix), bad = done.filter(l => !l.ok);
   $('save').disabled = false;
-  if (done.length > bad.length) log(`${what} ${n}개를 저장했다`);
+  if (done.length > bad.length) log(`${what} ${n}개를 저장했습니다`);
   if (!bad.length) { changed.clear(); created.clear(); }
   reindex(); render(true);
-  if (!bad.length) return toast(`${what} ${n}개를 저장했다.`);
+  if (!bad.length) return toast(`${what} ${n}개를 저장했습니다.`);
   await ask(`저장하지 못한 ${what}`, [], '', el('ul', {}, bad.map(l => el('li', {}, `${l.title} — ${l.msg}`))));
 }
 async function reload() {
-  if (store.count && store.count(ix) && !(await ask('다시 읽기', [], '버리고 다시 읽기', `저장하지 않은 변경 ${store.count(ix)}개를 버린다.`))) return;
+  if (store.count && store.count(ix) && !(await ask('다시 읽기', [], '버리고 다시 읽기', `저장하지 않은 변경 ${store.count(ix)}개를 버립니다.`))) return;
   if (store.discard) store.discard();
-  if (await mount(store)) toast('다시 읽었다.');
+  if (await mount(store)) toast('다시 읽었습니다.');
 }
 async function updateApp() {
   let saved = '';
   try { saved = localStorage.getItem('wp-update-from') || ''; } catch (e) { saved = ''; }
   const d = $('dialog'), file = el('input', { type: 'file', accept: '.js,text/javascript', id: 'wp-f-file' }), src = el('input', { id: 'wp-f-src', value: saved, autocomplete: 'off' });
   d.replaceChildren(el('form', { method: 'dialog' }, el('h3', {}, '편집기 업데이트'),
-    el('div', { class: 'note' }, '이 페이지의 편집기를 새것으로 바꾼다. 본문은 그대로 둔다.' + (store.count(ix) ? ' 저장하지 않은 변경은 새로 고칠 때 사라진다.' : '')),
-    el('label', { for: 'wp-f-file' }, 'PC의 파일 고르기 (work_process_editor.js). 첨부 파일만 바꾼다'), file,
-    el('label', { for: 'wp-f-src' }, '또는 다른 페이지에서 가져오기 (페이지 ID나 주소). 첨부 파일과 HTML Macro를 바꾼다'), src,
+    el('div', { class: 'note' }, '이 페이지의 편집기를 새것으로 바꿉니다. 본문은 그대로 둡니다.' + (store.count(ix) ? ' 저장하지 않은 변경은 새로 고칠 때 사라집니다.' : '')),
+    el('label', { for: 'wp-f-file' }, 'PC의 파일 고르기 (work_process_editor.js). 첨부 파일만 바꿉니다'), file,
+    el('label', { for: 'wp-f-src' }, '또는 다른 페이지에서 가져오기 (페이지 ID나 주소). 첨부 파일과 HTML Macro를 바꿉니다'), src,
     el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: () => d.close('') }, '취소'), el('button', { class: 'btn primary', value: 'ok' }, '바꾸기'))));
   d.returnValue = '';
   const ok = await new Promise(resolve => { d.onclose = () => resolve(d.returnValue === 'ok'); d.showModal(); });
   const from = file.files[0] || src.value.trim();
   if (!ok) return;
-  if (!from) return toast('파일을 고르거나 페이지를 적어야 한다.');
+  if (!from) return toast('파일을 고르거나 페이지를 적어야 합니다.');
   try {
     const msg = await store.update(from);
     if (typeof from === 'string') { try { localStorage.setItem('wp-update-from', from); } catch (e) { /* 저장소를 못 써도 된다 */ } }
     toast(msg);
-  } catch (e) { toast('바꾸지 못했다. ' + e.message); }
+  } catch (e) { toast('바꾸지 못했습니다. ' + e.message); }
 }
 function appSource() {
   const parts = [...document.querySelectorAll('[data-wp-src]')].map(e => e.outerHTML);
@@ -617,23 +684,23 @@ async function syncStatus(quiet) {
   try {
     const r = await fetch(SYNC + '/status');
     sync = await r.json();
-  } catch (e) { sync = { configured: false, error: '맞추기 서버에 닿지 못했다. ' + e.message, changes: [] }; }
+  } catch (e) { sync = { configured: false, error: '맞추기 서버에 닿지 못했습니다. ' + e.message, changes: [] }; }
   if (!Array.isArray(sync.changes)) sync.changes = [];
   renderStatus();
   if (!quiet && sync.error && sync.configured) toast(sync.error);
   return sync;
 }
 async function syncOpen() {
-  if (store && store.count && store.count(ix)) return toast('먼저 저장한다. Confluence와는 저장한 파일을 맞춘다.');
+  if (store && store.count && store.count(ix)) return toast('먼저 저장하세요. Confluence와는 저장한 파일을 맞춥니다.');
   const s = await syncStatus(true);
   if (!s) return;
-  if (!s.configured) return ask('Confluence 맞추기', [], '', s.error || 'tool/confluence.json과 CONFLUENCE_TOKEN을 두어야 한다.');
+  if (!s.configured) return ask('Confluence 맞추기', [], '', s.error || 'tool/confluence.json과 CONFLUENCE_TOKEN을 두어야 합니다.');
   if (s.error) return ask('Confluence 맞추기', [], '', s.error);
-  if (!s.changes.length) return ask('Confluence 맞추기', [], '', `PC와 Confluence${s.remote ? `(${s.remote})` : ''}가 같다. 맞출 것이 없다.`);
-  const d = $('dialog'), choices = {}, WHAT = { create: '새로 만든다', update: '고친다', delete: '지운다' };
+  if (!s.changes.length) return ask('Confluence 맞추기', [], '', `PC와 Confluence${s.remote ? `(${s.remote})` : ''}가 같습니다. 맞출 것이 없습니다.`);
+  const d = $('dialog'), choices = {}, WHAT = { create: '새로 만듭니다', update: '고칩니다', delete: '지웁니다' };
   const part = dir => s.changes.filter(c => c.dir === dir);
   const go_ = el('button', { class: 'btn primary', value: 'ok' }, '맞추기');
-  const ready = () => { go_.disabled = part('conflict').some(c => !choices[c.key]); go_.title = go_.disabled ? '양쪽이 다 바뀐 것을 모두 골라야 한다' : ''; };
+  const ready = () => { go_.disabled = part('conflict').some(c => !choices[c.key]); go_.title = go_.disabled ? '양쪽이 다 바뀐 것을 모두 골라야 합니다' : ''; };
   const line = c => el('li', {}, el('span', { class: 'path' }, c.path), el('span', { class: 'what' }, WHAT[c.what] || c.what));
   const group = (dir, title) => (part(dir).length ? [el('h4', {}, `${title} ${part(dir).length}`), el('ul', { class: 'sync' }, part(dir).map(line))] : []);
   const clash = part('conflict').map((c, i) => {
@@ -642,17 +709,17 @@ async function syncOpen() {
   });
   const msg = el('input', { id: 'wp-f-syncmsg', autocomplete: 'off' });
   const form = el('form', { method: 'dialog', class: 'wide' }, el('h3', {}, 'Confluence 맞추기'),
-    el('div', { class: 'note' }, `PC의 폴더와 Confluence${s.remote ? `의 ${s.remote}` : ''}를 같게 만든다.`),
+    el('div', { class: 'note' }, `PC의 폴더와 Confluence${s.remote ? `의 ${s.remote}` : ''}를 같게 만듭니다.`),
     group('pull', 'PC로 받을 것'), group('push', 'Confluence로 올릴 것'),
-    clash.length ? [el('h4', {}, `양쪽이 다 바뀐 것 ${clash.length}`), el('div', { class: 'note' }, '줄마다 남길 쪽을 고른다.'), el('ul', { class: 'sync' }, clash)] : [],
-    el('label', { for: 'wp-f-syncmsg' }, '변경 설명 (페이지 버전에 남는다)'), msg,
+    clash.length ? [el('h4', {}, `양쪽이 다 바뀐 것 ${clash.length}`), el('div', { class: 'note' }, '줄마다 남길 쪽을 고르세요.'), el('ul', { class: 'sync' }, clash)] : [],
+    el('label', { for: 'wp-f-syncmsg' }, '변경 설명 (페이지 버전에 남습니다)'), msg,
     el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: () => d.close('') }, '취소'), go_));
   ready();
   d.replaceChildren(form);
   d.returnValue = '';
   const ok = await new Promise(resolve => { d.onclose = () => resolve(d.returnValue === 'ok'); d.showModal(); });
   if (!ok) return;
-  toast('맞추는 중이다.');
+  toast('맞추는 중입니다.');
   let out;
   try {
     const r = await fetch(SYNC + '/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ choices, message: msg.value.trim() }) });
@@ -661,7 +728,7 @@ async function syncOpen() {
   if (store) await mount(store);
   await syncStatus(true);
   const bad = (out.log || []).filter(l => !l.ok);
-  if (out.ok && !bad.length) return toast(`${(out.log || []).length}개를 맞췄다.`);
+  if (out.ok && !bad.length) return toast(`${(out.log || []).length}개를 맞췄습니다.`);
   return ask('맞추지 못한 것', [], '', el('div', {}, out.error ? el('p', {}, out.error) : '', el('ul', {}, bad.map(l => el('li', {}, `${l.title} — ${l.msg || ''}`)))));
 }
 
@@ -678,7 +745,7 @@ const texts = v => (Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boole
 const canWrite = () => { if (!store) throw new Error('읽기 전용이다. 사용자가 폴더를 열어야 고칠 수 있다.'); };
 const problemsOf = id => WP.issues(ix).filter(i => i.id === id).map(i => i.msg);
 /* 편집기의 함수는 안 된 까닭을 알림으로 말한다. 그 말을 LLM에게 돌려준다. */
-async function heard(fn) { lastToast = ''; const r = await fn(); return { r, said: lastToast === '저장했다.' || lastToast === '만들었다.' ? '' : lastToast }; }
+async function heard(fn) { lastToast = ''; const r = await fn(); return { r, said: lastToast === '저장했습니다.' || lastToast === '만들었습니다.' ? '' : lastToast }; }
 function listsOf(a, kind) {
   const f = {};
   ['when', 'inputs', 'reinputs', 'outputs', 'steps'].forEach(k => {
@@ -730,7 +797,7 @@ const AI_DO = {
     const n = need(a.id), errors = [];
     if (n.kind === 'root') throw new Error('맨 위는 고치지 않는다.');
     const f = listsOf(a, n.kind);
-    if (Object.keys(f).length) { Object.assign(n, f); log(`AI가 ${n.ko}${jo(n.ko, '을', '를')} 고쳤다`); await commit([n], true); }
+    if (Object.keys(f).length) { Object.assign(n, f); log(`AI가 ${n.ko}${jo(n.ko, '을', '를')} 고쳤습니다`); await commit([n], true); }
     for (const key of ['ko', 'desc', 'en']) {
       const v = String(a[key] || '').trim();
       if (!v || v === n[key]) continue;
@@ -745,14 +812,14 @@ const AI_DO = {
     if (n.kind !== 'item' || type.kind !== 'type') throw new Error('작업 항목을 작업 유형으로만 옮긴다.');
     const { r, said } = await heard(() => moveItem(n, type, n.name));
     if (ix.parent[r] !== type.id) throw new Error(said || '옮기지 못했다.');
-    log(`AI가 ${n.ko}${jo(n.ko, '을', '를')} ${type.ko}${jo(type.ko, '으로', '로')} 옮겼다`);
+    log(`AI가 ${n.ko}${jo(n.ko, '을', '를')} ${type.ko}${jo(type.ko, '으로', '로')} 옮겼습니다`);
     return { ok: true, id: r };
   },
   delete: async a => {
     canWrite();
     const n = need(a.id);
     const { said } = await heard(() => removeNodes([n]));
-    if (ix.byId[a.id]) throw new Error(said && !/지웠다/.test(said) ? said : '사용자가 지우지 않기로 했다.');
+    if (ix.byId[a.id]) throw new Error(said && !/지웠습니다/.test(said) ? said : '사용자가 지우지 않기로 했다.');
     return { ok: true };
   },
   check: () => ({ problems: WP.issues(ix).map(i => ({ id: i.id, msg: i.msg })),
@@ -770,34 +837,34 @@ async function aiSend(req, signal) {
     r = AI_API ? await fetch(AI_API + '/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req), signal })
       : await fetch(req.url, { method: 'POST', headers: req.headers, body: JSON.stringify(req.body), signal });
   } catch (e) {
-    if (signal && signal.aborted) throw new Error('멈췄다.');
-    throw new Error('LLM에 닿지 못했다. 주소를 확인한다. 브라우저가 막았으면 PC에서 편집기 서버로 연다. ' + e.message);
+    if (signal && signal.aborted) throw new Error('멈췄습니다.');
+    throw new Error('LLM에 닿지 못했습니다. 주소를 확인하세요. 브라우저가 막았다면 PC에서 편집기 서버로 여세요. ' + e.message);
   }
   const t = await r.text();
-  if (!r.ok) throw new Error(`LLM이 오류로 답했다 (${r.status}). ${t.slice(0, 300)}`);
-  try { return JSON.parse(t); } catch (e) { throw new Error('LLM의 답이 JSON이 아니다. ' + t.slice(0, 200)); }
+  if (!r.ok) throw new Error(`LLM이 오류로 답했습니다 (${r.status}). ${t.slice(0, 300)}`);
+  try { return JSON.parse(t); } catch (e) { throw new Error('LLM의 답이 JSON이 아닙니다. ' + t.slice(0, 200)); }
 }
 async function aiSetup() {
   const s = aiSet;
   const v = await ask('AI 설정', [
     { name: 'url', label: 'LLM 주소', value: s.url, placeholder: 'http://llm.example/v1' },
     { name: 'model', label: '모델', value: s.model },
-    { name: 'key', label: '키 (없으면 비운다)', value: s.key, type: 'password' },
-    { name: 'remember', label: '키를 이 브라우저에 기억', value: s.remember ? '1' : '', options: [{ value: '', label: '기억하지 않는다' }, { value: '1', label: '기억한다' }] },
-    { name: 'reasoning', label: '추론', value: s.reasoning, options: WPAI.REASONING.map(r => ({ value: r, label: r || '보내지 않는다' })) },
+    { name: 'key', label: '키 (없으면 비워 두세요)', value: s.key, type: 'password' },
+    { name: 'remember', label: '키를 이 브라우저에 기억', value: s.remember ? '1' : '', options: [{ value: '', label: '기억하지 않음' }, { value: '1', label: '기억함' }] },
+    { name: 'reasoning', label: '추론', value: s.reasoning, options: WPAI.REASONING.map(r => ({ value: r, label: r || '보내지 않음' })) },
     { name: 'steps', label: '한 번에 주고받는 횟수', value: String(s.steps) },
     { name: 'extra', label: '더 보낼 것 (JSON)', value: s.extra, area: true, placeholder: '{ "temperature": 0.2, "max_tokens": 4096 }' },
     { name: 'headers', label: '더 보낼 헤더 (JSON)', value: s.headers, area: true, placeholder: '{ "x-api-key": "..." }' },
-  ], '저장', 'OpenAI 호환 형식(/v1/chat/completions)으로 보낸다. 설정은 이 브라우저에만 남고 저장소에는 적히지 않는다.');
+  ], '저장', 'OpenAI 호환 형식(/v1/chat/completions)으로 보냅니다. 설정은 이 브라우저에만 남고 저장소에는 적히지 않습니다.');
   if (!v) return false;
   aiSet = { url: v.url, model: v.model, key: v.key, remember: !!v.remember, reasoning: v.reasoning, steps: Math.max(1, parseInt(v.steps, 10) || WPAI.DEFAULTS.steps), extra: v.extra, headers: v.headers };
   keep('wp-ai', Object.assign({}, aiSet, aiSet.remember ? {} : { key: '' }));
-  try { WPAI.request(aiSet, []); toast('AI 설정을 저장했다.'); } catch (e) { toast(e.message); }
+  try { WPAI.request(aiSet, []); toast('AI 설정을 저장했습니다.'); } catch (e) { toast(e.message); }
   return true;
 }
 function aiBox() {
   if (aiPane) return aiPane;
-  const logEl = el('div', { class: 'chatlog', role: 'log', 'aria-live': 'polite' }, el('p', { class: 'hint' }, '할 일을 적으면 AI가 읽고 고친다. 주소를 적으면 그 글도 읽는다. 지울 때는 먼저 묻는다.'));
+  const logEl = el('div', { class: 'chatlog', role: 'log', 'aria-live': 'polite' }, el('p', { class: 'hint' }, '할 일을 적으면 AI가 읽고 고칩니다. 주소를 적으면 그 글도 읽습니다. 지울 때는 먼저 묻습니다.'));
   const input = el('textarea', { rows: 3, 'aria-label': 'AI에게 시킬 일', placeholder: '예: 코드 리뷰 작업 항목을 코드 검증에 만들어 줘' });
   const go_ = el('button', { class: 'btn primary', type: 'button' }, '보내기');
   const say = (kind, text) => { const m = el('div', { class: 'msg ' + kind }, text); logEl.append(m); logEl.scrollTop = logEl.scrollHeight; return m; };
@@ -812,9 +879,9 @@ function aiBox() {
     aiMsgs[0].content = aiSystem();
     aiMsgs.push({ role: 'user', content: text });
     aiBusy = new AbortController(); go_.textContent = '멈추기'; aiPane.classList.add('busy');
-    const wait = say('note wait', '기다리는 중이다.');
+    const wait = say('note wait', '기다리는 중입니다.');
     try {
-      await WPAI.run({ settings: aiSet, messages: aiMsgs, signal: aiBusy.signal, send: aiSend, call: (name, args) => { if (!AI_DO[name]) throw new Error(`${name}라는 도구는 없다.`); return AI_DO[name](args || {}); },
+      await WPAI.run({ settings: aiSet, messages: aiMsgs, signal: aiBusy.signal, send: aiSend, call: (name, args) => { if (!AI_DO[name]) throw new Error(`${name}라는 도구는 없습니다.`); return AI_DO[name](args || {}); },
         onEvent: e => {
           if (e.type === 'text') say('ai', e.text);
           else if (e.type === 'note') say('note', e.text);
@@ -833,65 +900,66 @@ function aiBox() {
   input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   aiPane = el('div', { class: 'chatbox' },
     el('div', { class: 'chathead' }, el('h2', {}, 'AI'), el('span', { class: 'grow' }),
-      el('button', { class: 'btn', type: 'button', title: 'LLM 주소, 모델, 추론을 정한다', onclick: aiSetup }, '설정'),
-      el('button', { class: 'btn', type: 'button', title: '주고받은 것을 지우고 새로 시작한다', onclick: () => { if (aiBusy) return toast('먼저 멈춘다.'); aiMsgs.length = 0; logEl.replaceChildren(el('p', { class: 'hint' }, '새 대화다.')); return undefined; } }, '새 대화'),
-      el('button', { class: 'btn', type: 'button', title: 'AI 창을 닫는다', onclick: () => run('ai') }, '닫기')),
+      el('button', { class: 'btn', type: 'button', title: 'LLM 주소, 모델, 추론을 정합니다', onclick: aiSetup }, '설정'),
+      el('button', { class: 'btn', type: 'button', title: '주고받은 것을 지우고 새로 시작합니다', onclick: () => { if (aiBusy) return toast('먼저 멈추세요.'); aiMsgs.length = 0; logEl.replaceChildren(el('p', { class: 'hint' }, '새 대화입니다.')); return undefined; } }, '새 대화'),
+      el('button', { class: 'btn', type: 'button', title: 'AI 창을 닫습니다', onclick: () => run('ai') }, '닫기')),
     logEl, el('div', { class: 'chatform' }, input, go_));
   return aiPane;
 }
 
-const NEED = '폴더를 열어야 고칠 수 있다.';
+const NEED = '폴더를 열어야 고칠 수 있습니다.';
 const lock = () => (store ? '' : NEED);
-const some = () => (targets().length ? '' : '먼저 고른다.');
-const itemsOnly = () => (targets().every(n => n.kind === 'item') ? '' : '작업 항목만 된다.');
+const some = () => (targets().length ? '' : '먼저 고르세요.');
+const itemsOnly = () => (targets().every(n => n.kind === 'item') ? '' : '작업 항목에만 쓸 수 있습니다.');
 /* 받침에 맞는 조사를 고른다. '로'는 ㄹ 받침 뒤에서도 '로'다. */
 const jo = (word, withFinal, without) => { const c = String(word).trim().slice(-1).charCodeAt(0); if (c < 0xAC00 || c > 0xD7A3) return without; const f = (c - 0xAC00) % 28; return f === 0 || (withFinal === '으로' && f === 8) ? without : withFinal; };
 const n_ = label => { const k = targets().length; return k > 1 ? `고른 ${k}개 ${label}` : label; };
 const zoomBy = step => viewer && viewer.get('zoomScroll').stepZoom(step);
 const CMD = {
-  rename: { label: '이름 바꾸기', key: 'F2', why: () => lock() || (one() ? (one().kind === 'root' || fixed(one()) ? '이 페이지의 이름은 Confluence에서 바꾼다.' : '') : '하나만 골라야 한다.'), run: () => focusProp('국문 이름') },
+  rename: { label: '이름 바꾸기', key: 'F2', why: () => lock() || (one() ? (one().kind === 'root' || fixed(one()) ? '이 페이지의 이름은 Confluence에서 바꿔야 합니다.' : '') : '하나만 골라야 합니다.'), run: () => focusProp('국문 이름') },
   create: { label: () => { const s = spot(one()); return s && s.kind ? `여기에 새 ${KIND[s.kind]}` : '여기에 새로 만들기'; }, key: 'A',
-    why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? '하나만 골라야 한다.' : ''); },
+    why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? '하나만 골라야 합니다.' : ''); },
     run: () => { const s = spot(one()); return createNode(s.parent, s.kind); } },
-  next: { label: '받는 작업 항목 만들어 잇기', why: () => lock() || (one() && one().kind === 'item' ? '' : '작업 항목 하나를 골라야 한다.'), run: () => { const n = one(); if (!(n.outputs || []).length) return toast(`${n.ko}에 출력이 없다. 출력을 먼저 적는다.`); return createNode(ix.byId[ix.parent[n.id]], 'item', { inputs: n.outputs.slice() }); } },
-  dup: { label: () => n_('복제'), key: 'Ctrl+D', why: () => lock() || some() || (targets().length === 1 && targets()[0].kind === 'process' ? '' : targets().every(n => n.kind === 'item') ? '' : '작업 항목이나 작업 프로세스 하나만 된다.'), run: () => duplicate(targets()) },
+  next: { label: '받는 작업 항목 만들어 잇기', why: () => lock() || (one() && one().kind === 'item' ? '' : '작업 항목 하나를 골라야 합니다.'), run: async () => { const n = one(); if (!(n.outputs || []).length) { if (!(await newOutput(n, '새 작업 항목'))) return undefined; await commit([n]); } return createNode(ix.byId[ix.parent[n.id]], 'item', { inputs: n.outputs.map(WP.inName) }); } },
+  dup: { label: () => n_('복제'), key: 'Ctrl+D', why: () => lock() || some() || (targets().length === 1 && targets()[0].kind === 'process' ? '' : targets().every(n => n.kind === 'item') ? '' : '작업 항목이나 작업 프로세스 하나에만 쓸 수 있습니다.'), run: () => duplicate(targets()) },
   move: { label: () => n_('다른 작업 유형으로 옮기기'), key: 'Ctrl+M', why: () => lock() || some() || itemsOnly(), run: () => moveTo(targets()) },
-  link: { label: '주는 곳 골라 잇기', key: 'L', why: () => lock() || (one() && linkable(one()) ? '' : '작업 페이즈나 작업 유형이나 작업 항목 하나를 골라야 한다.'), run: () => focusProp('주는 곳 고르기') },
-  md: { label: () => (store && one() && !fixed(one()) ? 'md로 고치기' : 'md 보기'), why: () => (one() ? '' : '하나만 골라야 한다.'), run: () => editMd(one()) },
+  link: { label: '주는 곳 골라 잇기', key: 'L', why: () => lock() || (one() && linkable(one()) ? '' : '작업 페이즈나 작업 유형이나 작업 항목 하나를 골라야 합니다.'), run: () => focusProp('주는 곳 고르기') },
+  md: { label: () => (store && one() && !fixed(one()) ? 'md로 고치기' : 'md 보기'), why: () => (one() ? '' : '하나만 골라야 합니다.'), run: () => editMd(one()) },
   focus: { label: () => (focusOn ? '앞뒤만 보기 끄기' : n_('앞뒤만 보기')), key: 'F', on: () => focusOn, run: () => { focusOn = !focusOn; lastXml = ''; render(); } },
-  hide: { label: () => (targets().length && targets().every(n => isHidden(n.id)) ? n_('보이기') : n_('숨기기')), key: 'H', why: () => some() || (targets().every(n => ['phase', 'type', 'item'].includes(n.kind)) ? '' : '작업 페이즈와 작업 유형과 작업 항목만 숨긴다.'),
+  hide: { label: () => (targets().length && targets().every(n => isHidden(n.id)) ? n_('보이기') : n_('숨기기')), key: 'H', why: () => some() || (targets().every(n => ['phase', 'type', 'item'].includes(n.kind)) ? '' : '작업 페이즈와 작업 유형과 작업 항목만 숨길 수 있습니다.'),
     run: () => { const t = targets(); setHidden(t, !t.every(n => isHidden(n.id))); } },
-  solo: { label: () => n_('이것만 보기').replace('개 이것만', '개만'), key: 'Alt+H', why: () => some() || (targets().every(n => ['phase', 'type', 'item'].includes(n.kind)) ? '' : '작업 페이즈와 작업 유형과 작업 항목만 된다.'), run: () => solo(targets()) },
+  solo: { label: () => n_('이것만 보기').replace('개 이것만', '개만'), key: 'Alt+H', why: () => some() || (targets().every(n => ['phase', 'type', 'item'].includes(n.kind)) ? '' : '작업 페이즈와 작업 유형과 작업 항목에만 쓸 수 있습니다.'), run: () => solo(targets()) },
   del: { label: () => (selFlow ? '순서 끊기' : n_('삭제')), key: 'Del', danger: true,
-    why: () => lock() || (selFlow ? '' : some() || (targets().some(n => n.kind === 'root' || fixed(n)) ? '맨 위는 지울 수 없다.' : '')),
+    why: () => lock() || (selFlow ? '' : some() || (targets().some(n => n.kind === 'root' || fixed(n)) ? '맨 위는 지울 수 없습니다.' : '')),
     run: () => (selFlow ? cut(selFlow.a, selFlow.b) : removeNodes(targets())) },
-  showAll: { label: '모두 보이기', why: () => (hidden.size ? '' : '숨긴 것이 없다.'), run: () => { hidden.clear(); saveHidden(); render(true); toast('모두 보인다.'); } },
+  showAll: { label: '모두 보이기', why: () => (hidden.size ? '' : '숨긴 것이 없습니다.'), run: () => { hidden.clear(); saveHidden(); render(true); toast('모두 보입니다.'); } },
   level1: { label: '작업 페이즈까지 펼치기', key: '1', run: () => setLevel(1) },
   level2: { label: '작업 유형까지 펼치기', key: '2', run: () => setLevel(2) },
   level3: { label: '작업 항목까지 펼치기', key: '3', run: () => setLevel(3) },
   data: { label: '산출물 보이기', key: 'D', on: () => showData, run: () => { showData = !showData; render(true); } },
   marks: { label: '기준점 세로줄 보이기', key: 'M', on: () => showMarks, run: () => { showMarks = !showMarks; held = {}; render(true); } },
-  undo: { label: '되돌리기', key: 'Ctrl+Z', why: () => lock() || (hist.undo.length ? '' : '되돌릴 것이 없다.'), run: () => stepBack(hist.undo, hist.redo, '되돌렸다') },
-  redo: { label: '다시 하기', key: 'Ctrl+Y', why: () => lock() || (hist.redo.length ? '' : '다시 할 것이 없다.'), run: () => stepBack(hist.redo, hist.undo, '다시 했다') },
+  undo: { label: '되돌리기', key: 'Ctrl+Z', why: () => lock() || (hist.undo.length ? '' : '되돌릴 것이 없습니다.'), run: () => stepBack(hist.undo, hist.redo, '되돌렸습니다') },
+  redo: { label: '다시 하기', key: 'Ctrl+Y', why: () => lock() || (hist.redo.length ? '' : '다시 할 것이 없습니다.'), run: () => stepBack(hist.redo, hist.undo, '다시 했습니다') },
   map: { label: '미니맵 보이기', key: 'N', on: () => mapOn, run: () => { mapOn = !mapOn; keep('wp-map', mapOn); render(true); } },
-  arrange: { label: '자리 맞추기', key: 'R', why: () => (stale ? '' : '이미 순서대로 놓여 있다.'), run: () => { held = {}; render(true); toast('순서대로 다시 놓았다.'); } },
+  relink: { label: '받는 곳 바꾸기', why: () => lock() || (selFlow ? '' : '선을 먼저 고르세요.'), run: () => linkStart(selFlow.a, { a: selFlow.a, b: selFlow.b }) },
+  arrange: { label: '자리 맞추기', key: 'R', why: () => (stale ? '' : '이미 순서대로 놓여 있습니다.'), run: () => { held = {}; render(true); toast('순서대로 다시 놓았습니다.'); } },
   fit: { label: '그림 맞춤', key: '0', run: () => viewer && viewer.get('canvas').zoom('fit-viewport', 'auto') },
   zoomIn: { label: '크게', key: '+', run: () => zoomBy(1) },
   zoomOut: { label: '작게', key: '-', run: () => zoomBy(-1) },
-  getBpmn: { label: 'BPMN 받기', why: () => (procOf() ? '' : '작업 프로세스가 없다.'), run: () => download(procOf().name + '.bpmn', WP.toBpmn(WP.graph(ix, procOf()))) },
-  getSvg: { label: 'SVG 받기', why: () => (procOf() ? '' : '작업 프로세스가 없다.'), run: () => savePicture(procOf().name, 'svg') },
-  getPng: { label: 'PNG 받기', why: () => (procOf() ? '' : '작업 프로세스가 없다.'), run: () => savePicture(procOf().name, 'png') },
-  exportAll: { label: '내보내기', why: () => (DATA ? '' : '읽은 것이 없다.'), run: () => download('work_process.json', exportTree()) },
+  getBpmn: { label: 'BPMN 받기', why: () => (procOf() ? '' : '작업 프로세스가 없습니다.'), run: () => download(procOf().name + '.bpmn', WP.toBpmn(WP.graph(ix, procOf()))) },
+  getSvg: { label: 'SVG 받기', why: () => (procOf() ? '' : '작업 프로세스가 없습니다.'), run: () => savePicture(procOf().name, 'svg') },
+  getPng: { label: 'PNG 받기', why: () => (procOf() ? '' : '작업 프로세스가 없습니다.'), run: () => savePicture(procOf().name, 'png') },
+  exportAll: { label: '내보내기', why: () => (DATA ? '' : '읽은 것이 없습니다.'), run: () => download('work_process.json', exportTree()) },
   importAll: { label: '가져오기', why: lock, run: pickImport },
   save: { label: '저장', key: 'Ctrl+S', why: () => (!store ? NEED : ''), run: saveAll },
   palette: { label: '명령 상자 열기', key: 'Ctrl+P', run: () => openCmd() },
   filter: { label: '트리에서 이름으로 거르기', key: 'Ctrl+F', run: () => { sideOn = true; render(true); const s = $('sidetools').querySelector('input'); if (s) { s.focus(); s.select(); } } },
-  openFolder: { label: '폴더 열기', why: () => (env.inside || window.WP_FOLDER_API ? '여기서는 폴더를 고르지 않는다.' : ''), run: openFolder },
+  openFolder: { label: '폴더 열기', why: () => (env.inside || window.WP_FOLDER_API ? '여기서는 폴더를 열 수 없습니다.' : ''), run: openFolder },
   reload: { label: '다시 읽기', why: lock, run: reload },
-  example: { label: '예시 불러오기', why: () => (examples().length ? '' : '이 편집기에는 예시가 없다.'), run: pickExample },
-  sync: { label: 'Confluence 맞추기', why: () => (SYNC ? '' : 'PC에서 편집기 서버로 열었을 때만 된다.'), run: syncOpen },
-  copyApp: { label: '편집기 복사', why: () => (store && store.titled ? '' : 'Confluence에서만 된다.'), run: async () => toast((await copyText(appSource())) ? '편집기를 복사했다. 다른 페이지의 HTML Macro에 붙여 넣는다.' : '복사하지 못했다.') },
-  updateApp: { label: '편집기 업데이트', why: () => (store && store.update ? '' : 'Confluence에서만 된다.'), run: updateApp },
+  example: { label: '예시 불러오기', why: () => (examples().length ? '' : '이 편집기에는 예시가 없습니다.'), run: pickExample },
+  sync: { label: 'Confluence 맞추기', why: () => (SYNC ? '' : 'PC에서 편집기 서버로 열었을 때만 쓸 수 있습니다.'), run: syncOpen },
+  copyApp: { label: '편집기 복사', why: () => (store && store.titled ? '' : 'Confluence에서만 쓸 수 있습니다.'), run: async () => toast((await copyText(appSource())) ? '편집기를 복사했습니다. 다른 페이지의 HTML Macro에 붙여 넣으세요.' : '복사하지 못했습니다.') },
+  updateApp: { label: '편집기 업데이트', why: () => (store && store.update ? '' : 'Confluence에서만 쓸 수 있습니다.'), run: updateApp },
   full: { label: '넓게 보기', run: () => { rootEl.classList.toggle('full'); $('full').textContent = rootEl.classList.contains('full') ? '되돌리기' : '넓게'; if (viewer) viewer.get('canvas').resized(); } },
   side: { label: '트리 여닫기', key: 'Ctrl+B', on: () => sideOn, run: () => { sideOn = !sideOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
   ai: { label: 'AI 여닫기', key: 'I', on: () => aiOn, run: () => { if (MOBILE.matches) mtab = mtab === 'ai' ? 'flow' : 'ai'; else aiOn = !aiOn; render(true); if (viewer) viewer.get('canvas').resized(); if (aiOn && !MOBILE.matches) setTimeout(() => aiBox().querySelector('textarea').focus(), 0); } },
@@ -942,7 +1010,7 @@ addEventListener('pointerdown', e => { if (!$('menu').hidden && !$('menu').conta
 
 /* 명령 상자. 이름으로 찾아 가거나 명령을 실행한다. */
 function openCmd() {
-  const box = $('cmdbox'), input = el('input', { placeholder: '이름을 적어 찾는다. > 를 먼저 적으면 명령만 찾는다.', 'aria-label': '찾기 또는 명령', autocomplete: 'off' }), list = el('div', { class: 'list', role: 'listbox' });
+  const box = $('cmdbox'), input = el('input', { placeholder: '이름을 적어 찾습니다. > 를 먼저 적으면 명령만 찾습니다.', 'aria-label': '찾기 또는 명령', autocomplete: 'off' }), list = el('div', { class: 'list', role: 'listbox' });
   let rows = [], at = 0;
   const close = () => { box.hidden = true; box.replaceChildren(); $('tree').focus(); };
   const fill = () => {
@@ -954,7 +1022,7 @@ function openCmd() {
       .map(([id, c]) => { const why = c.why ? c.why() : ''; return { label: labelOf(c), sub: why || '명령', key: c.key, off: !!why, run: () => run(id) }; });
     rows = [...nodes, ...cmds]; at = Math.min(at, Math.max(rows.length - 1, 0));
     list.replaceChildren(...(rows.length ? rows.map((r, i) => el('div', { class: 'opt' + (i === at ? ' at' : '') + (r.off ? ' off' : ''), role: 'option', 'aria-selected': i === at ? 'true' : 'false', onpointerdown: e => { e.preventDefault(); close(); r.run(); } },
-      el('span', { class: 'l' }, r.label), el('span', { class: 's' }, r.sub), r.key ? el('kbd', {}, r.key) : '')) : [el('div', { class: 'none' }, '찾는 것이 없다.')]));
+      el('span', { class: 'l' }, r.label), el('span', { class: 's' }, r.sub), r.key ? el('kbd', {}, r.key) : '')) : [el('div', { class: 'none' }, '찾는 것이 없습니다.')]));
     const cur = list.querySelector('.at'); if (cur) cur.scrollIntoView({ block: 'nearest' });
   };
   input.addEventListener('input', () => { at = 0; fill(); });
@@ -1040,14 +1108,14 @@ function renderSide() {
   const proc = procOf(), can = !CMD.create.why();
   $('sidehead').replaceChildren(el('span', { class: 'cap' }, '탐색'),
     icon(ICON.plus, can ? labelOf(CMD.create) + ' (A)' : CMD.create.why(), () => run('create'), undefined, { class: 'ic' + (can ? '' : ' off') }),
-    icon(ICON.follow, '고른 것 따라가기. 켜면 고른 것이 그림 가운데로 온다', () => { follow = !follow; render(true); }, follow));
+    icon(ICON.follow, '고른 것 따라가기. 켜면 고른 것이 그림 가운데로 옵니다', () => { follow = !follow; render(true); }, follow));
   const tools = $('sidetools'), had = tools.querySelector('input.filter'), keepFocus = had && document.activeElement === had;
   const search = had || el('input', { class: 'filter', type: 'search', placeholder: '이름으로 거르기 (Ctrl+F)', 'aria-label': '이름으로 거르기', oninput: e => { query = e.target.value.trim().toLowerCase(); renderTree(); } });
   const kids = [search];
   if (proc) {
     const lv = levelNow();
     kids.push(el('div', { class: 'seg', role: 'group', 'aria-label': '펼침' }, el('span', { class: 'cap' }, '펼침'),
-      [['페이즈', 1], ['유형', 2], ['항목', 3]].map(([label, k]) => el('button', { class: lv === k ? 'on' : '', 'aria-pressed': String(lv === k), title: `${label}까지 펼친다 (${k})`, onclick: () => setLevel(k) }, label))));
+      [['페이즈', 1], ['유형', 2], ['항목', 3]].map(([label, k]) => el('button', { class: lv === k ? 'on' : '', 'aria-pressed': String(lv === k), title: `${label}까지 펼칩니다 (${k})`, onclick: () => setLevel(k) }, label))));
     /* 작업 유형이 작업 페이즈마다 같으면 표로, 다르면 작업 페이즈마다 한 줄로 보인다. */
     const all = proc.children.flatMap(ph => ph.children), cols = [...new Set(all.map(columnOf))].sort((a, b) => (TYPE_ORDER.indexOf(a) + 1 || 99) - (TYPE_ORDER.indexOf(b) + 1 || 99));
     const shared = cols.length <= 6 && cols.some(c => all.filter(t => columnOf(t) === c).length > 1);
@@ -1055,26 +1123,26 @@ function renderSide() {
     if (cols.length) {
       const cell = (ph, c) => {
         const t = ph.children.find(x => columnOf(x) === c);
-        if (!t) return el('span', { class: 'cell none', title: '없다' });
+        if (!t) return el('span', { class: 'cell none', title: '없습니다' });
         const off = isHidden(t.id);
         return el('button', { class: 'cell' + (off ? ' off' : ''), 'aria-pressed': String(!off), title: `${ph.ko} ${colKo(c)} ${off ? '보이기' : '숨기기'}`, 'aria-label': `${ph.ko} ${colKo(c)} ${off ? '보이기' : '숨기기'}`, onclick: () => gridToggle([t]) });
       };
       const own = t => { const off = isHidden(t.id); return el('button', { class: 'cell' + (off ? ' off' : ''), 'aria-pressed': String(!off), title: `${t.ko} ${off ? '보이기' : '숨기기'}`, 'aria-label': `${t.ko} ${off ? '보이기' : '숨기기'}`, onclick: () => gridToggle([t]) }); };
       const name = Object.keys(views).find(k => JSON.stringify(views[k].slice().sort()) === JSON.stringify([...hidden].sort())) || '';
-      const pickView = el('select', { 'aria-label': '저장한 보기', title: '저장한 보기를 고른다', onchange: e => {
+      const pickView = el('select', { 'aria-label': '저장한 보기', title: '저장한 보기를 고릅니다', onchange: e => {
         const v = e.target.value;
         if (v === '!save') return saveView();
         if (v === '!drop') return dropView(name);
         if (v === '!all') { hidden.clear(); saveHidden(); return render(true); }
-        if (views[v]) { hidden.clear(); views[v].forEach(id => hidden.add(id)); saveHidden(); render(true); toast(`${v} 보기로 바꿨다.`); }
+        if (views[v]) { hidden.clear(); views[v].forEach(id => hidden.add(id)); saveHidden(); render(true); toast(`${v} 보기로 바꿨습니다.`); }
       } }, el('option', { value: '', selected: name ? false : 'selected' }, hidden.size ? '이름 없는 보기' : '모두 보임'),
         Object.keys(views).map(k => el('option', { value: k, selected: k === name ? 'selected' : false }, k)),
         el('option', { value: '!all' }, '모두 보이기'), el('option', { value: '!save' }, '지금 보기 저장…'), name ? el('option', { value: '!drop' }, `${name} 지우기`) : '');
       kids.push(el('div', { class: 'vis' }, el('div', { class: 'vis-head' }, el('span', { class: 'cap' }, '보이는 것'), pickView),
         shared ? el('div', { class: 'grid', style: `grid-template-columns: 1fr repeat(${cols.length}, 30px)` },
-          el('span', {}), cols.map(c => el('button', { class: 'gh', title: `${colKo(c)} 줄을 한 번에 켜고 끈다`, onclick: () => gridToggle(all.filter(t => columnOf(t) === c)) }, colKo(c))),
-          proc.children.map(ph => [el('button', { class: 'gh row-h', title: `${ph.ko} 줄을 한 번에 켜고 끈다`, onclick: () => gridToggle(ph.children) }, ph.ko), cols.map(c => cell(ph, c))]))
-          : el('div', { class: 'grid own' }, proc.children.map(ph => [el('button', { class: 'gh row-h', title: `${ph.ko} 줄을 한 번에 켜고 끈다`, onclick: () => gridToggle(ph.children) }, ph.ko), el('span', { class: 'cells' }, ph.children.map(own))]))));
+          el('span', {}), cols.map(c => el('button', { class: 'gh', title: `${colKo(c)} 줄을 한 번에 켜고 끕니다`, onclick: () => gridToggle(all.filter(t => columnOf(t) === c)) }, colKo(c))),
+          proc.children.map(ph => [el('button', { class: 'gh row-h', title: `${ph.ko} 줄을 한 번에 켜고 끕니다`, onclick: () => gridToggle(ph.children) }, ph.ko), cols.map(c => cell(ph, c))]))
+          : el('div', { class: 'grid own' }, proc.children.map(ph => [el('button', { class: 'gh row-h', title: `${ph.ko} 줄을 한 번에 켜고 끕니다`, onclick: () => gridToggle(ph.children) }, ph.ko), el('span', { class: 'cells' }, ph.children.map(own))]))));
     }
   }
   tools.replaceChildren(...kids);
@@ -1082,11 +1150,11 @@ function renderSide() {
   renderTree();
 }
 async function saveView() {
-  const v = await ask('지금 보기 저장', [{ name: 'name', label: '보기 이름', placeholder: '유지보수 빼고' }], '저장', '지금 숨긴 것을 이름을 붙여 둔다. 이 브라우저에만 남는다.');
-  if (v && v.name) { views[v.name] = [...hidden]; keep('wp-views', views); toast(`${v.name} 보기를 저장했다.`); }
+  const v = await ask('지금 보기 저장', [{ name: 'name', label: '보기 이름', placeholder: '유지보수 빼고' }], '저장', '지금 숨긴 것을 이름을 붙여 둡니다. 이 브라우저에만 남습니다.');
+  if (v && v.name) { views[v.name] = [...hidden]; keep('wp-views', views); toast(`${v.name} 보기를 저장했습니다.`); }
   render(true);
 }
-function dropView(name) { delete views[name]; keep('wp-views', views); toast(`${name} 보기를 지웠다.`); render(true); }
+function dropView(name) { delete views[name]; keep('wp-views', views); toast(`${name} 보기를 지웠습니다.`); render(true); }
 function renderTree() {
   const tree = $('tree');
   treeRows = [];
@@ -1102,13 +1170,13 @@ function renderTree() {
     rows.push(el('div', { class: `row k-${n.kind}` + (n.id === sel ? ' current' : '') + (picked.has(n.id) ? ' picked' : '') + (eyeable && isHidden(n.id) ? ' dim' : ''), role: 'treeitem', 'data-node': n.id, 'aria-level': d + 1,
       'aria-selected': String(picked.has(n.id)), 'aria-expanded': has ? String(open) : false, style: `padding-left:${4 + d * 12}px`, title: `${n.ko} (${n.en})` },
       el('span', { class: 'caret' }, has ? (open ? '\u25BE' : '\u25B8') : ''), el('span', { class: 'dot' }), el('span', { class: 'label' }, n.ko),
-      mark ? el('span', { class: 'mark ' + mark, title: mark === 'U' ? '새로 만들었다' : '고쳤다' }, mark) : '',
-      eyeable ? el('button', { class: 'eye' + (off ? ' off' : ''), title: tip + '. Alt를 누르고 누르면 이것만 보인다', 'aria-label': `${n.ko} ${tip}`, html: ICON.eye(off) }) : ''));
+      mark ? el('span', { class: 'mark ' + mark, title: mark === 'U' ? '새로 만들었습니다' : '고쳤습니다' }, mark) : '',
+      eyeable ? el('button', { class: 'eye' + (off ? ' off' : ''), title: tip + '. Alt를 누르고 누르면 이것만 보입니다', 'aria-label': `${n.ko} ${tip}`, html: ICON.eye(off) }) : ''));
     if (open) n.children.forEach(c => walk(c, d + 1));
   })(DATA, 0);
-  tree.replaceChildren(...(rows.length ? rows : [el('p', { class: 'empty' }, '찾는 것이 없다.')]));
+  tree.replaceChildren(...(rows.length ? rows : [el('p', { class: 'empty' }, '찾는 것이 없습니다.')]));
   const k = picked.size;
-  $('sidefoot').textContent = k > 1 ? `${k}개 고름 · H 숨기기 · Del 삭제 · Esc 풀기` : 'Ctrl/Shift+클릭으로 여럿 고른다 · 오른쪽 클릭으로 메뉴';
+  $('sidefoot').textContent = k > 1 ? `${k}개 고름 · H 숨기기 · Del 삭제 · Esc 풀기` : 'Ctrl/Shift+클릭으로 여럿 고르기 · 오른쪽 클릭으로 메뉴';
 }
 const rowOf = e => { const r = e.target.closest('.row'); return r ? ix.byId[r.dataset.node] : null; };
 $('tree').addEventListener('click', e => {
@@ -1142,34 +1210,34 @@ $('tree').addEventListener('contextmenu', e => {
 function renderTools() {
   const tools = $('tools'), proc = procOf(), blank = $('blank');
   const say = (...kids) => { blank.hidden = false; blank.replaceChildren(...kids); tools.replaceChildren(); $('palette').replaceChildren(); };
-  if (!DATA && (busy || env.inside || window.WP_FOLDER_API)) return say(el('p', {}, env.inside ? 'Confluence 하위 페이지를 읽는 중이다.' : busy || '읽지 못했다. 편집기 서버가 켜져 있는지 본다.'));
-  if (!DATA) return say(el('h2', {}, '작업 프로세스 편집기'), el('p', {}, '폴더를 열면 작업 프로세스를 둘러보고 고칠 수 있다. 빈 폴더를 열면 거기서 새로 시작한다. 예시는 폴더 없이도 볼 수 있다.'), el('button', { class: 'btn primary', onclick: openFolder }, '폴더 열기'), exampleButtons());
+  if (!DATA && (busy || env.inside || window.WP_FOLDER_API)) return say(el('p', {}, env.inside ? 'Confluence 하위 페이지를 읽는 중입니다.' : busy || '읽지 못했습니다. 편집기 서버가 켜져 있는지 확인하세요.'));
+  if (!DATA) return say(el('h2', {}, '작업 프로세스 편집기'), el('p', {}, '폴더를 열면 작업 프로세스를 둘러보고 고칠 수 있습니다. 빈 폴더를 열면 거기서 새로 시작합니다. 예시는 폴더 없이도 볼 수 있습니다.'), el('button', { class: 'btn primary', onclick: openFolder }, '폴더 열기'), exampleButtons());
   if (!proc) {
     const seed = store && EMBEDDED;
-    return say(el('p', {}, store && store.titled ? '이 페이지 아래에 작업 프로세스 페이지가 없다.' : '작업 프로세스가 없다.'),
+    return say(el('p', {}, store && store.titled ? '이 페이지 아래에 작업 프로세스 페이지가 없습니다.' : '작업 프로세스가 없습니다.'),
       el('div', { class: 'gap' },
-        store ? el('button', { class: 'btn', onclick: () => createNode(DATA, 'process') }, '새 작업 프로세스 만들기') : '', store ? el('button', { class: 'btn', title: '내보낸 work_process.json을 고른다', onclick: pickImport }, '가져오기') : ''), seed ? exampleButtons() : '');
+        store ? el('button', { class: 'btn', onclick: () => createNode(DATA, 'process') }, '새 작업 프로세스 만들기') : '', store ? el('button', { class: 'btn', title: '내보낸 work_process.json을 고르세요', onclick: pickImport }, '가져오기') : ''), seed ? exampleButtons() : '');
   }
   blank.hidden = true;
   const tool = (id, label, tip) => { const c = CMD[id], why = c.why ? c.why() : ''; return el('button', { class: 'btn' + (c.on && c.on() ? ' on' : '') + (why ? ' off' : ''), 'aria-pressed': c.on ? String(!!c.on()) : false, title: why || `${tip}${c.key ? ` (${c.key})` : ''}`, onclick: () => run(id) }, label); };
   const crumbs = el('div', { class: 'crumbs' });
-  ix.ancestors(sel).forEach((id, i) => { if (i) crumbs.append(el('span', { class: 'sep' }, '\u203A')); crumbs.append(el('button', { title: `${KIND[ix.byId[id].kind]}로 간다`, onclick: () => pick(id) }, ix.byId[id].ko)); });
-  const get = el('button', { class: 'btn', title: '그림을 파일로 내려받는다', 'aria-haspopup': 'menu', onclick: e => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 2, ['getBpmn', 'getSvg', 'getPng']); } }, '받기 \u25BE');
+  ix.ancestors(sel).forEach((id, i) => { if (i) crumbs.append(el('span', { class: 'sep' }, '\u203A')); crumbs.append(el('button', { title: `${KIND[ix.byId[id].kind]}로 갑니다`, onclick: () => pick(id) }, ix.byId[id].ko)); });
+  const get = el('button', { class: 'btn', title: '그림을 파일로 내려받습니다', 'aria-haspopup': 'menu', onclick: e => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 2, ['getBpmn', 'getSvg', 'getPng']); } }, '받기 \u25BE');
   tools.replaceChildren(crumbs,
-    stale ? el('button', { class: 'btn primary', 'data-id': 'arrange', title: '고치는 동안 제자리에 둔 작업 항목을 순서대로 다시 놓는다 (R)', onclick: () => run('arrange') }, '자리 맞추기') : '',
-    tool('focus', '앞뒤만', '고른 것과 그 앞뒤만 보인다'), tool('data', '산출물', '작업 항목이 만드는 것을 그린다'), tool('marks', '기준점', '○○부터, ○○까지로 적은 시점을 세로줄로 긋는다'), tool('map', '미니맵', '전체 그림과 지금 보는 곳을 작게 보인다'),
+    stale ? el('button', { class: 'btn primary', 'data-id': 'arrange', title: '고치는 동안 제자리에 둔 작업 항목을 순서대로 다시 놓습니다 (R)', onclick: () => run('arrange') }, '자리 맞추기') : '',
+    tool('focus', '앞뒤만', '고른 것과 그 앞뒤만 보여 줍니다'), tool('data', '산출물', '작업 항목이 만드는 것을 그립니다'), tool('marks', '기준점', '○○부터, ○○까지로 적은 시점을 세로줄로 긋습니다'), tool('map', '미니맵', '전체 그림과 지금 보는 곳을 작게 보여 줍니다'),
     el('span', { class: 'bar' }),
-    tool('zoomOut', '\u2212', '작게'), el('span', { class: 'zoom', 'data-id': 'zoom', title: '그림 배율' }, zoomText()), tool('zoomIn', '+', '크게'), tool('fit', '맞춤', '한눈에 들어오게 맞춘다'),
+    tool('zoomOut', '\u2212', '작게'), el('span', { class: 'zoom', 'data-id': 'zoom', title: '그림 배율' }, zoomText()), tool('zoomIn', '+', '크게'), tool('fit', '맞춤', '한눈에 들어오게 맞춥니다'),
     el('span', { class: 'bar' }), get);
   const pal = $('palette');
   if (!store) return pal.replaceChildren();
-  const tile = el('button', { class: 'tile', title: '끌어서 작업 유형 줄에 놓으면 거기에 새 작업 항목을 만든다. 누르면 고른 곳에 만든다', 'aria-label': '새 작업 항목' }, el('span', { class: 'shape' }), el('span', {}, '작업 항목'));
+  const tile = el('button', { class: 'tile', title: '끌어서 작업 유형 줄에 놓으면 거기에 새 작업 항목을 만듭니다. 누르면 고른 곳에 만듭니다', 'aria-label': '새 작업 항목' }, el('span', { class: 'shape' }), el('span', {}, '작업 항목'));
   tile.addEventListener('pointerdown', async e => {
     if (e.button) return;
     e.preventDefault();
     const hit = await wire(tile, e), t = typeOf(ix.byId[hit && hit.id]);
-    if (!hit || !hit.moved) { const n = typeOf(ix.byId[sel]); return n ? createNode(n, 'item') : toast('작업 유형이나 작업 항목을 먼저 고르거나, 끌어서 작업 유형 줄에 놓는다.'); }
-    if (!t) return toast(hit.id ? '작업 유형을 펼친 뒤 그 줄에 놓는다.' : '작업 유형 줄 위에 놓는다.');
+    if (!hit || !hit.moved) { const n = typeOf(ix.byId[sel]); return n ? createNode(n, 'item') : toast('작업 유형이나 작업 항목을 먼저 고르거나, 끌어서 작업 유형 줄에 놓으세요.'); }
+    if (!t) return toast(hit.id ? '작업 유형을 펼친 뒤 그 줄에 놓으세요.' : '작업 유형 줄 위에 놓으세요.');
     createNode(t, 'item');
   });
   pal.replaceChildren(el('span', { class: 'cap' }, '만들기'), tile);
@@ -1194,17 +1262,17 @@ function renderPanel() {
   box.classList.toggle('shut', !panelOn);
   if (!panelOn) return box.replaceChildren(head);
   let body;
-  if (panelTab === 'issues') body = found.length ? el('ul', { class: 'issues' }, found.map(i => el('li', {}, ix.byId[i.id] ? link(i.id) : i.id, el('span', {}, i.msg)))) : el('p', { class: 'empty' }, '고칠 것이 없다.');
+  if (panelTab === 'issues') body = found.length ? el('ul', { class: 'issues' }, found.map(i => el('li', {}, ix.byId[i.id] ? link(i.id) : i.id, el('span', {}, i.msg)))) : el('p', { class: 'empty' }, '고칠 것이 없습니다.');
   else if (panelTab === 'when') {
     const pick = list => { picked = new Set(list.map(n => n.id)); anchor = list[0].id; go(list[0].id); };
     body = whenKeys.length ? el('ul', { class: 'issues' }, whenKeys.map(k => el('li', {},
-      el('button', { class: 'when', style: (c => `background:${c.bg};border-color:${c.line};color:${c.ink}`)(WP.whenColor(k)), title: '이 시점의 것을 그림에서 모두 고른다', onclick: () => pick(whens[k]) }, k), el('span', {}, String(whens[k].length)), whens[k].map(n => link(n.id)))),
+      el('button', { class: 'when', style: (c => `background:${c.bg};border-color:${c.line};color:${c.ink}`)(WP.whenColor(k)), title: '이 시점의 것을 그림에서 모두 고릅니다', onclick: () => pick(whens[k]) }, k), el('span', {}, String(whens[k].length)), whens[k].map(n => link(n.id)))),
       bare.length ? el('li', {}, el('strong', {}, '시점 없음'), el('span', {}, `작업 항목 ${bare.length}개`)) : '')
-      : el('p', { class: 'empty' }, '시점을 적은 것이 없다. 시점은 PDR부터, CDR까지처럼 순서와 다른 때를 글로 적는다.');
+      : el('p', { class: 'empty' }, '시점을 적은 것이 없습니다. 시점은 PDR부터, CDR까지처럼 순서와 다른 때를 글로 적습니다.');
   }
   else if (panelTab === 'ext') body = ext.length ? el('ul', { class: 'issues' }, ext.map(x => el('li', {}, el('strong', {}, x), el('span', {}, '받는 곳'), ix.items.filter(n => inHere(n) && n.inputs.map(WP.inName).includes(x)).map(n => link(n.id)))))
-    : el('p', { class: 'empty' }, '없다. 모든 입력이 어느 작업 항목의 출력이다.');
-  else body = changes.length ? el('ol', { class: 'log' }, changes.map(c => el('li', {}, c))) : el('p', { class: 'empty' }, '연 뒤로 고친 것이 없다.');
+    : el('p', { class: 'empty' }, '없습니다. 모든 입력이 어느 작업 항목의 출력입니다.');
+  else body = changes.length ? el('ol', { class: 'log' }, changes.map(c => el('li', {}, c))) : el('p', { class: 'empty' }, '연 뒤로 고친 것이 없습니다.');
   box.replaceChildren(head, el('div', { class: 'panel-body' }, body));
 }
 
@@ -1215,11 +1283,11 @@ function renderStatus() {
   const off = DATA ? ix.items.filter(n => isHidden(n.id)).length : 0;
   const part = (text, tip, fn, cls) => el(fn ? 'button' : 'span', { class: 'st' + (cls ? ' ' + cls : ''), title: tip, onclick: fn || false }, text);
   bar.replaceChildren(
-    part(store ? (store.titled ? 'Confluence' : store.label === '폴더' ? '폴더' : `폴더 ${store.label}`) : '읽기 전용', store ? (store.titled ? '하위 페이지를 고친다. 저장을 눌러야 쓴다' : '폴더의 파일을 고친다. 저장을 눌러야 쓴다') : '폴더를 열면 고칠 수 있다'),
-    store ? part(store.titled ? `저장 안 한 페이지 ${pending}` : store.deferred ? `저장 안 한 파일 ${pending}` : `연 뒤로 고친 것 ${pending}`, (store.titled ? '저장을 누르면 Confluence에 쓴다' : store.deferred ? '저장을 누르면 폴더에 쓴다' : '파일에는 이미 썼다. git으로 커밋한다') + '. 누르면 변경 내역이 나온다', () => { panelOn = true; panelTab = 'log'; render(true); }, pending ? 'warn' : '') : '',
-    SYNC ? part(sync ? (sync.configured ? `Confluence와 다름 ${sync.changes.length} · 맞추기` : 'Confluence 맞추기 설정 필요') : 'Confluence 맞추기', 'PC의 폴더와 Confluence를 같게 만든다', syncOpen, sync && sync.changes.length ? 'warn' : '') : '',
+    part(store ? (store.titled ? 'Confluence' : store.label === '폴더' ? '폴더' : `폴더 ${store.label}`) : '읽기 전용', store ? (store.titled ? '하위 페이지를 고칩니다. 저장을 눌러야 씁니다' : '폴더의 파일을 고칩니다. 저장을 눌러야 씁니다') : '폴더를 열면 고칠 수 있습니다'),
+    store ? part(store.titled ? `저장 안 한 페이지 ${pending}` : store.deferred ? `저장 안 한 파일 ${pending}` : `연 뒤로 고친 것 ${pending}`, (store.titled ? '저장을 누르면 Confluence에 씁니다' : store.deferred ? '저장을 누르면 폴더에 씁니다' : '파일에는 이미 썼습니다. git으로 커밋하세요') + '. 누르면 변경 내역이 나옵니다', () => { panelOn = true; panelTab = 'log'; render(true); }, pending ? 'warn' : '') : '',
+    SYNC ? part(sync ? (sync.configured ? `Confluence와 다름 ${sync.changes.length} · 맞추기` : 'Confluence 맞추기 설정 필요') : 'Confluence 맞추기', 'PC의 폴더와 Confluence를 같게 만듭니다', syncOpen, sync && sync.changes.length ? 'warn' : '') : '',
     el('span', { class: 'grow' }),
-    selFlow ? part('순서 하나를 골랐다 · Del 끊기', '고른 선을 끊는다', () => run('del')) : '',
+    selFlow ? part('순서 하나를 골랐습니다 · Del 끊기', '고른 선을 끊습니다', () => run('del')) : '',
     DATA ? part(`작업 항목 ${ix.items.length}`, '작업 항목 수') : '',
     off ? part(`숨김 ${off}`, '그림에서 숨긴 작업 항목 수') : '',
     part(`v${VER}`, `${NAME} ${VER}`));
@@ -1227,23 +1295,23 @@ function renderStatus() {
 function renderTop() {
   const open = $('open'), save = $('save');
   open.textContent = store ? '다른 폴더 열기' : '폴더 열어 고치기';
-  open.title = store ? '다른 폴더를 연다' : '저장소 폴더를 열면 고칠 수 있다';
+  open.title = store ? '다른 폴더를 엽니다' : '저장소 폴더를 열면 고칠 수 있습니다';
   /* 폴더를 연 뒤에는 `파일`에서 다른 폴더를 연다. */
   open.hidden = !!store || env.inside || !!window.WP_FOLDER_API;
   const pending = store && store.deferred ? store.count(ix) : 0;
   save.hidden = !(store && store.deferred);
   save.disabled = !pending;
-  save.title = pending ? (store.titled ? '바뀐 페이지를 Confluence에 쓴다 (Ctrl+S)' : '바뀐 파일을 폴더에 쓴다 (Ctrl+S)') : '저장할 것이 없다';
+  save.title = pending ? (store.titled ? '바뀐 페이지를 Confluence에 씁니다 (Ctrl+S)' : '바뀐 파일을 폴더에 씁니다 (Ctrl+S)') : '저장할 것이 없습니다';
   save.textContent = `저장 ${pending}`;
   [['undo', '되돌리기 (Ctrl+Z)'], ['redo', '다시 하기 (Ctrl+Y)']].forEach(([id, tip]) => { const why = CMD[id].why(); $(id).hidden = !store; $(id).disabled = !!why; $(id).title = why || tip; });
 }
 
 /* 속성 */
 const LISTS = [
-  { key: 'when', label: '시점', add: '시점 더하기', hint: 'PDR부터, CDR까지처럼 순서와 다른 때를 글로 적는다. 순서는 입력이 정한다.' },
+  { key: 'when', label: '시점', add: '시점 더하기', hint: 'PDR부터, CDR까지처럼 순서와 다른 때를 글로 적습니다. 순서는 입력이 정합니다.' },
   { key: 'inputs', label: '입력', add: '입력 더하기' },
-  { key: 'reinputs', label: '재입력', add: '재입력 더하기', hint: '뒤에서 돌아와 다시 받는 것이다. 순서를 정하지 않는다.' },
-  { key: 'steps', label: '작업 스텝', add: '작업 스텝 더하기', hint: '작업 항목 안에서 혼자 순서대로 하는 일이다.' },
+  { key: 'reinputs', label: '재입력', add: '재입력 더하기', hint: '뒤에서 돌아와 다시 받는 것입니다. 순서를 정하지 않습니다.' },
+  { key: 'steps', label: '작업 스텝', add: '작업 스텝 더하기', hint: '작업 항목 안에서 혼자 순서대로 하는 일입니다.' },
   { key: 'outputs', label: '출력', add: '출력 더하기' }];
 let dragRow = null;
 function renderProps() {
@@ -1260,19 +1328,19 @@ function renderProps() {
   const { byId, succs, parent } = ix, n = byId[sel], { producer, consumers } = ix.io(n ? ix.processOf(n.id) : '');
   if (!n) return box.replaceChildren();
   if (picked.size > 1) {
-    return box.replaceChildren(el('h2', {}, `${picked.size}개 고름`), el('p', { class: 'hint' }, '오른쪽 클릭이나 단축키로 한 번에 숨기고, 옮기고, 복제하고, 지운다.'),
+    return box.replaceChildren(el('h2', {}, `${picked.size}개 고름`), el('p', { class: 'hint' }, '오른쪽 클릭이나 단축키로 한 번에 숨기고, 옮기고, 복제하고, 지웁니다.'),
       el('ul', { class: 'plain' }, targets().map(t => el('li', {}, link(t.id), el('span', { class: 'hint' }, KIND[t.kind])))),
       el('div', { class: 'gap' }, ['hide', 'solo', 'move', 'dup', 'del'].map(id => { const why = CMD[id].why ? CMD[id].why() : ''; return el('button', { class: 'btn' + (why ? ' off' : '') + (CMD[id].danger ? ' bad' : ''), title: why || CMD[id].key, onclick: () => run(id) }, labelOf(CMD[id])); })));
   }
   const dl = el('dl');
   const add = (k, v) => dl.append(el('dt', {}, k), el('dd', {}, v));
   const list = xs => el('ul', { class: 'plain' }, xs.map(x => el('li', {}, x)));
-  const where = () => (n.url ? el('a', { href: n.url }, n.path) : n.h && n.h.isNew ? '저장하면 페이지가 생긴다' : store ? n.path : el('a', { href: n.path }, n.path));
+  const where = () => (n.url ? el('a', { href: n.url }, n.path) : n.h && n.h.isNew ? '저장하면 페이지가 생깁니다' : store ? n.path : el('a', { href: n.path }, n.path));
   const head = el('div', { class: 'p-head' }, el('span', { class: `dot k-${n.kind}` }), el('span', { class: 'cap' }, KIND[n.kind]), el('strong', {}, n.ko));
   /* 입력 아래에는 그것을 주는 쪽이, 출력 아래에는 그것을 받는 쪽이 한 줄에 하나씩 나온다. */
   const peers = linkable(n) ? ix.all.filter(x => x.kind === n.kind && x.id !== n.id && ix.processOf(x.id) === ix.processOf(n.id)) : [];
   const givers = t => peers.filter(x => (x.outputs || []).some(o => WP.inName(o) === WP.inName(t))), takers = t => peers.filter(x => [...(x.inputs || []), ...(x.reinputs || [])].some(i => WP.inName(i) === WP.inName(t)));
-  const sub = (t, key) => { const xs = key === 'outputs' ? takers(t) : givers(t); return el('div', { class: 'sub' }, xs.length ? xs.map(x => link(x.id)) : el('span', { class: 'meta' + (key === 'outputs' ? '' : ' ext'), title: key === 'outputs' ? '입력으로 쓰는 작업 항목이 없다' : '어느 작업 항목의 출력도 아니다' }, key === 'inputs' ? '밖에서 받음' : key === 'outputs' ? '받는 곳 없음' : '주는 곳 없음')); };
+  const sub = (t, key) => { const xs = key === 'outputs' ? takers(t) : givers(t); return el('div', { class: 'sub' }, xs.length ? xs.map(x => link(x.id)) : el('span', { class: 'meta' + (key === 'outputs' ? '' : ' ext'), title: key === 'outputs' ? '입력으로 쓰는 작업 항목이 없습니다' : '어느 작업 항목의 출력도 아닙니다' }, key === 'inputs' ? '밖에서 받음' : key === 'outputs' ? '받는 곳 없음' : '주는 곳 없음')); };
   const from = i => el('div', {}, el('span', {}, WP.withLink(i, ''), linkMark(n, i)), sub(i, 'inputs'));
   const to = o => el('div', {}, el('span', {}, WP.inName(o), linkMark(n, o)), sub(o, 'outputs'));
   if (!store || fixed(n)) {
@@ -1290,21 +1358,21 @@ function renderProps() {
     if (store && store.titled) dl.append(el('dt', {}, '편집기'), el('dd', {}, `${NAME} ${VER}`), el('dd', { class: 'gap' },
       el('button', { class: 'btn', onclick: () => run('copyApp') }, '편집기 복사'), el('button', { class: 'btn', onclick: updateApp }, '편집기 업데이트'), el('button', { class: 'btn', onclick: reload }, '다시 읽기')));
     if (store && CHILD[n.kind]) dl.append(el('dd', { class: 'gap' }, el('button', { class: 'btn', onclick: () => run('create') }, `새 ${KIND[CHILD[n.kind]]}`)));
-    if (!store) dl.append(el('dd', { class: 'hint' }, env.inside ? '' : '읽기 전용이다. 폴더를 열면 고칠 수 있다.'));
+    if (!store) dl.append(el('dd', { class: 'hint' }, env.inside ? '' : '읽기 전용입니다. 폴더를 열면 고칠 수 있습니다.'));
     return box.replaceChildren(head, dl);
   }
   /* Tab으로 칸을 떠나면 초점이 다음 칸으로 간 뒤에 적는다. 그래야 다시 그려도 다음 칸에 초점이 남는다. */
   const later = fn => setTimeout(fn, 0);
   const field = (key, label) => add(label, el('input', { value: n[key] || '', 'aria-label': label, onchange: e => later(() => setField(n, key, e.target.value)), onkeydown: e => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.target.value = n[key] || ''; e.target.blur(); } } }));
   field('ko', '국문 이름');
-  if (store.titled && n.kind !== 'item') add('영문 이름', el('span', { title: 'Confluence 페이지 제목이라 페이지에서 바꾼다' }, n.en)); else field('en', '영문 이름');
+  if (store.titled && n.kind !== 'item') add('영문 이름', el('span', { title: 'Confluence 페이지 제목이라 페이지에서 바꿉니다' }, n.en)); else field('en', '영문 이름');
   /* 설명은 여러 줄로 적을 수 있다. 칸을 벗어나거나 Ctrl+Enter를 누르면 적힌다. */
   add('설명', el('textarea', { 'aria-label': '설명', rows: Math.min(12, Math.max(2, String(n.desc || '').split('\n').length + 1)), onchange: e => later(() => setField(n, 'desc', e.target.value)),
     onkeydown: e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) e.target.blur(); else if (e.key === 'Escape') { e.target.value = n.desc || ''; e.target.blur(); } } }, n.desc || ''));
   if (n.kind === 'item') {
-    if (!store.titled) add('파일 이름', el('input', { value: n.name, 'aria-label': '파일 이름', onchange: async e => { const id = await moveItem(n, byId[parent[n.id]], e.target.value.trim()); if (id !== sel) { log(`${n.ko}의 파일 이름을 바꿨다`); go(id); } } }));
+    if (!store.titled) add('파일 이름', el('input', { value: n.name, 'aria-label': '파일 이름', onchange: async e => { const id = await moveItem(n, byId[parent[n.id]], e.target.value.trim()); if (id !== sel) { log(`${n.ko}의 파일 이름을 바꿨습니다`); go(id); } } }));
     const types = ix.all.filter(t => t.kind === 'type' && ix.processOf(t.id) === ix.processOf(n.id));
-    add('작업 유형', el('select', { 'aria-label': '작업 유형', onchange: async e => { const t = byId[e.target.value], id = await moveItem(n, t, n.name); if (id !== sel) { log(`${n.ko}${jo(n.ko, '을', '를')} ${t.ko}${jo(t.ko, '으로', '로')} 옮겼다`); expanded.add(t.id); go(id); } } },
+    add('작업 유형', el('select', { 'aria-label': '작업 유형', onchange: async e => { const t = byId[e.target.value], id = await moveItem(n, t, n.name); if (id !== sel) { log(`${n.ko}${jo(n.ko, '을', '를')} ${t.ko}${jo(t.ko, '으로', '로')} 옮겼습니다`); expanded.add(t.id); go(id); } } },
       types.map(t => el('option', { value: t.id, selected: t.id === parent[n.id] && 'selected' }, `${byId[ix.phaseOf(t.id)].ko} \u203A ${t.ko}`))));
   }
   const sections = [];
@@ -1322,7 +1390,7 @@ function renderProps() {
         if (done) return; done = true;
         const v = input.value.trim();
         if (!ok || !v || v === was) { pendingEdit = then ? Object.assign({ key: L.key }, then) : { key: L.key, i, mode: 'row' }; return renderProps(); }
-        if (clash(v, i)) { toast('같은 것이 이미 있다.'); return renderProps(); }
+        if (clash(v, i)) { toast('같은 것이 이미 있습니다.'); return renderProps(); }
         set(rows.map((r, j) => (j === i ? (io ? WP.withLink(v, WP.linkOf(r)) : wrap(v)) : r)), then || { i, mode: 'row' });
       };
       input.addEventListener('keydown', e => {
@@ -1336,11 +1404,11 @@ function renderProps() {
     };
     const lines = rows.map((r, i) => {
       const text = textOf(r);
-      const body = el('span', { class: 'txt', title: '눌러서 고친다' }, text);
+      const body = el('span', { class: 'txt', title: '눌러서 고칩니다' }, text);
       const meta = io ? sub(r, L.key) : '';
       const row = el('div', { class: 'line', tabindex: '0', 'data-list': L.key, 'data-i': i },
-        el('span', { class: 'grip', draggable: 'true', title: '끌어서 순서를 바꾼다 (Alt+↑↓)', 'aria-hidden': 'true' }, '\u283F'), L.key === 'steps' ? el('span', { class: 'num' }, `${i + 1}.`) : '', body, io ? linkMark(n, r) : '',
-        io ? el('button', { class: 'lk', type: 'button', tabindex: '-1', title: '링크를 걸거나 파일을 올린다', 'aria-label': `${L.label} ${i + 1} 링크`, onclick: () => linkRow(n, L.key, i, L.label) }, '\uD83D\uDD17') : '',
+        el('span', { class: 'grip', draggable: 'true', title: '끌어서 순서를 바꿉니다 (Alt+↑↓)', 'aria-hidden': 'true' }, '\u283F'), L.key === 'steps' ? el('span', { class: 'num' }, `${i + 1}.`) : '', body, io ? linkMark(n, r) : '',
+        io ? el('button', { class: 'lk', type: 'button', tabindex: '-1', title: '링크를 걸거나 파일을 올립니다', 'aria-label': `${L.label} ${i + 1} 링크`, onclick: () => linkRow(n, L.key, i, L.label) }, '\uD83D\uDD17') : '',
         el('button', { class: 'x', title: '빼기 (Del)', 'aria-label': `${L.label} ${i + 1} 빼기`, tabindex: '-1', onclick: () => set(rows.filter((_, j) => j !== i), rows.length > 1 ? { i: Math.min(i, rows.length - 2), mode: 'row' } : { mode: 'add' }) }, '\u00D7'), meta);
       if (text !== null) body.addEventListener('click', () => edit(i, row));
       row.addEventListener('keydown', e => {
@@ -1362,7 +1430,7 @@ function renderProps() {
     const options = L.key === 'inputs' || L.key === 'reinputs' ? [...new Set(ix.items.filter(x => ix.processOf(x.id) === ix.processOf(n.id)).flatMap(x => x.outputs.map(WP.inName)))].sort().filter(v => !rows.map(WP.inName).includes(v))
       : L.key === 'when' ? [...new Set(ix.all.flatMap(x => (x.when || []).map(w => w.text)))].sort().filter(v => !rows.some(r => r.text === v)) : [];
     const id = 'wp-opts-' + L.key, adder = el('input', { class: 'adder', placeholder: '+ ' + L.add, 'aria-label': L.add, list: options.length ? id : false, 'data-add': L.key });
-    const push = () => { const v = adder.value.trim(); if (!v) return; if (clash(v, -1)) { adder.value = ''; return toast('같은 것이 이미 있다.'); } set([...rows, wrap(v)], { mode: 'add' }); };
+    const push = () => { const v = adder.value.trim(); if (!v) return; if (clash(v, -1)) { adder.value = ''; return toast('같은 것이 이미 있습니다.'); } set([...rows, wrap(v)], { mode: 'add' }); };
     adder.addEventListener('change', push);
     adder.addEventListener('keydown', e => { if (e.key === 'Escape') { adder.value = ''; adder.blur(); } });
     const extra = [];
@@ -1375,7 +1443,7 @@ function renderProps() {
   });
   const foot = el('div', { class: 'p-foot' }, el('div', { class: 'path' }, where()),
     linkable(n) ? el('p', { class: 'hint' }, 'Enter 다음 줄 · Alt+↑↓ 순서 바꾸기 · Esc 취소') : '',
-    el('div', { class: 'gap' }, el('button', { class: 'btn', title: 'md 원본을 보고 고친다', onclick: () => editMd(n) }, 'md로 고치기'), CHILD[n.kind] ? el('button', { class: 'btn', title: CMD.create.why() || 'A', onclick: () => run('create') }, `새 ${KIND[CHILD[n.kind]]}`) : '',
+    el('div', { class: 'gap' }, el('button', { class: 'btn', title: 'md 원본을 보고 고칩니다', onclick: () => editMd(n) }, 'md로 고치기'), CHILD[n.kind] ? el('button', { class: 'btn', title: CMD.create.why() || 'A', onclick: () => run('create') }, `새 ${KIND[CHILD[n.kind]]}`) : '',
       el('button', { class: 'btn bad', title: 'Del', onclick: () => run('del') }, `이 ${KIND[n.kind]} 지우기`)));
   /* 다른 제목은 설명이다. 여기서는 보기만 하고, md로 고친다. */
   (n.notes || []).forEach(x => sections.push(el('section', { class: 'sec note' }, el('h3', {}, x.title), el('div', { class: 'notetext' }, x.text))));
@@ -1431,12 +1499,13 @@ function makeViewer() {
   const flowOf = e => G.flows.find(x => x.id === e.element.id);
   const pickFlow = f => {
     if (!f.pair) return false;
-    if (!isItem(f.pair[0]) || !isItem(f.pair[1])) { toast('접힌 것 사이의 순서는 펼친 뒤에 고른다.'); return false; }
+    if (!isItem(f.pair[0]) || !isItem(f.pair[1])) { toast('접힌 것 사이의 순서는 펼친 뒤에 고르세요.'); return false; }
     selFlow = { a: f.pair[0], b: f.pair[1], id: f.id }; mark(); renderStatus();
     return true;
   };
   bus.on('element.click', e => {
     $('flow').focus();
+    if (linking) { const to = G.elements[e.element.id]; if (to && !String(e.element.id).startsWith('Lane_')) linkPick(to); return undefined; }
     const f = flowOf(e), oe = e.originalEvent || {};
     if (f) return pickFlow(f);
     const id = G.elements[e.element.id];
@@ -1453,13 +1522,14 @@ function makeViewer() {
     oe.preventDefault(); oe.stopPropagation();
     $('flow').focus();
     const f = flowOf(e);
-    if (f) { if (pickFlow(f)) openMenu(oe.clientX, oe.clientY, ['del']); return; }
+    if (f) { if (pickFlow(f)) openMenu(oe.clientX, oe.clientY, ['relink', 'del']); return; }
     const id = G.elements[e.element.id], lane = String(e.element.id).startsWith('Lane_');
     if (id && !picked.has(id)) { picked = new Set([id]); anchor = id; selFlow = null; sel = id; go(id); }
     openMenu(oe.clientX, oe.clientY, id && !lane ? MENU_NODE : MENU_SPACE);
   });
   bus.on('canvas.viewbox.changed', strip);
   bus.on('canvas.viewbox.changed', renderMini);
+  bus.on('canvas.viewbox.changed', linkDraw);
   bus.on('canvas.viewbox.changed', () => rootEl.querySelectorAll('[data-id="zoom"], [data-id="zoom2"]').forEach(z => { z.textContent = zoomText(); }));
 }
 $('flow').addEventListener('contextmenu', e => e.preventDefault());
@@ -1507,7 +1577,7 @@ function mark() {
   if (store && n && shapeId && registry.get(shapeId) && picked.size <= 1) {
     const b = (text, id, tip, cls) => hold(el('button', { class: cls || '', title: tip, 'aria-label': tip, onclick: e => { e.stopPropagation(); if (typeof id === 'function') id(); else run(id); } }, text));
     const pad = el('div', { class: 'pad', role: 'toolbar', 'aria-label': '고른 것에 하는 일' },
-      n.kind === 'item' ? b('+\u2192', 'next', '받는 작업 항목 만들어 잇기') : [b(expanded.has(n.id) ? '\u25BE' : '\u25B8', () => toggle(n.id), '펼치거나 접는다'), b('+', 'create', labelOf(CMD.create) + ' (A)')],
+      n.kind === 'item' ? b('+\u2192', 'next', '받는 작업 항목 만들어 잇기') : [b(expanded.has(n.id) ? '\u25BE' : '\u25B8', () => toggle(n.id), '펼치거나 접습니다'), b('+', 'create', labelOf(CMD.create) + ' (A)')],
       b('\u270E', 'rename', '이름 바꾸기 (F2)'), b('\u00D7', 'del', '삭제 (Del)', 'danger'));
     overlays.add(shapeId, 'pad', { position: { top: ((G.nodes.find(x => x.id === shapeId) || {}).when || []).length ? -52 : -30, left: 0 }, html: pad, scale: false });
   }
@@ -1551,7 +1621,7 @@ async function draw(keepView) {
   if (!viewer) makeViewer();
   if (xml !== lastXml || handles !== !!store) {
     const canvas = viewer.get('canvas'), box = lastProc === proc.id && lastXml ? canvas.viewbox() : null;
-    try { await viewer.importXML(xml); } catch (e) { return toast('그림을 그리지 못했다. ' + e.message); }
+    try { await viewer.importXML(xml); } catch (e) { return toast('그림을 그리지 못했습니다. ' + e.message); }
     if (turn !== drawing) return undefined;
     lastXml = xml; lastProc = proc.id; marked = []; handles = !!store;
     if (box) {
@@ -1586,12 +1656,21 @@ async function draw(keepView) {
     if (store) {
       const overlays = viewer.get('overlays');
       G.nodes.filter(n => n.kind === 'task').forEach(n => {
-        const h = el('div', { class: 'handle', title: '끌어서 받는 작업 항목에 잇는다' });
-        h.addEventListener('pointerdown', async e => {
+        const h = el('div', { class: 'handle', title: '누른 뒤 받을 작업 항목을 누르면 이어집니다. 끌어다 놓아도 됩니다' });
+        h.addEventListener('pointerdown', e => {
+          if (e.button) return;
           e.stopPropagation(); e.preventDefault();
-          const to = (await wire(h, e)).id, from = G.elements[n.id];
-          if (!to || to === from) return;
-          if (isItem(to)) connect(from, to); else toast('접힌 것에는 이을 수 없다. 펼친 뒤 작업 항목에 잇는다.');
+          const from = G.elements[n.id], x0 = e.clientX, y0 = e.clientY;
+          if (linking && linking.from === from && !linking.swap) return linkStop();
+          linkStart(from, null, e);
+          /* 끌어다 놓으면 놓은 곳에 잇는다. 그냥 누르고 떼면 다음에 누르는 곳에 잇는다. */
+          const up = ev => {
+            removeEventListener('pointerup', up);
+            if (!linking || Math.hypot(ev.clientX - x0, ev.clientY - y0) < 12) return;
+            const hit = document.elementFromPoint(ev.clientX, ev.clientY), target = hit && $('flow').contains(hit) && hit.closest('[data-element-id]'), eid = target && target.getAttribute('data-element-id'), to = eid && !eid.startsWith('Lane_') && G.elements[eid];
+            if (to && to !== from) linkPick(to);
+          };
+          addEventListener('pointerup', up);
         });
         h.addEventListener('mousedown', e => e.stopPropagation());
         h.addEventListener('click', e => e.stopPropagation());
@@ -1608,7 +1687,7 @@ function strip() {
   /* 기준점의 이름은 위아래로 밀어도 그림 맨 위에 붙어 있다. */
   if (viewer && G && G.marks) {
     const vb0 = viewer.get('canvas').viewbox(), W = $('flow').clientWidth;
-    $('marks').replaceChildren(...G.marks.map(m => { const x = (m.x - vb0.x) * vb0.scale; return x < 30 || x > W - 30 ? null : el('span', { class: 'ms', style: `left:${x}px;background:${m.bg};border-color:${m.line};color:${m.ink}`, title: `${m.name}까지인 것은 왼쪽, ${m.name}부터인 것은 오른쪽이다` }, m.name); }).filter(Boolean));
+    $('marks').replaceChildren(...G.marks.map(m => { const x = (m.x - vb0.x) * vb0.scale; return x < 30 || x > W - 30 ? null : el('span', { class: 'ms', style: `left:${x}px;background:${m.bg};border-color:${m.line};color:${m.ink}`, title: `${m.name}까지인 것은 왼쪽, ${m.name}부터인 것은 오른쪽입니다` }, m.name); }).filter(Boolean));
   } else $('marks').replaceChildren();
   const box = $('lanes');
   if (!viewer || !G || !G.phases || !G.phases.length) { box.hidden = true; return; }
@@ -1693,6 +1772,7 @@ function render(keepView) {
   seen = current;
   track();
   renderNav(); renderTop(); renderAct(); renderSide(); renderTools(); renderPanel(); renderStatus(); renderProps(); applySizes();
+  if (linking && !ix.byId[linking.from]) linkStop(); else { linkBar(); linkDraw(); }
   if (DATA) draw(keepView === true);
   renderMini();
   const r = $('tree').querySelector('.row.current');
@@ -1716,12 +1796,12 @@ const env = detect();
 window.WPApp = { mount, folderStore, confluenceStore, appSource, saveAll, loadExample, state: () => ({ ix, G, sel, store, DATA, viewer, picked, selFlow, sync }) };
 
 if (window.WP_FOLDER_API) {
-  DATA = null; reindex(); busy = '폴더를 읽는 중이다.'; render();
+  DATA = null; reindex(); busy = '폴더를 읽는 중입니다.'; render();
   mount(folderStore(WPModel.httpDir(window.WP_FOLDER_API, '', window.WP_FOLDER_NAME), { buffered: true })).then(ok => { if (ok) syncStatus(true); });
 } else if (env.inside) {
   rootEl.classList.add('embedded');
   DATA = null; reindex(); render();
-  if (!env.id) toast('X01 현재 페이지 ID를 알 수 없다.');
+  if (!env.id) toast('X01 현재 페이지 ID를 알 수 없습니다.');
   else { const s = confluenceStore(env); s.rootKey = env.id; mount(s); }
 } else { unfold(); render(); }
 })();
