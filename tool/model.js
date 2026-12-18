@@ -124,10 +124,10 @@ function buffer(real) {
     } });
   return { root: dirAt(''), ops,
     discard() { over.clear(); ops.length = 0; dirs.clear(); },
-    /* 모아 둔 차례대로 쓴다. 쓰지 못한 것은 남긴다. */
+    /* 모아 둔 차례대로 쓴다. 쓰지 못한 것은 남긴다. 쓰는 동안 새로 모인 것도 남긴다. */
     async flush() {
-      const done = [], left = [];
-      for (const o of ops) {
+      const done = [], left = [], todo = ops.splice(0);
+      for (const o of todo) {
         try {
           if (o.op === 'mkdir') await realDir(o.path, true);
           else if (o.op === 'write') { const w = await (await (await realDir(up(o.path), true)).getFileHandle(last(o.path), { create: true })).createWritable(); await w.write(o.text); await w.close(); }
@@ -135,8 +135,8 @@ function buffer(real) {
           done.push({ ok: true, title: o.path });
         } catch (e) { left.push(o); done.push({ ok: false, title: o.path, msg: e.message }); }
       }
-      ops.length = 0; ops.push(...left); dirs.clear();
-      if (!left.length) over.clear();
+      ops.unshift(...left); dirs.clear();
+      if (!ops.length) over.clear();
       return done;
     } };
 }

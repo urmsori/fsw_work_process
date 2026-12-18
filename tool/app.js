@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.19.0';
+const VER = '0.20.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -26,6 +26,8 @@ rootEl.innerHTML = `
     <strong class="name">${NAME}</strong>
     <button class="cmd" data-act="palette" title="작업 항목을 찾아 가거나 명령을 실행한다"><span>작업 항목 찾기 또는 명령 실행</span><kbd>Ctrl+P</kbd></button>
     <span class="grow"></span>
+    <button class="btn" data-act="undo" data-id="undo" aria-label="되돌리기">\u21B6</button>
+    <button class="btn" data-act="redo" data-id="redo" aria-label="다시 하기">\u21B7</button>
     <button class="btn" data-act="open" data-id="open"></button>
     <button class="btn" data-act="file" data-id="file" aria-haspopup="menu" title="폴더, 가져오기와 내보내기, 맞추기">파일 \u25BE</button>
     <button class="btn primary" data-act="save" data-id="save" hidden></button>
@@ -45,6 +47,7 @@ rootEl.innerHTML = `
       <div class="stage" data-id="stage">
         <div class="palette" data-id="palette"></div>
         <div class="flow" data-id="flow" tabindex="0" aria-label="BPMN 그림"><div class="lanes" data-id="lanes" hidden></div><div class="marks" data-id="marks"></div></div>
+        <canvas class="mini" data-id="mini" hidden aria-label="미니맵" title="전체 그림이다. 네모가 지금 보는 곳이다. 누르거나 끌면 그리로 간다"></canvas>
         <div class="blank" data-id="blank" hidden></div>
       </div>
       <div class="split h" data-split="panel" title="끌어서 높이를 바꾼다. 두 번 누르면 되돌린다"></div>
@@ -169,6 +172,37 @@ const groupsOf = proc => ix.all.filter(n => (n.kind === 'phase' || n.kind === 't
 const typeOf = n => (!n ? null : n.kind === 'type' ? n : n.kind === 'item' ? ix.byId[ix.parent[n.id]] : null);
 
 /* 고치기 */
+/* 되돌리기. 고칠 때마다 그 앞의 모습을 쌓아 두고, 되돌릴 때는 그 모습에 맞춰 만들고 고치고 지운다. 가져오기와 같은 길이다. */
+const hist = { undo: [], redo: [], snap: null, of: null, at: 0, busy: false };
+function track() {
+  if (!DATA || !store) { hist.undo = []; hist.redo = []; hist.snap = null; hist.of = null; return; }
+  const cur = JSON.stringify(WPModel.exportTree(DATA).root);
+  if (hist.of !== DATA) { hist.undo = []; hist.redo = []; hist.snap = cur; hist.of = DATA; return; }
+  if (cur === hist.snap) return;
+  if (!hist.busy) {
+    /* 한 번에 여럿을 고치는 일은 한 걸음으로 친다. */
+    if (Date.now() - hist.at > 500) { hist.undo.push(hist.snap); if (hist.undo.length > 50) hist.undo.shift(); }
+    hist.redo = []; hist.at = Date.now();
+  }
+  hist.snap = cur;
+}
+async function stepBack(from, to, done) {
+  const text = from.pop(), src = JSON.parse(text), plan = WPModel.planTree(DATA, src, { dropAll: true });
+  if (store.titled && (plan.drop.length || plan.pairs.some(p => !p.n))) { from.push(text); return toast('Confluence에서는 만들기, 지우기, 옮기기, 영문 이름 바꾸기를 되돌리지 못한다. 저장하기 전이면 `다시 읽기`로 버린다.'); }
+  const trail = ix.ancestors(sel);
+  to.push(hist.snap); hist.busy = true;
+  try {
+    const touched = await WPModel.applyPlan(DATA, store, plan);
+    ix.all.forEach(n => { if (n.kind === 'type') n.children.sort((x, y) => (x.id < y.id ? -1 : 1)); });
+    reindex(); log(done);
+    await commit(touched.filter(n => ix.byId[n.id] === n), true);
+  } catch (e) { toast('되돌리다 멈췄다. ' + e.message); }
+  hist.busy = false;
+  toast(done + '.');
+  const back = trail.slice().reverse().find(id => ix.byId[id]);
+  if (back && back !== sel) go(back); else render(true);
+  return undefined;
+}
 async function commit(nodes, quiet) {
   reindex();
   try {
@@ -837,6 +871,9 @@ const CMD = {
   level3: { label: '작업 항목까지 펼치기', key: '3', run: () => setLevel(3) },
   data: { label: '산출물 보이기', key: 'D', on: () => showData, run: () => { showData = !showData; render(true); } },
   marks: { label: '기준점 세로줄 보이기', key: 'M', on: () => showMarks, run: () => { showMarks = !showMarks; held = {}; render(true); } },
+  undo: { label: '되돌리기', key: 'Ctrl+Z', why: () => lock() || (hist.undo.length ? '' : '되돌릴 것이 없다.'), run: () => stepBack(hist.undo, hist.redo, '되돌렸다') },
+  redo: { label: '다시 하기', key: 'Ctrl+Y', why: () => lock() || (hist.redo.length ? '' : '다시 할 것이 없다.'), run: () => stepBack(hist.redo, hist.undo, '다시 했다') },
+  map: { label: '미니맵 보이기', key: 'N', on: () => mapOn, run: () => { mapOn = !mapOn; keep('wp-map', mapOn); render(true); } },
   arrange: { label: '자리 맞추기', key: 'R', why: () => (stale ? '' : '이미 순서대로 놓여 있다.'), run: () => { held = {}; render(true); toast('순서대로 다시 놓았다.'); } },
   fit: { label: '그림 맞춤', key: '0', run: () => viewer && viewer.get('canvas').zoom('fit-viewport', 'auto') },
   zoomIn: { label: '크게', key: '+', run: () => zoomBy(1) },
@@ -900,7 +937,7 @@ function menuKey(e) {
   e.preventDefault();
 }
 const MENU_NODE = ['rename', 'create', 'next', 'dup', 'move', 'link', 'md', '-', 'focus', 'hide', 'solo', '-', 'del'];
-const MENU_SPACE = ['create', '-', 'level1', 'level2', 'level3', '-', 'showAll', 'data', 'marks', 'fit', 'arrange', '-', 'getBpmn', 'getSvg', 'getPng'];
+const MENU_SPACE = ['create', '-', 'level1', 'level2', 'level3', '-', 'showAll', 'data', 'marks', 'map', 'fit', 'arrange', '-', 'getBpmn', 'getSvg', 'getPng'];
 addEventListener('pointerdown', e => { if (!$('menu').hidden && !$('menu').contains(e.target)) closeMenu(); }, true);
 
 /* 명령 상자. 이름으로 찾아 가거나 명령을 실행한다. */
@@ -936,7 +973,7 @@ function openCmd() {
 }
 
 /* 단축키. 초점이 편집기 안에 있을 때만 듣는다. 한글 입력 상태에서도 되도록 자판 위치로 읽는다. */
-const KEYS = { 'F2': 'rename', 'A': 'create', 'Ctrl+D': 'dup', 'Ctrl+M': 'move', 'L': 'link', 'F': 'focus', 'H': 'hide', 'Alt+H': 'solo', 'Delete': 'del', 'D': 'data', 'M': 'marks', 'R': 'arrange', 'I': 'ai', '0': 'fit', '1': 'level1', '2': 'level2', '3': 'level3',
+const KEYS = { 'F2': 'rename', 'A': 'create', 'Ctrl+D': 'dup', 'Ctrl+M': 'move', 'L': 'link', 'F': 'focus', 'H': 'hide', 'Alt+H': 'solo', 'Delete': 'del', 'D': 'data', 'M': 'marks', 'R': 'arrange', 'N': 'map', 'Ctrl+Z': 'undo', 'Ctrl+Y': 'redo', 'I': 'ai', '0': 'fit', '1': 'level1', '2': 'level2', '3': 'level3',
   '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', 'Ctrl+S': 'save', 'Ctrl+P': 'palette', 'Ctrl+F': 'filter', 'Ctrl+B': 'side', 'Ctrl+J': 'panel' };
 const comboOf = e => {
   const c = e.code || '';
@@ -956,11 +993,14 @@ rootEl.addEventListener('keydown', e => {
   const combo = comboOf(e), typing = e.target.matches('input, textarea, select'), inProps = $('props').contains(e.target);
   if (typing || inProps) {
     if (combo === 'Ctrl+S' || combo === 'Ctrl+P') { e.preventDefault(); if (typing) e.target.blur(); run(KEYS[combo]); }
+    /* 글을 적는 칸에서는 브라우저가 글자를 되돌린다. */
+    else if (!typing && (combo === 'Ctrl+Z' || combo === 'Ctrl+Y')) { e.preventDefault(); run(combo === 'Ctrl+Y' || e.shiftKey ? 'redo' : 'undo'); }
     else if (e.key === 'Escape' && typing && e.target.closest('.side-tools')) { e.target.value = ''; query = ''; renderTree(); $('tree').focus(); }
     return;
   }
   if (e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
   const n = ix.byId && ix.byId[sel];
+  if (combo === 'Ctrl+Z' && e.shiftKey) { e.preventDefault(); return run('redo'); }
   if (KEYS[combo]) { e.preventDefault(); return run(KEYS[combo]); }
   if (e.key === 'ArrowDown') moveSel(1, e.shiftKey);
   else if (e.key === 'ArrowUp') moveSel(-1, e.shiftKey);
@@ -1117,7 +1157,7 @@ function renderTools() {
   const get = el('button', { class: 'btn', title: '그림을 파일로 내려받는다', 'aria-haspopup': 'menu', onclick: e => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 2, ['getBpmn', 'getSvg', 'getPng']); } }, '받기 \u25BE');
   tools.replaceChildren(crumbs,
     stale ? el('button', { class: 'btn primary', 'data-id': 'arrange', title: '고치는 동안 제자리에 둔 작업 항목을 순서대로 다시 놓는다 (R)', onclick: () => run('arrange') }, '자리 맞추기') : '',
-    tool('focus', '앞뒤만', '고른 것과 그 앞뒤만 보인다'), tool('data', '산출물', '작업 항목이 만드는 것을 그린다'), tool('marks', '기준점', '○○부터, ○○까지로 적은 시점을 세로줄로 긋는다'),
+    tool('focus', '앞뒤만', '고른 것과 그 앞뒤만 보인다'), tool('data', '산출물', '작업 항목이 만드는 것을 그린다'), tool('marks', '기준점', '○○부터, ○○까지로 적은 시점을 세로줄로 긋는다'), tool('map', '미니맵', '전체 그림과 지금 보는 곳을 작게 보인다'),
     el('span', { class: 'bar' }),
     tool('zoomOut', '\u2212', '작게'), el('span', { class: 'zoom', 'data-id': 'zoom', title: '그림 배율' }, zoomText()), tool('zoomIn', '+', '크게'), tool('fit', '맞춤', '한눈에 들어오게 맞춘다'),
     el('span', { class: 'bar' }), get);
@@ -1164,7 +1204,7 @@ function renderPanel() {
   }
   else if (panelTab === 'ext') body = ext.length ? el('ul', { class: 'issues' }, ext.map(x => el('li', {}, el('strong', {}, x), el('span', {}, '받는 곳'), ix.items.filter(n => inHere(n) && n.inputs.map(WP.inName).includes(x)).map(n => link(n.id)))))
     : el('p', { class: 'empty' }, '없다. 모든 입력이 어느 작업 항목의 출력이다.');
-  else body = changes.length ? el('ol', { class: 'log' }, changes.map(c => el('li', {}, c))) : el('p', { class: 'empty' }, '연 뒤로 고친 것이 없다. 되돌리기는 없다. git이나 페이지 이력으로 되돌린다.');
+  else body = changes.length ? el('ol', { class: 'log' }, changes.map(c => el('li', {}, c))) : el('p', { class: 'empty' }, '연 뒤로 고친 것이 없다.');
   box.replaceChildren(head, el('div', { class: 'panel-body' }, body));
 }
 
@@ -1195,6 +1235,7 @@ function renderTop() {
   save.disabled = !pending;
   save.title = pending ? (store.titled ? '바뀐 페이지를 Confluence에 쓴다 (Ctrl+S)' : '바뀐 파일을 폴더에 쓴다 (Ctrl+S)') : '저장할 것이 없다';
   save.textContent = `저장 ${pending}`;
+  [['undo', '되돌리기 (Ctrl+Z)'], ['redo', '다시 하기 (Ctrl+Y)']].forEach(([id, tip]) => { const why = CMD[id].why(); $(id).hidden = !store; $(id).disabled = !!why; $(id).title = why || tip; });
 }
 
 /* 속성 */
@@ -1349,6 +1390,37 @@ function renderProps() {
 
 /* BPMN 그림 */
 let held = {}, stale = false, lastCols = null, lastKey = '';
+/* 미니맵. 전체 그림을 작게 그리고, 지금 보는 곳을 네모로 보인다. */
+let mapOn = load('wp-map', false), mapScale = 1;
+function renderMini() {
+  const c = $('mini');
+  c.hidden = !(mapOn && DATA && G && viewer && $('blank').hidden);
+  if (c.hidden) return;
+  const [W, H] = G.size, max = MOBILE.matches ? [130, 100] : [220, 150], k = mapScale = Math.min(max[0] / W, max[1] / H), w = Math.max(40, Math.round(W * k)), h = Math.max(24, Math.round(H * k)), dpr = window.devicePixelRatio || 1;
+  if (c.width !== w * dpr || c.height !== h * dpr) { c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px'; }
+  const css = getComputedStyle(rootEl), color = v => css.getPropertyValue(v).trim() || '#888', g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  g.fillStyle = color('--side');
+  (G.phases || []).forEach((p, i) => { if (i % 2) return; const top = p.lanes[0].y, end = p.lanes[p.lanes.length - 1]; g.fillRect(0, top * k, w, (end.y + end.h - top) * k); });
+  (G.marks || []).forEach(m => { g.fillStyle = m.line; g.fillRect(m.x * k, 0, 1, h); });
+  const chosen = new Set([...picked, sel]);
+  G.nodes.filter(n => n.kind === 'task' || n.kind === 'sub').forEach(n => {
+    const id = n.unit.node.id, on = chosen.has(id);
+    g.fillStyle = on ? color('--accent') : color('--muted');
+    const bw = Math.max(2, n.box[2] * k), bh = Math.max(2, n.box[3] * k);
+    g.fillRect(n.box[0] * k - (on ? 1 : 0), n.box[1] * k - (on ? 1 : 0), bw + (on ? 2 : 0), bh + (on ? 2 : 0));
+  });
+  const v = viewer.get('canvas').viewbox();
+  g.strokeStyle = color('--accent'); g.lineWidth = 1.5;
+  const x = Math.max(0, v.x * k), y = Math.max(0, v.y * k);
+  g.strokeRect(x + .75, y + .75, Math.max(4, Math.min(w, (v.x + v.width) * k) - x - 1.5), Math.max(4, Math.min(h, (v.y + v.height) * k) - y - 1.5));
+}
+{
+  const c = $('mini'), jump = e => { const r = c.getBoundingClientRect(), cv = viewer.get('canvas'), v = cv.viewbox(); cv.viewbox({ x: (e.clientX - r.left) / mapScale - v.width / 2, y: (e.clientY - r.top) / mapScale - v.height / 2, width: v.width, height: v.height }); };
+  c.addEventListener('pointerdown', e => { if (e.button || !viewer) return; e.preventDefault(); e.stopPropagation(); c.setPointerCapture(e.pointerId); jump(e);
+    const up = () => { c.removeEventListener('pointermove', jump); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); };
+    c.addEventListener('pointermove', jump); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); });
+}
 let viewer = null, G = null, lastXml = '', lastProc = '', lastSel = null, marked = [], drawing = 0, handles = false;
 const isItem = id => !!ix.byId[id] && ix.byId[id].kind === 'item';
 const hold = b => { ['pointerdown', 'mousedown', 'dblclick'].forEach(t => b.addEventListener(t, e => e.stopPropagation())); return b; };
@@ -1387,6 +1459,7 @@ function makeViewer() {
     openMenu(oe.clientX, oe.clientY, id && !lane ? MENU_NODE : MENU_SPACE);
   });
   bus.on('canvas.viewbox.changed', strip);
+  bus.on('canvas.viewbox.changed', renderMini);
   bus.on('canvas.viewbox.changed', () => rootEl.querySelectorAll('[data-id="zoom"], [data-id="zoom2"]').forEach(z => { z.textContent = zoomText(); }));
 }
 $('flow').addEventListener('contextmenu', e => e.preventDefault());
@@ -1526,7 +1599,7 @@ async function draw(keepView) {
       });
     }
   }
-  mark(); strip();
+  mark(); strip(); renderMini();
   return undefined;
 }
 
@@ -1618,8 +1691,10 @@ function render(keepView) {
   if (selFlow && !(ix.byId[selFlow.a] && ix.byId[selFlow.b])) selFlow = null;
   if (DATA && current !== seen) ix.ancestors(current).slice(0, -1).forEach(a => expanded.add(a));
   seen = current;
+  track();
   renderNav(); renderTop(); renderAct(); renderSide(); renderTools(); renderPanel(); renderStatus(); renderProps(); applySizes();
   if (DATA) draw(keepView === true);
+  renderMini();
   const r = $('tree').querySelector('.row.current');
   if (r && follow) r.scrollIntoView({ block: 'nearest' });
   if (had && !rootEl.contains(document.activeElement) && !$('dialog').open) $('tree').focus({ preventScroll: true });
@@ -1633,7 +1708,7 @@ const fileMenu = () => {
   const b = $('file').getBoundingClientRect();
   openMenu(b.left, b.bottom + 2, out);
 };
-const acts = { file: fileMenu, palette: () => openCmd(), open: openFolder, save: saveAll, full: () => run('full') };
+const acts = { undo: () => run('undo'), redo: () => run('redo'), file: fileMenu, palette: () => openCmd(), open: openFolder, save: saveAll, full: () => run('full') };
 rootEl.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', acts[b.dataset.act]));
 addEventListener('hashchange', () => render());
 addEventListener('beforeunload', e => { if (store && store.deferred && store.count(ix)) { e.preventDefault(); e.returnValue = ''; } });

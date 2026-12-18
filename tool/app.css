@@ -301,3 +301,5 @@
 .wp .split:hover, .wp .split.on { background: var(--accent); opacity: .45; }
 @media (max-width: 820px) { .wp .split[data-split="right"] { display: none; } }
 .wp .act .ic b { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.wp .mini { position: absolute; right: 12px; top: 10px; z-index: 6; background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); cursor: pointer; touch-action: none; }
+.wp .top [data-id="undo"], .wp .top [data-id="redo"] { padding: 2px 7px; font-size: 15px; line-height: 1; }
