@@ -26,6 +26,10 @@ jobs:
             exit 0
           fi
           cp work_process.json example_work_process.json
+          # 예시를 뺀 저장소다. 스킬, VSCode 설정, 도구, 형식 문서가 들어 있어 이것 하나로 새로 시작한다.
+          zip -q -r fsw_work_process.zip .agents .vscode tool README.md collaboration_rule.md korean_writing.md \
+            work_process/README.md work_process_editor.html work_process_editor.js confluence_macro.html \
+            -x 'tool/confluence.json' 'tool/confluence_base.json'
           gh release create "$ver" --target "$GITHUB_SHA" --title "FSW Work Process Editor $ver" \
-            --notes "work_process_editor.js 를 Confluence 페이지에 첨부하거나, 편집기의 편집기 업데이트에서 고른다. confluence_macro.html 은 처음 한 번만 HTML Macro에 붙여 넣는다. work_process_editor.html 은 PC에서 연다. example_work_process.json 은 예시 작업 프로세스이고, 편집기의 가져오기로 넣는다." \
-            work_process_editor.js confluence_macro.html work_process_editor.html example_work_process.json
+            --notes "work_process_editor.js 를 Confluence 페이지에 첨부하거나, 편집기의 편집기 업데이트에서 고른다. confluence_macro.html 은 처음 한 번만 HTML Macro에 붙여 넣는다. work_process_editor.html 은 PC에서 연다. example_work_process.json 은 예시 작업 프로세스이고, 편집기의 가져오기로 넣는다. fsw_work_process.zip 은 예시를 뺀 저장소다. AI 스킬, VSCode 설정, 도구, 형식 문서가 들어 있다. 풀어서 그 폴더를 VSCode나 편집기로 연다." \
+            work_process_editor.js confluence_macro.html work_process_editor.html example_work_process.json fsw_work_process.zip
