@@ -293,3 +293,11 @@
 /* 그림을 끌 때 글자가 골라지지 않게 한다. 그림 밖까지 끌어도 같다. */
 .wp .flow, .wp .flow * { -webkit-user-select: none; user-select: none; }
 .wp .flow input, .wp .flow textarea, .wp .flow [contenteditable] { -webkit-user-select: text; user-select: text; }
+
+/* 경계를 끌어 크기를 바꾼다. */
+.wp .split { flex: none; position: relative; z-index: 20; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wp .split.v { width: 6px; margin: 0 -3px; cursor: col-resize; }
+.wp .split.h { height: 6px; margin: -3px 0; cursor: row-resize; }
+.wp .split:hover, .wp .split.on { background: var(--accent); opacity: .45; }
+@media (max-width: 820px) { .wp .split[data-split="right"] { display: none; } }
+.wp .act .ic b { font-size: 11px; font-weight: 700; letter-spacing: .02em; }

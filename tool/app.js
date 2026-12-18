@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.17.0';
+const VER = '0.18.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -26,8 +26,8 @@ rootEl.innerHTML = `
     <strong class="name">${NAME}</strong>
     <button class="cmd" data-act="palette" title="작업 항목을 찾아 가거나 명령을 실행한다"><span>작업 항목 찾기 또는 명령 실행</span><kbd>Ctrl+P</kbd></button>
     <span class="grow"></span>
-    <button class="btn" data-act="ai" data-id="aibtn" title="AI에게 시킨다 (I)">AI</button>
     <button class="btn" data-act="open" data-id="open"></button>
+    <button class="btn" data-act="file" data-id="file" aria-haspopup="menu" title="폴더, 가져오기와 내보내기, 맞추기">파일 \u25BE</button>
     <button class="btn primary" data-act="save" data-id="save" hidden></button>
     <button class="btn" data-act="full" data-id="full" title="창 전체로 넓히거나 되돌린다">넓게</button>
   </div>
@@ -39,6 +39,7 @@ rootEl.innerHTML = `
       <div class="tree" data-id="tree" role="tree" tabindex="0" aria-label="작업 프로세스 트리"></div>
       <div class="side-foot" data-id="sidefoot"></div>
     </nav>
+    <div class="split v" data-split="side" title="끌어서 너비를 바꾼다. 두 번 누르면 되돌린다"></div>
     <main class="main">
       <div class="tools" data-id="tools"></div>
       <div class="stage" data-id="stage">
@@ -46,8 +47,10 @@ rootEl.innerHTML = `
         <div class="flow" data-id="flow" tabindex="0" aria-label="BPMN 그림"><div class="lanes" data-id="lanes" hidden></div><div class="marks" data-id="marks"></div></div>
         <div class="blank" data-id="blank" hidden></div>
       </div>
+      <div class="split h" data-split="panel" title="끌어서 높이를 바꾼다. 두 번 누르면 되돌린다"></div>
       <div class="panel" data-id="panel"></div>
     </main>
+    <div class="split v" data-split="right" title="끌어서 너비를 바꾼다. 두 번 누르면 되돌린다"></div>
     <aside class="props" data-id="props" aria-label="속성"></aside>
   </div>
   <nav class="mnav" data-id="mnav" aria-label="화면 고르기"></nav>
@@ -92,7 +95,14 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
 }
 const log = msg => { changes.unshift(msg); if (changes.length > 200) changes.pop(); };
+/* 창은 한 번에 하나만 뜬다. 창이 떠 있는데 또 물으면 앞의 창이 닫힌 뒤에 뜬다. */
+let asking = Promise.resolve();
 function ask(heading, fields, ok, text) {
+  const p = asking.then(() => askNow(heading, fields, ok, text));
+  asking = p.catch(() => {});
+  return p;
+}
+function askNow(heading, fields, ok, text) {
   return new Promise(resolve => {
     const d = $('dialog'), inputs = {};
     const form = el('form', { method: 'dialog' }, el('h3', {}, heading), text ? el('div', { class: 'note' }, text) : '');
@@ -388,15 +398,6 @@ async function moveItem(n, type, name, renamed) {
     return id;
   } catch (e) { toast('옮기지 못했다. ' + e.message); return old; }
 }
-async function rename(n) {
-  const canEn = !(store.titled && n.kind !== 'item');
-  const fields = [{ name: 'ko', label: '국문 이름', value: n.ko }];
-  if (canEn) fields.push({ name: 'en', label: '영문 이름', value: n.en });
-  const v = await ask(`${KIND[n.kind]} 이름 바꾸기`, fields, '바꾸기', canEn ? '' : '영문 이름은 Confluence 페이지 제목이라 페이지에서 바꾼다.');
-  if (!v) return;
-  if (v.ko && v.ko !== n.ko) await setField(n, 'ko', v.ko);
-  if (canEn && v.en && v.en !== n.en) await setField(n, 'en', v.en);
-}
 async function moveTo(list) {
   const proc = ix.processOf(list[0].id), types = ix.all.filter(t => t.kind === 'type' && ix.processOf(t.id) === proc);
   const v = await ask(list.length === 1 ? `${list[0].ko} 옮기기` : `${list.length}개 옮기기`, [{ name: 'to', label: '옮길 작업 유형', value: ix.parent[list[0].id],
@@ -409,12 +410,14 @@ async function moveTo(list) {
   toast(`${ids.length}개를 옮겼다.`);
   go(ids[0]);
 }
-const feeders = n => ix.all.filter(x => x.kind === n.kind && x.id !== n.id && ix.processOf(x.id) === ix.processOf(n.id) && (x.outputs || []).length && !(x.outputs || []).some(o => [...n.inputs, ...(n.reinputs || [])].map(WP.inName).includes(WP.inName(o))));
-async function linkFrom(n) {
-  const label = x => (n.kind === 'item' ? `${ix.byId[ix.phaseOf(x.id)].ko} \u203A ${x.ko}` : x.ko);
-  const v = await ask(`${n.ko}${jo(n.ko, '이', '가')} 출력을 받을 곳`, [{ name: 'from', label: `출력을 주는 ${KIND[n.kind]}`, options: feeders(n).map(x => ({ value: x.id, label: label(x) })) }], '고르기');
-  if (v && v.from) connect(v.from, n.id);
+/* 이름과 주는 곳은 속성 창에서 고친다. 창을 따로 띄우지 않는다. */
+function focusProp(label) {
+  propsOn = true; aiOn = false; if (MOBILE.matches) mtab = 'props';
+  render(true); if (viewer) viewer.get('canvas').resized();
+  const f = $('props').querySelector(`[aria-label="${label}"]`);
+  if (f) { f.focus(); if (f.select) f.select(); f.scrollIntoView({ block: 'nearest' }); }
 }
+const feeders = n => ix.all.filter(x => x.kind === n.kind && x.id !== n.id && ix.processOf(x.id) === ix.processOf(n.id) && (x.outputs || []).length && !(x.outputs || []).some(o => [...n.inputs, ...(n.reinputs || [])].map(WP.inName).includes(WP.inName(o))));
 
 /* 숨기기와 펼치기 */
 function setHidden(list, off) {
@@ -810,14 +813,15 @@ const jo = (word, withFinal, without) => { const c = String(word).trim().slice(-
 const n_ = label => { const k = targets().length; return k > 1 ? `고른 ${k}개 ${label}` : label; };
 const zoomBy = step => viewer && viewer.get('zoomScroll').stepZoom(step);
 const CMD = {
-  rename: { label: '이름 바꾸기', key: 'F2', why: () => lock() || (one() ? (one().kind === 'root' || fixed(one()) ? '이 페이지의 이름은 Confluence에서 바꾼다.' : '') : '하나만 골라야 한다.'), run: () => rename(one()) },
+  rename: { label: '이름 바꾸기', key: 'F2', why: () => lock() || (one() ? (one().kind === 'root' || fixed(one()) ? '이 페이지의 이름은 Confluence에서 바꾼다.' : '') : '하나만 골라야 한다.'), run: () => focusProp('국문 이름') },
   create: { label: () => { const s = spot(one()); return s && s.kind ? `여기에 새 ${KIND[s.kind]}` : '여기에 새로 만들기'; }, key: 'A',
     why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? '하나만 골라야 한다.' : ''); },
     run: () => { const s = spot(one()); return createNode(s.parent, s.kind); } },
   next: { label: '받는 작업 항목 만들어 잇기', why: () => lock() || (one() && one().kind === 'item' ? '' : '작업 항목 하나를 골라야 한다.'), run: () => { const n = one(); if (!(n.outputs || []).length) return toast(`${n.ko}에 출력이 없다. 출력을 먼저 적는다.`); return createNode(ix.byId[ix.parent[n.id]], 'item', { inputs: n.outputs.slice() }); } },
   dup: { label: () => n_('복제'), key: 'Ctrl+D', why: () => lock() || some() || (targets().length === 1 && targets()[0].kind === 'process' ? '' : targets().every(n => n.kind === 'item') ? '' : '작업 항목이나 작업 프로세스 하나만 된다.'), run: () => duplicate(targets()) },
   move: { label: () => n_('다른 작업 유형으로 옮기기'), key: 'Ctrl+M', why: () => lock() || some() || itemsOnly(), run: () => moveTo(targets()) },
-  link: { label: '출력을 받을 곳 고르기', key: 'L', why: () => lock() || (one() && linkable(one()) ? '' : '작업 페이즈나 작업 유형이나 작업 항목 하나를 골라야 한다.'), run: () => linkFrom(one()) },
+  link: { label: '주는 곳 골라 잇기', key: 'L', why: () => lock() || (one() && linkable(one()) ? '' : '작업 페이즈나 작업 유형이나 작업 항목 하나를 골라야 한다.'), run: () => focusProp('주는 곳 고르기') },
+  md: { label: () => (store && one() && !fixed(one()) ? 'md로 고치기' : 'md 보기'), why: () => (one() ? '' : '하나만 골라야 한다.'), run: () => editMd(one()) },
   focus: { label: () => (focusOn ? '앞뒤만 보기 끄기' : n_('앞뒤만 보기')), key: 'F', on: () => focusOn, run: () => { focusOn = !focusOn; lastXml = ''; render(); } },
   hide: { label: () => (targets().length && targets().every(n => isHidden(n.id)) ? n_('보이기') : n_('숨기기')), key: 'H', why: () => some() || (targets().every(n => ['phase', 'type', 'item'].includes(n.kind)) ? '' : '작업 페이즈와 작업 유형과 작업 항목만 숨긴다.'),
     run: () => { const t = targets(); setHidden(t, !t.every(n => isHidden(n.id))); } },
@@ -851,7 +855,7 @@ const CMD = {
   full: { label: '넓게 보기', run: () => { rootEl.classList.toggle('full'); $('full').textContent = rootEl.classList.contains('full') ? '되돌리기' : '넓게'; if (viewer) viewer.get('canvas').resized(); } },
   side: { label: '트리 여닫기', key: 'Ctrl+B', on: () => sideOn, run: () => { sideOn = !sideOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
   ai: { label: 'AI 여닫기', key: 'I', on: () => aiOn, run: () => { if (MOBILE.matches) mtab = mtab === 'ai' ? 'flow' : 'ai'; else aiOn = !aiOn; render(true); if (viewer) viewer.get('canvas').resized(); if (aiOn && !MOBILE.matches) setTimeout(() => aiBox().querySelector('textarea').focus(), 0); } },
-  props: { label: '속성 여닫기', on: () => propsOn, run: () => { propsOn = !propsOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
+  props: { label: '속성 여닫기', on: () => propsOn && !aiOn, run: () => { if (aiOn) { aiOn = false; propsOn = true; } else propsOn = !propsOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
   panel: { label: '아래 창 여닫기', key: 'Ctrl+J', on: () => panelOn, run: () => { panelOn = !panelOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
 };
 const labelOf = c => (typeof c.label === 'function' ? c.label() : c.label);
@@ -892,8 +896,8 @@ function menuKey(e) {
   else return;
   e.preventDefault();
 }
-const MENU_NODE = ['rename', 'create', 'next', 'dup', 'move', 'link', '-', 'focus', 'hide', 'solo', '-', 'del'];
-const MENU_SPACE = ['create', '-', 'level1', 'level2', 'level3', '-', 'showAll', 'data', 'fit', '-', 'getBpmn', 'getSvg', 'getPng'];
+const MENU_NODE = ['rename', 'create', 'next', 'dup', 'move', 'link', 'md', '-', 'focus', 'hide', 'solo', '-', 'del'];
+const MENU_SPACE = ['create', '-', 'level1', 'level2', 'level3', '-', 'showAll', 'data', 'marks', 'fit', '-', 'getBpmn', 'getSvg', 'getPng'];
 addEventListener('pointerdown', e => { if (!$('menu').hidden && !$('menu').contains(e.target)) closeMenu(); }, true);
 
 /* 명령 상자. 이름으로 찾아 가거나 명령을 실행한다. */
@@ -972,7 +976,9 @@ function renderAct() {
   const count = DATA ? WP.issues(ix).length : 0;
   const check = icon(ICON.check, `검사. 문제 ${count}개`, () => { panelOn = true; panelTab = 'issues'; render(true); if (viewer) viewer.get('canvas').resized(); }, panelOn && panelTab === 'issues');
   if (count) check.append(el('span', { class: 'badge' }, String(count)));
-  $('act').replaceChildren(icon(ICON.tree, '트리 여닫기 (Ctrl+B)', () => run('side'), sideOn), check, el('span', { class: 'grow' }), icon(ICON.props, '속성 여닫기', () => run('props'), propsOn));
+  /* 창을 여닫는 단추는 모두 이 띠에 있다. */
+  $('act').replaceChildren(icon(ICON.tree, '트리 여닫기 (Ctrl+B)', () => run('side'), sideOn), icon(ICON.props, '속성 여닫기', () => run('props'), propsOn && !aiOn),
+    icon('<b>AI</b>', 'AI 여닫기 (I)', () => run('ai'), aiOn, { 'data-id': 'aibtn' }), check);
 }
 function gridToggle(types) {
   const show = types.every(t => isHidden(t.id));
@@ -991,8 +997,6 @@ function renderSide() {
   const proc = procOf(), can = !CMD.create.why();
   $('sidehead').replaceChildren(el('span', { class: 'cap' }, '탐색'),
     icon(ICON.plus, can ? labelOf(CMD.create) + ' (A)' : CMD.create.why(), () => run('create'), undefined, { class: 'ic' + (can ? '' : ' off') }),
-    icon(ICON.open, '모두 펼치기 (3)', () => setLevel(3)), icon(ICON.close, '모두 접기 (1)', () => setLevel(1)),
-    icon(ICON.eye(false), hidden.size ? '모두 보이기' : '숨긴 것이 없다', () => run('showAll'), undefined, { class: 'ic' + (hidden.size ? '' : ' off') }),
     icon(ICON.follow, '고른 것 따라가기. 켜면 고른 것이 그림 가운데로 온다', () => { follow = !follow; render(true); }, follow));
   const tools = $('sidetools'), had = tools.querySelector('input.filter'), keepFocus = had && document.activeElement === had;
   const search = had || el('input', { class: 'filter', type: 'search', placeholder: '이름으로 거르기 (Ctrl+F)', 'aria-label': '이름으로 거르기', oninput: e => { query = e.target.value.trim().toLowerCase(); renderTree(); } });
@@ -1109,12 +1113,10 @@ function renderTools() {
   ix.ancestors(sel).forEach((id, i) => { if (i) crumbs.append(el('span', { class: 'sep' }, '\u203A')); crumbs.append(el('button', { title: `${KIND[ix.byId[id].kind]}로 간다`, onclick: () => pick(id) }, ix.byId[id].ko)); });
   const get = el('button', { class: 'btn', title: '그림을 파일로 내려받는다', 'aria-haspopup': 'menu', onclick: e => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 2, ['getBpmn', 'getSvg', 'getPng']); } }, '받기 \u25BE');
   tools.replaceChildren(crumbs,
-    tool('focus', '포커스', '고른 것과 그 앞뒤만 보인다'), tool('data', '산출물', '작업 항목이 만드는 것을 그린다'), tool('marks', '기준점', '○○부터, ○○까지로 적은 시점을 세로줄로 긋는다'),
+    tool('focus', '앞뒤만', '고른 것과 그 앞뒤만 보인다'), tool('data', '산출물', '작업 항목이 만드는 것을 그린다'), tool('marks', '기준점', '○○부터, ○○까지로 적은 시점을 세로줄로 긋는다'),
     el('span', { class: 'bar' }),
     tool('zoomOut', '\u2212', '작게'), el('span', { class: 'zoom', 'data-id': 'zoom', title: '그림 배율' }, zoomText()), tool('zoomIn', '+', '크게'), tool('fit', '맞춤', '한눈에 들어오게 맞춘다'),
-    el('span', { class: 'bar' }), get,
-    tool('exportAll', '내보내기', '작업 프로세스를 파일 하나로 내려받는다. 다른 곳의 편집기가 가져올 수 있다'),
-    store ? tool('importAll', '가져오기', '내보낸 파일에 맞춰 만들고 고치고 지운다') : '');
+    el('span', { class: 'bar' }), get);
   const pal = $('palette');
   if (!store) return pal.replaceChildren();
   const tile = el('button', { class: 'tile', title: '끌어서 작업 유형 줄에 놓으면 거기에 새 작업 항목을 만든다. 누르면 고른 곳에 만든다', 'aria-label': '새 작업 항목' }, el('span', { class: 'shape' }), el('span', {}, '작업 항목'));
@@ -1164,27 +1166,26 @@ function renderPanel() {
 
 /* 상태 띠와 맨 위 */
 function renderStatus() {
-  const bar = $('status'), count = DATA ? WP.issues(ix).length : 0;
+  const bar = $('status');
   const pending = store && store.deferred ? store.count(ix) : changed.size + created.size;
   const off = DATA ? ix.items.filter(n => isHidden(n.id)).length : 0;
   const part = (text, tip, fn, cls) => el(fn ? 'button' : 'span', { class: 'st' + (cls ? ' ' + cls : ''), title: tip, onclick: fn || false }, text);
   bar.replaceChildren(
     part(store ? (store.titled ? 'Confluence' : store.label === '폴더' ? '폴더' : `폴더 ${store.label}`) : '읽기 전용', store ? (store.titled ? '하위 페이지를 고친다. 저장을 눌러야 쓴다' : '폴더의 파일을 고친다. 저장을 눌러야 쓴다') : '폴더를 열면 고칠 수 있다'),
-    store ? part(store.titled ? `저장 안 한 페이지 ${pending}` : store.deferred ? `저장 안 한 파일 ${pending}` : `연 뒤로 고친 것 ${pending}`, store.titled ? '저장을 누르면 Confluence에 쓴다' : store.deferred ? '저장을 누르면 폴더에 쓴다' : '파일에는 이미 썼다. git으로 커밋한다', store.deferred && pending ? saveAll : () => { panelOn = true; panelTab = 'log'; render(true); }, pending ? 'warn' : '') : '',
+    store ? part(store.titled ? `저장 안 한 페이지 ${pending}` : store.deferred ? `저장 안 한 파일 ${pending}` : `연 뒤로 고친 것 ${pending}`, (store.titled ? '저장을 누르면 Confluence에 쓴다' : store.deferred ? '저장을 누르면 폴더에 쓴다' : '파일에는 이미 썼다. git으로 커밋한다') + '. 누르면 변경 내역이 나온다', () => { panelOn = true; panelTab = 'log'; render(true); }, pending ? 'warn' : '') : '',
     SYNC ? part(sync ? (sync.configured ? `Confluence와 다름 ${sync.changes.length} · 맞추기` : 'Confluence 맞추기 설정 필요') : 'Confluence 맞추기', 'PC의 폴더와 Confluence를 같게 만든다', syncOpen, sync && sync.changes.length ? 'warn' : '') : '',
-    DATA ? part(`문제 ${count}`, '검사 결과를 본다', () => { panelOn = true; panelTab = 'issues'; render(true); }, count ? 'warn' : '') : '',
     el('span', { class: 'grow' }),
     selFlow ? part('순서 하나를 골랐다 · Del 끊기', '고른 선을 끊는다', () => run('del')) : '',
     DATA ? part(`작업 항목 ${ix.items.length}`, '작업 항목 수') : '',
-    off ? part(`숨김 ${off}`, '누르면 모두 보인다', () => run('showAll')) : '',
-    el('span', { class: 'st', 'data-id': 'zoom2', title: '그림 배율' }, zoomText()),
+    off ? part(`숨김 ${off}`, '그림에서 숨긴 작업 항목 수') : '',
     part(`v${VER}`, `${NAME} ${VER}`));
 }
 function renderTop() {
   const open = $('open'), save = $('save');
   open.textContent = store ? '다른 폴더 열기' : '폴더 열어 고치기';
   open.title = store ? '다른 폴더를 연다' : '저장소 폴더를 열면 고칠 수 있다';
-  open.hidden = env.inside || !!window.WP_FOLDER_API;
+  /* 폴더를 연 뒤에는 `파일`에서 다른 폴더를 연다. */
+  open.hidden = !!store || env.inside || !!window.WP_FOLDER_API;
   const pending = store && store.deferred ? store.count(ix) : 0;
   save.hidden = !(store && store.deferred);
   save.disabled = !pending;
@@ -1202,9 +1203,11 @@ const LISTS = [
 let dragRow = null;
 function renderProps() {
   const box = $('props');
+  /* 고친 뒤 다시 그려도 초점은 있던 칸에 둔다. */
+  const at = box.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : '';
+  const back = () => { if (at && !box.contains(document.activeElement)) { const f = [...box.querySelectorAll('[aria-label]')].find(x => x.getAttribute('aria-label') === at); if (f) f.focus({ preventScroll: true }); } };
   const mob = MOBILE.matches, chat = mob ? mtab === 'ai' : aiOn;
   box.classList.toggle('chat', chat);
-  $('aibtn').classList.toggle('on', chat);
   if (mob && mtab !== 'props' && mtab !== 'ai') { box.hidden = true; return undefined; }
   if (chat) { box.hidden = false; if (box.firstChild !== aiBox() || box.childNodes.length !== 1) box.replaceChildren(aiBox()); return undefined; }
   box.hidden = mob ? false : !propsOn || !DATA;
@@ -1245,11 +1248,13 @@ function renderProps() {
     if (!store) dl.append(el('dd', { class: 'hint' }, env.inside ? '' : '읽기 전용이다. 폴더를 열면 고칠 수 있다.'));
     return box.replaceChildren(head, dl);
   }
-  const field = (key, label) => add(label, el('input', { value: n[key] || '', 'aria-label': label, onchange: e => setField(n, key, e.target.value), onkeydown: e => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.target.value = n[key] || ''; e.target.blur(); } } }));
+  /* Tab으로 칸을 떠나면 초점이 다음 칸으로 간 뒤에 적는다. 그래야 다시 그려도 다음 칸에 초점이 남는다. */
+  const later = fn => setTimeout(fn, 0);
+  const field = (key, label) => add(label, el('input', { value: n[key] || '', 'aria-label': label, onchange: e => later(() => setField(n, key, e.target.value)), onkeydown: e => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.target.value = n[key] || ''; e.target.blur(); } } }));
   field('ko', '국문 이름');
   if (store.titled && n.kind !== 'item') add('영문 이름', el('span', { title: 'Confluence 페이지 제목이라 페이지에서 바꾼다' }, n.en)); else field('en', '영문 이름');
   /* 설명은 여러 줄로 적을 수 있다. 칸을 벗어나거나 Ctrl+Enter를 누르면 적힌다. */
-  add('설명', el('textarea', { 'aria-label': '설명', rows: Math.min(12, Math.max(2, String(n.desc || '').split('\n').length + 1)), onchange: e => setField(n, 'desc', e.target.value),
+  add('설명', el('textarea', { 'aria-label': '설명', rows: Math.min(12, Math.max(2, String(n.desc || '').split('\n').length + 1)), onchange: e => later(() => setField(n, 'desc', e.target.value)),
     onkeydown: e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) e.target.blur(); else if (e.key === 'Escape') { e.target.value = n.desc || ''; e.target.blur(); } } }, n.desc || ''));
   if (n.kind === 'item') {
     if (!store.titled) add('파일 이름', el('input', { value: n.name, 'aria-label': '파일 이름', onchange: async e => { const id = await moveItem(n, byId[parent[n.id]], e.target.value.trim()); if (id !== sel) { log(`${n.ko}의 파일 이름을 바꿨다`); go(id); } } }));
@@ -1317,8 +1322,8 @@ function renderProps() {
     adder.addEventListener('keydown', e => { if (e.key === 'Escape') { adder.value = ''; adder.blur(); } });
     const extra = [];
     if (L.key === 'inputs') {
-      extra.push(el('select', { 'aria-label': '출력을 받을 곳', onchange: e => { if (e.target.value) connect(e.target.value, n.id); } },
-        el('option', { value: '' }, '+ 출력을 받을 곳 고르기 (L)'), feeders(n).map(x => el('option', { value: x.id }, n.kind === 'item' ? `${byId[ix.phaseOf(x.id)].ko} \u203A ${x.ko}` : x.ko))));
+      extra.push(el('select', { 'aria-label': '주는 곳 고르기', onchange: e => { if (e.target.value) connect(e.target.value, n.id); } },
+        el('option', { value: '' }, '+ 주는 곳 골라 잇기 (L)'), feeders(n).map(x => el('option', { value: x.id }, n.kind === 'item' ? `${byId[ix.phaseOf(x.id)].ko} \u203A ${x.ko}` : x.ko))));
     }
     sections.push(el('section', { class: 'sec' }, el('h3', {}, L.label, el('span', { class: 'n' }, String(rows.length))), lines, extra, adder,
       options.length ? el('datalist', { id }, options.map(o => el('option', { value: o }))) : '', L.hint ? el('p', { class: 'hint' }, L.hint) : ''));
@@ -1335,6 +1340,7 @@ function renderProps() {
     if (p.mode === 'add') { const a = box.querySelector(`[data-add="${p.key}"]`); if (a) a.focus(); }
     else { const r = box.querySelector(`.line[data-list="${p.key}"][data-i="${p.i}"]`); if (r) { if (p.mode === 'edit' && r.querySelector('.txt:not(.ref)')) r.querySelector('.txt').click(); else r.focus(); } }
   }
+  back();
 }
 
 /* BPMN 그림 */
@@ -1563,6 +1569,29 @@ function touchNav(box) {
 }
 touchNav($('flow'));
 MOBILE.addEventListener('change', () => { render(true); if (viewer) viewer.get('canvas').resized(); });
+/* 트리와 속성의 너비, 아래 창의 높이는 경계를 끌어 바꾼다. 바꾼 크기는 브라우저에 남는다. */
+const sizes = load('wp-sizes', {});
+const SPLIT = { side: { el: 'side', dim: 'width', min: 160, max: 640, sign: 1 }, right: { el: 'props', dim: 'width', min: 220, max: 760, sign: -1 }, panel: { el: 'panel', dim: 'height', min: 70, max: 600, sign: -1 } };
+function applySizes() {
+  Object.entries(SPLIT).forEach(([k, c]) => {
+    const box = $(c.el), shut = box.hidden || (k === 'panel' && !panelOn);
+    box.style[c.dim] = !MOBILE.matches && sizes[k] && !shut ? sizes[k] + 'px' : '';
+    rootEl.querySelector(`[data-split="${k}"]`).hidden = shut || MOBILE.matches;
+  });
+}
+rootEl.querySelectorAll('.split').forEach(h => {
+  const k = h.dataset.split, c = SPLIT[k], pos = e => (c.dim === 'width' ? e.clientX : e.clientY);
+  h.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault();
+    const box = $(c.el), start = pos(e), was = box.getBoundingClientRect()[c.dim], room = rootEl.getBoundingClientRect()[c.dim] - 320;
+    h.setPointerCapture(e.pointerId); h.classList.add('on');
+    const move = ev => { sizes[k] = Math.round(Math.max(c.min, Math.min(c.max, room, was + (pos(ev) - start) * c.sign))); box.style[c.dim] = sizes[k] + 'px'; if (viewer) viewer.get('canvas').resized(); };
+    const up = () => { h.classList.remove('on'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); keep('wp-sizes', sizes); };
+    h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  });
+  h.addEventListener('dblclick', () => { delete sizes[k]; keep('wp-sizes', sizes); applySizes(); if (viewer) viewer.get('canvas').resized(); });
+});
 function render(keepView) {
   /* 다시 그리며 포커스를 가진 단추가 사라지면 단축키가 죽는다. 편집기 안에 있던 포커스는 편집기 안에 둔다. */
   const had = rootEl.contains(document.activeElement);
@@ -1575,13 +1604,22 @@ function render(keepView) {
   if (selFlow && !(ix.byId[selFlow.a] && ix.byId[selFlow.b])) selFlow = null;
   if (DATA && current !== seen) ix.ancestors(current).slice(0, -1).forEach(a => expanded.add(a));
   seen = current;
-  renderNav(); renderTop(); renderAct(); renderSide(); renderTools(); renderPanel(); renderStatus(); renderProps();
+  renderNav(); renderTop(); renderAct(); renderSide(); renderTools(); renderPanel(); renderStatus(); renderProps(); applySizes();
   if (DATA) draw(keepView === true);
   const r = $('tree').querySelector('.row.current');
   if (r && follow) r.scrollIntoView({ block: 'nearest' });
   if (had && !rootEl.contains(document.activeElement) && !$('dialog').open) $('tree').focus({ preventScroll: true });
 }
-const acts = { ai: () => run('ai'), palette: () => openCmd(), open: openFolder, save: saveAll, full: () => run('full') };
+/* 파일 메뉴. 여기서 쓸 수 없는 것은 빼고 보인다. */
+const fileMenu = () => {
+  const ids = ['openFolder', 'reload', '-', 'importAll', 'exportAll', 'example', '-', 'updateApp', 'copyApp'].filter(id => id === '-' || !(
+    (id === 'openFolder' && (!store || env.inside || window.WP_FOLDER_API)) || ((id === 'updateApp' || id === 'copyApp') && !(store && store.titled)) || (id === 'example' && !examples().length)));
+  const out = ids.filter((id, i) => id !== '-' || (i && ids[i - 1] !== '-'));
+  while (out[out.length - 1] === '-') out.pop();
+  const b = $('file').getBoundingClientRect();
+  openMenu(b.left, b.bottom + 2, out);
+};
+const acts = { file: fileMenu, palette: () => openCmd(), open: openFolder, save: saveAll, full: () => run('full') };
 rootEl.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', acts[b.dataset.act]));
 addEventListener('hashchange', () => render());
 addEventListener('beforeunload', e => { if (store && store.deferred && store.count(ix)) { e.preventDefault(); e.returnValue = ''; } });
