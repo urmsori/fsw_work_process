@@ -24,7 +24,10 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 - `work_process_editor.js`는 편집기다. Confluence에서 편집기를 새 버전으로 바꿀 때는 이 파일 하나만 옮긴다.
 - `confluence_macro.html`은 HTML Macro에 넣는 로더다. 처음 한 번만 쓴다.
 - `work_process_editor.html`은 PC에서 여는 편집기다.
-- `fsw_work_process.zip`은 예시를 뺀 저장소다. AI 스킬(`.agents`), VSCode 설정(`.vscode`), 도구(`tool`), 형식 문서, 편집기가 들어 있다. 풀어서 그 폴더에서 새로 시작한다.
+- `work_process_skill.zip`은 AI 스킬(`.agents`)과 형식 문서다. AI 에이전트에게 시킬 때 받는다.
+- `work_process_vscode.zip`은 VSCode 설정(`.vscode`)이다. VSCode로 고칠 때 받는다.
+- `work_process_tool.zip`은 도구(`tool`)다. 검사, PC의 편집기 서버, Confluence 맞추기를 쓸 때 받는다. Node.js가 있어야 한다.
+- zip은 필요한 것만 받아 같은 폴더에 푼다. 모두 풀면 예시를 뺀 저장소가 된다.
 - `example_work_process.json`은 예시 작업 프로세스를 모은 것이다. 편집기의 `가져오기`로 넣는다.
 
 GitHub Actions는 편집기를 GitHub Pages에도 올린다. 주소는 `https://urmsori.github.io/fsw_work_process/`이다. 저장소의 Settings > Pages > Source를 GitHub Actions로 한 번 정해야 한다.
