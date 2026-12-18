@@ -283,6 +283,8 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
       const after = withMarks ? marksOf(n).filter(m => m.from && !bad.has(m.name) && marks[m.name].until.length).map(m => rkMark(marks[m.name], seen) + 1) : [];
       return rank[n.id] = Math.max(-1, ...after, ...ix.refs(n).filter(p => ix.byId[p].kind === 'item').map(p => rk(ix.byId[p], seen))) + 1;
     };
+    /* 고치는 동안에는 있던 칸을 붙잡는다. 붙잡은 것은 순서가 바뀌어도 제자리에 있고, 새것만 순서대로 놓인다. */
+    if (opt.hold) mine.forEach(n => { if (opt.hold[n.id] !== undefined) rank[n.id] = opt.hold[n.id]; });
     mine.forEach(n => rk(n, new Set()));
 
     const used = new Set(), elements = {};
@@ -343,13 +345,15 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
     });
     /* 세로줄은 제 칸을 하나 차지한다. 접힌 묶음이 양쪽에 걸치면 그 그림에서는 긋지 않는다. */
     const lines = [];
-    Object.values(marks).filter(k => !bad.has(k.name)).forEach(k => {
-      const at = (k.until.length ? rkMark(k, new Set()) + 1.5 : Math.min(...k.from.map(n => rank[n.id] + (ix.refs(n).length ? 0.5 : -0.5)))) + lines.length * 0.001, left = new Set(k.until.map(n => rep[n.id]).filter(Boolean)), right = new Set(k.from.map(n => rep[n.id]).filter(Boolean));
+    Object.values(marks).forEach((k, at0) => {
+      if (bad.has(k.name)) return;
+      const at = (k.until.length ? rkMark(k, new Set()) + 1.5 : Math.min(...k.from.map(n => rank[n.id] + (ix.refs(n).length ? 0.5 : -0.5)))) + at0 * 0.001, left = new Set(k.until.map(n => rep[n.id]).filter(Boolean)), right = new Set(k.from.map(n => rep[n.id]).filter(Boolean));
       if (!left.size && !right.size) return;
       if ([...left].some(u => right.has(u) || u.rank + (u.end ? 2 : 1) > at) || [...right].some(u => u.rank + (u.preds.length ? 1 : 0) < at)) return;
       lines.push({ id: 'Mark_' + lines.length, name: k.name, rawCol: at });
     });
-    const cols = [...new Set([...nodes.map(n => n.rawCol), ...lines.map(l => l.rawCol)])].sort((a, b) => a - b), stacks = new Map();
+    /* 붙잡는 동안에는 있던 칸도 그대로 둔다. 비게 된 칸을 당기면 뒤의 것이 모두 움직인다. */
+    const cols = [...new Set([...(opt.cols || []), ...nodes.map(n => n.rawCol), ...lines.map(l => l.rawCol)])].sort((a, b) => a - b), stacks = new Map();
     lanes.forEach(l => { l.rows = 1; });
     nodes.forEach(n => {
       n.col = cols.indexOf(n.rawCol);
@@ -416,7 +420,7 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
       const points = ls === lt ? [[sx, s.box[1]], [sx, ls], [tx, lt], [tx, t.box[1]]] : [[sx, s.box[1]], [sx, ls], [vx, ls], [vx, lt], [tx, lt], [tx, t.box[1]]];
       flows.push({ id: 'Flow_' + flows.length, s: s.id, t: t.id, points, pair: [a.node.id, b.node.id], loop: true, first: j === 0 });
     }));
-    return { name: seg(proc.id), title: proc.ko, nodes, gateways, flows, data, lanes, phases, elements, withData, marks: lines, clash: [...bad],
+    return { name: seg(proc.id), title: proc.ko, nodes, gateways, flows, data, lanes, phases, elements, withData, marks: lines, clash: [...bad], ranks: rank, cols,
       size: [X0 + Math.max(1, cols.length) * COL_W, Math.max(y, ROW)] };
   }
 
@@ -1212,7 +1216,7 @@ return { NAME, slug, linkable, filesOf, IO_FORMAT, exportTree, planTree, applyPl
 (function () {
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.18.0';
+const VER = '0.19.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = (window.WP_DATA || null);
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -1602,6 +1606,7 @@ async function moveItem(n, type, name, renamed) {
     type.children.push(n);
     type.children.sort((a, b) => (a.id < b.id ? -1 : 1));
     Object.assign(n, { id, name });
+    Object.values(held).forEach(h => { if (h[old] !== undefined) { h[id] = h[old]; delete h[old]; } });
     if (!store.titled) n.path = WP.fileOf(n);
     [hidden, changed, created, picked].forEach(s => { if (s.has(old)) { s.delete(old); s.add(id); } });
     if (anchor === old) anchor = id;
@@ -1683,7 +1688,7 @@ async function loadExample(name) {
   if (!proc) return undefined;
   const src = Object.assign({}, EMBEDDED, { children: [proc] });
   if (store) return importTree(src, true);
-  DATA = JSON.parse(JSON.stringify(src)); reindex(); unfold();
+  DATA = JSON.parse(JSON.stringify(src)); held = {}; reindex(); unfold();
   toast(`${proc.ko}${jo(proc.ko, '을', '를')} 읽기 전용으로 열었다. 고치려면 폴더를 연다.`);
   return go(proc.id);
 }
@@ -1702,7 +1707,7 @@ async function importTree(src, quiet) {
   }
   let touched = [];
   try { touched = await WPModel.applyPlan(DATA, store, plan); } catch (e) { toast('가져오다 멈췄다. ' + e.message); }
-  reindex(); unfold();
+  held = {}; reindex(); unfold();
   log('파일에서 가져왔다');
   await commit(touched.filter(n => ix.byId[n.id] === n), true);
   toast(store.titled ? '가져왔다. 저장을 누르면 페이지에 쓴다.' : store.deferred ? '가져왔다. 저장을 누르면 파일에 쓴다.' : '가져왔다.');
@@ -1722,6 +1727,7 @@ function detect() {
 }
 async function mount(next) {
   busy = '읽는 중이다.';
+  held = {};
   try { DATA = await next.load(); } catch (e) { busy = ''; toast(e.message); render(); return false; }
   busy = '';
   store = next; changed.clear(); created.clear(); changes.length = 0; picked = new Set(); selFlow = null;
@@ -2046,7 +2052,8 @@ const CMD = {
   level2: { label: '작업 유형까지 펼치기', key: '2', run: () => setLevel(2) },
   level3: { label: '작업 항목까지 펼치기', key: '3', run: () => setLevel(3) },
   data: { label: '산출물 보이기', key: 'D', on: () => showData, run: () => { showData = !showData; render(true); } },
-  marks: { label: '기준점 세로줄 보이기', key: 'M', on: () => showMarks, run: () => { showMarks = !showMarks; render(true); } },
+  marks: { label: '기준점 세로줄 보이기', key: 'M', on: () => showMarks, run: () => { showMarks = !showMarks; held = {}; render(true); } },
+  arrange: { label: '자리 맞추기', key: 'R', why: () => (stale ? '' : '이미 순서대로 놓여 있다.'), run: () => { held = {}; render(true); toast('순서대로 다시 놓았다.'); } },
   fit: { label: '그림 맞춤', key: '0', run: () => viewer && viewer.get('canvas').zoom('fit-viewport', 'auto') },
   zoomIn: { label: '크게', key: '+', run: () => zoomBy(1) },
   zoomOut: { label: '작게', key: '-', run: () => zoomBy(-1) },
@@ -2109,7 +2116,7 @@ function menuKey(e) {
   e.preventDefault();
 }
 const MENU_NODE = ['rename', 'create', 'next', 'dup', 'move', 'link', 'md', '-', 'focus', 'hide', 'solo', '-', 'del'];
-const MENU_SPACE = ['create', '-', 'level1', 'level2', 'level3', '-', 'showAll', 'data', 'marks', 'fit', '-', 'getBpmn', 'getSvg', 'getPng'];
+const MENU_SPACE = ['create', '-', 'level1', 'level2', 'level3', '-', 'showAll', 'data', 'marks', 'fit', 'arrange', '-', 'getBpmn', 'getSvg', 'getPng'];
 addEventListener('pointerdown', e => { if (!$('menu').hidden && !$('menu').contains(e.target)) closeMenu(); }, true);
 
 /* 명령 상자. 이름으로 찾아 가거나 명령을 실행한다. */
@@ -2145,7 +2152,7 @@ function openCmd() {
 }
 
 /* 단축키. 초점이 편집기 안에 있을 때만 듣는다. 한글 입력 상태에서도 되도록 자판 위치로 읽는다. */
-const KEYS = { 'F2': 'rename', 'A': 'create', 'Ctrl+D': 'dup', 'Ctrl+M': 'move', 'L': 'link', 'F': 'focus', 'H': 'hide', 'Alt+H': 'solo', 'Delete': 'del', 'D': 'data', 'M': 'marks', 'I': 'ai', '0': 'fit', '1': 'level1', '2': 'level2', '3': 'level3',
+const KEYS = { 'F2': 'rename', 'A': 'create', 'Ctrl+D': 'dup', 'Ctrl+M': 'move', 'L': 'link', 'F': 'focus', 'H': 'hide', 'Alt+H': 'solo', 'Delete': 'del', 'D': 'data', 'M': 'marks', 'R': 'arrange', 'I': 'ai', '0': 'fit', '1': 'level1', '2': 'level2', '3': 'level3',
   '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', 'Ctrl+S': 'save', 'Ctrl+P': 'palette', 'Ctrl+F': 'filter', 'Ctrl+B': 'side', 'Ctrl+J': 'panel' };
 const comboOf = e => {
   const c = e.code || '';
@@ -2325,6 +2332,7 @@ function renderTools() {
   ix.ancestors(sel).forEach((id, i) => { if (i) crumbs.append(el('span', { class: 'sep' }, '\u203A')); crumbs.append(el('button', { title: `${KIND[ix.byId[id].kind]}로 간다`, onclick: () => pick(id) }, ix.byId[id].ko)); });
   const get = el('button', { class: 'btn', title: '그림을 파일로 내려받는다', 'aria-haspopup': 'menu', onclick: e => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 2, ['getBpmn', 'getSvg', 'getPng']); } }, '받기 \u25BE');
   tools.replaceChildren(crumbs,
+    stale ? el('button', { class: 'btn primary', 'data-id': 'arrange', title: '고치는 동안 제자리에 둔 작업 항목을 순서대로 다시 놓는다 (R)', onclick: () => run('arrange') }, '자리 맞추기') : '',
     tool('focus', '앞뒤만', '고른 것과 그 앞뒤만 보인다'), tool('data', '산출물', '작업 항목이 만드는 것을 그린다'), tool('marks', '기준점', '○○부터, ○○까지로 적은 시점을 세로줄로 긋는다'),
     el('span', { class: 'bar' }),
     tool('zoomOut', '\u2212', '작게'), el('span', { class: 'zoom', 'data-id': 'zoom', title: '그림 배율' }, zoomText()), tool('zoomIn', '+', '크게'), tool('fit', '맞춤', '한눈에 들어오게 맞춘다'),
@@ -2556,6 +2564,7 @@ function renderProps() {
 }
 
 /* BPMN 그림 */
+let held = {}, stale = false, lastCols = null, lastKey = '';
 let viewer = null, G = null, lastXml = '', lastProc = '', lastSel = null, marked = [], drawing = 0, handles = false;
 const isItem = id => !!ix.byId[id] && ix.byId[id].kind === 'item';
 const hold = b => { ['pointerdown', 'mousedown', 'dblclick'].forEach(t => b.addEventListener(t, e => e.stopPropagation())); return b; };
@@ -2671,7 +2680,16 @@ async function draw(keepView) {
       if (d < best) { best = d; hook = { id, dx: sh.x - vb.x, dy: sh.y - vb.y }; }
     });
   }
-  G = WP.graph(ix, proc, { expanded, keep: only, data: showData, marks: showMarks });
+  /* 고치는 동안에는 작업 항목을 있던 칸에 둔다. 순서가 바뀌어도 그림이 움직이지 않는다. `자리 맞추기`를 눌러야 순서대로 다시 놓는다. */
+  const opts = { expanded, keep: only, data: showData, marks: showMarks }, fresh = WP.graph(ix, proc, opts);
+  const first = !held[proc.id], key = [proc.id, [...expanded].sort().join(','), only ? [...only].sort().join(',') : '*', showData, showMarks].join('|');
+  if (first) held[proc.id] = Object.assign({}, fresh.ranks);
+  const hold = held[proc.id], was = stale;
+  G = first ? fresh : WP.graph(ix, proc, Object.assign({ hold, cols: lastKey === key ? lastCols : null }, opts));
+  stale = G.cols.length !== fresh.cols.length || Object.keys(fresh.ranks).some(id => hold[id] !== undefined && hold[id] !== fresh.ranks[id]);
+  lastCols = G.cols; lastKey = key;
+  Object.keys(G.ranks).forEach(id => { if (hold[id] === undefined) hold[id] = G.ranks[id]; });
+  if (was !== stale) renderTools();
   const xml = WP.toBpmn(G), turn = ++drawing;
   if (!viewer) makeViewer();
   if (xml !== lastXml || handles !== !!store) {

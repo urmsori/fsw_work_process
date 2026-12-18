@@ -245,6 +245,8 @@
       const after = withMarks ? marksOf(n).filter(m => m.from && !bad.has(m.name) && marks[m.name].until.length).map(m => rkMark(marks[m.name], seen) + 1) : [];
       return rank[n.id] = Math.max(-1, ...after, ...ix.refs(n).filter(p => ix.byId[p].kind === 'item').map(p => rk(ix.byId[p], seen))) + 1;
     };
+    /* 고치는 동안에는 있던 칸을 붙잡는다. 붙잡은 것은 순서가 바뀌어도 제자리에 있고, 새것만 순서대로 놓인다. */
+    if (opt.hold) mine.forEach(n => { if (opt.hold[n.id] !== undefined) rank[n.id] = opt.hold[n.id]; });
     mine.forEach(n => rk(n, new Set()));
 
     const used = new Set(), elements = {};
@@ -305,13 +307,15 @@
     });
     /* 세로줄은 제 칸을 하나 차지한다. 접힌 묶음이 양쪽에 걸치면 그 그림에서는 긋지 않는다. */
     const lines = [];
-    Object.values(marks).filter(k => !bad.has(k.name)).forEach(k => {
-      const at = (k.until.length ? rkMark(k, new Set()) + 1.5 : Math.min(...k.from.map(n => rank[n.id] + (ix.refs(n).length ? 0.5 : -0.5)))) + lines.length * 0.001, left = new Set(k.until.map(n => rep[n.id]).filter(Boolean)), right = new Set(k.from.map(n => rep[n.id]).filter(Boolean));
+    Object.values(marks).forEach((k, at0) => {
+      if (bad.has(k.name)) return;
+      const at = (k.until.length ? rkMark(k, new Set()) + 1.5 : Math.min(...k.from.map(n => rank[n.id] + (ix.refs(n).length ? 0.5 : -0.5)))) + at0 * 0.001, left = new Set(k.until.map(n => rep[n.id]).filter(Boolean)), right = new Set(k.from.map(n => rep[n.id]).filter(Boolean));
       if (!left.size && !right.size) return;
       if ([...left].some(u => right.has(u) || u.rank + (u.end ? 2 : 1) > at) || [...right].some(u => u.rank + (u.preds.length ? 1 : 0) < at)) return;
       lines.push({ id: 'Mark_' + lines.length, name: k.name, rawCol: at });
     });
-    const cols = [...new Set([...nodes.map(n => n.rawCol), ...lines.map(l => l.rawCol)])].sort((a, b) => a - b), stacks = new Map();
+    /* 붙잡는 동안에는 있던 칸도 그대로 둔다. 비게 된 칸을 당기면 뒤의 것이 모두 움직인다. */
+    const cols = [...new Set([...(opt.cols || []), ...nodes.map(n => n.rawCol), ...lines.map(l => l.rawCol)])].sort((a, b) => a - b), stacks = new Map();
     lanes.forEach(l => { l.rows = 1; });
     nodes.forEach(n => {
       n.col = cols.indexOf(n.rawCol);
@@ -378,7 +382,7 @@
       const points = ls === lt ? [[sx, s.box[1]], [sx, ls], [tx, lt], [tx, t.box[1]]] : [[sx, s.box[1]], [sx, ls], [vx, ls], [vx, lt], [tx, lt], [tx, t.box[1]]];
       flows.push({ id: 'Flow_' + flows.length, s: s.id, t: t.id, points, pair: [a.node.id, b.node.id], loop: true, first: j === 0 });
     }));
-    return { name: seg(proc.id), title: proc.ko, nodes, gateways, flows, data, lanes, phases, elements, withData, marks: lines, clash: [...bad],
+    return { name: seg(proc.id), title: proc.ko, nodes, gateways, flows, data, lanes, phases, elements, withData, marks: lines, clash: [...bad], ranks: rank, cols,
       size: [X0 + Math.max(1, cols.length) * COL_W, Math.max(y, ROW)] };
   }
 
