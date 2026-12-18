@@ -23,7 +23,10 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 
 - `fsw_work_process.vsix`는 [VSCode 확장](../vscode_extension/README.md)이다. 편집기, 검사, BPMN 만들기, PC의 편집기 서버, Confluence 맞추기가 들어 있다. Node.js가 없어도 된다.
 - `work_process_skill.zip`은 AI 스킬(`.agents`)과 형식 문서다. 작업 프로세스를 둔 폴더에 푼다.
-- Confluence에 올릴 `work_process_editor.js`와 `confluence_macro.html`, 브라우저로 여는 `work_process_editor.html`은 확장의 `Confluence에 올릴 편집기 파일 꺼내기`로 꺼낸다.
+- `work_process_editor.js`는 편집기다. Confluence에서 편집기를 새 버전으로 바꿀 때는 이 파일 하나만 옮긴다.
+- `confluence_macro.html`은 HTML Macro에 넣는 로더다. 처음 한 번만 쓴다.
+- `work_process_editor.html`은 PC에서 브라우저로 여는 편집기다.
+- `example_work_process.json`은 예시 작업 프로세스를 모은 것이다. 편집기의 `가져오기`로 넣는다.
 
 GitHub Actions는 편집기를 GitHub Pages에도 올린다. 주소는 `https://urmsori.github.io/fsw_work_process/`이다. 저장소의 Settings > Pages > Source를 GitHub Actions로 한 번 정해야 한다.
 
