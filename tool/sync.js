@@ -24,12 +24,16 @@ function fsDir(dir, name) {
   };
 }
 
-function config() {
-  let c = null;
-  try { c = JSON.parse(fs.readFileSync(CONFIG, 'utf8')); } catch (e) { c = null; }
-  const token = process.env.CONFLUENCE_TOKEN || '';
-  if (!c || !c.base || !c.pageId) return { error: 'tool/confluence.json에 {"base": "Confluence 주소", "pageId": "맨 위 페이지 ID"}를 적어야 합니다.' };
-  if (!token) return { error: '환경 변수 CONFLUENCE_TOKEN에 Confluence 개인 액세스 토큰을 넣어야 합니다.' };
+/* 어디를 맞출지는 o가 정한다. 비우면 이 저장소다. VSCode 확장은 폴더와 설정과 토큰을 넘긴다.
+   o.conf와 o.token은 값이거나 값을 주는 함수다. */
+const HERE = { root: ROOT, configFile: CONFIG, baseFile: BASE };
+async function config(o) {
+  const val = async v => (typeof v === 'function' ? v() : v);
+  let c = await val(o.conf) || null;
+  if (!c) { try { c = JSON.parse(fs.readFileSync(o.configFile, 'utf8')); } catch (e) { c = null; } }
+  const token = await val(o.token) || (o === HERE ? process.env.CONFLUENCE_TOKEN : '') || '';
+  if (!c || !c.base || !c.pageId) return { error: o.needConf || 'tool/confluence.json에 {"base": "Confluence 주소", "pageId": "맨 위 페이지 ID"}를 적어야 합니다.' };
+  if (!token) return { error: o.needToken || '환경 변수 CONFLUENCE_TOKEN에 Confluence 개인 액세스 토큰을 넣어야 합니다.' };
   return { env: { base: String(c.base).replace(/\/$/, ''), id: String(c.pageId), headers: { Authorization: 'Bearer ' + token } } };
 }
 
@@ -55,13 +59,13 @@ function flatNodes(root) {
 const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || []]) : '');
 const up = k => k.split('/').slice(0, -1).join('/');
 
-async function read() {
-  const c = config();
+async function read(o) {
+  const c = await config(o);
   if (c.error) return { error: c.error };
-  const local = M.folderStore(fsDir(ROOT)), remote = M.confluenceStore(c.env);
+  const local = M.folderStore(fsDir(o.root)), remote = M.confluenceStore(c.env);
   const L = await local.load(), R = await remote.load();
   let B = {};
-  try { B = JSON.parse(fs.readFileSync(BASE, 'utf8')).map || {}; } catch (e) { B = {}; }
+  try { B = JSON.parse(fs.readFileSync(o.baseFile, 'utf8')).map || {}; } catch (e) { B = {}; }
   return { local, remote, L, R, l: flat(L), r: flat(R), B, title: R.en };
 }
 function compare(s) {
@@ -78,14 +82,14 @@ function compare(s) {
   });
   return changes;
 }
-async function status() {
-  const s = await read();
+async function status(o = HERE) {
+  const s = await read(o);
   if (s.error) return { configured: false, error: s.error, changes: [] };
   return { configured: true, remote: s.title, changes: compare(s) };
 }
 /* 양쪽을 같은 모습으로 만든다. 양쪽이 다 바뀐 것은 choices가 정한다. */
-async function apply(choices, message) {
-  const s = await read();
+async function apply(choices, message, o = HERE) {
+  const s = await read(o);
   if (s.error) return { ok: false, error: s.error, log: [] };
   const changes = compare(s), pick = {};
   for (const c of changes) {
@@ -125,7 +129,7 @@ async function apply(choices, message) {
     }
   }
   const ok = log.every(x => x.ok);
-  if (ok) fs.writeFileSync(BASE, JSON.stringify({ map: merged }, null, 1) + '\n');
+  if (ok) fs.writeFileSync(o.baseFile, JSON.stringify({ map: merged }, null, 1) + '\n');
   return { ok, log };
 }
 module.exports = { ROOT, fsDir, status, apply };

@@ -2,9 +2,11 @@
 /* PC에서 편집기를 띄운다. 편집기가 저장소의 문서를 바로 읽고 쓰고, Confluence와 맞춘다. */
 const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const sync = require('./sync.js');
-const ROOT = sync.ROOT, PORT = Number(process.env.PORT) || 8770;
 
-try { execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { stdio: 'ignore' }); } catch (e) { /* 문서에 오류가 있어도 편집기는 띄운다 */ }
+/* o.root의 work_process를 편집기로 연다. o.port가 0이면 빈 포트를 쓴다. o.sync는 Confluence 맞추기의 설정이다.
+   VSCode 확장도 이 함수로 편집기를 띄운다. */
+function start(o) {
+const ROOT = o.root, HTML = o.page || path.join(ROOT, 'work_process_editor.html');
 
 /* work_process/ 아래만 읽고 쓴다. */
 function resolve(p) {
@@ -14,10 +16,10 @@ function resolve(p) {
 }
 const send = (r, code, body, type) => { r.statusCode = code; r.setHeader('content-type', type || 'text/plain; charset=utf-8'); r.end(body); };
 const json = (r, code, d) => send(r, code, JSON.stringify(d), 'application/json; charset=utf-8');
-const page = () => fs.readFileSync(path.join(ROOT, 'work_process_editor.html'), 'utf8')
+const page = () => fs.readFileSync(HTML, 'utf8')
   .replace('<script>', () => `<script>window.WP_FOLDER_API='/api/fs';window.WP_FOLDER_NAME=${JSON.stringify(path.basename(ROOT))};window.WP_SYNC_API='/api/sync';window.WP_AI_API='/api/ai';</script>\n<script>`);
 
-http.createServer((q, r) => {
+const server = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://localhost'), host = String(q.headers.host || '').replace(/:\d+$/, '');
   /* 이 PC의 브라우저가 연 편집기만 받는다. */
   if (!['localhost', '127.0.0.1'].includes(host)) return send(r, 403, '이 PC에서만 씁니다.');
@@ -29,8 +31,8 @@ http.createServer((q, r) => {
     const bytes = Buffer.concat(parts), raw = bytes.toString('utf8');
     try {
       if (u.pathname === '/' && q.method === 'GET') return send(r, 200, page(), 'text/html; charset=utf-8');
-      if (u.pathname === '/api/sync/status') return json(r, 200, await sync.status());
-      if (u.pathname === '/api/sync/apply' && q.method === 'POST') { const b = raw ? JSON.parse(raw) : {}; return json(r, 200, await sync.apply(b.choices, b.message)); }
+      if (u.pathname === '/api/sync/status') return json(r, 200, await sync.status(o.sync));
+      if (u.pathname === '/api/sync/apply' && q.method === 'POST') { const b = raw ? JSON.parse(raw) : {}; return json(r, 200, await sync.apply(b.choices, b.message, o.sync)); }
       /* 브라우저가 다른 사이트를 막을 때 LLM과 주소를 대신 부른다. 키는 지나가기만 하고 남기지 않는다. */
       if (u.pathname === '/api/ai/chat' && q.method === 'POST') {
         const b = JSON.parse(raw), res = await fetch(b.url, { method: 'POST', headers: b.headers, body: JSON.stringify(b.body) });
@@ -58,4 +60,13 @@ http.createServer((q, r) => {
       send(r, 405, '쓸 수 없는 방식입니다.');
     } catch (e) { send(r, 500, e.message); }
   });
-}).listen(PORT, '127.0.0.1', () => console.log(`편집기: http://localhost:${PORT}/`));
+});
+return new Promise((done, fail) => { server.on('error', fail); server.listen(o.port || 0, '127.0.0.1', () => done(server)); });
+}
+module.exports = { start };
+
+if (require.main === module) {
+  try { execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { stdio: 'ignore' }); } catch (e) { /* 문서에 오류가 있어도 편집기는 띄운다 */ }
+  const PORT = Number(process.env.PORT) || 8770;
+  start({ root: sync.ROOT, port: PORT }).then(() => console.log(`편집기: http://localhost:${PORT}/`), e => { console.error(e.message); process.exit(1); });
+}

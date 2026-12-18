@@ -1,0 +1,33 @@
+{
+  "name": "fsw-work-process",
+  "displayName": "FSW Work Process",
+  "description": "작업 프로세스를 그림으로 고치고, 검사하고, Confluence와 맞춘다.",
+  "version": "0.0.0",
+  "publisher": "urmsori",
+  "repository": { "type": "git", "url": "https://github.com/urmsori/fsw_work_process.git", "directory": "vscode_extension" },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": ["workspaceContains:work_process/README.md"],
+  "contributes": {
+    "commands": [
+      { "command": "workProcess.open", "category": "작업 프로세스", "title": "편집기 열기" },
+      { "command": "workProcess.openExternal", "category": "작업 프로세스", "title": "브라우저에서 편집기 열기" },
+      { "command": "workProcess.build", "category": "작업 프로세스", "title": "검사하고 BPMN 만들기" },
+      { "command": "workProcess.token", "category": "작업 프로세스", "title": "Confluence 토큰 넣기" },
+      { "command": "workProcess.files", "category": "작업 프로세스", "title": "Confluence에 올릴 편집기 파일 꺼내기" }
+    ],
+    "configuration": {
+      "title": "작업 프로세스",
+      "properties": {
+        "workProcess.confluence.base": { "type": "string", "default": "", "description": "Confluence 주소. 예: https://confluence.example.com" },
+        "workProcess.confluence.pageId": { "type": "string", "default": "", "description": "작업 프로세스를 둔 맨 위 페이지의 ID." }
+      }
+    },
+    "snippets": [{ "language": "markdown", "path": "./work_item.code-snippets" }],
+    "configurationDefaults": {
+      "markdown.validate.enabled": true,
+      "markdown.updateLinksOnFileMove.enabled": "always"
+    }
+  }
+}

@@ -3,6 +3,8 @@ VSCode
 
 이 저장소를 VSCode로 열었을 때 쓰는 설정을 둔다.
 
+Node.js가 없으면 [VSCode 확장](../vscode_extension/README.md)을 쓴다. 확장에 아래의 것이 모두 들어 있다.
+
 ## 고치기
 
 1. 저장소 폴더를 VSCode로 열고 권장 확장 `BPMN Editor`를 설치한다.
