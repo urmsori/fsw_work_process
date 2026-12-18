@@ -331,7 +331,8 @@
     <bpmn:task id="Task_planning_requisition_workforce_planning" name="인력 계획">
       <bpmn:documentation>한 해 동안 뽑을 자리와 예산을 정한다.
 시점: 해마다
-입력: 사업 계획, 채용 지표 보고 (되풀이)
+입력: 사업 계획
+재입력: 채용 지표 보고
 출력: 인력 계획
 1. 조직마다 필요한 자리를 받는다.
 2. 지난해에 한 자리를 채우는 데 걸린 날을 본다.
@@ -342,11 +343,9 @@
       <bpmn:outgoing>Flow_0</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_planning_requisition_workforce_planning_Io">
         <bpmn:dataInput id="Task_planning_requisition_workforce_planning_In_0" name="사업 계획" />
-        <bpmn:dataInput id="Task_planning_requisition_workforce_planning_In_1" name="채용 지표 보고 (되풀이)" />
         <bpmn:dataOutput id="Task_planning_requisition_workforce_planning_Out_0" name="인력 계획" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_planning_requisition_workforce_planning_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_planning_requisition_workforce_planning_In_1</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_planning_requisition_workforce_planning_Out_0</bpmn:dataOutputRefs>
@@ -359,7 +358,8 @@
     </bpmn:task>
     <bpmn:task id="Task_planning_requisition_requisition_review" name="충원 요청 검토">
       <bpmn:documentation>충원 요청이 계획과 예산에 맞는지 보고 승인받는다.
-입력: 충원 요청, 인력 계획, 다시 연 채용 건 (되풀이), 수습 종료 통지 (되풀이)
+입력: 충원 요청, 인력 계획
+재입력: 다시 연 채용 건, 수습 종료 통지
 출력: 승인한 충원 요청
 1. 계획에 있는 자리인지 본다.
 2. 빈자리를 채우는 것인지 새로 늘리는 것인지 적는다.
@@ -372,14 +372,10 @@
       <bpmn:ioSpecification id="Task_planning_requisition_requisition_review_Io">
         <bpmn:dataInput id="Task_planning_requisition_requisition_review_In_0" name="충원 요청" />
         <bpmn:dataInput id="Task_planning_requisition_requisition_review_In_1" name="인력 계획" />
-        <bpmn:dataInput id="Task_planning_requisition_requisition_review_In_2" name="다시 연 채용 건 (되풀이)" />
-        <bpmn:dataInput id="Task_planning_requisition_requisition_review_In_3" name="수습 종료 통지 (되풀이)" />
         <bpmn:dataOutput id="Task_planning_requisition_requisition_review_Out_0" name="승인한 충원 요청" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_planning_requisition_requisition_review_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_planning_requisition_requisition_review_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_planning_requisition_requisition_review_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_planning_requisition_requisition_review_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_planning_requisition_requisition_review_Out_0</bpmn:dataOutputRefs>
@@ -477,7 +473,8 @@
     </bpmn:task>
     <bpmn:task id="Task_planning_process_design_selection_plan" name="전형 계획">
       <bpmn:documentation>전형의 단계와 일정과 맡을 사람을 정한다.
-입력: 평가 역량, 직무 기술서, 전형 개선안 (되풀이)
+입력: 평가 역량, 직무 기술서
+재입력: 전형 개선안
 출력: 전형 계획, 채용 일정
 1. 역량마다 어느 전형에서 볼지 짝짓는다.
 2. 한 역량을 두 번 넘게 묻지 않게 한다.
@@ -489,13 +486,11 @@
       <bpmn:ioSpecification id="Task_planning_process_design_selection_plan_Io">
         <bpmn:dataInput id="Task_planning_process_design_selection_plan_In_0" name="평가 역량" />
         <bpmn:dataInput id="Task_planning_process_design_selection_plan_In_1" name="직무 기술서" />
-        <bpmn:dataInput id="Task_planning_process_design_selection_plan_In_2" name="전형 개선안 (되풀이)" />
         <bpmn:dataOutput id="Task_planning_process_design_selection_plan_Out_0" name="전형 계획" />
         <bpmn:dataOutput id="Task_planning_process_design_selection_plan_Out_1" name="채용 일정" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_planning_process_design_selection_plan_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_planning_process_design_selection_plan_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_planning_process_design_selection_plan_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_planning_process_design_selection_plan_Out_0</bpmn:dataOutputRefs>
@@ -513,7 +508,8 @@
     </bpmn:task>
     <bpmn:task id="Task_sourcing_posting_channel_selection" name="모집 경로 정하기">
       <bpmn:documentation>어디에서 지원자를 찾을지 정한다.
-입력: 직무 기술서, 채용 지표 보고 (되풀이)
+입력: 직무 기술서
+재입력: 채용 지표 보고
 출력: 모집 경로 계획
 1. 지난 채용에서 경로마다 합격자가 몇 명 나왔는지 본다.
 2. 이 직무의 사람들이 모이는 곳을 찾는다.
@@ -523,11 +519,9 @@
       <bpmn:outgoing>Flow_8</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_sourcing_posting_channel_selection_Io">
         <bpmn:dataInput id="Task_sourcing_posting_channel_selection_In_0" name="직무 기술서" />
-        <bpmn:dataInput id="Task_sourcing_posting_channel_selection_In_1" name="채용 지표 보고 (되풀이)" />
         <bpmn:dataOutput id="Task_sourcing_posting_channel_selection_Out_0" name="모집 경로 계획" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_sourcing_posting_channel_selection_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_sourcing_posting_channel_selection_In_1</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_sourcing_posting_channel_selection_Out_0</bpmn:dataOutputRefs>
@@ -540,7 +534,8 @@
     </bpmn:task>
     <bpmn:task id="Task_sourcing_posting_employer_branding" name="채용 홍보 자료 만들기">
       <bpmn:documentation>회사와 팀을 알리는 자료를 만든다.
-입력: 직무 기술서, 지원자 경험 조사 결과 (되풀이)
+입력: 직무 기술서
+재입력: 지원자 경험 조사 결과
 출력: 채용 홍보 자료
 1. 팀 사람을 만나 하는 일과 일하는 방식을 듣는다.
 2. 지원자가 조사에서 궁금해한 것을 고른다.
@@ -550,11 +545,9 @@
       <bpmn:outgoing>Flow_9</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_sourcing_posting_employer_branding_Io">
         <bpmn:dataInput id="Task_sourcing_posting_employer_branding_In_0" name="직무 기술서" />
-        <bpmn:dataInput id="Task_sourcing_posting_employer_branding_In_1" name="지원자 경험 조사 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_sourcing_posting_employer_branding_Out_0" name="채용 홍보 자료" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_sourcing_posting_employer_branding_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_sourcing_posting_employer_branding_In_1</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_sourcing_posting_employer_branding_Out_0</bpmn:dataOutputRefs>
@@ -720,7 +713,8 @@
     </bpmn:task>
     <bpmn:task id="Task_sourcing_outreach_direct_sourcing" name="직접 발굴">
       <bpmn:documentation>맞는 사람을 찾아 먼저 연락한다.
-입력: 직무 요건, 모집 경로 계획, 채용 홍보 자료, 인재 풀 (되풀이)
+입력: 직무 요건, 모집 경로 계획, 채용 홍보 자료
+재입력: 인재 풀
 출력: 발굴한 후보자
 1. 인재 풀에서 요건에 맞는 사람을 먼저 찾는다.
 2. 경력 사이트와 공개된 작업물에서 찾는다.
@@ -733,13 +727,11 @@
         <bpmn:dataInput id="Task_sourcing_outreach_direct_sourcing_In_0" name="직무 요건" />
         <bpmn:dataInput id="Task_sourcing_outreach_direct_sourcing_In_1" name="모집 경로 계획" />
         <bpmn:dataInput id="Task_sourcing_outreach_direct_sourcing_In_2" name="채용 홍보 자료" />
-        <bpmn:dataInput id="Task_sourcing_outreach_direct_sourcing_In_3" name="인재 풀 (되풀이)" />
         <bpmn:dataOutput id="Task_sourcing_outreach_direct_sourcing_Out_0" name="발굴한 후보자" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_sourcing_outreach_direct_sourcing_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_sourcing_outreach_direct_sourcing_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_sourcing_outreach_direct_sourcing_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_sourcing_outreach_direct_sourcing_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_sourcing_outreach_direct_sourcing_Out_0</bpmn:dataOutputRefs>
@@ -1264,7 +1256,8 @@
     </bpmn:task>
     <bpmn:task id="Task_offer_proposal_offer_draft" name="처우안 작성">
       <bpmn:documentation>합격자에게 줄 조건을 정한다.
-입력: 합격자 명단, 보상 범위, 전화 면담 기록, 차순위 후보 (되풀이)
+입력: 합격자 명단, 보상 범위, 전화 면담 기록
+재입력: 차순위 후보
 출력: 처우안
 1. 지금 받는 보상과 바라는 보상을 본다.
 2. 같은 직급 재직자의 보상과 견준다.
@@ -1277,13 +1270,11 @@
         <bpmn:dataInput id="Task_offer_proposal_offer_draft_In_0" name="합격자 명단" />
         <bpmn:dataInput id="Task_offer_proposal_offer_draft_In_1" name="보상 범위" />
         <bpmn:dataInput id="Task_offer_proposal_offer_draft_In_2" name="전화 면담 기록" />
-        <bpmn:dataInput id="Task_offer_proposal_offer_draft_In_3" name="차순위 후보 (되풀이)" />
         <bpmn:dataOutput id="Task_offer_proposal_offer_draft_Out_0" name="처우안" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_offer_proposal_offer_draft_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_offer_proposal_offer_draft_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_offer_proposal_offer_draft_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_offer_proposal_offer_draft_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_offer_proposal_offer_draft_Out_0</bpmn:dataOutputRefs>
@@ -1327,7 +1318,8 @@
     <bpmn:task id="Task_offer_proposal_offer_approval" name="처우 승인">
       <bpmn:documentation>처우안을 승인받는다.
 시점: 채용을 결정하고 사흘 안에
-입력: 처우안, 조정 요청 (되풀이)
+입력: 처우안
+재입력: 조정 요청
 출력: 승인한 처우안
 1. 범위 안이면 채용 부서장의 승인을 받는다.
 2. 범위를 넘으면 까닭을 적어 임원의 승인을 받는다.
@@ -1337,11 +1329,9 @@
       <bpmn:outgoing>Flow_138</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_offer_proposal_offer_approval_Io">
         <bpmn:dataInput id="Task_offer_proposal_offer_approval_In_0" name="처우안" />
-        <bpmn:dataInput id="Task_offer_proposal_offer_approval_In_1" name="조정 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_offer_proposal_offer_approval_Out_0" name="승인한 처우안" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_offer_proposal_offer_approval_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_offer_proposal_offer_approval_In_1</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_offer_proposal_offer_approval_Out_0</bpmn:dataOutputRefs>
@@ -2521,15 +2511,15 @@
     <bpmn:sequenceFlow id="Flow_183" sourceRef="Task_operations_measurement_pipeline_metrics" targetRef="Join_Task_operations_measurement_quality_of_hire_review" />
     <bpmn:sequenceFlow id="Flow_184" sourceRef="Task_operations_measurement_candidate_survey" targetRef="Join_Task_operations_measurement_quality_of_hire_review" />
     <bpmn:sequenceFlow id="Flow_185" sourceRef="Task_operations_measurement_quality_of_hire_review" targetRef="End_Task_operations_measurement_quality_of_hire_review" />
-    <bpmn:sequenceFlow id="Flow_186" name="되풀이" sourceRef="Task_offer_settlement_negotiation" targetRef="Task_offer_proposal_offer_approval" />
-    <bpmn:sequenceFlow id="Flow_187" name="되풀이" sourceRef="Task_offer_settlement_decline_handling" targetRef="Task_offer_proposal_offer_draft" />
-    <bpmn:sequenceFlow id="Flow_188" name="되풀이" sourceRef="Task_operations_measurement_quality_of_hire_review" targetRef="Task_planning_process_design_selection_plan" />
-    <bpmn:sequenceFlow id="Flow_189" name="되풀이" sourceRef="Task_offer_settlement_decline_handling" targetRef="Task_planning_requisition_requisition_review" />
-    <bpmn:sequenceFlow id="Flow_190" name="되풀이" sourceRef="Task_onboarding_probation_probation_decision" targetRef="Task_planning_requisition_requisition_review" />
-    <bpmn:sequenceFlow id="Flow_191" name="되풀이" sourceRef="Task_operations_measurement_pipeline_metrics" targetRef="Task_planning_requisition_workforce_planning" />
-    <bpmn:sequenceFlow id="Flow_192" name="되풀이" sourceRef="Task_operations_data_talent_pool" targetRef="Task_sourcing_outreach_direct_sourcing" />
-    <bpmn:sequenceFlow id="Flow_193" name="되풀이" sourceRef="Task_operations_measurement_pipeline_metrics" targetRef="Task_sourcing_posting_channel_selection" />
-    <bpmn:sequenceFlow id="Flow_194" name="되풀이" sourceRef="Task_operations_measurement_candidate_survey" targetRef="Task_sourcing_posting_employer_branding" />
+    <bpmn:sequenceFlow id="Flow_186" name="재입력" sourceRef="Task_offer_settlement_negotiation" targetRef="Task_offer_proposal_offer_approval" />
+    <bpmn:sequenceFlow id="Flow_187" name="재입력" sourceRef="Task_offer_settlement_decline_handling" targetRef="Task_offer_proposal_offer_draft" />
+    <bpmn:sequenceFlow id="Flow_188" name="재입력" sourceRef="Task_operations_measurement_quality_of_hire_review" targetRef="Task_planning_process_design_selection_plan" />
+    <bpmn:sequenceFlow id="Flow_189" name="재입력" sourceRef="Task_offer_settlement_decline_handling" targetRef="Task_planning_requisition_requisition_review" />
+    <bpmn:sequenceFlow id="Flow_190" name="재입력" sourceRef="Task_onboarding_probation_probation_decision" targetRef="Task_planning_requisition_requisition_review" />
+    <bpmn:sequenceFlow id="Flow_191" name="재입력" sourceRef="Task_operations_measurement_pipeline_metrics" targetRef="Task_planning_requisition_workforce_planning" />
+    <bpmn:sequenceFlow id="Flow_192" name="재입력" sourceRef="Task_operations_data_talent_pool" targetRef="Task_sourcing_outreach_direct_sourcing" />
+    <bpmn:sequenceFlow id="Flow_193" name="재입력" sourceRef="Task_operations_measurement_pipeline_metrics" targetRef="Task_sourcing_posting_channel_selection" />
+    <bpmn:sequenceFlow id="Flow_194" name="재입력" sourceRef="Task_operations_measurement_candidate_survey" targetRef="Task_sourcing_posting_employer_branding" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_hiring_work_process">
     <bpmndi:BPMNPlane id="Plane_hiring_work_process" bpmnElement="Collaboration_hiring_work_process">

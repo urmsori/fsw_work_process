@@ -602,14 +602,14 @@
 <polyline points="8350,6480 8350,6461.5 7196,6461.5 7196,1901.5 7182,1901.5 7182,1920" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
 <polyline points="8350,4770 8350,4751.5 5096,4751.5 5096,1903.1 5082,1903.1 5082,1920" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
 <polyline points="12550,4770 12550,4753.1 10196,4753.1 10196,7603.1 10182,7603.1 10182,7620" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
-<text x="12587" y="4763.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="9601" y="6093.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="6901" y="3243.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="6901" y="3433.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="4801" y="963.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="7201" y="1913.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="5101" y="1915.1" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="10201" y="7615.1" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="12587" y="4763.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="9601" y="6093.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="6901" y="3243.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="6901" y="3433.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="4801" y="963.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="7201" y="1913.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="5101" y="1915.1" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="10201" y="7615.1" font-size="10" fill="#7a3fb5">재입력</text>
 <line x1="498" y1="90" x2="498" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M480,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="498" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">사용자 요구</text>

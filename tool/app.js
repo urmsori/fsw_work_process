@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.14.0';
+const VER = '0.15.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -188,41 +188,31 @@ async function connect(a, b) {
   const n = ix.byId[b], from = ix.byId[a];
   if (!n || !from || a === b || from.kind !== n.kind) return undefined;
   const outs = (from.outputs || []).map(WP.inName);
-  if (outs.some(o => n.inputs.map(WP.inName).includes(o))) return toast('이미 이어져 있다.');
+  if (outs.some(o => [...n.inputs, ...(n.reinputs || [])].map(WP.inName).includes(o))) return toast('이미 이어져 있다.');
   if (!outs.length) return toast(`${from.ko}에 출력이 없다. 출력을 먼저 적는다.`);
-  /* 뒤에서 앞으로 이으면 되풀이다. */
+  /* 뒤에서 앞으로 이으면 재입력이다. */
   const loop = WP.reaches(ix, b, a);
-  if (loop && !(await ask('되풀이로 잇기', [], '되풀이로 잇기', `${n.ko}${jo(n.ko, '이', '가')} ${from.ko}보다 앞이다. 되풀이해서 돌아오는 것으로 잇는다. 입력에 (되풀이)가 붙는다.`))) return undefined;
+  if (loop && !(await ask('재입력으로 잇기', [], '재입력으로 잇기', `${n.ko}${jo(n.ko, '이', '가')} ${from.ko}보다 앞이다. 뒤에서 돌아와 다시 받는 것으로 잇는다. 재입력에 적힌다.`))) return undefined;
   let out = outs[0];
   if (outs.length > 1) {
     const v = await ask(`${n.ko}${jo(n.ko, '이', '가')} 받을 것`, [{ name: 'out', label: `${from.ko}의 출력`, options: outs.map(o => ({ value: o, label: o })) }], '잇기');
     if (!v || !v.out) return undefined;
     out = v.out;
   }
-  n.inputs.push(loop ? `${out} (되풀이)` : out);
+  if (loop) n.reinputs = [...(n.reinputs || []), out]; else n.inputs.push(out);
   log(`${n.ko}${jo(n.ko, '이', '가')} ${from.ko}의 ${out}${jo(out, '을', '를')} 받게 했다`);
   return commit([n]);
 }
 function cut(a, b) {
   const n = ix.byId[b], from = ix.byId[a];
   if (!n || !from) return undefined;
-  n.inputs = n.inputs.filter(x => !(from.outputs || []).map(WP.inName).includes(WP.inName(x)));
+  { const outs = (from.outputs || []).map(WP.inName), keep = x => !outs.includes(WP.inName(x)); n.inputs = n.inputs.filter(keep); n.reinputs = (n.reinputs || []).filter(keep); }
   selFlow = null;
   log(`${n.ko}의 입력에서 ${from.ko}의 출력을 뺐다`);
   return commit([n]);
 }
 /* 문서 원본. 편집기가 쓰는 md 그대로다. */
-function mdOf(n) {
-  const doc = parse(n.doc ? WP.serialize(n.doc) : `# ${n.en}\n${n.ko}\n`);
-  doc.h1 = n.en; doc.ko = n.ko; WP.setDesc(doc, n.desc);
-  if (linkable(n)) {
-    const when = (n.when || []).filter(w => w.text).map(w => w.text);
-    if (when.length) WP.setList(doc, '시점', when); else doc.sections = doc.sections.filter(x => x.title !== '시점');
-    WP.setList(doc, '입력', n.inputs || []); WP.setList(doc, '출력', n.outputs || []);
-    if (n.kind === 'item') WP.setSteps(doc, n.steps || []);
-  }
-  return WP.serialize(doc);
-}
+const mdOf = n => WP.serialize(WP.toDoc(n, parse(n.doc ? WP.serialize(n.doc) : `# ${n.en}\n${n.ko}\n`), linkable(n)));
 /* md로 보고 md로 고친다. 고친 md를 읽어 같은 자리에 적는다. */
 async function editMd(n) {
   const can = store && !fixed(n), was = mdOf(n);
@@ -234,7 +224,8 @@ async function editMd(n) {
   const en = m.en.trim() !== n.en ? m.en.trim() : '';
   if (en && store.titled && n.kind !== 'item') return toast('영문 이름은 Confluence 페이지 제목이라 페이지에서 바꾼다. 고치지 않았다.');
   n.ko = m.ko.trim(); n.desc = m.desc;
-  if (linkable(n)) { n.when = m.when; n.inputs = m.inputs; n.outputs = m.outputs; if (n.kind === 'item') n.steps = m.steps; }
+  if (linkable(n)) { n.when = m.when; n.inputs = m.inputs; n.reinputs = m.reinputs; n.outputs = m.outputs; if (n.kind === 'item') n.steps = m.steps; }
+  n.notes = m.notes;
   if (n.doc) { doc.h1 = n.en; n.doc = doc; }
   log(`${n.ko}의 md를 고쳤다`);
   await commit([n]);
@@ -286,7 +277,7 @@ async function makeNode(parent, kind, f) {
   if (ix.byId[id] || ix.all.some(x => x.kind !== 'root' && (kind === 'process' ? x.kind === 'process' : ix.processOf(x.id) === proc) && slug(x.en) === slug(f.en))) { toast('같은 영문 이름이 이미 있다.'); return null; }
   try {
     const n = fromDoc(parse(`# ${f.en}\n${f.ko}\n\n${f.desc || ''}\n` + (linkable({ kind }) ? '\n## 입력\n\n## 출력\n' : '')), { id, kind });
-    ['when', 'inputs', 'outputs', 'steps'].forEach(k => { if (f[k]) n[k] = f[k]; });
+    ['when', 'inputs', 'reinputs', 'outputs', 'steps', 'notes'].forEach(k => { if (f[k]) n[k] = f[k]; });
     if (!n.children) n.children = [];
     n.h = await store.create(parent, n);
     parent.children.push(n);
@@ -325,7 +316,7 @@ async function copyProcess(n) {
   const walk = async (src, dst) => {
     /* 만들 때마다 순서를 다시 매기므로, 처음 순서를 잡아 두고 돈다. */
     for (const c of src.children.slice()) {
-      const m = await makeNode(dst, c.kind, { name: store.titled ? '' : c.name, en: c.en, ko: c.ko, desc: c.desc, when: (c.when || []).map(w => ({ text: w.text })), inputs: (c.inputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice() });
+      const m = await makeNode(dst, c.kind, { name: store.titled ? '' : c.name, en: c.en, ko: c.ko, desc: c.desc, when: (c.when || []).map(w => ({ text: w.text })), inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), notes: (c.notes || []).map(x => Object.assign({}, x)) });
       if (!m) throw new Error(`${c.ko}에서 멈췄다.`);
       await carry(c, m);
       count++; await walk(c, m);
@@ -343,7 +334,7 @@ async function duplicate(list) {
     const parent = ix.byId[ix.parent[n.id]], proc = ix.processOf(n.id);
     let name = n.name + '_copy', en = n.en + ' Copy', k = 2;
     while (ix.all.some(x => ix.processOf(x.id) === proc && (slug(x.en) === slug(en) || x.id === `${parent.id}/${name}`))) { name = `${n.name}_copy${k}`; en = `${n.en} Copy ${k}`; k++; }
-    const c = await makeNode(parent, 'item', { name: store.titled ? '' : name, en, ko: n.ko + ' 복사', desc: n.desc, when: n.when.map(w => Object.assign({}, w)), inputs: n.inputs.slice(), outputs: [], steps: (n.steps || []).slice() });
+    const c = await makeNode(parent, 'item', { name: store.titled ? '' : name, en, ko: n.ko + ' 복사', desc: n.desc, when: n.when.map(w => Object.assign({}, w)), inputs: n.inputs.slice(), reinputs: (n.reinputs || []).slice(), outputs: [], steps: (n.steps || []).slice(), notes: (n.notes || []).map(x => Object.assign({}, x)) });
     if (c) { await carry(n, c); made.push(c.id); }
   }
   if (!made.length) return;
@@ -418,7 +409,7 @@ async function moveTo(list) {
   toast(`${ids.length}개를 옮겼다.`);
   go(ids[0]);
 }
-const feeders = n => ix.all.filter(x => x.kind === n.kind && x.id !== n.id && ix.processOf(x.id) === ix.processOf(n.id) && (x.outputs || []).length && !(x.outputs || []).some(o => n.inputs.map(WP.inName).includes(WP.inName(o))));
+const feeders = n => ix.all.filter(x => x.kind === n.kind && x.id !== n.id && ix.processOf(x.id) === ix.processOf(n.id) && (x.outputs || []).length && !(x.outputs || []).some(o => [...n.inputs, ...(n.reinputs || [])].map(WP.inName).includes(WP.inName(o))));
 async function linkFrom(n) {
   const label = x => (n.kind === 'item' ? `${ix.byId[ix.phaseOf(x.id)].ko} \u203A ${x.ko}` : x.ko);
   const v = await ask(`${n.ko}${jo(n.ko, '이', '가')} 출력을 받을 곳`, [{ name: 'from', label: `출력을 주는 ${KIND[n.kind]}`, options: feeders(n).map(x => ({ value: x.id, label: label(x) })) }], '고르기');
@@ -641,7 +632,7 @@ const AI_API = window.WP_AI_API || '';
 let aiOn = false, aiBusy = null, aiPane = null, aiSet = Object.assign({}, WPAI.DEFAULTS, load('wp-ai', {}));
 const aiMsgs = [];
 const brief = n => ({ id: n.id, kind: KIND[n.kind], en: n.en, ko: n.ko });
-const whole = n => Object.assign(brief(n), { desc: n.desc || '', when: (n.when || []).map(w => w.text), inputs: n.inputs || [], outputs: n.outputs || [], steps: n.steps || [],
+const whole = n => Object.assign(brief(n), { desc: n.desc || '', when: (n.when || []).map(w => w.text), inputs: n.inputs || [], reinputs: n.reinputs || [], outputs: n.outputs || [], steps: n.steps || [],
   children: (n.children || []).map(c => c.id), before: ix.refs(n), after: ix.succs[n.id] || [] });
 const need = id => { const n = ix.byId[id]; if (!n) throw new Error(`${id}는 없다. list로 id를 확인한다.`); return n; };
 const texts = v => (Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : null);
@@ -651,7 +642,7 @@ const problemsOf = id => WP.issues(ix).filter(i => i.id === id).map(i => i.msg);
 async function heard(fn) { lastToast = ''; const r = await fn(); return { r, said: lastToast === '저장했다.' || lastToast === '만들었다.' ? '' : lastToast }; }
 function listsOf(a, kind) {
   const f = {};
-  ['when', 'inputs', 'outputs', 'steps'].forEach(k => {
+  ['when', 'inputs', 'reinputs', 'outputs', 'steps'].forEach(k => {
     const v = texts(a[k]);
     if (!v || !linkable({ kind }) || (kind !== 'item' && (k === 'when' || k === 'steps'))) return;
     f[k] = k === 'when' ? v.map(text => ({ text })) : v;
@@ -1205,6 +1196,7 @@ function renderTop() {
 const LISTS = [
   { key: 'when', label: '시점', add: '시점 더하기', hint: 'PDR부터, CDR까지처럼 순서와 다른 때를 글로 적는다. 순서는 입력이 정한다.' },
   { key: 'inputs', label: '입력', add: '입력 더하기' },
+  { key: 'reinputs', label: '재입력', add: '재입력 더하기', hint: '뒤에서 돌아와 다시 받는 것이다. 순서를 정하지 않는다.' },
   { key: 'steps', label: '작업 스텝', add: '작업 스텝 더하기', hint: '작업 항목 안에서 혼자 순서대로 하는 일이다.' },
   { key: 'outputs', label: '출력', add: '출력 더하기' }];
 let dragRow = null;
@@ -1231,8 +1223,8 @@ function renderProps() {
   const head = el('div', { class: 'p-head' }, el('span', { class: `dot k-${n.kind}` }), el('span', { class: 'cap' }, KIND[n.kind]), el('strong', {}, n.ko));
   /* 입력 아래에는 그것을 주는 쪽이, 출력 아래에는 그것을 받는 쪽이 한 줄에 하나씩 나온다. */
   const peers = linkable(n) ? ix.all.filter(x => x.kind === n.kind && x.id !== n.id && ix.processOf(x.id) === ix.processOf(n.id)) : [];
-  const givers = t => peers.filter(x => (x.outputs || []).some(o => WP.inName(o) === WP.inName(t))), takers = t => peers.filter(x => (x.inputs || []).some(i => WP.inName(i) === WP.inName(t)));
-  const sub = (t, key) => { const xs = key === 'inputs' ? givers(t) : takers(t); return el('div', { class: 'sub' }, xs.length ? xs.map(x => link(x.id)) : el('span', { class: 'meta' + (key === 'inputs' ? ' ext' : ''), title: key === 'inputs' ? '어느 작업 항목의 출력도 아니다' : '입력으로 쓰는 작업 항목이 없다' }, key === 'inputs' ? '밖에서 받음' : '받는 곳 없음')); };
+  const givers = t => peers.filter(x => (x.outputs || []).some(o => WP.inName(o) === WP.inName(t))), takers = t => peers.filter(x => [...(x.inputs || []), ...(x.reinputs || [])].some(i => WP.inName(i) === WP.inName(t)));
+  const sub = (t, key) => { const xs = key === 'outputs' ? takers(t) : givers(t); return el('div', { class: 'sub' }, xs.length ? xs.map(x => link(x.id)) : el('span', { class: 'meta' + (key === 'outputs' ? '' : ' ext'), title: key === 'outputs' ? '입력으로 쓰는 작업 항목이 없다' : '어느 작업 항목의 출력도 아니다' }, key === 'inputs' ? '밖에서 받음' : key === 'outputs' ? '받는 곳 없음' : '주는 곳 없음')); };
   const from = i => el('div', {}, el('span', {}, WP.withLink(i, ''), linkMark(n, i)), sub(i, 'inputs'));
   const to = o => el('div', {}, el('span', {}, WP.inName(o), linkMark(n, o)), sub(o, 'outputs'));
   if (!store || fixed(n)) {
@@ -1240,9 +1232,11 @@ function renderProps() {
     if (n.desc) add('설명', n.desc);
     if ((n.when || []).length) add('시점', list(n.when.map(w => w.text)));
     if ((n.inputs || []).length) add('입력', list(n.inputs.map(from)));
+    if ((n.reinputs || []).length) add('재입력', list(n.reinputs.map(i => el('div', {}, el('span', {}, WP.inName(i), linkMark(n, i)), sub(i, 'reinputs')))));
     if ((n.steps || []).length) add('작업 스텝', el('ol', {}, n.steps.map(x => el('li', {}, x))));
     if ((n.outputs || []).length) add('출력', list(n.outputs.map(to)));
     if ((n.children || []).length) add('안에 든 것', `${KIND[n.children[0].kind]} ${n.children.length}개`);
+    (n.notes || []).forEach(x => add(x.title, el('div', { class: 'notetext' }, x.text)));
     add('문서', where());
     dl.append(el('dd', { class: 'gap' }, el('button', { class: 'btn', onclick: () => editMd(n) }, 'md 보기')));
     if (store && store.titled) dl.append(el('dt', {}, '편집기'), el('dd', {}, `${NAME} ${VER}`), el('dd', { class: 'gap' },
@@ -1265,7 +1259,7 @@ function renderProps() {
   }
   const sections = [];
   if (linkable(n)) (n.kind === 'item' ? LISTS : LISTS.filter(l => l.key !== 'steps')).forEach(L => {
-    const io = L.key === 'inputs' || L.key === 'outputs';
+    const io = L.key === 'inputs' || L.key === 'reinputs' || L.key === 'outputs';
     /* 입력과 출력은 이름만 보이고, 링크는 옆의 단추로 건다. */
     const rows = n[L.key] || [], textOf = r => (L.key === 'when' ? r.text : io ? WP.withLink(r, '') : r), wrap = v => (L.key === 'when' ? { text: v } : v);
     const set = (next, then) => { pendingEdit = then ? Object.assign({ key: L.key }, then) : null; return listEdit(n, L.key, next, L.label); };
@@ -1315,7 +1309,7 @@ function renderProps() {
       row.addEventListener('drop', e => { e.preventDefault(); row.classList.remove('over'); if (dragRow && dragRow.key === L.key && dragRow.i !== i) swap(dragRow.i, i); dragRow = null; });
       return row;
     });
-    const options = L.key === 'inputs' ? [...new Set(ix.items.filter(x => ix.processOf(x.id) === ix.processOf(n.id)).flatMap(x => x.outputs.map(WP.inName)))].sort().filter(v => !rows.map(WP.inName).includes(v))
+    const options = L.key === 'inputs' || L.key === 'reinputs' ? [...new Set(ix.items.filter(x => ix.processOf(x.id) === ix.processOf(n.id)).flatMap(x => x.outputs.map(WP.inName)))].sort().filter(v => !rows.map(WP.inName).includes(v))
       : L.key === 'when' ? [...new Set(ix.all.flatMap(x => (x.when || []).map(w => w.text)))].sort().filter(v => !rows.some(r => r.text === v)) : [];
     const id = 'wp-opts-' + L.key, adder = el('input', { class: 'adder', placeholder: '+ ' + L.add, 'aria-label': L.add, list: options.length ? id : false, 'data-add': L.key });
     const push = () => { const v = adder.value.trim(); if (!v) return; if (clash(v, -1)) { adder.value = ''; return toast('같은 것이 이미 있다.'); } set([...rows, wrap(v)], { mode: 'add' }); };
@@ -1333,6 +1327,8 @@ function renderProps() {
     linkable(n) ? el('p', { class: 'hint' }, 'Enter 다음 줄 · Alt+↑↓ 순서 바꾸기 · Esc 취소') : '',
     el('div', { class: 'gap' }, el('button', { class: 'btn', title: 'md 원본을 보고 고친다', onclick: () => editMd(n) }, 'md로 고치기'), CHILD[n.kind] ? el('button', { class: 'btn', title: CMD.create.why() || 'A', onclick: () => run('create') }, `새 ${KIND[CHILD[n.kind]]}`) : '',
       el('button', { class: 'btn bad', title: 'Del', onclick: () => run('del') }, `이 ${KIND[n.kind]} 지우기`)));
+  /* 다른 제목은 설명이다. 여기서는 보기만 하고, md로 고친다. */
+  (n.notes || []).forEach(x => sections.push(el('section', { class: 'sec note' }, el('h3', {}, x.title), el('div', { class: 'notetext' }, x.text))));
   box.replaceChildren(head, dl, ...sections, foot);
   if (pendingEdit) {
     const p = pendingEdit; pendingEdit = null;

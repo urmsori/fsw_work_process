@@ -4,7 +4,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api; else root.WP = api;
 })(this, function () {
   const TYPE_ORDER = ['analysis', 'design', 'authoring', 'verification'];
-  const ORDER = ['시점', '입력', '출력', '작업 스텝'];
+  const ORDER = ['시점', '입력', '재입력', '출력', '작업 스텝'];
   const COL_W = 300, HEAD_W = 30, TASK_W = 120, TASK_H = 70, GW = 40, EV = 36, DATA_W = 36, DATA_H = 46;
 
   /* README.md */
@@ -34,7 +34,7 @@
   function setList(doc, title, list) {
     let s = doc.sections.find(x => x.title === title);
     if (!s) {
-      /* 절은 시점, 입력, 출력, 작업 스텝 순서로 둔다. */
+      /* 절은 시점, 입력, 재입력, 출력, 작업 스텝 순서로 둔다. */
       const at = doc.sections.findIndex(x => ORDER.indexOf(x.title) > ORDER.indexOf(title));
       s = { title, lines: [] };
       if (at < 0) doc.sections.push(s); else doc.sections.splice(at, 0, s);
@@ -50,6 +50,37 @@
     if (!s) { s = { title: '작업 스텝', lines: [] }; doc.sections.push(s); const last = doc.sections[doc.sections.length - 2]; if (last && last.lines[last.lines.length - 1] !== '') last.lines.push(''); }
     const rest = s.lines.filter(l => l.trim() && !/^\d+\.\s/.test(l));
     s.lines = ['', ...list.map((v, i) => `${i + 1}. ${v}`), '', ...(rest.length ? [...rest, ''] : [])];
+  }
+  /* 도구가 읽는 제목은 ORDER의 다섯이다. 다른 제목은 설명이라 그대로 둔다. */
+  const noteText = s => s.lines.map(l => l.replace(/\s+$/, '')).join('\n').replace(/^\n+|\n+$/g, '');
+  const getNotes = doc => doc.sections.filter(s => !ORDER.includes(s.title)).map(s => ({ title: s.title, text: noteText(s) }));
+  function setNotes(doc, notes) {
+    notes = (notes || []).filter(x => x && String(x.title || '').trim() && !ORDER.includes(String(x.title).trim())).map(x => ({ title: String(x.title).trim(), text: String(x.text || '').replace(/\r/g, '').replace(/^\n+|\s+$/g, '') }));
+    if (JSON.stringify(getNotes(doc)) === JSON.stringify(notes)) return;
+    /* 있던 자리는 지키고, 없어진 것은 빼고, 새것은 끝에 붙인다. */
+    const left = notes.slice();
+    doc.sections = doc.sections.filter(sec => {
+      if (ORDER.includes(sec.title)) return true;
+      const i = left.findIndex(x => x.title === sec.title);
+      if (i < 0) return false;
+      const x = left.splice(i, 1)[0];
+      if (noteText(sec) !== x.text) sec.lines = ['', ...(x.text ? [...x.text.split('\n'), ''] : [])];
+      return true;
+    });
+    left.forEach(x => { const last = doc.sections[doc.sections.length - 1]; if (last && last.lines[last.lines.length - 1] !== '') last.lines.push(''); doc.sections.push({ title: x.title, lines: ['', ...(x.text ? [...x.text.split('\n'), ''] : [])] }); });
+  }
+  /* 작업 항목이나 작업 페이즈에 적힌 것을 문서로 옮긴다. 없는 절은 제목도 적지 않는다. */
+  function toDoc(n, doc, lists) {
+    doc.h1 = n.en; doc.ko = n.ko; setDesc(doc, n.desc);
+    if (lists) {
+      const opt = (title, list) => { if (list.length) setList(doc, title, list); else doc.sections = doc.sections.filter(x => x.title !== title); };
+      opt('시점', (n.when || []).filter(w => w.text).map(w => w.text));
+      setList(doc, '입력', n.inputs || []); opt('재입력', n.reinputs || []); setList(doc, '출력', n.outputs || []);
+      if (n.kind === 'item') setSteps(doc, n.steps || []);
+    }
+    /* 맨 위 README.md는 정의를 적는 곳이라 건드리지 않는다. */
+    if (n.kind !== 'root') setNotes(doc, n.notes || []);
+    return doc;
   }
   function norm(path) {
     const out = [];
@@ -71,7 +102,7 @@
     n.name = n.id.split('/').pop();
     /* 시점은 순서와 다른 축이다. 글로만 적는다. */
     n.when = getList(doc, '시점').map(text => ({ text }));
-    n.inputs = getList(doc, '입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.children = n.children || [];
+    n.inputs = getList(doc, '입력'); n.reinputs = getList(doc, '재입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.notes = n.kind === 'root' ? [] : getNotes(doc); n.children = n.children || [];
     return n;
   }
 
@@ -85,13 +116,11 @@
   const marksOf = n => (n.when || []).map(w => markOf(w.text)).filter(Boolean);
 
   /* 색인 */
-  /* 되풀이해서 돌아오는 입력은 끝에 (되풀이)를 적는다. 이름이 같으면 같은 것이지만 순서는 정하지 않는다. */
-  const LOOP = /\s*\(되풀이\)\s*$/;
   /* 입력과 출력에는 `[이름](주소)`로 링크를 걸 수 있다. 이름은 링크를 뗀 글자다. 주소가 `files/파일 이름`이면 그 문서 옆 files 폴더의 파일이다. */
   const MDLINK = /\[([^\]]*)\]\(([^)]*)\)/g, FILES = 'files/';
-  const isLoop = text => LOOP.test(String(text)), inName = text => String(text).replace(LOOP, '').replace(MDLINK, '$1').trim();
+  const inName = text => String(text).replace(MDLINK, '$1').trim();
   const linkOf = text => (new RegExp(MDLINK.source).exec(String(text)) || [])[2] || '';
-  const withLink = (text, url) => { const name = inName(text); return (url ? `[${name.replace(/[\[\]]/g, '')}](${url})` : name) + (isLoop(text) ? ' (되풀이)' : ''); };
+  const withLink = (text, url) => { const name = inName(text); return url ? `[${name.replace(/[\[\]]/g, '')}](${url})` : name; };
   /* 한글은 그대로 두고, 링크를 깨는 글자만 바꿔 적는다. */
   const fileLink = name => FILES + String(name).replace(/[%\s()<>[\]]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
   const fileOfLink = url => { if (!String(url).startsWith(FILES)) return ''; try { return decodeURIComponent(url.slice(FILES.length)); } catch (e) { return ''; } };
@@ -106,8 +135,9 @@
     const made = {};
     ix.all.forEach(n => (n.outputs || []).forEach(o => { const k = n.kind + '|' + ix.ancestors(n.id)[1] + '|' + inName(o); (made[k] = made[k] || []).push(n.id); }));
     const from = (n, list) => [...new Set(list.flatMap(i => made[n.kind + '|' + ix.ancestors(n.id)[1] + '|' + inName(i)] || []).filter(r => r !== n.id))];
-    ix.refs = n => from(n, (n.inputs || []).filter(i => !isLoop(i)));
-    ix.loops = n => from(n, (n.inputs || []).filter(isLoop));
+    /* 재입력은 뒤에서 돌아와 다시 받는 것이다. 이어지기는 하지만 순서는 정하지 않는다. */
+    ix.refs = n => from(n, n.inputs || []);
+    ix.loops = n => from(n, n.reinputs || []);
     ix.texts = n => (n.when || []).filter(w => w.text).map(w => w.text);
     const up = kind => id => ix.ancestors(id).find(x => ix.byId[x].kind === kind);
     ix.phaseOf = up('phase'); ix.typeOf = up('type'); ix.processOf = up('process');
@@ -142,7 +172,7 @@
     ix.items.forEach(n => {
       const proc = ix.processOf(n.id), m = io[proc] = io[proc] || { producer: {}, consumers: {} };
       (n.outputs || []).map(inName).forEach(o => { if (!m.producer[o]) m.producer[o] = n.id; });
-      (n.inputs || []).forEach(i => (m.consumers[inName(i)] = m.consumers[inName(i)] || []).push(n.id));
+      [...(n.inputs || []), ...(n.reinputs || [])].forEach(i => (m.consumers[inName(i)] = m.consumers[inName(i)] || []).push(n.id));
     });
     return ix;
   }
@@ -157,14 +187,14 @@
     const seen = {};
     ix.all.filter(n => n.kind !== 'root').forEach(n => { const k = ix.processOf(n.id) + '|' + String(n.en).toLowerCase(); if (seen[k]) out.push({ id: n.id, msg: `영문 이름이 겹친다 (${seen[k].path})` }); else seen[k] = n; });
     /* 형식. 맨 위 README.md는 정의를 적는 곳이라 보지 않는다. */
-    const LIST = ['시점', '입력', '출력'], STEP = '작업 스텝';
+    const LIST = ['시점', '입력', '재입력', '출력'], STEP = '작업 스텝';
     ix.all.filter(n => n.kind !== 'root' && n.doc).forEach(n => {
       const say = msg => out.push({ id: n.id, msg });
       if (n.doc.head === false) say('첫 줄이 `# 영문 이름`이 아니다');
       if (!String(n.ko || '').trim() || /^#/.test(n.ko)) say('둘째 줄에 국문 이름이 없다');
-      (n.outputs || []).filter(isLoop).forEach(o => say(`출력에는 \`(되풀이)\`를 적지 않는다. 받는 쪽 입력에 적는다 (${o})`));
       (n.doc.sections || []).forEach(sec => {
-        if (!LIST.includes(sec.title) && sec.title !== STEP) return say(`\`## ${sec.title}\`은 쓰지 않는 제목이다 (시점, 입력, 출력, 작업 스텝만 쓴다)`);
+        /* 다른 제목은 설명이라 보지 않는다. */
+        if (!LIST.includes(sec.title) && sec.title !== STEP) return undefined;
         const ok = sec.title === STEP ? l => /^\d+\.\s/.test(l) : l => l.startsWith('- ');
         const bad = sec.lines.find(l => l.trim() && !ok(l));
         if (bad !== undefined) say(`\`## ${sec.title}\`에 ${sec.title === STEP ? '`1. `처럼 번호' : '`- `'}로 시작하지 않는 줄이 있다 (${bad.trim().slice(0, 20)})`);
@@ -181,9 +211,9 @@
     });
     ix.all.forEach(n => {
       if (n.kind !== 'item') return;
-      if (!n.inputs.length) out.push({ id: n.id, msg: '입력이 없다' });
+      if (!n.inputs.length && !(n.reinputs || []).length) out.push({ id: n.id, msg: '입력이 없다' });
       if (!n.outputs.length) out.push({ id: n.id, msg: '출력이 없다' });
-      if (ix.refs(n).some(p => reaches(ix, n.id, p))) out.push({ id: n.id, msg: '순서가 돌고 돈다. 되풀이해서 돌아오는 입력에는 끝에 `(되풀이)`를 적는다' });
+      if (ix.refs(n).some(p => reaches(ix, n.id, p))) out.push({ id: n.id, msg: '순서가 돌고 돈다. 뒤에서 돌아와 다시 받는 것은 `## 재입력`에 적는다' });
     });
     return out;
   }
@@ -332,7 +362,7 @@
       u.sources.forEach(src => flow(src.outId, u.task.inId, route(src, u.task), src.unit ? [src.unit.node.id, u.node.id] : null));
       if (u.end) flow(u.task.outId, u.endNode.id, route(u.task, u.endNode));
     });
-    /* 되풀이는 뒤에서 앞으로 돌아오는 선이다.  */
+    /* 재입력은 뒤에서 앞으로 돌아오는 선이다.  */
     const loops = new Set(), into = {}, lift = {};
     const slot = (map, key, max) => { const v = map[key] = (map[key] || 0) + 1; return (v - 1) % max; };
     mine.forEach(n => ix.loops(n).forEach(p => {
@@ -388,7 +418,7 @@
         `      <bpmn:documentation>${esc(doc.desc || '')}</bpmn:documentation>`, ...io(n.id), '    </bpmn:subProcess>');
       const bare = t => withLink(t, ''), ins = (doc.inputs || []).map(bare), outs = (doc.outputs || []).map(bare), steps = (doc.steps || []).map((v, i) => `\n${i + 1}. ${v}`).join('');
       out.push(`    <bpmn:task id="${n.id}" name=${q(n.name)}>`,
-        `      <bpmn:documentation>${esc(`${doc.desc || ''}${(doc.when || []).length ? '\n시점: ' + doc.when.map(w => w.text).join(', ') : ''}\n입력: ${ins.join(', ')}\n출력: ${outs.join(', ')}${steps}`)}</bpmn:documentation>`, ...io(n.id),
+        `      <bpmn:documentation>${esc(`${doc.desc || ''}${(doc.when || []).length ? '\n시점: ' + doc.when.map(w => w.text).join(', ') : ''}\n입력: ${ins.join(', ')}${(doc.reinputs || []).length ? '\n재입력: ' + doc.reinputs.map(bare).join(', ') : ''}\n출력: ${outs.join(', ')}${steps}`)}</bpmn:documentation>`, ...io(n.id),
         `      <bpmn:ioSpecification id="${n.id}_Io">`,
         ...ins.map((v, i) => `        <bpmn:dataInput id="${n.id}_In_${i}" name=${q(v)} />`),
         ...outs.map((v, i) => `        <bpmn:dataOutput id="${n.id}_Out_${i}" name=${q(v)} />`),
@@ -400,7 +430,7 @@
       out.push('    </bpmn:task>');
     });
     g.gateways.forEach(w => out.push(`    <bpmn:parallelGateway id="${w.id}">`, ...io(w.id), '    </bpmn:parallelGateway>'));
-    g.flows.forEach(f => out.push(`    <bpmn:sequenceFlow id="${f.id}"${f.loop ? ' name="되풀이"' : ''} sourceRef="${f.s}" targetRef="${f.t}" />`));
+    g.flows.forEach(f => out.push(`    <bpmn:sequenceFlow id="${f.id}"${f.loop ? ' name="재입력"' : ''} sourceRef="${f.s}" targetRef="${f.t}" />`));
     out.push('  </bpmn:process>');
 
     const shape = (el, [x, y, w, h], extra = '') => [`      <bpmndi:BPMNShape id="${el}_di" bpmnElement="${el}"${extra}>`,
@@ -457,7 +487,7 @@
       if (p.lanes[0].type) p.lanes.forEach(l => { frame(HEAD_W * 2, l.y, width - HEAD_W * 2, l.h); header(HEAD_W * 2, l.y, l.h, l.type.ko); });
     });
     g.flows.forEach(f => out.push(`<polyline points="${f.points.map(p => p.join(',')).join(' ')}" fill="none" stroke="${f.loop ? '#7a3fb5' : '#333'}"${f.loop ? ' stroke-dasharray="7 4"' : ''} marker-end="url(#arrow)"/>`));
-    g.flows.filter(f => f.loop && f.first).forEach(f => { const [x, y] = f.points[f.points.length - 2], v = f.points.length > 4 ? f.points[2][0] : x; out.push(`<text x="${Math.max(x, v) + 5}" y="${y + 12}" font-size="10" fill="#7a3fb5">되풀이</text>`); });
+    g.flows.filter(f => f.loop && f.first).forEach(f => { const [x, y] = f.points[f.points.length - 2], v = f.points.length > 4 ? f.points[2][0] : x; out.push(`<text x="${Math.max(x, v) + 5}" y="${y + 12}" font-size="10" fill="#7a3fb5">재입력</text>`); });
     g.data.forEach(d => {
       const [x, y, w, h] = d.box, ty = d.task.box[1] + TASK_H, lines = wrap(d.name, 7);
       out.push(`<line x1="${x + w / 2}" y1="${ty}" x2="${x + w / 2}" y2="${y}" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>`,
@@ -491,5 +521,5 @@
     return out.join('\n');
   }
 
-  return { whenColor, markOf, isLoop, inName, linkOf, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

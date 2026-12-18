@@ -288,3 +288,5 @@
 .wp dl .sub { padding-left: 10px; }
 .wp dialog textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.5; }
 .wp dialog:has(textarea[rows="22"]) { width: min(760px, 94vw); max-width: none; }
+
+.wp .notetext { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; color: var(--ink); }

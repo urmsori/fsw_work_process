@@ -9,14 +9,14 @@ const NAME = 'FSW Work Process Editor';
 const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 const linkable = n => n.kind === 'item' || n.kind === 'phase';
 /* 입력과 출력에 링크한 파일의 이름들 */
-const filesOf = n => [...new Set([...(n.inputs || []), ...(n.outputs || [])].map(t => WP.fileOfLink(WP.linkOf(t))).filter(Boolean))];
+const filesOf = n => [...new Set([...(n.inputs || []), ...(n.reinputs || []), ...(n.outputs || [])].map(t => WP.fileOfLink(WP.linkOf(t))).filter(Boolean))];
 
 /* 내보내기와 가져오기. 폴더와 Confluence가 같은 모양을 주고받는다. */
 const IO_KINDS = ['process', 'phase', 'type', 'item'], IO_FORMAT = 'fsw_work_process';
 function exportTree(data) {
   const pick = n => ({ id: n.id, kind: n.kind, name: n.name, en: n.en, ko: n.ko, desc: n.desc || '',
-    when: (n.when || []).filter(w => w.text).map(w => ({ text: w.text })), inputs: (n.inputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(),
-    children: (n.children || []).map(pick) });
+    when: (n.when || []).filter(w => w.text).map(w => ({ text: w.text })), inputs: (n.inputs || []).slice(), reinputs: (n.reinputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(),
+    notes: (n.notes || []).map(x => ({ title: x.title, text: x.text })), children: (n.children || []).map(pick) });
   return { format: IO_FORMAT, version: 1, root: pick(data) };
 }
 /* src에 맞추려면 무엇을 만들고 지워야 하는지 찾는다. 이름이 같은 것을 같은 것으로 본다. */
@@ -47,7 +47,7 @@ async function applyPlan(data, store, plan) {
       n.h = await store.create(up, n);
       up.children.push(n); touched.add(n);
     }
-    const want = { ko: c.ko, desc: c.desc || '', inputs: c.inputs || [], outputs: c.outputs || [], steps: c.steps || [] };
+    const want = { ko: c.ko, desc: c.desc || '', inputs: c.inputs || [], reinputs: c.reinputs || [], outputs: c.outputs || [], steps: c.steps || [], notes: c.notes || [] };
     if (!store.titled) want.en = c.en;
     Object.keys(want).forEach(k => {
       if (same(n[k] || (Array.isArray(want[k]) ? [] : ''), want[k])) return;
@@ -156,17 +156,7 @@ function folderStore(handle, opt) {
   };
   const getFile = async (at, name) => { try { return await (await (await filesDir(at)).getFileHandle(name)).getFile(); } catch (e) { return null; } };
   const putFile = async (at, name, blob) => { const w = await (await (await filesDir(at, true)).getFileHandle(name, { create: true })).createWritable(); await w.write(blob); await w.close(); };
-  const text = (n, ix) => {
-    n.doc.h1 = n.en; n.doc.ko = n.ko; setDesc(n.doc, n.desc);
-    if (linkable(n)) {
-      const when = n.when.filter(w => w.text).map(w => w.text);
-      /* 시점은 없으면 제목도 적지 않는다. */
-      if (when.length) setList(n.doc, '시점', when); else n.doc.sections = n.doc.sections.filter(x => x.title !== '시점');
-      setList(n.doc, '입력', n.inputs); setList(n.doc, '출력', n.outputs);
-      if (n.kind === 'item') WP.setSteps(n.doc, n.steps || []);
-    }
-    return serialize(n.doc);
-  };
+  const text = n => serialize(WP.toDoc(n, n.doc, linkable(n)));
   /* 작업 항목은 작업 유형 디렉토리 안의 파일이다. 나머지는 README.md를 둔 디렉토리다. */
   const fill = async (parent, kind, next) => {
     const found = [];
@@ -238,7 +228,7 @@ function folderStore(handle, opt) {
 
 /* Confluence 하위 페이지에 쓰기. 페이지 제목이 영문 이름이고, 깊이가 종류를 정한다. */
 function confluenceStore(env) {
-  const KINDS = ['process', 'phase', 'type', 'item'], MAX_PAGES = 3000, CONC = 4, SECTIONS = ['시점', '입력', '출력', '작업 스텝'];
+  const KINDS = ['process', 'phase', 'type', 'item'], MAX_PAGES = 3000, CONC = 4, SECTIONS = WP.ORDER;
   let prefix = '', space = '', count = 0;
   const dirty = new Set(), removed = [];
   const strip = t => String(t).replace(/^\s*\[[^\]]*\]\s*/, '');
@@ -305,14 +295,23 @@ function confluenceStore(env) {
     const ps = els.slice(0, firstHead < 0 ? els.length : firstHead).filter(e => e.name === 'p' && plain(s.slice(e.inner, e.innerEnd)));
     /* 국문 이름 다음의 문단이 모두 설명이다. 문단은 빈 줄로, 문단 안의 줄바꿈은 줄바꿈으로 읽는다. */
     const descEls = ps.slice(1), par = e => s.slice(e.inner, e.innerEnd).split(/<br\s*\/?>/i).map(plain).filter(Boolean).join('\n');
-    const out = { koEl: ps[0], descEls, ko: ps[0] ? plain(s.slice(ps[0].inner, ps[0].innerEnd)) : '', desc: descEls.map(par).filter(Boolean).join('\n\n'), sec: {} };
+    const out = { koEl: ps[0], descEls, ko: ps[0] ? plain(s.slice(ps[0].inner, ps[0].innerEnd)) : '', desc: descEls.map(par).filter(Boolean).join('\n\n'), sec: {}, notes: [] };
+    /* 다른 제목은 설명이다. 다음 제목 앞까지를 글로 읽는다. 문단은 빈 줄로, 목록은 `- `나 번호로 읽는다. */
+    const block = e => (e.name === 'p' ? par(e) : /^[uo]l$/.test(e.name) ? (s.slice(e.inner, e.innerEnd).match(/<li\b[^>]*>[\s\S]*?<\/li>/g) || []).map((li, k) => (e.name === 'ol' ? `${k + 1}. ` : '- ') + plain(li)).join('\n') : plain(s.slice(e.start, e.end)));
     els.forEach((e, i) => {
       if (!/^h[1-6]$/.test(e.name)) return;
       const title = plain(s.slice(e.inner, e.innerEnd)).replace(/^[\d.]+\s*/, '');
-      if (!SECTIONS.includes(title) || out.sec[title]) return;
+      if (!SECTIONS.includes(title)) {
+        if (!title) return;
+        let j = i + 1; while (j < els.length && !/^h[1-6]$/.test(els[j].name)) j++;
+        const body = els.slice(i + 1, j);
+        out.notes.push({ title, text: body.map(block).filter(Boolean).join('\n\n'), start: e.start, end: body.length ? body[body.length - 1].end : e.end });
+        return;
+      }
+      if (out.sec[title]) return;
       const ul = els[i + 1] && /^[uo]l$/.test(els[i + 1].name) ? els[i + 1] : null, list = [];
       if (ul) s.slice(ul.inner, ul.innerEnd).replace(/<li\b[^>]*>([\s\S]*?)<\/li>/g, (_, li) => {
-        const m = /ri:content-title="([^"]*)"/.exec(li), text = title === '입력' || title === '출력' ? lineOf(li) : plain(li);
+        const m = /ri:content-title="([^"]*)"/.exec(li), text = title === '입력' || title === '재입력' || title === '출력' ? lineOf(li) : plain(li);
         if (m) list.push({ title: decode(m[1]), text }); else if (text) list.push({ text });
       });
       out.sec[title] = { h: e, ul, list };
@@ -322,7 +321,7 @@ function confluenceStore(env) {
   /* 링크는 Confluence의 링크로 옮긴다. `files/파일 이름`은 그 페이지의 첨부 파일이다. */
   const attr = t => esc(t).replace(/"/g, '&quot;');
   function linked(t) {
-    const url = WP.linkOf(t), name = WP.inName(t), file = WP.fileOfLink(url), tail = WP.isLoop(t) ? ' (되풀이)' : '';
+    const url = WP.linkOf(t), name = WP.inName(t), file = WP.fileOfLink(url), tail = '';
     if (!url) return esc(t);
     if (file) return `<ac:link><ri:attachment ri:filename="${attr(file)}"/><ac:plain-text-link-body>${cdata(name)}</ac:plain-text-link-body></ac:link>${esc(tail)}`;
     return `<a href="${attr(url)}">${esc(name)}</a>${esc(tail)}`;
@@ -343,6 +342,7 @@ function confluenceStore(env) {
     const refs = n.when.filter(w => w.text);
     return {
       시점: refs.map(w => ({ sig: 'T:' + w.text, html: `<li>${esc(w.text)}</li>` })),
+      재입력: (n.reinputs || []).map(t => ({ sig: 'T:' + t, html: `<li>${linked(t)}</li>` })),
       입력: n.inputs.map(t => ({ sig: 'T:' + t, html: `<li>${linked(t)}</li>` })),
       출력: n.outputs.map(t => ({ sig: 'T:' + t, html: `<li>${linked(t)}</li>` })),
       '작업 스텝': (n.steps || []).map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
@@ -363,13 +363,25 @@ function confluenceStore(env) {
       const want = wanted(n, ix);
       SECTIONS.forEach(title => {
         const tag = title === '작업 스텝' ? 'ol' : 'ul', sec = r.sec[title], html = want[title].length ? `<${tag}>${want[title].map(x => x.html).join('')}</${tag}>` : '';
-        if (!sec) { if (tag === 'ul' || html) tail += `<h2>${title}</h2>${html}`; return; }
+        if (!sec) {
+          /* 재입력은 있을 때만 적고, 입력 바로 뒤에 둔다. */
+          if (title === '재입력') { const inp = r.sec['입력']; if (html && inp) edits.push([(inp.ul || inp.h).end, (inp.ul || inp.h).end, `<h2>${title}</h2>${html}`]); else if (html) tail += `<h2>${title}</h2>${html}`; return; }
+          if (tag === 'ul' || html) tail += `<h2>${title}</h2>${html}`;
+          return;
+        }
         const have = sec.list.map(x => (x.title ? 'R:' + key(x.title) + '|' + x.text : 'T:' + x.text));
         if (have.join('\n') === want[title].map(x => x.sig).join('\n')) return;
         edits.push(sec.ul ? [sec.ul.start, sec.ul.end, html] : [sec.h.end, sec.h.end, html]);
       });
     }
-    edits.sort((a, b) => b[0] - a[0]).forEach(([a, b, t]) => { s = s.slice(0, a) + t + s.slice(b); });
+    /* 설명 제목은 바뀌었을 때만 다시 쓴다. 바뀌지 않았으면 페이지에 있던 그대로 둔다. */
+    const notes = (n.notes || []).map(x => ({ title: x.title, text: x.text }));
+    if (JSON.stringify(r.notes.map(x => ({ title: x.title, text: x.text }))) !== JSON.stringify(notes)) {
+      r.notes.forEach(x => edits.push([x.start, x.end, '']));
+      const blockHtml = b => { const ls = b.split('\n'); return ls.every(l => l.startsWith('- ')) ? `<ul>${ls.map(l => `<li>${esc(l.slice(2))}</li>`).join('')}</ul>` : ls.every(l => /^\d+\.\s/.test(l)) ? `<ol>${ls.map(l => `<li>${esc(l.replace(/^\d+\.\s+/, ''))}</li>`).join('')}</ol>` : `<p>${ls.map(esc).join('<br/>')}</p>`; };
+      tail += notes.map(x => `<h2>${esc(x.title)}</h2>${x.text ? x.text.split(/\n\s*\n/).map(blockHtml).join('') : ''}`).join('');
+    }
+    edits.sort((a, b) => b[0] - a[0] || b[1] - a[1]).forEach(([a, b, t]) => { s = s.slice(0, a) + t + s.slice(b); });
     return s + tail;
   }
 
@@ -377,7 +389,7 @@ function confluenceStore(env) {
     const en = strip(page.title), body = (page.body && page.body.storage && page.body.storage.value) || '', b = readBody(body);
     const list = t => ((b.sec[t] || {}).list || []);
     return { id: parent.id + '/' + slug(en), kind, name: slug(en), en, ko: b.ko || en, desc: b.desc, children: [], path: page.title, url: url(page.id),
-      when: list('시점').map(x => (x.title ? { title: x.title } : { text: x.text })), inputs: list('입력').map(x => x.text), outputs: list('출력').map(x => x.text), steps: list('작업 스텝').map(x => x.text),
+      when: list('시점').map(x => (x.title ? { title: x.title } : { text: x.text })), inputs: list('입력').map(x => x.text), reinputs: list('재입력').map(x => x.text), outputs: list('출력').map(x => x.text), steps: list('작업 스텝').map(x => x.text), notes: b.notes.map(x => ({ title: x.title, text: x.text })),
       h: { id: String(page.id), base: body, title: page.title } };
   }
   async function fill(parent, depth) {

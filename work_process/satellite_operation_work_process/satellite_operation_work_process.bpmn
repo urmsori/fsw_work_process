@@ -550,7 +550,8 @@
     </bpmn:startEvent>
     <bpmn:task id="Task_operation_preparation_authoring_mission_database_build" name="임무 데이터베이스 구축">
       <bpmn:documentation>텔레메트리와 명령의 정의를 지상 시스템이 읽는 데이터베이스로 만든다.
-입력: 위성 사용자 매뉴얼, 데이터베이스 불일치 보고 (되풀이), 데이터베이스 변경 요청 (되풀이)
+입력: 위성 사용자 매뉴얼
+재입력: 데이터베이스 불일치 보고, 데이터베이스 변경 요청
 출력: 임무 데이터베이스
 1. 텔레메트리 항목마다 위치, 변환식, 한계값을 넣는다.
 2. 명령마다 인자와 허용 범위와 실행 확인 조건을 넣는다.
@@ -562,13 +563,9 @@
       <bpmn:outgoing>Flow_0</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_operation_preparation_authoring_mission_database_build_Io">
         <bpmn:dataInput id="Task_operation_preparation_authoring_mission_database_build_In_0" name="위성 사용자 매뉴얼" />
-        <bpmn:dataInput id="Task_operation_preparation_authoring_mission_database_build_In_1" name="데이터베이스 불일치 보고 (되풀이)" />
-        <bpmn:dataInput id="Task_operation_preparation_authoring_mission_database_build_In_2" name="데이터베이스 변경 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_operation_preparation_authoring_mission_database_build_Out_0" name="임무 데이터베이스" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_operation_preparation_authoring_mission_database_build_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_operation_preparation_authoring_mission_database_build_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_operation_preparation_authoring_mission_database_build_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_operation_preparation_authoring_mission_database_build_Out_0</bpmn:dataOutputRefs>
@@ -617,7 +614,8 @@
     </bpmn:task>
     <bpmn:task id="Task_operation_preparation_authoring_flight_operations_procedure_authoring" name="비행 운영 절차 작성">
       <bpmn:documentation>정상 절차와 비상 복구 절차와 운영 제약을 쓴다.
-입력: 위성 사용자 매뉴얼, 임무 운영 계획서, 임무 데이터베이스, 절차 수정 요구 (되풀이)
+입력: 위성 사용자 매뉴얼, 임무 운영 계획서, 임무 데이터베이스
+재입력: 절차 수정 요구
 출력: 비행 운영 절차, 비상 복구 절차, 운영 제약 목록
 1. 서브시스템마다 필요한 절차를 나열한다.
 2. 절차마다 사전 조건, 보낼 명령, 확인할 텔레메트리를 적는다.
@@ -631,7 +629,6 @@
         <bpmn:dataInput id="Task_operation_preparation_authoring_flight_operations_procedure_authoring_In_0" name="위성 사용자 매뉴얼" />
         <bpmn:dataInput id="Task_operation_preparation_authoring_flight_operations_procedure_authoring_In_1" name="임무 운영 계획서" />
         <bpmn:dataInput id="Task_operation_preparation_authoring_flight_operations_procedure_authoring_In_2" name="임무 데이터베이스" />
-        <bpmn:dataInput id="Task_operation_preparation_authoring_flight_operations_procedure_authoring_In_3" name="절차 수정 요구 (되풀이)" />
         <bpmn:dataOutput id="Task_operation_preparation_authoring_flight_operations_procedure_authoring_Out_0" name="비행 운영 절차" />
         <bpmn:dataOutput id="Task_operation_preparation_authoring_flight_operations_procedure_authoring_Out_1" name="비상 복구 절차" />
         <bpmn:dataOutput id="Task_operation_preparation_authoring_flight_operations_procedure_authoring_Out_2" name="운영 제약 목록" />
@@ -639,7 +636,6 @@
           <bpmn:dataInputRefs>Task_operation_preparation_authoring_flight_operations_procedure_authoring_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_operation_preparation_authoring_flight_operations_procedure_authoring_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_operation_preparation_authoring_flight_operations_procedure_authoring_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_operation_preparation_authoring_flight_operations_procedure_authoring_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_operation_preparation_authoring_flight_operations_procedure_authoring_Out_0</bpmn:dataOutputRefs>
@@ -1032,7 +1028,8 @@
     <bpmn:task id="Task_routine_operation_maintenance_operator_recurrent_training" name="운영 요원 보수 교육">
       <bpmn:documentation>운영 요원이 비상 대응을 잊지 않도록 다시 훈련한다.
 시점: 해마다
-입력: 운영 요원 자격 인증서, 운영 시뮬레이터, 교훈 목록 (되풀이)
+입력: 운영 요원 자격 인증서, 운영 시뮬레이터
+재입력: 교훈 목록
 출력: 갱신한 자격 인증서
 1. 지난 이상에서 얻은 교훈으로 훈련 각본을 만든다.
 2. 시뮬레이터에 고장을 넣고 대응하게 한다.
@@ -1044,12 +1041,10 @@
       <bpmn:ioSpecification id="Task_routine_operation_maintenance_operator_recurrent_training_Io">
         <bpmn:dataInput id="Task_routine_operation_maintenance_operator_recurrent_training_In_0" name="운영 요원 자격 인증서" />
         <bpmn:dataInput id="Task_routine_operation_maintenance_operator_recurrent_training_In_1" name="운영 시뮬레이터" />
-        <bpmn:dataInput id="Task_routine_operation_maintenance_operator_recurrent_training_In_2" name="교훈 목록 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_maintenance_operator_recurrent_training_Out_0" name="갱신한 자격 인증서" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_maintenance_operator_recurrent_training_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_maintenance_operator_recurrent_training_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_maintenance_operator_recurrent_training_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_maintenance_operator_recurrent_training_Out_0</bpmn:dataOutputRefs>
@@ -1759,7 +1754,8 @@
     <bpmn:task id="Task_routine_operation_planning_imaging_request_intake" name="촬영 요청 접수">
       <bpmn:documentation>사용자의 촬영 요청을 받아 촬영할 수 있는지 본다.
 시점: IOAR부터, 요청이 들어올 때마다
-입력: 촬영 요청, 정상 운영 승인, 재촬영 요청 (되풀이), 보정 촬영 요청 (되풀이)
+입력: 촬영 요청, 정상 운영 승인
+재입력: 재촬영 요청, 보정 촬영 요청
 출력: 접수한 촬영 요청
 1. 요청한 지역, 기간, 촬영 조건을 확인한다.
 2. 위성이 그 기간에 그 지역을 지나는지 본다.
@@ -1772,14 +1768,10 @@
       <bpmn:ioSpecification id="Task_routine_operation_planning_imaging_request_intake_Io">
         <bpmn:dataInput id="Task_routine_operation_planning_imaging_request_intake_In_0" name="촬영 요청" />
         <bpmn:dataInput id="Task_routine_operation_planning_imaging_request_intake_In_1" name="정상 운영 승인" />
-        <bpmn:dataInput id="Task_routine_operation_planning_imaging_request_intake_In_2" name="재촬영 요청 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_imaging_request_intake_In_3" name="보정 촬영 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_planning_imaging_request_intake_Out_0" name="접수한 촬영 요청" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_planning_imaging_request_intake_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_planning_imaging_request_intake_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_imaging_request_intake_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_imaging_request_intake_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_planning_imaging_request_intake_Out_0</bpmn:dataOutputRefs>
@@ -1793,7 +1785,8 @@
     <bpmn:task id="Task_routine_operation_planning_weekly_operations_plan" name="주간 운영 계획">
       <bpmn:documentation>한 주 동안 할 촬영, 기동, 정비를 큰 틀로 배정한다.
 시점: 주마다
-입력: 접수한 촬영 요청, 지상국 지원 협약, 지상국 가시 시간표 (되풀이), 궤도 유지 기동 계획 (되풀이), 지상국 정비 일정 (되풀이), 검증한 소프트웨어 패치 (되풀이), 시각 보정 요청 (되풀이), 식 기간 운영 지침 (되풀이)
+입력: 접수한 촬영 요청, 지상국 지원 협약
+재입력: 지상국 가시 시간표, 궤도 유지 기동 계획, 지상국 정비 일정, 검증한 소프트웨어 패치, 시각 보정 요청, 식 기간 운영 지침
 출력: 주간 운영 계획
 1. 다음 주에 찍을 수 있는 요청을 고른다.
 2. 기동, 패치, 시각 보정처럼 촬영을 막는 일을 먼저 배정한다.
@@ -1810,22 +1803,10 @@
       <bpmn:ioSpecification id="Task_routine_operation_planning_weekly_operations_plan_Io">
         <bpmn:dataInput id="Task_routine_operation_planning_weekly_operations_plan_In_0" name="접수한 촬영 요청" />
         <bpmn:dataInput id="Task_routine_operation_planning_weekly_operations_plan_In_1" name="지상국 지원 협약" />
-        <bpmn:dataInput id="Task_routine_operation_planning_weekly_operations_plan_In_2" name="지상국 가시 시간표 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_weekly_operations_plan_In_3" name="궤도 유지 기동 계획 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_weekly_operations_plan_In_4" name="지상국 정비 일정 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_weekly_operations_plan_In_5" name="검증한 소프트웨어 패치 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_weekly_operations_plan_In_6" name="시각 보정 요청 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_weekly_operations_plan_In_7" name="식 기간 운영 지침 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_planning_weekly_operations_plan_Out_0" name="주간 운영 계획" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_planning_weekly_operations_plan_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_planning_weekly_operations_plan_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_weekly_operations_plan_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_weekly_operations_plan_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_weekly_operations_plan_In_4</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_weekly_operations_plan_In_5</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_weekly_operations_plan_In_6</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_weekly_operations_plan_In_7</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_planning_weekly_operations_plan_Out_0</bpmn:dataOutputRefs>
@@ -1839,7 +1820,8 @@
     <bpmn:task id="Task_routine_operation_planning_pass_scheduling" name="교신 일정 수립">
       <bpmn:documentation>지상국마다 쓸 교신을 예약한다.
 시점: 주마다
-입력: 주간 운영 계획, 지상국 가시 시간표 (되풀이), 지상국 정비 일정 (되풀이)
+입력: 주간 운영 계획
+재입력: 지상국 가시 시간표, 지상국 정비 일정
 출력: 교신 일정
 1. 가시 시간표에서 고도각이 기준보다 높은 교신을 고른다.
 2. 명령 송신에 쓸 교신과 영상 수신에 쓸 교신을 나눈다.
@@ -1851,13 +1833,9 @@
       <bpmn:outgoing>Flow_58</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_routine_operation_planning_pass_scheduling_Io">
         <bpmn:dataInput id="Task_routine_operation_planning_pass_scheduling_In_0" name="주간 운영 계획" />
-        <bpmn:dataInput id="Task_routine_operation_planning_pass_scheduling_In_1" name="지상국 가시 시간표 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_pass_scheduling_In_2" name="지상국 정비 일정 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_planning_pass_scheduling_Out_0" name="교신 일정" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_planning_pass_scheduling_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_pass_scheduling_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_pass_scheduling_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_planning_pass_scheduling_Out_0</bpmn:dataOutputRefs>
@@ -1871,7 +1849,8 @@
     <bpmn:task id="Task_routine_operation_planning_daily_mission_planning" name="일일 임무 계획">
       <bpmn:documentation>다음 하루 동안 위성이 할 일을 시각 순서로 정한다.
 시점: 날마다
-입력: 주간 운영 계획, 교신 일정, 운영 제약 목록, 기상 예보, 궤도 예측 자료 (되풀이), 위성 상태 평가 (되풀이), 회피 기동 계획 (되풀이), 임무 복귀 선언 (되풀이)
+입력: 주간 운영 계획, 교신 일정, 운영 제약 목록, 기상 예보
+재입력: 궤도 예측 자료, 위성 상태 평가, 회피 기동 계획, 임무 복귀 선언
 출력: 일일 임무 타임라인
 1. 어제 정한 궤도로 촬영 시각과 자세를 다시 계산한다.
 2. 구름이 많을 지역의 촬영을 다른 요청으로 바꾼다.
@@ -1889,20 +1868,12 @@
         <bpmn:dataInput id="Task_routine_operation_planning_daily_mission_planning_In_1" name="교신 일정" />
         <bpmn:dataInput id="Task_routine_operation_planning_daily_mission_planning_In_2" name="운영 제약 목록" />
         <bpmn:dataInput id="Task_routine_operation_planning_daily_mission_planning_In_3" name="기상 예보" />
-        <bpmn:dataInput id="Task_routine_operation_planning_daily_mission_planning_In_4" name="궤도 예측 자료 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_daily_mission_planning_In_5" name="위성 상태 평가 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_daily_mission_planning_In_6" name="회피 기동 계획 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_daily_mission_planning_In_7" name="임무 복귀 선언 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_planning_daily_mission_planning_Out_0" name="일일 임무 타임라인" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_planning_daily_mission_planning_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_planning_daily_mission_planning_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_planning_daily_mission_planning_In_2</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_planning_daily_mission_planning_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_daily_mission_planning_In_4</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_daily_mission_planning_In_5</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_daily_mission_planning_In_6</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_daily_mission_planning_In_7</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_planning_daily_mission_planning_Out_0</bpmn:dataOutputRefs>
@@ -1916,7 +1887,8 @@
     <bpmn:task id="Task_routine_operation_planning_command_stack_generation" name="명령 스택 생성">
       <bpmn:documentation>타임라인을 위성에 올릴 명령으로 바꾼다.
 시점: 날마다
-입력: 일일 임무 타임라인, 임무 데이터베이스, 비행 운영 절차, 개정한 비행 운영 절차 (되풀이), 명령 스택 반려 사유 (되풀이)
+입력: 일일 임무 타임라인, 임무 데이터베이스, 비행 운영 절차
+재입력: 개정한 비행 운영 절차, 명령 스택 반려 사유
 출력: 명령 스택
 1. 타임라인의 활동마다 절차에서 명령 순서를 가져온다.
 2. 명령마다 실행 시각과 인자를 넣는다.
@@ -1930,15 +1902,11 @@
         <bpmn:dataInput id="Task_routine_operation_planning_command_stack_generation_In_0" name="일일 임무 타임라인" />
         <bpmn:dataInput id="Task_routine_operation_planning_command_stack_generation_In_1" name="임무 데이터베이스" />
         <bpmn:dataInput id="Task_routine_operation_planning_command_stack_generation_In_2" name="비행 운영 절차" />
-        <bpmn:dataInput id="Task_routine_operation_planning_command_stack_generation_In_3" name="개정한 비행 운영 절차 (되풀이)" />
-        <bpmn:dataInput id="Task_routine_operation_planning_command_stack_generation_In_4" name="명령 스택 반려 사유 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_planning_command_stack_generation_Out_0" name="명령 스택" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_planning_command_stack_generation_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_planning_command_stack_generation_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_planning_command_stack_generation_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_command_stack_generation_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_command_stack_generation_In_4</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_planning_command_stack_generation_Out_0</bpmn:dataOutputRefs>
@@ -1988,7 +1956,8 @@
     </bpmn:task>
     <bpmn:task id="Task_routine_operation_planning_pass_plan" name="교신 계획서 작성">
       <bpmn:documentation>교신마다 할 일을 한 장으로 적는다.
-입력: 검증한 명령 스택, 교신 일정, 교대 인계 기록 (되풀이)
+입력: 검증한 명령 스택, 교신 일정
+재입력: 교대 인계 기록
 출력: 교신 계획서
 1. 교신의 시작 시각, 끝 시각, 지상국을 적는다.
 2. 보낼 명령 스택과 수행할 절차를 순서대로 적는다.
@@ -2000,12 +1969,10 @@
       <bpmn:ioSpecification id="Task_routine_operation_planning_pass_plan_Io">
         <bpmn:dataInput id="Task_routine_operation_planning_pass_plan_In_0" name="검증한 명령 스택" />
         <bpmn:dataInput id="Task_routine_operation_planning_pass_plan_In_1" name="교신 일정" />
-        <bpmn:dataInput id="Task_routine_operation_planning_pass_plan_In_2" name="교대 인계 기록 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_planning_pass_plan_Out_0" name="교신 계획서" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_planning_pass_plan_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_planning_pass_plan_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_planning_pass_plan_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_planning_pass_plan_Out_0</bpmn:dataOutputRefs>
@@ -2045,7 +2012,8 @@
     <bpmn:task id="Task_routine_operation_execution_pre_pass_check" name="교신 전 점검">
       <bpmn:documentation>교신을 시작하기 전에 지상국과 관제 시스템을 확인한다.
 시점: 교신할 때마다
-입력: 교신 계획서, 안테나 지향 자료 (되풀이)
+입력: 교신 계획서
+재입력: 안테나 지향 자료
 출력: 지상국 준비 확인
 1. 최신 안테나 지향 자료가 지상국에 들어갔는지 본다.
 2. 지상국과 관제실 사이의 회선을 시험한다.
@@ -2056,11 +2024,9 @@
       <bpmn:outgoing>Flow_66</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_routine_operation_execution_pre_pass_check_Io">
         <bpmn:dataInput id="Task_routine_operation_execution_pre_pass_check_In_0" name="교신 계획서" />
-        <bpmn:dataInput id="Task_routine_operation_execution_pre_pass_check_In_1" name="안테나 지향 자료 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_execution_pre_pass_check_Out_0" name="지상국 준비 확인" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_execution_pre_pass_check_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_execution_pre_pass_check_In_1</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_execution_pre_pass_check_Out_0</bpmn:dataOutputRefs>
@@ -2140,7 +2106,8 @@
     <bpmn:task id="Task_routine_operation_execution_real_time_monitoring" name="실시간 감시">
       <bpmn:documentation>교신하는 동안 위성 상태를 본다.
 시점: 교신할 때마다
-입력: 실시간 텔레메트리, 운영 기준값, 갱신한 한계값 (되풀이)
+입력: 실시간 텔레메트리, 운영 기준값
+재입력: 갱신한 한계값
 출력: 교신 중 감시 기록, 이상 보고
 1. 위성 모드와 서브시스템 상태를 화면에서 확인한다.
 2. 한계값을 넘은 경보를 확인한다.
@@ -2152,13 +2119,11 @@
       <bpmn:ioSpecification id="Task_routine_operation_execution_real_time_monitoring_Io">
         <bpmn:dataInput id="Task_routine_operation_execution_real_time_monitoring_In_0" name="실시간 텔레메트리" />
         <bpmn:dataInput id="Task_routine_operation_execution_real_time_monitoring_In_1" name="운영 기준값" />
-        <bpmn:dataInput id="Task_routine_operation_execution_real_time_monitoring_In_2" name="갱신한 한계값 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_execution_real_time_monitoring_Out_0" name="교신 중 감시 기록" />
         <bpmn:dataOutput id="Task_routine_operation_execution_real_time_monitoring_Out_1" name="이상 보고" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_execution_real_time_monitoring_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_execution_real_time_monitoring_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_execution_real_time_monitoring_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_execution_real_time_monitoring_Out_0</bpmn:dataOutputRefs>
@@ -2210,7 +2175,8 @@
     <bpmn:task id="Task_routine_operation_flight_dynamics_orbit_determination" name="궤도 결정">
       <bpmn:documentation>추적 자료로 위성의 궤도를 정한다.
 시점: 날마다
-입력: 추적 자료, 설정한 비행 역학 시스템, 기동 수행 기록 (되풀이)
+입력: 추적 자료, 설정한 비행 역학 시스템
+재입력: 기동 수행 기록
 출력: 궤도 결정 결과
 1. GNSS 항법 자료와 거리 자료에서 튀는 값을 버린다.
 2. 어제 기동이 있었으면 기동을 넣어 궤도를 맞춘다.
@@ -2222,12 +2188,10 @@
       <bpmn:ioSpecification id="Task_routine_operation_flight_dynamics_orbit_determination_Io">
         <bpmn:dataInput id="Task_routine_operation_flight_dynamics_orbit_determination_In_0" name="추적 자료" />
         <bpmn:dataInput id="Task_routine_operation_flight_dynamics_orbit_determination_In_1" name="설정한 비행 역학 시스템" />
-        <bpmn:dataInput id="Task_routine_operation_flight_dynamics_orbit_determination_In_2" name="기동 수행 기록 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_flight_dynamics_orbit_determination_Out_0" name="궤도 결정 결과" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_flight_dynamics_orbit_determination_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_flight_dynamics_orbit_determination_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_flight_dynamics_orbit_determination_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_flight_dynamics_orbit_determination_Out_0</bpmn:dataOutputRefs>
@@ -2266,7 +2230,8 @@
     </bpmn:task>
     <bpmn:task id="Task_routine_operation_execution_payload_data_processing" name="영상 자료 처리">
       <bpmn:documentation>원시 영상 자료를 보정해 표준 제품으로 만든다.
-입력: 원시 영상 자료, 복사 보정 계수, 기하 보정 계수, 시각 상관 계수, 갱신한 보정 계수 (되풀이)
+입력: 원시 영상 자료, 복사 보정 계수, 기하 보정 계수, 시각 상관 계수
+재입력: 갱신한 보정 계수
 출력: 표준 영상 제품
 1. 원시 자료를 풀어 촬영 장면으로 나눈다.
 2. 복사 보정 계수를 적용한다.
@@ -2280,14 +2245,12 @@
         <bpmn:dataInput id="Task_routine_operation_execution_payload_data_processing_In_1" name="복사 보정 계수" />
         <bpmn:dataInput id="Task_routine_operation_execution_payload_data_processing_In_2" name="기하 보정 계수" />
         <bpmn:dataInput id="Task_routine_operation_execution_payload_data_processing_In_3" name="시각 상관 계수" />
-        <bpmn:dataInput id="Task_routine_operation_execution_payload_data_processing_In_4" name="갱신한 보정 계수 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_execution_payload_data_processing_Out_0" name="표준 영상 제품" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_execution_payload_data_processing_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_execution_payload_data_processing_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_execution_payload_data_processing_In_2</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_execution_payload_data_processing_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_execution_payload_data_processing_In_4</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_execution_payload_data_processing_Out_0</bpmn:dataOutputRefs>
@@ -2358,7 +2321,8 @@
     <bpmn:task id="Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan" name="궤도 유지 기동 계획">
       <bpmn:documentation>궤도가 허용 범위를 벗어나기 전에 되돌릴 기동을 계획한다.
 시점: 궤도가 허용 범위를 벗어나기 전에
-입력: 궤도 결정 결과, 임무 운영 계획서, 추력기 보정 계수 (되풀이)
+입력: 궤도 결정 결과, 임무 운영 계획서
+재입력: 추력기 보정 계수
 출력: 궤도 유지 기동 계획
 1. 지상 궤적과 고도와 지방시가 허용 범위에서 얼마나 남았는지 본다.
 2. 범위를 벗어날 날짜를 예측한다.
@@ -2372,12 +2336,10 @@
       <bpmn:ioSpecification id="Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan_Io">
         <bpmn:dataInput id="Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan_In_0" name="궤도 결정 결과" />
         <bpmn:dataInput id="Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan_In_1" name="임무 운영 계획서" />
-        <bpmn:dataInput id="Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan_In_2" name="추력기 보정 계수 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan_Out_0" name="궤도 유지 기동 계획" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan_Out_0</bpmn:dataOutputRefs>
@@ -2442,7 +2404,8 @@
     <bpmn:task id="Task_routine_operation_maintenance_onboard_software_patch_preparation" name="온보드 소프트웨어 패치 준비">
       <bpmn:documentation>비행 소프트웨어의 패치를 지상에서 검증하고 올릴 준비를 한다.
 시점: 소프트웨어 변경을 승인했을 때
-입력: 운영 시뮬레이터, 메모리 점검 결과, 소프트웨어 변경 요청 (되풀이)
+입력: 운영 시뮬레이터, 메모리 점검 결과
+재입력: 소프트웨어 변경 요청
 출력: 검증한 소프트웨어 패치
 1. 패치 이미지를 받아 체크섬을 확인한다.
 2. 시뮬레이터에 올려 기능과 되돌리는 절차를 시험한다.
@@ -2455,12 +2418,10 @@
       <bpmn:ioSpecification id="Task_routine_operation_maintenance_onboard_software_patch_preparation_Io">
         <bpmn:dataInput id="Task_routine_operation_maintenance_onboard_software_patch_preparation_In_0" name="운영 시뮬레이터" />
         <bpmn:dataInput id="Task_routine_operation_maintenance_onboard_software_patch_preparation_In_1" name="메모리 점검 결과" />
-        <bpmn:dataInput id="Task_routine_operation_maintenance_onboard_software_patch_preparation_In_2" name="소프트웨어 변경 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_maintenance_onboard_software_patch_preparation_Out_0" name="검증한 소프트웨어 패치" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_maintenance_onboard_software_patch_preparation_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_maintenance_onboard_software_patch_preparation_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_maintenance_onboard_software_patch_preparation_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_maintenance_onboard_software_patch_preparation_Out_0</bpmn:dataOutputRefs>
@@ -2576,7 +2537,8 @@
     <bpmn:task id="Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan" name="회피 기동 계획">
       <bpmn:documentation>충돌 확률을 기준 아래로 낮출 기동을 계획한다.
 시점: 충돌 경보를 받았을 때
-입력: 충돌 위험 평가 결과, 추력기 보정 계수 (되풀이)
+입력: 충돌 위험 평가 결과
+재입력: 추력기 보정 계수
 출력: 회피 기동 계획
 1. 기동 시각과 크기를 바꾸어 가며 충돌 확률을 계산한다.
 2. 기동 뒤 궤도가 다른 물체와 가까워지지 않는지 본다.
@@ -2589,11 +2551,9 @@
       <bpmn:outgoing>Flow_331</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan_Io">
         <bpmn:dataInput id="Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan_In_0" name="충돌 위험 평가 결과" />
-        <bpmn:dataInput id="Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan_In_1" name="추력기 보정 계수 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan_Out_0" name="회피 기동 계획" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan_In_1</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan_Out_0</bpmn:dataOutputRefs>
@@ -2682,7 +2642,8 @@
     <bpmn:task id="Task_routine_operation_evaluation_trend_analysis" name="추세 분석">
       <bpmn:documentation>긴 기간의 텔레메트리에서 천천히 나빠지는 것을 찾는다.
 시점: 달마다
-입력: 위성 상태 평가, 저장 텔레메트리, 운영 기준값, 한계값 변경 요청 (되풀이)
+입력: 위성 상태 평가, 저장 텔레메트리, 운영 기준값
+재입력: 한계값 변경 요청
 출력: 추세 분석 보고, 추세 경고, 갱신한 한계값
 1. 배터리 방전 끝 전압과 태양전지판 발전량의 추세를 그린다.
 2. 반작용 휠의 전류와 온도와 마찰의 추세를 그린다.
@@ -2697,7 +2658,6 @@
         <bpmn:dataInput id="Task_routine_operation_evaluation_trend_analysis_In_0" name="위성 상태 평가" />
         <bpmn:dataInput id="Task_routine_operation_evaluation_trend_analysis_In_1" name="저장 텔레메트리" />
         <bpmn:dataInput id="Task_routine_operation_evaluation_trend_analysis_In_2" name="운영 기준값" />
-        <bpmn:dataInput id="Task_routine_operation_evaluation_trend_analysis_In_3" name="한계값 변경 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_evaluation_trend_analysis_Out_0" name="추세 분석 보고" />
         <bpmn:dataOutput id="Task_routine_operation_evaluation_trend_analysis_Out_1" name="추세 경고" />
         <bpmn:dataOutput id="Task_routine_operation_evaluation_trend_analysis_Out_2" name="갱신한 한계값" />
@@ -2705,7 +2665,6 @@
           <bpmn:dataInputRefs>Task_routine_operation_evaluation_trend_analysis_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_evaluation_trend_analysis_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_evaluation_trend_analysis_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_evaluation_trend_analysis_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_evaluation_trend_analysis_Out_0</bpmn:dataOutputRefs>
@@ -2788,7 +2747,8 @@
     <bpmn:task id="Task_routine_operation_evaluation_monthly_operations_report" name="월간 운영 보고">
       <bpmn:documentation>한 달의 운영 실적을 모아 보고한다.
 시점: 달마다
-입력: 추세 분석 보고, 운영 일지, 전달한 영상 제품, 지상국 정비 기록, 이상 종결 보고 (되풀이)
+입력: 추세 분석 보고, 운영 일지, 전달한 영상 제품, 지상국 정비 기록
+재입력: 이상 종결 보고
 출력: 월간 운영 보고
 1. 교신 성공률과 명령 수행률을 계산한다.
 2. 촬영 요청 가운데 전달한 비율과 걸린 시간을 계산한다.
@@ -2802,14 +2762,12 @@
         <bpmn:dataInput id="Task_routine_operation_evaluation_monthly_operations_report_In_1" name="운영 일지" />
         <bpmn:dataInput id="Task_routine_operation_evaluation_monthly_operations_report_In_2" name="전달한 영상 제품" />
         <bpmn:dataInput id="Task_routine_operation_evaluation_monthly_operations_report_In_3" name="지상국 정비 기록" />
-        <bpmn:dataInput id="Task_routine_operation_evaluation_monthly_operations_report_In_4" name="이상 종결 보고 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_evaluation_monthly_operations_report_Out_0" name="월간 운영 보고" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_evaluation_monthly_operations_report_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_evaluation_monthly_operations_report_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_evaluation_monthly_operations_report_In_2</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_evaluation_monthly_operations_report_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_evaluation_monthly_operations_report_In_4</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_evaluation_monthly_operations_report_Out_0</bpmn:dataOutputRefs>
@@ -2923,7 +2881,8 @@
     <bpmn:task id="Task_routine_operation_evaluation_annual_operations_review" name="연간 운영 검토">
       <bpmn:documentation>한 해의 운영을 돌아보고 다음 해의 운영 방식을 정한다.
 시점: 해마다
-입력: 월간 운영 보고, 추진제 잔량 기록, 갱신한 자격 인증서, 임무 연장 검토 결과 (되풀이)
+입력: 월간 운영 보고, 추진제 잔량 기록, 갱신한 자격 인증서
+재입력: 임무 연장 검토 결과
 출력: 연간 운영 보고
 1. 월간 운영 보고를 모아 한 해의 실적을 낸다.
 2. 남은 추진제와 성능 저하로 남은 수명을 다시 계산한다.
@@ -2936,13 +2895,11 @@
         <bpmn:dataInput id="Task_routine_operation_evaluation_annual_operations_review_In_0" name="월간 운영 보고" />
         <bpmn:dataInput id="Task_routine_operation_evaluation_annual_operations_review_In_1" name="추진제 잔량 기록" />
         <bpmn:dataInput id="Task_routine_operation_evaluation_annual_operations_review_In_2" name="갱신한 자격 인증서" />
-        <bpmn:dataInput id="Task_routine_operation_evaluation_annual_operations_review_In_3" name="임무 연장 검토 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_routine_operation_evaluation_annual_operations_review_Out_0" name="연간 운영 보고" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_routine_operation_evaluation_annual_operations_review_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_evaluation_annual_operations_review_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_routine_operation_evaluation_annual_operations_review_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_routine_operation_evaluation_annual_operations_review_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_routine_operation_evaluation_annual_operations_review_Out_0</bpmn:dataOutputRefs>
@@ -4428,37 +4385,37 @@
     <bpmn:sequenceFlow id="Flow_310" sourceRef="Task_end_of_life_evaluation_reentry_tracking" targetRef="Join_Task_end_of_life_evaluation_final_disposal_report" />
     <bpmn:sequenceFlow id="Flow_311" sourceRef="Task_anomaly_closure_lessons_learned" targetRef="Join_Task_end_of_life_evaluation_final_disposal_report" />
     <bpmn:sequenceFlow id="Flow_312" sourceRef="Task_end_of_life_evaluation_final_disposal_report" targetRef="End_Task_end_of_life_evaluation_final_disposal_report" />
-    <bpmn:sequenceFlow id="Flow_313" name="되풀이" sourceRef="Task_operation_preparation_training_simulation_campaign" targetRef="Task_operation_preparation_authoring_flight_operations_procedure_authoring" />
-    <bpmn:sequenceFlow id="Flow_314" name="되풀이" sourceRef="Task_operation_preparation_validation_system_validation_test" targetRef="Task_operation_preparation_authoring_mission_database_build" />
-    <bpmn:sequenceFlow id="Flow_315" name="되풀이" sourceRef="Task_anomaly_closure_corrective_action" targetRef="Task_operation_preparation_authoring_mission_database_build" />
-    <bpmn:sequenceFlow id="Flow_316" name="되풀이" sourceRef="Task_mission_extension_assessment_mission_extension_review" targetRef="Task_routine_operation_evaluation_annual_operations_review" />
-    <bpmn:sequenceFlow id="Flow_317" name="되풀이" sourceRef="Task_anomaly_closure_anomaly_closure_review" targetRef="Task_routine_operation_evaluation_monthly_operations_report" />
-    <bpmn:sequenceFlow id="Flow_318" name="되풀이" sourceRef="Task_anomaly_closure_corrective_action" targetRef="Task_routine_operation_evaluation_trend_analysis" />
-    <bpmn:sequenceFlow id="Flow_319" name="되풀이" sourceRef="Task_routine_operation_maintenance_periodic_recalibration" targetRef="Task_routine_operation_execution_payload_data_processing" />
-    <bpmn:sequenceFlow id="Flow_320" name="되풀이" sourceRef="Task_routine_operation_flight_dynamics_orbit_product_generation" targetRef="Task_routine_operation_execution_pre_pass_check" />
-    <bpmn:sequenceFlow id="Flow_321" name="되풀이" sourceRef="Task_routine_operation_evaluation_trend_analysis" targetRef="Task_routine_operation_execution_real_time_monitoring" />
-    <bpmn:sequenceFlow id="Flow_322" name="되풀이" sourceRef="Task_routine_operation_flight_dynamics_manoeuvre_calibration" targetRef="Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan" />
-    <bpmn:sequenceFlow id="Flow_323" name="되풀이" sourceRef="Task_routine_operation_execution_manoeuvre_execution" targetRef="Task_routine_operation_flight_dynamics_orbit_determination" />
-    <bpmn:sequenceFlow id="Flow_324" name="되풀이" sourceRef="Task_routine_operation_flight_dynamics_manoeuvre_calibration" targetRef="Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan" />
-    <bpmn:sequenceFlow id="Flow_325" name="되풀이" sourceRef="Task_anomaly_closure_corrective_action" targetRef="Task_routine_operation_maintenance_onboard_software_patch_preparation" />
-    <bpmn:sequenceFlow id="Flow_326" name="되풀이" sourceRef="Task_anomaly_closure_lessons_learned" targetRef="Task_routine_operation_maintenance_operator_recurrent_training" />
-    <bpmn:sequenceFlow id="Flow_327" name="되풀이" sourceRef="Task_anomaly_closure_corrective_action" targetRef="Task_routine_operation_planning_command_stack_generation" />
-    <bpmn:sequenceFlow id="Flow_328" name="되풀이" sourceRef="Task_routine_operation_planning_command_stack_verification" targetRef="Task_routine_operation_planning_command_stack_generation" />
-    <bpmn:sequenceFlow id="Flow_329" name="되풀이" sourceRef="Task_routine_operation_flight_dynamics_orbit_product_generation" targetRef="Task_routine_operation_planning_daily_mission_planning" />
-    <bpmn:sequenceFlow id="Flow_330" name="되풀이" sourceRef="Task_routine_operation_evaluation_daily_health_assessment" targetRef="Task_routine_operation_planning_daily_mission_planning" />
-    <bpmn:sequenceFlow id="Flow_331" name="되풀이" sourceRef="Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan" targetRef="Task_routine_operation_planning_daily_mission_planning" />
-    <bpmn:sequenceFlow id="Flow_332" name="되풀이" sourceRef="Task_anomaly_recovery_recovery_execution" targetRef="Task_routine_operation_planning_daily_mission_planning" />
-    <bpmn:sequenceFlow id="Flow_333" name="되풀이" sourceRef="Task_routine_operation_execution_product_delivery" targetRef="Task_routine_operation_planning_imaging_request_intake" />
-    <bpmn:sequenceFlow id="Flow_334" name="되풀이" sourceRef="Task_routine_operation_maintenance_periodic_recalibration" targetRef="Task_routine_operation_planning_imaging_request_intake" />
-    <bpmn:sequenceFlow id="Flow_335" name="되풀이" sourceRef="Task_routine_operation_execution_shift_handover" targetRef="Task_routine_operation_planning_pass_plan" />
-    <bpmn:sequenceFlow id="Flow_336" name="되풀이" sourceRef="Task_routine_operation_flight_dynamics_orbit_product_generation" targetRef="Task_routine_operation_planning_pass_scheduling" />
-    <bpmn:sequenceFlow id="Flow_337" name="되풀이" sourceRef="Task_routine_operation_maintenance_ground_station_maintenance" targetRef="Task_routine_operation_planning_pass_scheduling" />
-    <bpmn:sequenceFlow id="Flow_338" name="되풀이" sourceRef="Task_routine_operation_flight_dynamics_orbit_product_generation" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
-    <bpmn:sequenceFlow id="Flow_339" name="되풀이" sourceRef="Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
-    <bpmn:sequenceFlow id="Flow_340" name="되풀이" sourceRef="Task_routine_operation_maintenance_ground_station_maintenance" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
-    <bpmn:sequenceFlow id="Flow_341" name="되풀이" sourceRef="Task_routine_operation_maintenance_onboard_software_patch_preparation" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
-    <bpmn:sequenceFlow id="Flow_342" name="되풀이" sourceRef="Task_routine_operation_flight_dynamics_onboard_time_correlation" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
-    <bpmn:sequenceFlow id="Flow_343" name="되풀이" sourceRef="Task_routine_operation_maintenance_eclipse_season_preparation" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
+    <bpmn:sequenceFlow id="Flow_313" name="재입력" sourceRef="Task_operation_preparation_training_simulation_campaign" targetRef="Task_operation_preparation_authoring_flight_operations_procedure_authoring" />
+    <bpmn:sequenceFlow id="Flow_314" name="재입력" sourceRef="Task_operation_preparation_validation_system_validation_test" targetRef="Task_operation_preparation_authoring_mission_database_build" />
+    <bpmn:sequenceFlow id="Flow_315" name="재입력" sourceRef="Task_anomaly_closure_corrective_action" targetRef="Task_operation_preparation_authoring_mission_database_build" />
+    <bpmn:sequenceFlow id="Flow_316" name="재입력" sourceRef="Task_mission_extension_assessment_mission_extension_review" targetRef="Task_routine_operation_evaluation_annual_operations_review" />
+    <bpmn:sequenceFlow id="Flow_317" name="재입력" sourceRef="Task_anomaly_closure_anomaly_closure_review" targetRef="Task_routine_operation_evaluation_monthly_operations_report" />
+    <bpmn:sequenceFlow id="Flow_318" name="재입력" sourceRef="Task_anomaly_closure_corrective_action" targetRef="Task_routine_operation_evaluation_trend_analysis" />
+    <bpmn:sequenceFlow id="Flow_319" name="재입력" sourceRef="Task_routine_operation_maintenance_periodic_recalibration" targetRef="Task_routine_operation_execution_payload_data_processing" />
+    <bpmn:sequenceFlow id="Flow_320" name="재입력" sourceRef="Task_routine_operation_flight_dynamics_orbit_product_generation" targetRef="Task_routine_operation_execution_pre_pass_check" />
+    <bpmn:sequenceFlow id="Flow_321" name="재입력" sourceRef="Task_routine_operation_evaluation_trend_analysis" targetRef="Task_routine_operation_execution_real_time_monitoring" />
+    <bpmn:sequenceFlow id="Flow_322" name="재입력" sourceRef="Task_routine_operation_flight_dynamics_manoeuvre_calibration" targetRef="Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan" />
+    <bpmn:sequenceFlow id="Flow_323" name="재입력" sourceRef="Task_routine_operation_execution_manoeuvre_execution" targetRef="Task_routine_operation_flight_dynamics_orbit_determination" />
+    <bpmn:sequenceFlow id="Flow_324" name="재입력" sourceRef="Task_routine_operation_flight_dynamics_manoeuvre_calibration" targetRef="Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan" />
+    <bpmn:sequenceFlow id="Flow_325" name="재입력" sourceRef="Task_anomaly_closure_corrective_action" targetRef="Task_routine_operation_maintenance_onboard_software_patch_preparation" />
+    <bpmn:sequenceFlow id="Flow_326" name="재입력" sourceRef="Task_anomaly_closure_lessons_learned" targetRef="Task_routine_operation_maintenance_operator_recurrent_training" />
+    <bpmn:sequenceFlow id="Flow_327" name="재입력" sourceRef="Task_anomaly_closure_corrective_action" targetRef="Task_routine_operation_planning_command_stack_generation" />
+    <bpmn:sequenceFlow id="Flow_328" name="재입력" sourceRef="Task_routine_operation_planning_command_stack_verification" targetRef="Task_routine_operation_planning_command_stack_generation" />
+    <bpmn:sequenceFlow id="Flow_329" name="재입력" sourceRef="Task_routine_operation_flight_dynamics_orbit_product_generation" targetRef="Task_routine_operation_planning_daily_mission_planning" />
+    <bpmn:sequenceFlow id="Flow_330" name="재입력" sourceRef="Task_routine_operation_evaluation_daily_health_assessment" targetRef="Task_routine_operation_planning_daily_mission_planning" />
+    <bpmn:sequenceFlow id="Flow_331" name="재입력" sourceRef="Task_routine_operation_flight_dynamics_collision_avoidance_manoeuvre_plan" targetRef="Task_routine_operation_planning_daily_mission_planning" />
+    <bpmn:sequenceFlow id="Flow_332" name="재입력" sourceRef="Task_anomaly_recovery_recovery_execution" targetRef="Task_routine_operation_planning_daily_mission_planning" />
+    <bpmn:sequenceFlow id="Flow_333" name="재입력" sourceRef="Task_routine_operation_execution_product_delivery" targetRef="Task_routine_operation_planning_imaging_request_intake" />
+    <bpmn:sequenceFlow id="Flow_334" name="재입력" sourceRef="Task_routine_operation_maintenance_periodic_recalibration" targetRef="Task_routine_operation_planning_imaging_request_intake" />
+    <bpmn:sequenceFlow id="Flow_335" name="재입력" sourceRef="Task_routine_operation_execution_shift_handover" targetRef="Task_routine_operation_planning_pass_plan" />
+    <bpmn:sequenceFlow id="Flow_336" name="재입력" sourceRef="Task_routine_operation_flight_dynamics_orbit_product_generation" targetRef="Task_routine_operation_planning_pass_scheduling" />
+    <bpmn:sequenceFlow id="Flow_337" name="재입력" sourceRef="Task_routine_operation_maintenance_ground_station_maintenance" targetRef="Task_routine_operation_planning_pass_scheduling" />
+    <bpmn:sequenceFlow id="Flow_338" name="재입력" sourceRef="Task_routine_operation_flight_dynamics_orbit_product_generation" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
+    <bpmn:sequenceFlow id="Flow_339" name="재입력" sourceRef="Task_routine_operation_flight_dynamics_orbit_maintenance_manoeuvre_plan" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
+    <bpmn:sequenceFlow id="Flow_340" name="재입력" sourceRef="Task_routine_operation_maintenance_ground_station_maintenance" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
+    <bpmn:sequenceFlow id="Flow_341" name="재입력" sourceRef="Task_routine_operation_maintenance_onboard_software_patch_preparation" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
+    <bpmn:sequenceFlow id="Flow_342" name="재입력" sourceRef="Task_routine_operation_flight_dynamics_onboard_time_correlation" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
+    <bpmn:sequenceFlow id="Flow_343" name="재입력" sourceRef="Task_routine_operation_maintenance_eclipse_season_preparation" targetRef="Task_routine_operation_planning_weekly_operations_plan" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_satellite_operation_work_process">
     <bpmndi:BPMNPlane id="Plane_satellite_operation_work_process" bpmnElement="Collaboration_satellite_operation_work_process">

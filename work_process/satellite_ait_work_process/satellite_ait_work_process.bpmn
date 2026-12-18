@@ -801,7 +801,8 @@
     </bpmn:task>
     <bpmn:task id="Task_integration_preparation_integration_procedure_authoring" name="조립 절차 작성">
       <bpmn:documentation>조립할 순서를 절차로 쓴다.
-입력: 인터페이스 통제 문서, AIT 계획서, 절차 변경 요청 (되풀이)
+입력: 인터페이스 통제 문서, AIT 계획서
+재입력: 절차 변경 요청
 출력: 조립 절차
 1. 장치를 다는 순서를 정한다.
 2. 볼트마다 조임 값을 적는다.
@@ -813,12 +814,10 @@
       <bpmn:ioSpecification id="Task_integration_preparation_integration_procedure_authoring_Io">
         <bpmn:dataInput id="Task_integration_preparation_integration_procedure_authoring_In_0" name="인터페이스 통제 문서" />
         <bpmn:dataInput id="Task_integration_preparation_integration_procedure_authoring_In_1" name="AIT 계획서" />
-        <bpmn:dataInput id="Task_integration_preparation_integration_procedure_authoring_In_2" name="절차 변경 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_integration_preparation_integration_procedure_authoring_Out_0" name="조립 절차" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_integration_preparation_integration_procedure_authoring_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_integration_preparation_integration_procedure_authoring_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_integration_preparation_integration_procedure_authoring_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_integration_preparation_integration_procedure_authoring_Out_0</bpmn:dataOutputRefs>
@@ -937,7 +936,8 @@
     </bpmn:task>
     <bpmn:task id="Task_emc_preparation_emc_test_procedure_authoring" name="전자파 시험 절차 작성">
       <bpmn:documentation>전자파 시험의 절차를 쓴다.
-입력: 시험 사양, 발사체 사용자 설명서, 절차 변경 요청 (되풀이)
+입력: 시험 사양, 발사체 사용자 설명서
+재입력: 절차 변경 요청
 출력: 전자파 시험 절차
 1. 시험할 주파수 범위와 한계를 적는다.
 2. 발사체와 발사장이 쓰는 주파수를 적는다.
@@ -949,12 +949,10 @@
       <bpmn:ioSpecification id="Task_emc_preparation_emc_test_procedure_authoring_Io">
         <bpmn:dataInput id="Task_emc_preparation_emc_test_procedure_authoring_In_0" name="시험 사양" />
         <bpmn:dataInput id="Task_emc_preparation_emc_test_procedure_authoring_In_1" name="발사체 사용자 설명서" />
-        <bpmn:dataInput id="Task_emc_preparation_emc_test_procedure_authoring_In_2" name="절차 변경 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_emc_preparation_emc_test_procedure_authoring_Out_0" name="전자파 시험 절차" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_emc_preparation_emc_test_procedure_authoring_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_emc_preparation_emc_test_procedure_authoring_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_emc_preparation_emc_test_procedure_authoring_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_emc_preparation_emc_test_procedure_authoring_Out_0</bpmn:dataOutputRefs>
@@ -967,7 +965,8 @@
     </bpmn:task>
     <bpmn:task id="Task_functional_preparation_functional_test_procedure_authoring" name="기능 시험 절차 작성">
       <bpmn:documentation>기능 시험의 절차와 자동 스크립트를 쓴다.
-입력: 시험 사양, 시험 데이터베이스, 인터페이스 통제 문서, 절차 변경 요청 (되풀이)
+입력: 시험 사양, 시험 데이터베이스, 인터페이스 통제 문서
+재입력: 절차 변경 요청
 출력: 기능 시험 절차
 1. 서브시스템마다 볼 기능과 합격 기준을 적는다.
 2. 전체 기능 시험에서 축약 기능 시험으로 뽑을 것을 표시한다.
@@ -979,13 +978,11 @@
         <bpmn:dataInput id="Task_functional_preparation_functional_test_procedure_authoring_In_0" name="시험 사양" />
         <bpmn:dataInput id="Task_functional_preparation_functional_test_procedure_authoring_In_1" name="시험 데이터베이스" />
         <bpmn:dataInput id="Task_functional_preparation_functional_test_procedure_authoring_In_2" name="인터페이스 통제 문서" />
-        <bpmn:dataInput id="Task_functional_preparation_functional_test_procedure_authoring_In_3" name="절차 변경 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_functional_preparation_functional_test_procedure_authoring_Out_0" name="기능 시험 절차" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_functional_preparation_functional_test_procedure_authoring_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_functional_preparation_functional_test_procedure_authoring_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_functional_preparation_functional_test_procedure_authoring_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_functional_preparation_functional_test_procedure_authoring_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_functional_preparation_functional_test_procedure_authoring_Out_0</bpmn:dataOutputRefs>
@@ -1052,7 +1049,8 @@
     </bpmn:task>
     <bpmn:task id="Task_mechanical_preparation_mechanical_test_procedure_authoring" name="기계 환경 시험 절차 작성">
       <bpmn:documentation>기계 환경 시험의 절차를 쓰고 시험을 미리 해석한다.
-입력: 시험 사양, 환경 시험 수준 표, 절차 변경 요청 (되풀이)
+입력: 시험 사양, 환경 시험 수준 표
+재입력: 절차 변경 요청
 출력: 기계 환경 시험 절차, 노칭 계획, 가속도계 배치도
 1. 구조 모델로 시험 때 위성의 응답을 계산한다.
 2. 장치가 설계 하중을 넘는 주파수에서 입력을 줄일 계획을 세운다.
@@ -1064,14 +1062,12 @@
       <bpmn:ioSpecification id="Task_mechanical_preparation_mechanical_test_procedure_authoring_Io">
         <bpmn:dataInput id="Task_mechanical_preparation_mechanical_test_procedure_authoring_In_0" name="시험 사양" />
         <bpmn:dataInput id="Task_mechanical_preparation_mechanical_test_procedure_authoring_In_1" name="환경 시험 수준 표" />
-        <bpmn:dataInput id="Task_mechanical_preparation_mechanical_test_procedure_authoring_In_2" name="절차 변경 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_mechanical_preparation_mechanical_test_procedure_authoring_Out_0" name="기계 환경 시험 절차" />
         <bpmn:dataOutput id="Task_mechanical_preparation_mechanical_test_procedure_authoring_Out_1" name="노칭 계획" />
         <bpmn:dataOutput id="Task_mechanical_preparation_mechanical_test_procedure_authoring_Out_2" name="가속도계 배치도" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_mechanical_preparation_mechanical_test_procedure_authoring_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_mechanical_preparation_mechanical_test_procedure_authoring_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_mechanical_preparation_mechanical_test_procedure_authoring_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_mechanical_preparation_mechanical_test_procedure_authoring_Out_0</bpmn:dataOutputRefs>
@@ -1126,7 +1122,8 @@
     </bpmn:task>
     <bpmn:task id="Task_thermal_preparation_thermal_vacuum_test_procedure_authoring" name="열진공 시험 절차 작성">
       <bpmn:documentation>열진공 시험의 절차를 쓰고 시험 때의 온도를 미리 해석한다.
-입력: 시험 사양, 환경 시험 수준 표, 절차 변경 요청 (되풀이)
+입력: 시험 사양, 환경 시험 수준 표
+재입력: 절차 변경 요청
 출력: 열진공 시험 절차, 열 시험 예측 온도, 열전대 배치도
 1. 열 모델로 시험 단계마다 장치 온도를 계산한다.
 2. 온도를 볼 자리에 열전대를 배치한다.
@@ -1138,14 +1135,12 @@
       <bpmn:ioSpecification id="Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_Io">
         <bpmn:dataInput id="Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_In_0" name="시험 사양" />
         <bpmn:dataInput id="Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_In_1" name="환경 시험 수준 표" />
-        <bpmn:dataInput id="Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_In_2" name="절차 변경 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_Out_0" name="열진공 시험 절차" />
         <bpmn:dataOutput id="Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_Out_1" name="열 시험 예측 온도" />
         <bpmn:dataOutput id="Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_Out_2" name="열전대 배치도" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_thermal_preparation_thermal_vacuum_test_procedure_authoring_Out_0</bpmn:dataOutputRefs>
@@ -1241,7 +1236,8 @@
     <bpmn:task id="Task_bench_operation_anomaly_reproduction" name="이상 재현">
       <bpmn:documentation>위성에서 나온 이상을 플랫샛에서 다시 일으켜 본다.
 시점: 위성에서 이상이 나올 때마다
-입력: 플랫샛, 비적합 보고서 (되풀이)
+입력: 플랫샛
+재입력: 비적합 보고서
 출력: 이상 재현 기록
 1. 이상이 나온 때의 형상과 명령 순서를 플랫샛에 맞춘다.
 2. 같은 순서를 돌린다.
@@ -1251,11 +1247,9 @@
       <bpmn:outgoing>Flow_345</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_bench_operation_anomaly_reproduction_Io">
         <bpmn:dataInput id="Task_bench_operation_anomaly_reproduction_In_0" name="플랫샛" />
-        <bpmn:dataInput id="Task_bench_operation_anomaly_reproduction_In_1" name="비적합 보고서 (되풀이)" />
         <bpmn:dataOutput id="Task_bench_operation_anomaly_reproduction_Out_0" name="이상 재현 기록" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_bench_operation_anomaly_reproduction_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_bench_operation_anomaly_reproduction_In_1</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_bench_operation_anomaly_reproduction_Out_0</bpmn:dataOutputRefs>
@@ -1768,7 +1762,8 @@
     <bpmn:task id="Task_functional_preparation_functional_test_readiness_review" name="기능 시험 준비 검토">
       <bpmn:documentation>기능 시험을 시작해도 되는지 확인한다.
 시점: 기능 시험 블록을 시작하기 전마다
-입력: 검증한 시험 스크립트, 조립 형상 목록, 교정 유효 목록, 미결 비적합 목록 (되풀이)
+입력: 검증한 시험 스크립트, 조립 형상 목록, 교정 유효 목록
+재입력: 미결 비적합 목록
 출력: 기능 시험 착수 승인
 1. 위성 형상이 시험 사양과 같은지 본다.
 2. 절차와 장비와 사람이 준비되었는지 본다.
@@ -1781,13 +1776,11 @@
         <bpmn:dataInput id="Task_functional_preparation_functional_test_readiness_review_In_0" name="검증한 시험 스크립트" />
         <bpmn:dataInput id="Task_functional_preparation_functional_test_readiness_review_In_1" name="조립 형상 목록" />
         <bpmn:dataInput id="Task_functional_preparation_functional_test_readiness_review_In_2" name="교정 유효 목록" />
-        <bpmn:dataInput id="Task_functional_preparation_functional_test_readiness_review_In_3" name="미결 비적합 목록 (되풀이)" />
         <bpmn:dataOutput id="Task_functional_preparation_functional_test_readiness_review_Out_0" name="기능 시험 착수 승인" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_functional_preparation_functional_test_readiness_review_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_functional_preparation_functional_test_readiness_review_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_functional_preparation_functional_test_readiness_review_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_functional_preparation_functional_test_readiness_review_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_functional_preparation_functional_test_readiness_review_Out_0</bpmn:dataOutputRefs>
@@ -1800,7 +1793,8 @@
     </bpmn:task>
     <bpmn:task id="Task_functional_execution_full_functional_test" name="전체 기능 시험">
       <bpmn:documentation>위성의 모든 기능과 성능을 시험해서 기준 값을 남긴다.
-입력: 통합한 위성, 검증한 시험 스크립트, 기능 시험 착수 승인, 시험 사양, 수리한 위성 (되풀이), 재시험 지시 (되풀이)
+입력: 통합한 위성, 검증한 시험 스크립트, 기능 시험 착수 승인, 시험 사양
+재입력: 수리한 위성, 재시험 지시
 출력: 기준 기능 시험 결과, 기능 시험 이상 기록
 1. 운용 모드마다 명령하고 텔레메트리를 본다.
 2. 주 계통과 예비 계통과 교차 연결을 모두 시험한다.
@@ -1816,8 +1810,6 @@
         <bpmn:dataInput id="Task_functional_execution_full_functional_test_In_1" name="검증한 시험 스크립트" />
         <bpmn:dataInput id="Task_functional_execution_full_functional_test_In_2" name="기능 시험 착수 승인" />
         <bpmn:dataInput id="Task_functional_execution_full_functional_test_In_3" name="시험 사양" />
-        <bpmn:dataInput id="Task_functional_execution_full_functional_test_In_4" name="수리한 위성 (되풀이)" />
-        <bpmn:dataInput id="Task_functional_execution_full_functional_test_In_5" name="재시험 지시 (되풀이)" />
         <bpmn:dataOutput id="Task_functional_execution_full_functional_test_Out_0" name="기준 기능 시험 결과" />
         <bpmn:dataOutput id="Task_functional_execution_full_functional_test_Out_1" name="기능 시험 이상 기록" />
         <bpmn:inputSet>
@@ -1825,8 +1817,6 @@
           <bpmn:dataInputRefs>Task_functional_execution_full_functional_test_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_functional_execution_full_functional_test_In_2</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_functional_execution_full_functional_test_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_functional_execution_full_functional_test_In_4</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_functional_execution_full_functional_test_In_5</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_functional_execution_full_functional_test_Out_0</bpmn:dataOutputRefs>
@@ -2032,7 +2022,8 @@
     <bpmn:task id="Task_functional_review_pre_environmental_review" name="환경 시험 전 검토">
       <bpmn:documentation>위성을 환경 시험에 넣어도 되는지 확인한다.
 시점: PER까지
-입력: 기능 시험 후 검토 결과, 비행 조건 예외 목록, 환경 시험 수준 표, 미결 비적합 목록 (되풀이)
+입력: 기능 시험 후 검토 결과, 비행 조건 예외 목록, 환경 시험 수준 표
+재입력: 미결 비적합 목록
 출력: 환경 시험 착수 승인
 1. 위성이 비행 형상인지 본다.
 2. 비행 형상이 아닌 것은 까닭을 확인한다.
@@ -2045,13 +2036,11 @@
         <bpmn:dataInput id="Task_functional_review_pre_environmental_review_In_0" name="기능 시험 후 검토 결과" />
         <bpmn:dataInput id="Task_functional_review_pre_environmental_review_In_1" name="비행 조건 예외 목록" />
         <bpmn:dataInput id="Task_functional_review_pre_environmental_review_In_2" name="환경 시험 수준 표" />
-        <bpmn:dataInput id="Task_functional_review_pre_environmental_review_In_3" name="미결 비적합 목록 (되풀이)" />
         <bpmn:dataOutput id="Task_functional_review_pre_environmental_review_Out_0" name="환경 시험 착수 승인" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_functional_review_pre_environmental_review_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_functional_review_pre_environmental_review_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_functional_review_pre_environmental_review_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_functional_review_pre_environmental_review_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_functional_review_pre_environmental_review_Out_0</bpmn:dataOutputRefs>
@@ -2279,7 +2268,8 @@
     </bpmn:task>
     <bpmn:task id="Task_mechanical_execution_sine_vibration_test" name="사인 진동 시험">
       <bpmn:documentation>발사 때의 낮은 주파수 진동을 견디는지 축마다 시험한다.
-입력: 통합한 위성, 공진 탐색 기록, 노칭 계획, 질량 특성 기록, 수리한 위성 (되풀이), 재시험 지시 (되풀이)
+입력: 통합한 위성, 공진 탐색 기록, 노칭 계획, 질량 특성 기록
+재입력: 수리한 위성, 재시험 지시
 출력: 사인 진동 시험 데이터
 1. 공진 탐색 기록으로 노칭 계획을 고친다.
 2. 중간 수준으로 흔들어 응답이 예측과 맞는지 본다.
@@ -2295,16 +2285,12 @@
         <bpmn:dataInput id="Task_mechanical_execution_sine_vibration_test_In_1" name="공진 탐색 기록" />
         <bpmn:dataInput id="Task_mechanical_execution_sine_vibration_test_In_2" name="노칭 계획" />
         <bpmn:dataInput id="Task_mechanical_execution_sine_vibration_test_In_3" name="질량 특성 기록" />
-        <bpmn:dataInput id="Task_mechanical_execution_sine_vibration_test_In_4" name="수리한 위성 (되풀이)" />
-        <bpmn:dataInput id="Task_mechanical_execution_sine_vibration_test_In_5" name="재시험 지시 (되풀이)" />
         <bpmn:dataOutput id="Task_mechanical_execution_sine_vibration_test_Out_0" name="사인 진동 시험 데이터" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_mechanical_execution_sine_vibration_test_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_mechanical_execution_sine_vibration_test_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_mechanical_execution_sine_vibration_test_In_2</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_mechanical_execution_sine_vibration_test_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_mechanical_execution_sine_vibration_test_In_4</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_mechanical_execution_sine_vibration_test_In_5</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_mechanical_execution_sine_vibration_test_Out_0</bpmn:dataOutputRefs>
@@ -2317,7 +2303,8 @@
     </bpmn:task>
     <bpmn:task id="Task_emc_execution_rf_auto_compatibility_test" name="RF 자기 호환성 시험">
       <bpmn:documentation>위성의 송신기를 모두 켠 채로 수신기와 탑재체가 방해받지 않는지 시험한다.
-입력: 통합한 위성, 전자파 시험 착수 승인, 복사 시험 데이터, 수리한 위성 (되풀이), 재시험 지시 (되풀이)
+입력: 통합한 위성, 전자파 시험 착수 승인, 복사 시험 데이터
+재입력: 수리한 위성, 재시험 지시
 출력: 자기 호환성 시험 데이터
 1. 안테나 덮개를 벗기고 공중으로 송신한다.
 2. 송신기를 하나씩 켜며 수신기의 잠금과 잡음을 본다.
@@ -2331,15 +2318,11 @@
         <bpmn:dataInput id="Task_emc_execution_rf_auto_compatibility_test_In_0" name="통합한 위성" />
         <bpmn:dataInput id="Task_emc_execution_rf_auto_compatibility_test_In_1" name="전자파 시험 착수 승인" />
         <bpmn:dataInput id="Task_emc_execution_rf_auto_compatibility_test_In_2" name="복사 시험 데이터" />
-        <bpmn:dataInput id="Task_emc_execution_rf_auto_compatibility_test_In_3" name="수리한 위성 (되풀이)" />
-        <bpmn:dataInput id="Task_emc_execution_rf_auto_compatibility_test_In_4" name="재시험 지시 (되풀이)" />
         <bpmn:dataOutput id="Task_emc_execution_rf_auto_compatibility_test_Out_0" name="자기 호환성 시험 데이터" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_emc_execution_rf_auto_compatibility_test_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_emc_execution_rf_auto_compatibility_test_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_emc_execution_rf_auto_compatibility_test_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_emc_execution_rf_auto_compatibility_test_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_emc_execution_rf_auto_compatibility_test_In_4</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_emc_execution_rf_auto_compatibility_test_Out_0</bpmn:dataOutputRefs>
@@ -2584,7 +2567,8 @@
     </bpmn:task>
     <bpmn:task id="Task_thermal_preparation_thermal_vacuum_test_readiness_review" name="열진공 시험 준비 검토">
       <bpmn:documentation>챔버를 닫고 열진공 시험을 시작해도 되는지 확인한다.
-입력: 열진공 시험 절차, 열 시험 예측 온도, 챔버 설치 기록, 교정 유효 목록, 축약 기능 시험 결과, 미결 비적합 목록 (되풀이)
+입력: 열진공 시험 절차, 열 시험 예측 온도, 챔버 설치 기록, 교정 유효 목록, 축약 기능 시험 결과
+재입력: 미결 비적합 목록
 출력: 열진공 시험 착수 승인
 1. 위성과 챔버의 형상이 절차와 같은지 본다.
 2. 교대 근무표와 비상 절차를 본다.
@@ -2599,7 +2583,6 @@
         <bpmn:dataInput id="Task_thermal_preparation_thermal_vacuum_test_readiness_review_In_2" name="챔버 설치 기록" />
         <bpmn:dataInput id="Task_thermal_preparation_thermal_vacuum_test_readiness_review_In_3" name="교정 유효 목록" />
         <bpmn:dataInput id="Task_thermal_preparation_thermal_vacuum_test_readiness_review_In_4" name="축약 기능 시험 결과" />
-        <bpmn:dataInput id="Task_thermal_preparation_thermal_vacuum_test_readiness_review_In_5" name="미결 비적합 목록 (되풀이)" />
         <bpmn:dataOutput id="Task_thermal_preparation_thermal_vacuum_test_readiness_review_Out_0" name="열진공 시험 착수 승인" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_thermal_preparation_thermal_vacuum_test_readiness_review_In_0</bpmn:dataInputRefs>
@@ -2607,7 +2590,6 @@
           <bpmn:dataInputRefs>Task_thermal_preparation_thermal_vacuum_test_readiness_review_In_2</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_thermal_preparation_thermal_vacuum_test_readiness_review_In_3</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_thermal_preparation_thermal_vacuum_test_readiness_review_In_4</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_thermal_preparation_thermal_vacuum_test_readiness_review_In_5</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_thermal_preparation_thermal_vacuum_test_readiness_review_Out_0</bpmn:dataOutputRefs>
@@ -2677,7 +2659,8 @@
     </bpmn:task>
     <bpmn:task id="Task_thermal_execution_thermal_vacuum_cycling_test" name="열진공 주기 시험">
       <bpmn:documentation>고온과 저온을 오가며 온도마다 기능을 시험한다.
-입력: 열평형 시험 데이터, 검증한 시험 스크립트, 열진공 시험 절차, 수리한 위성 (되풀이), 재시험 지시 (되풀이)
+입력: 열평형 시험 데이터, 검증한 시험 스크립트, 열진공 시험 절차
+재입력: 수리한 위성, 재시험 지시
 출력: 열진공 시험 데이터, 열진공 시험 이상 기록
 1. 위성을 고온 목표까지 올리고 머문다.
 2. 고온에서 위성을 껐다 켜고 기능 시험을 한다.
@@ -2692,16 +2675,12 @@
         <bpmn:dataInput id="Task_thermal_execution_thermal_vacuum_cycling_test_In_0" name="열평형 시험 데이터" />
         <bpmn:dataInput id="Task_thermal_execution_thermal_vacuum_cycling_test_In_1" name="검증한 시험 스크립트" />
         <bpmn:dataInput id="Task_thermal_execution_thermal_vacuum_cycling_test_In_2" name="열진공 시험 절차" />
-        <bpmn:dataInput id="Task_thermal_execution_thermal_vacuum_cycling_test_In_3" name="수리한 위성 (되풀이)" />
-        <bpmn:dataInput id="Task_thermal_execution_thermal_vacuum_cycling_test_In_4" name="재시험 지시 (되풀이)" />
         <bpmn:dataOutput id="Task_thermal_execution_thermal_vacuum_cycling_test_Out_0" name="열진공 시험 데이터" />
         <bpmn:dataOutput id="Task_thermal_execution_thermal_vacuum_cycling_test_Out_1" name="열진공 시험 이상 기록" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_thermal_execution_thermal_vacuum_cycling_test_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_thermal_execution_thermal_vacuum_cycling_test_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_thermal_execution_thermal_vacuum_cycling_test_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_thermal_execution_thermal_vacuum_cycling_test_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_thermal_execution_thermal_vacuum_cycling_test_In_4</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_thermal_execution_thermal_vacuum_cycling_test_Out_0</bpmn:dataOutputRefs>
@@ -2785,7 +2764,8 @@
     </bpmn:task>
     <bpmn:task id="Task_closeout_measurement_final_functional_test" name="최종 기능 시험">
       <bpmn:documentation>환경 시험을 모두 마친 뒤에 전체 기능 시험을 다시 해서 기준과 비교한다.
-입력: 통합한 위성, 기준 기능 시험 결과, 검증한 시험 스크립트, 기계 환경 시험 후 검토 결과, 전자파 시험 후 검토 결과, 열진공 시험 후 검토 결과, 수리한 위성 (되풀이), 재시험 지시 (되풀이)
+입력: 통합한 위성, 기준 기능 시험 결과, 검증한 시험 스크립트, 기계 환경 시험 후 검토 결과, 전자파 시험 후 검토 결과, 열진공 시험 후 검토 결과
+재입력: 수리한 위성, 재시험 지시
 출력: 최종 기능 시험 결과, 최종 기능 시험 이상 기록
 1. 기준을 잡을 때와 같은 스크립트로 시험한다.
 2. 값을 기준 기능 시험 결과와 비교한다.
@@ -2801,8 +2781,6 @@
         <bpmn:dataInput id="Task_closeout_measurement_final_functional_test_In_3" name="기계 환경 시험 후 검토 결과" />
         <bpmn:dataInput id="Task_closeout_measurement_final_functional_test_In_4" name="전자파 시험 후 검토 결과" />
         <bpmn:dataInput id="Task_closeout_measurement_final_functional_test_In_5" name="열진공 시험 후 검토 결과" />
-        <bpmn:dataInput id="Task_closeout_measurement_final_functional_test_In_6" name="수리한 위성 (되풀이)" />
-        <bpmn:dataInput id="Task_closeout_measurement_final_functional_test_In_7" name="재시험 지시 (되풀이)" />
         <bpmn:dataOutput id="Task_closeout_measurement_final_functional_test_Out_0" name="최종 기능 시험 결과" />
         <bpmn:dataOutput id="Task_closeout_measurement_final_functional_test_Out_1" name="최종 기능 시험 이상 기록" />
         <bpmn:inputSet>
@@ -2812,8 +2790,6 @@
           <bpmn:dataInputRefs>Task_closeout_measurement_final_functional_test_In_3</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_closeout_measurement_final_functional_test_In_4</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_closeout_measurement_final_functional_test_In_5</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_closeout_measurement_final_functional_test_In_6</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_closeout_measurement_final_functional_test_In_7</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_closeout_measurement_final_functional_test_Out_0</bpmn:dataOutputRefs>
@@ -5003,25 +4979,25 @@
     <bpmn:sequenceFlow id="Flow_398" sourceRef="Task_launch_campaign_review_launch_readiness_review" targetRef="Join_Task_launch_campaign_execution_final_countdown" />
     <bpmn:sequenceFlow id="Flow_399" sourceRef="Split_Task_launch_campaign_execution_launch_vehicle_integration" targetRef="Join_Task_launch_campaign_execution_final_countdown" />
     <bpmn:sequenceFlow id="Flow_400" sourceRef="Task_launch_campaign_execution_final_countdown" targetRef="End_Task_launch_campaign_execution_final_countdown" />
-    <bpmn:sequenceFlow id="Flow_401" name="되풀이" sourceRef="Task_nonconformance_handling_nonconformance_reporting" targetRef="Task_bench_operation_anomaly_reproduction" />
-    <bpmn:sequenceFlow id="Flow_402" name="되풀이" sourceRef="Task_nonconformance_handling_repair_and_rework" targetRef="Task_closeout_measurement_final_functional_test" />
-    <bpmn:sequenceFlow id="Flow_403" name="되풀이" sourceRef="Task_nonconformance_handling_retest_scope_determination" targetRef="Task_closeout_measurement_final_functional_test" />
-    <bpmn:sequenceFlow id="Flow_404" name="되풀이" sourceRef="Task_nonconformance_handling_repair_and_rework" targetRef="Task_emc_execution_rf_auto_compatibility_test" />
-    <bpmn:sequenceFlow id="Flow_405" name="되풀이" sourceRef="Task_nonconformance_handling_retest_scope_determination" targetRef="Task_emc_execution_rf_auto_compatibility_test" />
-    <bpmn:sequenceFlow id="Flow_406" name="되풀이" sourceRef="Task_nonconformance_handling_nonconformance_review_board" targetRef="Task_emc_preparation_emc_test_procedure_authoring" />
-    <bpmn:sequenceFlow id="Flow_407" name="되풀이" sourceRef="Task_nonconformance_handling_repair_and_rework" targetRef="Task_functional_execution_full_functional_test" />
-    <bpmn:sequenceFlow id="Flow_408" name="되풀이" sourceRef="Task_nonconformance_handling_retest_scope_determination" targetRef="Task_functional_execution_full_functional_test" />
-    <bpmn:sequenceFlow id="Flow_409" name="되풀이" sourceRef="Task_nonconformance_handling_nonconformance_review_board" targetRef="Task_functional_preparation_functional_test_procedure_authoring" />
-    <bpmn:sequenceFlow id="Flow_410" name="되풀이" sourceRef="Task_nonconformance_handling_nonconformance_reporting" targetRef="Task_functional_preparation_functional_test_readiness_review" />
-    <bpmn:sequenceFlow id="Flow_411" name="되풀이" sourceRef="Task_nonconformance_handling_nonconformance_reporting" targetRef="Task_functional_review_pre_environmental_review" />
-    <bpmn:sequenceFlow id="Flow_412" name="되풀이" sourceRef="Task_nonconformance_handling_nonconformance_review_board" targetRef="Task_integration_preparation_integration_procedure_authoring" />
-    <bpmn:sequenceFlow id="Flow_413" name="되풀이" sourceRef="Task_nonconformance_handling_repair_and_rework" targetRef="Task_mechanical_execution_sine_vibration_test" />
-    <bpmn:sequenceFlow id="Flow_414" name="되풀이" sourceRef="Task_nonconformance_handling_retest_scope_determination" targetRef="Task_mechanical_execution_sine_vibration_test" />
-    <bpmn:sequenceFlow id="Flow_415" name="되풀이" sourceRef="Task_nonconformance_handling_nonconformance_review_board" targetRef="Task_mechanical_preparation_mechanical_test_procedure_authoring" />
-    <bpmn:sequenceFlow id="Flow_416" name="되풀이" sourceRef="Task_nonconformance_handling_repair_and_rework" targetRef="Task_thermal_execution_thermal_vacuum_cycling_test" />
-    <bpmn:sequenceFlow id="Flow_417" name="되풀이" sourceRef="Task_nonconformance_handling_retest_scope_determination" targetRef="Task_thermal_execution_thermal_vacuum_cycling_test" />
-    <bpmn:sequenceFlow id="Flow_418" name="되풀이" sourceRef="Task_nonconformance_handling_nonconformance_review_board" targetRef="Task_thermal_preparation_thermal_vacuum_test_procedure_authoring" />
-    <bpmn:sequenceFlow id="Flow_419" name="되풀이" sourceRef="Task_nonconformance_handling_nonconformance_reporting" targetRef="Task_thermal_preparation_thermal_vacuum_test_readiness_review" />
+    <bpmn:sequenceFlow id="Flow_401" name="재입력" sourceRef="Task_nonconformance_handling_nonconformance_reporting" targetRef="Task_bench_operation_anomaly_reproduction" />
+    <bpmn:sequenceFlow id="Flow_402" name="재입력" sourceRef="Task_nonconformance_handling_repair_and_rework" targetRef="Task_closeout_measurement_final_functional_test" />
+    <bpmn:sequenceFlow id="Flow_403" name="재입력" sourceRef="Task_nonconformance_handling_retest_scope_determination" targetRef="Task_closeout_measurement_final_functional_test" />
+    <bpmn:sequenceFlow id="Flow_404" name="재입력" sourceRef="Task_nonconformance_handling_repair_and_rework" targetRef="Task_emc_execution_rf_auto_compatibility_test" />
+    <bpmn:sequenceFlow id="Flow_405" name="재입력" sourceRef="Task_nonconformance_handling_retest_scope_determination" targetRef="Task_emc_execution_rf_auto_compatibility_test" />
+    <bpmn:sequenceFlow id="Flow_406" name="재입력" sourceRef="Task_nonconformance_handling_nonconformance_review_board" targetRef="Task_emc_preparation_emc_test_procedure_authoring" />
+    <bpmn:sequenceFlow id="Flow_407" name="재입력" sourceRef="Task_nonconformance_handling_repair_and_rework" targetRef="Task_functional_execution_full_functional_test" />
+    <bpmn:sequenceFlow id="Flow_408" name="재입력" sourceRef="Task_nonconformance_handling_retest_scope_determination" targetRef="Task_functional_execution_full_functional_test" />
+    <bpmn:sequenceFlow id="Flow_409" name="재입력" sourceRef="Task_nonconformance_handling_nonconformance_review_board" targetRef="Task_functional_preparation_functional_test_procedure_authoring" />
+    <bpmn:sequenceFlow id="Flow_410" name="재입력" sourceRef="Task_nonconformance_handling_nonconformance_reporting" targetRef="Task_functional_preparation_functional_test_readiness_review" />
+    <bpmn:sequenceFlow id="Flow_411" name="재입력" sourceRef="Task_nonconformance_handling_nonconformance_reporting" targetRef="Task_functional_review_pre_environmental_review" />
+    <bpmn:sequenceFlow id="Flow_412" name="재입력" sourceRef="Task_nonconformance_handling_nonconformance_review_board" targetRef="Task_integration_preparation_integration_procedure_authoring" />
+    <bpmn:sequenceFlow id="Flow_413" name="재입력" sourceRef="Task_nonconformance_handling_repair_and_rework" targetRef="Task_mechanical_execution_sine_vibration_test" />
+    <bpmn:sequenceFlow id="Flow_414" name="재입력" sourceRef="Task_nonconformance_handling_retest_scope_determination" targetRef="Task_mechanical_execution_sine_vibration_test" />
+    <bpmn:sequenceFlow id="Flow_415" name="재입력" sourceRef="Task_nonconformance_handling_nonconformance_review_board" targetRef="Task_mechanical_preparation_mechanical_test_procedure_authoring" />
+    <bpmn:sequenceFlow id="Flow_416" name="재입력" sourceRef="Task_nonconformance_handling_repair_and_rework" targetRef="Task_thermal_execution_thermal_vacuum_cycling_test" />
+    <bpmn:sequenceFlow id="Flow_417" name="재입력" sourceRef="Task_nonconformance_handling_retest_scope_determination" targetRef="Task_thermal_execution_thermal_vacuum_cycling_test" />
+    <bpmn:sequenceFlow id="Flow_418" name="재입력" sourceRef="Task_nonconformance_handling_nonconformance_review_board" targetRef="Task_thermal_preparation_thermal_vacuum_test_procedure_authoring" />
+    <bpmn:sequenceFlow id="Flow_419" name="재입력" sourceRef="Task_nonconformance_handling_nonconformance_reporting" targetRef="Task_thermal_preparation_thermal_vacuum_test_readiness_review" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_satellite_ait_work_process">
     <bpmndi:BPMNPlane id="Plane_satellite_ait_work_process" bpmnElement="Collaboration_satellite_ait_work_process">

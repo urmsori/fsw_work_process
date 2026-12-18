@@ -816,22 +816,22 @@
 <polyline points="15550,11990 15550,11973.1 596,11973.1 596,1331.5 582,1331.5 582,1350" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
 <polyline points="5050,2110 5050,2091.5 4196,2091.5 4196,1901.5 4182,1901.5 4182,1920" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
 <polyline points="4450,12180 4450,12164.7 4200,12164.7 4200,1903.1 4173,1903.1 4173,1920" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
-<text x="7201" y="4383.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="7501" y="4193.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="7201" y="4573.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="7801" y="4763.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="15001" y="11795.1" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="10501" y="7993.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="11401" y="8183.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="9901" y="7233.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="6001" y="5523.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="4801" y="3433.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="19801" y="14263.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="20101" y="13693.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="19501" y="14073.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="1501" y="583.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="601" y="1343.5" font-size="10" fill="#7a3fb5">되풀이</text>
-<text x="4201" y="1913.5" font-size="10" fill="#7a3fb5">되풀이</text>
+<text x="7201" y="4383.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="7501" y="4193.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="7201" y="4573.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="7801" y="4763.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="15001" y="11795.1" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="10501" y="7993.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="11401" y="8183.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="9901" y="7233.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="6001" y="5523.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="4801" y="3433.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="19801" y="14263.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="20101" y="13693.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="19501" y="14073.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="1501" y="583.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="601" y="1343.5" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="4201" y="1913.5" font-size="10" fill="#7a3fb5">재입력</text>
 <line x1="498" y1="90" x2="498" y2="110" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M480,110 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="498" y="166" text-anchor="middle" dominant-baseline="middle" font-size="11">소프트웨어</text>

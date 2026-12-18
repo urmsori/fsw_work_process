@@ -7,7 +7,7 @@
   const fn = (name, description, properties, required) => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties, required: required || [] } } });
   const body = {
     en: str('영문 이름. 예: Code Review'), ko: str('국문 이름. 예: 코드 리뷰'), desc: str('설명. 없어도 되고 여러 줄이어도 된다'),
-    when: list('시점. 예: PDR부터, CDR까지. 없으면 빈 목록'), inputs: list('입력의 이름. 링크는 [이름](주소)로 적는다'), outputs: list('출력의 이름. 링크는 [이름](주소)로 적는다'), steps: list('작업 스텝. 번호 없이 한 문장씩'),
+    when: list('시점. 예: PDR부터, CDR까지. 없으면 빈 목록'), inputs: list('입력의 이름. 링크는 [이름](주소)로 적는다'), reinputs: list('재입력. 뒤에서 돌아와 다시 받는 것의 이름. 없으면 빈 목록'), outputs: list('출력의 이름. 링크는 [이름](주소)로 적는다'), steps: list('작업 스텝. 번호 없이 한 문장씩'),
   };
   /* LLM에게 내어 주는 도구. 편집기가 하는 일과 같다. */
   const TOOLS = [

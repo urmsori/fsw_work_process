@@ -874,7 +874,8 @@
     <bpmn:task id="Task_specification_analysis_requirement_collection" name="요구사항 수집">
       <bpmn:documentation>시스템 요구사항에서 소프트웨어에 배정된 것을 모은다.
 시점: 요구사항 베이스라인이 바뀔 때마다
-입력: 시스템 요구사항, 운영 개념, 승인한 변경 요청 (되풀이)
+입력: 시스템 요구사항, 운영 개념
+재입력: 승인한 변경 요청
 출력: 요구사항 목록
 1. 시스템 요구사항에서 소프트웨어에 배정된 것을 뽑는다.
 2. 요구사항마다 식별자와 출처를 적는다.
@@ -885,12 +886,10 @@
       <bpmn:ioSpecification id="Task_specification_analysis_requirement_collection_Io">
         <bpmn:dataInput id="Task_specification_analysis_requirement_collection_In_0" name="시스템 요구사항" />
         <bpmn:dataInput id="Task_specification_analysis_requirement_collection_In_1" name="운영 개념" />
-        <bpmn:dataInput id="Task_specification_analysis_requirement_collection_In_2" name="승인한 변경 요청 (되풀이)" />
         <bpmn:dataOutput id="Task_specification_analysis_requirement_collection_Out_0" name="요구사항 목록" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_specification_analysis_requirement_collection_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_specification_analysis_requirement_collection_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_specification_analysis_requirement_collection_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_specification_analysis_requirement_collection_Out_0</bpmn:dataOutputRefs>
@@ -1110,7 +1109,8 @@
     </bpmn:task>
     <bpmn:task id="Task_planning_authoring_development_plan_authoring" name="개발 계획 작성">
       <bpmn:documentation>개발하는 순서와 환경과 조직을 계획으로 쓴다.
-입력: 표준 적용 매트릭스, 버전 인도 계획, 계획 리뷰 결과 (되풀이)
+입력: 표준 적용 매트릭스, 버전 인도 계획
+재입력: 계획 리뷰 결과
 출력: 소프트웨어 개발 계획
 1. 수명주기와 리뷰 일정을 쓴다.
 2. 언어와 교차 컴파일러와 운영체제를 정해 쓴다.
@@ -1122,12 +1122,10 @@
       <bpmn:ioSpecification id="Task_planning_authoring_development_plan_authoring_Io">
         <bpmn:dataInput id="Task_planning_authoring_development_plan_authoring_In_0" name="표준 적용 매트릭스" />
         <bpmn:dataInput id="Task_planning_authoring_development_plan_authoring_In_1" name="버전 인도 계획" />
-        <bpmn:dataInput id="Task_planning_authoring_development_plan_authoring_In_2" name="계획 리뷰 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_planning_authoring_development_plan_authoring_Out_0" name="소프트웨어 개발 계획" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_planning_authoring_development_plan_authoring_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_planning_authoring_development_plan_authoring_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_planning_authoring_development_plan_authoring_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_planning_authoring_development_plan_authoring_Out_0</bpmn:dataOutputRefs>
@@ -1739,7 +1737,8 @@
     <bpmn:task id="Task_specification_authoring_requirements_specification_authoring" name="요구사항 사양 작성">
       <bpmn:documentation>요구사항을 한 문서로 묶는다.
 시점: SRR부터
-입력: 기능 요구사항, 비기능 요구사항, 요구사항 추적표, 소프트웨어 요구사항 리뷰 결과 (되풀이), 독립 사양 검증 결과 (되풀이)
+입력: 기능 요구사항, 비기능 요구사항, 요구사항 추적표
+재입력: 소프트웨어 요구사항 리뷰 결과, 독립 사양 검증 결과
 출력: 소프트웨어 요구사항 사양
 1. 기능 요구사항과 비기능 요구사항을 장으로 나누어 싣는다.
 2. 추적표를 부록으로 붙인다.
@@ -1752,15 +1751,11 @@
         <bpmn:dataInput id="Task_specification_authoring_requirements_specification_authoring_In_0" name="기능 요구사항" />
         <bpmn:dataInput id="Task_specification_authoring_requirements_specification_authoring_In_1" name="비기능 요구사항" />
         <bpmn:dataInput id="Task_specification_authoring_requirements_specification_authoring_In_2" name="요구사항 추적표" />
-        <bpmn:dataInput id="Task_specification_authoring_requirements_specification_authoring_In_3" name="소프트웨어 요구사항 리뷰 결과 (되풀이)" />
-        <bpmn:dataInput id="Task_specification_authoring_requirements_specification_authoring_In_4" name="독립 사양 검증 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_specification_authoring_requirements_specification_authoring_Out_0" name="소프트웨어 요구사항 사양" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_specification_authoring_requirements_specification_authoring_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_specification_authoring_requirements_specification_authoring_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_specification_authoring_requirements_specification_authoring_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_specification_authoring_requirements_specification_authoring_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_specification_authoring_requirements_specification_authoring_In_4</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_specification_authoring_requirements_specification_authoring_Out_0</bpmn:dataOutputRefs>
@@ -1904,7 +1899,8 @@
     </bpmn:task>
     <bpmn:task id="Task_interface_authoring_interface_control_document_authoring" name="인터페이스 통제 문서 작성">
       <bpmn:documentation>인터페이스 정의를 한 문서로 묶는다.
-입력: 텔레커맨드 정의, 텔레메트리 정의, 하드웨어 소프트웨어 인터페이스 정의, 인터페이스 리뷰 결과 (되풀이)
+입력: 텔레커맨드 정의, 텔레메트리 정의, 하드웨어 소프트웨어 인터페이스 정의
+재입력: 인터페이스 리뷰 결과
 출력: 소프트웨어 인터페이스 통제 문서
 1. 정의를 인터페이스마다 장으로 나누어 싣는다.
 2. 상대편 담당자의 서명을 받을 칸을 둔다.
@@ -1916,13 +1912,11 @@
         <bpmn:dataInput id="Task_interface_authoring_interface_control_document_authoring_In_0" name="텔레커맨드 정의" />
         <bpmn:dataInput id="Task_interface_authoring_interface_control_document_authoring_In_1" name="텔레메트리 정의" />
         <bpmn:dataInput id="Task_interface_authoring_interface_control_document_authoring_In_2" name="하드웨어 소프트웨어 인터페이스 정의" />
-        <bpmn:dataInput id="Task_interface_authoring_interface_control_document_authoring_In_3" name="인터페이스 리뷰 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_interface_authoring_interface_control_document_authoring_Out_0" name="소프트웨어 인터페이스 통제 문서" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_interface_authoring_interface_control_document_authoring_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_interface_authoring_interface_control_document_authoring_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_interface_authoring_interface_control_document_authoring_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_interface_authoring_interface_control_document_authoring_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_interface_authoring_interface_control_document_authoring_Out_0</bpmn:dataOutputRefs>
@@ -2191,7 +2185,8 @@
     </bpmn:task>
     <bpmn:task id="Task_facility_authoring_equipment_model_development" name="장치 모델 개발">
       <bpmn:documentation>장치를 흉내 내는 모델을 만든다.
-입력: 확인 설비 설계, 장치 인터페이스 통제 문서, 장치 모델 검증 결과 (되풀이)
+입력: 확인 설비 설계, 장치 인터페이스 통제 문서
+재입력: 장치 모델 검증 결과
 출력: 장치 모델
 1. 장치마다 버스 응답과 상태 변화를 코드로 쓴다.
 2. 고장을 흉내 내는 스위치를 넣는다.
@@ -2202,12 +2197,10 @@
       <bpmn:ioSpecification id="Task_facility_authoring_equipment_model_development_Io">
         <bpmn:dataInput id="Task_facility_authoring_equipment_model_development_In_0" name="확인 설비 설계" />
         <bpmn:dataInput id="Task_facility_authoring_equipment_model_development_In_1" name="장치 인터페이스 통제 문서" />
-        <bpmn:dataInput id="Task_facility_authoring_equipment_model_development_In_2" name="장치 모델 검증 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_facility_authoring_equipment_model_development_Out_0" name="장치 모델" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_facility_authoring_equipment_model_development_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_facility_authoring_equipment_model_development_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_facility_authoring_equipment_model_development_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_facility_authoring_equipment_model_development_Out_0</bpmn:dataOutputRefs>
@@ -2481,7 +2474,8 @@
     </bpmn:task>
     <bpmn:task id="Task_architecture_design_fdir_design" name="FDIR 설계">
       <bpmn:documentation>고장을 감지하는 감시와 복구 동작을 설계한다.
-입력: FDIR 개념, 컴포넌트 목록, 텔레메트리 정의, 소프트웨어 고장 모드 분석 결과 (되풀이)
+입력: FDIR 개념, 컴포넌트 목록, 텔레메트리 정의
+재입력: 소프트웨어 고장 모드 분석 결과
 출력: FDIR 설계
 1. 감시할 파라미터와 한계와 연속 초과 횟수를 표로 만든다.
 2. 한계를 넘으면 내는 이벤트와 이벤트가 부르는 복구 동작을 잇는다.
@@ -2494,13 +2488,11 @@
         <bpmn:dataInput id="Task_architecture_design_fdir_design_In_0" name="FDIR 개념" />
         <bpmn:dataInput id="Task_architecture_design_fdir_design_In_1" name="컴포넌트 목록" />
         <bpmn:dataInput id="Task_architecture_design_fdir_design_In_2" name="텔레메트리 정의" />
-        <bpmn:dataInput id="Task_architecture_design_fdir_design_In_3" name="소프트웨어 고장 모드 분석 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_architecture_design_fdir_design_Out_0" name="FDIR 설계" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_architecture_design_fdir_design_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_architecture_design_fdir_design_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_architecture_design_fdir_design_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_architecture_design_fdir_design_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_architecture_design_fdir_design_Out_0</bpmn:dataOutputRefs>
@@ -2513,7 +2505,8 @@
     </bpmn:task>
     <bpmn:task id="Task_architecture_design_task_design" name="태스크 설계">
       <bpmn:documentation>컴포넌트가 할 일을 태스크로 묶고 주기와 우선순위를 정한다.
-입력: 컴포넌트 목록, 비기능 요구사항, 버스 통신 일정, 스케줄 가능성 분석 보고 (되풀이)
+입력: 컴포넌트 목록, 비기능 요구사항, 버스 통신 일정
+재입력: 스케줄 가능성 분석 보고
 출력: 태스크 목록
 1. 주기와 마감이 비슷한 일을 태스크로 묶는다.
 2. 태스크마다 주기와 우선순위와 마감을 정한다.
@@ -2526,13 +2519,11 @@
         <bpmn:dataInput id="Task_architecture_design_task_design_In_0" name="컴포넌트 목록" />
         <bpmn:dataInput id="Task_architecture_design_task_design_In_1" name="비기능 요구사항" />
         <bpmn:dataInput id="Task_architecture_design_task_design_In_2" name="버스 통신 일정" />
-        <bpmn:dataInput id="Task_architecture_design_task_design_In_3" name="스케줄 가능성 분석 보고 (되풀이)" />
         <bpmn:dataOutput id="Task_architecture_design_task_design_Out_0" name="태스크 목록" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_architecture_design_task_design_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_architecture_design_task_design_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_architecture_design_task_design_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_architecture_design_task_design_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_architecture_design_task_design_Out_0</bpmn:dataOutputRefs>
@@ -2573,7 +2564,8 @@
     </bpmn:task>
     <bpmn:task id="Task_architecture_design_resource_budget_allocation" name="자원 예산 배분">
       <bpmn:documentation>CPU와 메모리와 통신 대역을 태스크와 컴포넌트에 나눈다.
-입력: 태스크 목록, 품질 목표, 메모리 맵, 소프트웨어 예산 보고 (되풀이)
+입력: 태스크 목록, 품질 목표, 메모리 맵
+재입력: 소프트웨어 예산 보고
 출력: 자원 예산
 1. 태스크마다 CPU 시간을 배분한다.
 2. 컴포넌트마다 RAM과 비휘발성 메모리를 배분한다.
@@ -2586,13 +2578,11 @@
         <bpmn:dataInput id="Task_architecture_design_resource_budget_allocation_In_0" name="태스크 목록" />
         <bpmn:dataInput id="Task_architecture_design_resource_budget_allocation_In_1" name="품질 목표" />
         <bpmn:dataInput id="Task_architecture_design_resource_budget_allocation_In_2" name="메모리 맵" />
-        <bpmn:dataInput id="Task_architecture_design_resource_budget_allocation_In_3" name="소프트웨어 예산 보고 (되풀이)" />
         <bpmn:dataOutput id="Task_architecture_design_resource_budget_allocation_Out_0" name="자원 예산" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_architecture_design_resource_budget_allocation_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_architecture_design_resource_budget_allocation_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_architecture_design_resource_budget_allocation_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_architecture_design_resource_budget_allocation_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_architecture_design_resource_budget_allocation_Out_0</bpmn:dataOutputRefs>
@@ -2667,7 +2657,8 @@
     </bpmn:task>
     <bpmn:task id="Task_architecture_authoring_architecture_design_document_authoring" name="아키텍처 설계서 작성">
       <bpmn:documentation>아키텍처를 한 문서로 묶는다.
-입력: 계층 구조, 컴포넌트 목록, 태스크 목록, 컴포넌트 인터페이스 정의, FDIR 설계, 궤도상 수정 설계, 부트 순서 설계, 자원 예산, 예비 설계 리뷰 결과 (되풀이)
+입력: 계층 구조, 컴포넌트 목록, 태스크 목록, 컴포넌트 인터페이스 정의, FDIR 설계, 궤도상 수정 설계, 부트 순서 설계, 자원 예산
+재입력: 예비 설계 리뷰 결과
 출력: 소프트웨어 아키텍처 설계서
 1. 정적 구조와 동적 구조를 장으로 나누어 쓴다.
 2. 설계에서 고른 것마다 버린 대안과 이유를 적는다.
@@ -2684,7 +2675,6 @@
         <bpmn:dataInput id="Task_architecture_authoring_architecture_design_document_authoring_In_5" name="궤도상 수정 설계" />
         <bpmn:dataInput id="Task_architecture_authoring_architecture_design_document_authoring_In_6" name="부트 순서 설계" />
         <bpmn:dataInput id="Task_architecture_authoring_architecture_design_document_authoring_In_7" name="자원 예산" />
-        <bpmn:dataInput id="Task_architecture_authoring_architecture_design_document_authoring_In_8" name="예비 설계 리뷰 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_architecture_authoring_architecture_design_document_authoring_Out_0" name="소프트웨어 아키텍처 설계서" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_architecture_authoring_architecture_design_document_authoring_In_0</bpmn:dataInputRefs>
@@ -2695,7 +2685,6 @@
           <bpmn:dataInputRefs>Task_architecture_authoring_architecture_design_document_authoring_In_5</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_architecture_authoring_architecture_design_document_authoring_In_6</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_architecture_authoring_architecture_design_document_authoring_In_7</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_architecture_authoring_architecture_design_document_authoring_In_8</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_architecture_authoring_architecture_design_document_authoring_Out_0</bpmn:dataOutputRefs>
@@ -3205,7 +3194,8 @@
     </bpmn:task>
     <bpmn:task id="Task_detailed_design_authoring_detailed_design_document_authoring" name="상세 설계서 작성">
       <bpmn:documentation>상세 설계를 한 문서로 묶는다.
-입력: 모듈 구조, 자료구조, 알고리즘 정의, 오류 처리 설계, 드라이버 설계, 파라미터 테이블 정의, 상세 설계 리뷰 결과 (되풀이), 독립 설계 검증 결과 (되풀이)
+입력: 모듈 구조, 자료구조, 알고리즘 정의, 오류 처리 설계, 드라이버 설계, 파라미터 테이블 정의
+재입력: 상세 설계 리뷰 결과, 독립 설계 검증 결과
 출력: 소프트웨어 상세 설계서
 1. 컴포넌트마다 장을 두고 모듈과 자료구조와 알고리즘을 쓴다.
 2. 태스크 사이 호출 순서를 그림으로 넣는다.
@@ -3221,8 +3211,6 @@
         <bpmn:dataInput id="Task_detailed_design_authoring_detailed_design_document_authoring_In_3" name="오류 처리 설계" />
         <bpmn:dataInput id="Task_detailed_design_authoring_detailed_design_document_authoring_In_4" name="드라이버 설계" />
         <bpmn:dataInput id="Task_detailed_design_authoring_detailed_design_document_authoring_In_5" name="파라미터 테이블 정의" />
-        <bpmn:dataInput id="Task_detailed_design_authoring_detailed_design_document_authoring_In_6" name="상세 설계 리뷰 결과 (되풀이)" />
-        <bpmn:dataInput id="Task_detailed_design_authoring_detailed_design_document_authoring_In_7" name="독립 설계 검증 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_detailed_design_authoring_detailed_design_document_authoring_Out_0" name="소프트웨어 상세 설계서" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_detailed_design_authoring_detailed_design_document_authoring_In_0</bpmn:dataInputRefs>
@@ -3231,8 +3219,6 @@
           <bpmn:dataInputRefs>Task_detailed_design_authoring_detailed_design_document_authoring_In_3</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_detailed_design_authoring_detailed_design_document_authoring_In_4</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_detailed_design_authoring_detailed_design_document_authoring_In_5</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_detailed_design_authoring_detailed_design_document_authoring_In_6</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_detailed_design_authoring_detailed_design_document_authoring_In_7</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_detailed_design_authoring_detailed_design_document_authoring_Out_0</bpmn:dataOutputRefs>
@@ -3325,7 +3311,8 @@
     </bpmn:task>
     <bpmn:task id="Task_code_design_unit_test_design" name="단위 시험 설계">
       <bpmn:documentation>함수마다 시험할 입력과 기대 결과를 정한다.
-입력: 소프트웨어 상세 설계서, 단위 통합 시험 계획, 커버리지 보고 (되풀이)
+입력: 소프트웨어 상세 설계서, 단위 통합 시험 계획
+재입력: 커버리지 보고
 출력: 단위 시험 케이스
 1. 함수마다 입력을 동치로 나누고 경계값을 고른다.
 2. 오류 경로를 타게 하는 입력을 고른다.
@@ -3337,12 +3324,10 @@
       <bpmn:ioSpecification id="Task_code_design_unit_test_design_Io">
         <bpmn:dataInput id="Task_code_design_unit_test_design_In_0" name="소프트웨어 상세 설계서" />
         <bpmn:dataInput id="Task_code_design_unit_test_design_In_1" name="단위 통합 시험 계획" />
-        <bpmn:dataInput id="Task_code_design_unit_test_design_In_2" name="커버리지 보고 (되풀이)" />
         <bpmn:dataOutput id="Task_code_design_unit_test_design_Out_0" name="단위 시험 케이스" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_code_design_unit_test_design_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_code_design_unit_test_design_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_code_design_unit_test_design_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_code_design_unit_test_design_Out_0</bpmn:dataOutputRefs>
@@ -3443,7 +3428,8 @@
     <bpmn:task id="Task_code_authoring_coding" name="코딩">
       <bpmn:documentation>상세 설계대로 소스 코드를 쓴다.
 시점: DDR부터
-입력: 소프트웨어 상세 설계서, 코딩 표준, 상세 설계 리뷰 결과, 코드 리뷰 결과 (되풀이), 정적 분석 결과 (되풀이), 단위 시험 결과 (되풀이), 문제 처리 결정 (되풀이), 독립 코드 검증 결과 (되풀이)
+입력: 소프트웨어 상세 설계서, 코딩 표준, 상세 설계 리뷰 결과
+재입력: 코드 리뷰 결과, 정적 분석 결과, 단위 시험 결과, 문제 처리 결정, 독립 코드 검증 결과
 출력: 소스 코드
 1. 모듈마다 상세 설계대로 코드를 쓴다.
 2. 코딩 표준을 지켰는지 스스로 본다.
@@ -3460,21 +3446,11 @@
         <bpmn:dataInput id="Task_code_authoring_coding_In_0" name="소프트웨어 상세 설계서" />
         <bpmn:dataInput id="Task_code_authoring_coding_In_1" name="코딩 표준" />
         <bpmn:dataInput id="Task_code_authoring_coding_In_2" name="상세 설계 리뷰 결과" />
-        <bpmn:dataInput id="Task_code_authoring_coding_In_3" name="코드 리뷰 결과 (되풀이)" />
-        <bpmn:dataInput id="Task_code_authoring_coding_In_4" name="정적 분석 결과 (되풀이)" />
-        <bpmn:dataInput id="Task_code_authoring_coding_In_5" name="단위 시험 결과 (되풀이)" />
-        <bpmn:dataInput id="Task_code_authoring_coding_In_6" name="문제 처리 결정 (되풀이)" />
-        <bpmn:dataInput id="Task_code_authoring_coding_In_7" name="독립 코드 검증 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_code_authoring_coding_Out_0" name="소스 코드" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_code_authoring_coding_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_code_authoring_coding_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_code_authoring_coding_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_code_authoring_coding_In_3</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_code_authoring_coding_In_4</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_code_authoring_coding_In_5</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_code_authoring_coding_In_6</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_code_authoring_coding_In_7</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_code_authoring_coding_Out_0</bpmn:dataOutputRefs>
@@ -4212,7 +4188,8 @@
     <bpmn:task id="Task_assurance_analysis_problem_reporting" name="문제 보고">
       <bpmn:documentation>시험 결과가 기대와 다르면 문제로 기록한다.
 시점: 시험 결과가 기대와 다를 때마다
-입력: 통합 시험 결과, 하드웨어 소프트웨어 통합 시험 결과, 기능 확인 시험 결과, 결함 주입 시험 결과, 장기 운용 시험 결과, 궤도상 수정 시험 결과, 하드웨어 벤치 확인 시험 결과, 회귀 시험 결과 (되풀이), 인수 시험 결과 (되풀이)
+입력: 통합 시험 결과, 하드웨어 소프트웨어 통합 시험 결과, 기능 확인 시험 결과, 결함 주입 시험 결과, 장기 운용 시험 결과, 궤도상 수정 시험 결과, 하드웨어 벤치 확인 시험 결과
+재입력: 회귀 시험 결과, 인수 시험 결과
 출력: 소프트웨어 문제 보고
 1. 불합격한 케이스마다 증상과 재현 방법을 적는다.
 2. 빌드와 설비의 버전을 적는다.
@@ -4230,8 +4207,6 @@
         <bpmn:dataInput id="Task_assurance_analysis_problem_reporting_In_4" name="장기 운용 시험 결과" />
         <bpmn:dataInput id="Task_assurance_analysis_problem_reporting_In_5" name="궤도상 수정 시험 결과" />
         <bpmn:dataInput id="Task_assurance_analysis_problem_reporting_In_6" name="하드웨어 벤치 확인 시험 결과" />
-        <bpmn:dataInput id="Task_assurance_analysis_problem_reporting_In_7" name="회귀 시험 결과 (되풀이)" />
-        <bpmn:dataInput id="Task_assurance_analysis_problem_reporting_In_8" name="인수 시험 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_assurance_analysis_problem_reporting_Out_0" name="소프트웨어 문제 보고" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_assurance_analysis_problem_reporting_In_0</bpmn:dataInputRefs>
@@ -4241,8 +4216,6 @@
           <bpmn:dataInputRefs>Task_assurance_analysis_problem_reporting_In_4</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_assurance_analysis_problem_reporting_In_5</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_assurance_analysis_problem_reporting_In_6</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_assurance_analysis_problem_reporting_In_7</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_assurance_analysis_problem_reporting_In_8</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_assurance_analysis_problem_reporting_Out_0</bpmn:dataOutputRefs>
@@ -4811,7 +4784,8 @@
     </bpmn:task>
     <bpmn:task id="Task_maintenance_authoring_reference_image_management" name="기준 이미지 관리">
       <bpmn:documentation>위성의 메모리에 지금 들어 있는 내용을 지상에 똑같이 둔다.
-입력: 인도한 비행 소프트웨어, 패치 업로드 결과 (되풀이)
+입력: 인도한 비행 소프트웨어
+재입력: 패치 업로드 결과
 출력: 탑재 메모리 기준 이미지
 1. 인도한 이미지로 기준 이미지를 만든다.
 2. 패치를 올릴 때마다 기준 이미지에 같은 패치를 넣는다.
@@ -4821,11 +4795,9 @@
       <bpmn:outgoing>Flow_213</bpmn:outgoing>
       <bpmn:ioSpecification id="Task_maintenance_authoring_reference_image_management_Io">
         <bpmn:dataInput id="Task_maintenance_authoring_reference_image_management_In_0" name="인도한 비행 소프트웨어" />
-        <bpmn:dataInput id="Task_maintenance_authoring_reference_image_management_In_1" name="패치 업로드 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_maintenance_authoring_reference_image_management_Out_0" name="탑재 메모리 기준 이미지" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_maintenance_authoring_reference_image_management_In_0</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_maintenance_authoring_reference_image_management_In_1</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_maintenance_authoring_reference_image_management_Out_0</bpmn:dataOutputRefs>
@@ -4838,7 +4810,8 @@
     </bpmn:task>
     <bpmn:task id="Task_maintenance_analysis_cause_analysis" name="원인 분석">
       <bpmn:documentation>이상을 지상에서 재현하고 원인을 찾는다.
-입력: 이상 기록, 소프트웨어 유지보수 설비, 탑재 메모리 기준 이미지, 해결 확인 결과 (되풀이)
+입력: 이상 기록, 소프트웨어 유지보수 설비, 탑재 메모리 기준 이미지
+재입력: 해결 확인 결과
 출력: 재현 조건, 원인, 영향 범위
 1. 유지보수 설비에 기준 이미지를 싣는다.
 2. 이상이 났을 때의 상태와 명령을 넣어 재현한다.
@@ -4851,7 +4824,6 @@
         <bpmn:dataInput id="Task_maintenance_analysis_cause_analysis_In_0" name="이상 기록" />
         <bpmn:dataInput id="Task_maintenance_analysis_cause_analysis_In_1" name="소프트웨어 유지보수 설비" />
         <bpmn:dataInput id="Task_maintenance_analysis_cause_analysis_In_2" name="탑재 메모리 기준 이미지" />
-        <bpmn:dataInput id="Task_maintenance_analysis_cause_analysis_In_3" name="해결 확인 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_maintenance_analysis_cause_analysis_Out_0" name="재현 조건" />
         <bpmn:dataOutput id="Task_maintenance_analysis_cause_analysis_Out_1" name="원인" />
         <bpmn:dataOutput id="Task_maintenance_analysis_cause_analysis_Out_2" name="영향 범위" />
@@ -4859,7 +4831,6 @@
           <bpmn:dataInputRefs>Task_maintenance_analysis_cause_analysis_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_maintenance_analysis_cause_analysis_In_1</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_maintenance_analysis_cause_analysis_In_2</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_maintenance_analysis_cause_analysis_In_3</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_maintenance_analysis_cause_analysis_Out_0</bpmn:dataOutputRefs>
@@ -4913,7 +4884,8 @@
     </bpmn:task>
     <bpmn:task id="Task_maintenance_design_change_design" name="변경 설계">
       <bpmn:documentation>문제를 해결할 방법과 고칠 범위를 정한다.
-입력: 원인, 영향 범위, 해결방안 리뷰 결과 (되풀이)
+입력: 원인, 영향 범위
+재입력: 해결방안 리뷰 결과
 출력: 해결방안, 변경 범위
 1. 테이블 값 변경, 코드 패치, 이미지 전체 교체, 운용 절차 변경을 후보로 놓는다.
 2. 후보마다 위험과 올리는 데 걸리는 시간을 견준다.
@@ -4925,13 +4897,11 @@
       <bpmn:ioSpecification id="Task_maintenance_design_change_design_Io">
         <bpmn:dataInput id="Task_maintenance_design_change_design_In_0" name="원인" />
         <bpmn:dataInput id="Task_maintenance_design_change_design_In_1" name="영향 범위" />
-        <bpmn:dataInput id="Task_maintenance_design_change_design_In_2" name="해결방안 리뷰 결과 (되풀이)" />
         <bpmn:dataOutput id="Task_maintenance_design_change_design_Out_0" name="해결방안" />
         <bpmn:dataOutput id="Task_maintenance_design_change_design_Out_1" name="변경 범위" />
         <bpmn:inputSet>
           <bpmn:dataInputRefs>Task_maintenance_design_change_design_In_0</bpmn:dataInputRefs>
           <bpmn:dataInputRefs>Task_maintenance_design_change_design_In_1</bpmn:dataInputRefs>
-          <bpmn:dataInputRefs>Task_maintenance_design_change_design_In_2</bpmn:dataInputRefs>
         </bpmn:inputSet>
         <bpmn:outputSet>
           <bpmn:dataOutputRefs>Task_maintenance_design_change_design_Out_0</bpmn:dataOutputRefs>
@@ -7270,29 +7240,29 @@
     <bpmn:sequenceFlow id="Flow_640" sourceRef="Task_maintenance_verification_patch_upload_support" targetRef="Join_Task_maintenance_verification_in_orbit_confirmation" />
     <bpmn:sequenceFlow id="Flow_641" sourceRef="Split_Task_maintenance_analysis_cause_analysis" targetRef="Join_Task_maintenance_verification_in_orbit_confirmation" />
     <bpmn:sequenceFlow id="Flow_642" sourceRef="Task_maintenance_verification_in_orbit_confirmation" targetRef="End_Task_maintenance_verification_in_orbit_confirmation" />
-    <bpmn:sequenceFlow id="Flow_643" name="되풀이" sourceRef="Task_assurance_analysis_software_dependability_analysis" targetRef="Task_architecture_design_fdir_design" />
-    <bpmn:sequenceFlow id="Flow_644" name="되풀이" sourceRef="Task_integration_verification_technical_budget_reporting" targetRef="Task_architecture_design_resource_budget_allocation" />
-    <bpmn:sequenceFlow id="Flow_645" name="되풀이" sourceRef="Task_integration_verification_schedulability_verification" targetRef="Task_architecture_design_task_design" />
-    <bpmn:sequenceFlow id="Flow_646" name="되풀이" sourceRef="Task_architecture_verification_preliminary_design_review" targetRef="Task_architecture_authoring_architecture_design_document_authoring" />
-    <bpmn:sequenceFlow id="Flow_647" name="되풀이" sourceRef="Task_qualification_verification_regression_test" targetRef="Task_assurance_analysis_problem_reporting" />
-    <bpmn:sequenceFlow id="Flow_648" name="되풀이" sourceRef="Task_release_verification_acceptance_test" targetRef="Task_assurance_analysis_problem_reporting" />
-    <bpmn:sequenceFlow id="Flow_649" name="되풀이" sourceRef="Task_code_verification_coverage_measurement" targetRef="Task_code_design_unit_test_design" />
-    <bpmn:sequenceFlow id="Flow_650" name="되풀이" sourceRef="Task_code_verification_code_review" targetRef="Task_code_authoring_coding" />
-    <bpmn:sequenceFlow id="Flow_651" name="되풀이" sourceRef="Task_code_verification_static_analysis" targetRef="Task_code_authoring_coding" />
-    <bpmn:sequenceFlow id="Flow_652" name="되풀이" sourceRef="Task_code_verification_unit_test" targetRef="Task_code_authoring_coding" />
-    <bpmn:sequenceFlow id="Flow_653" name="되풀이" sourceRef="Task_assurance_design_problem_disposition" targetRef="Task_code_authoring_coding" />
-    <bpmn:sequenceFlow id="Flow_654" name="되풀이" sourceRef="Task_assurance_verification_independent_code_verification" targetRef="Task_code_authoring_coding" />
-    <bpmn:sequenceFlow id="Flow_655" name="되풀이" sourceRef="Task_detailed_design_verification_detailed_design_review" targetRef="Task_detailed_design_authoring_detailed_design_document_authoring" />
-    <bpmn:sequenceFlow id="Flow_656" name="되풀이" sourceRef="Task_assurance_verification_independent_design_verification" targetRef="Task_detailed_design_authoring_detailed_design_document_authoring" />
-    <bpmn:sequenceFlow id="Flow_657" name="되풀이" sourceRef="Task_facility_verification_equipment_model_validation" targetRef="Task_facility_authoring_equipment_model_development" />
-    <bpmn:sequenceFlow id="Flow_658" name="되풀이" sourceRef="Task_interface_verification_interface_review" targetRef="Task_interface_authoring_interface_control_document_authoring" />
-    <bpmn:sequenceFlow id="Flow_659" name="되풀이" sourceRef="Task_maintenance_verification_in_orbit_confirmation" targetRef="Task_maintenance_analysis_cause_analysis" />
-    <bpmn:sequenceFlow id="Flow_660" name="되풀이" sourceRef="Task_maintenance_verification_solution_review" targetRef="Task_maintenance_design_change_design" />
-    <bpmn:sequenceFlow id="Flow_661" name="되풀이" sourceRef="Task_maintenance_verification_patch_upload_support" targetRef="Task_maintenance_authoring_reference_image_management" />
-    <bpmn:sequenceFlow id="Flow_662" name="되풀이" sourceRef="Task_planning_verification_plan_review" targetRef="Task_planning_authoring_development_plan_authoring" />
-    <bpmn:sequenceFlow id="Flow_663" name="되풀이" sourceRef="Task_assurance_design_problem_disposition" targetRef="Task_specification_analysis_requirement_collection" />
-    <bpmn:sequenceFlow id="Flow_664" name="되풀이" sourceRef="Task_specification_verification_software_requirements_review" targetRef="Task_specification_authoring_requirements_specification_authoring" />
-    <bpmn:sequenceFlow id="Flow_665" name="되풀이" sourceRef="Task_assurance_verification_independent_specification_verification" targetRef="Task_specification_authoring_requirements_specification_authoring" />
+    <bpmn:sequenceFlow id="Flow_643" name="재입력" sourceRef="Task_assurance_analysis_software_dependability_analysis" targetRef="Task_architecture_design_fdir_design" />
+    <bpmn:sequenceFlow id="Flow_644" name="재입력" sourceRef="Task_integration_verification_technical_budget_reporting" targetRef="Task_architecture_design_resource_budget_allocation" />
+    <bpmn:sequenceFlow id="Flow_645" name="재입력" sourceRef="Task_integration_verification_schedulability_verification" targetRef="Task_architecture_design_task_design" />
+    <bpmn:sequenceFlow id="Flow_646" name="재입력" sourceRef="Task_architecture_verification_preliminary_design_review" targetRef="Task_architecture_authoring_architecture_design_document_authoring" />
+    <bpmn:sequenceFlow id="Flow_647" name="재입력" sourceRef="Task_qualification_verification_regression_test" targetRef="Task_assurance_analysis_problem_reporting" />
+    <bpmn:sequenceFlow id="Flow_648" name="재입력" sourceRef="Task_release_verification_acceptance_test" targetRef="Task_assurance_analysis_problem_reporting" />
+    <bpmn:sequenceFlow id="Flow_649" name="재입력" sourceRef="Task_code_verification_coverage_measurement" targetRef="Task_code_design_unit_test_design" />
+    <bpmn:sequenceFlow id="Flow_650" name="재입력" sourceRef="Task_code_verification_code_review" targetRef="Task_code_authoring_coding" />
+    <bpmn:sequenceFlow id="Flow_651" name="재입력" sourceRef="Task_code_verification_static_analysis" targetRef="Task_code_authoring_coding" />
+    <bpmn:sequenceFlow id="Flow_652" name="재입력" sourceRef="Task_code_verification_unit_test" targetRef="Task_code_authoring_coding" />
+    <bpmn:sequenceFlow id="Flow_653" name="재입력" sourceRef="Task_assurance_design_problem_disposition" targetRef="Task_code_authoring_coding" />
+    <bpmn:sequenceFlow id="Flow_654" name="재입력" sourceRef="Task_assurance_verification_independent_code_verification" targetRef="Task_code_authoring_coding" />
+    <bpmn:sequenceFlow id="Flow_655" name="재입력" sourceRef="Task_detailed_design_verification_detailed_design_review" targetRef="Task_detailed_design_authoring_detailed_design_document_authoring" />
+    <bpmn:sequenceFlow id="Flow_656" name="재입력" sourceRef="Task_assurance_verification_independent_design_verification" targetRef="Task_detailed_design_authoring_detailed_design_document_authoring" />
+    <bpmn:sequenceFlow id="Flow_657" name="재입력" sourceRef="Task_facility_verification_equipment_model_validation" targetRef="Task_facility_authoring_equipment_model_development" />
+    <bpmn:sequenceFlow id="Flow_658" name="재입력" sourceRef="Task_interface_verification_interface_review" targetRef="Task_interface_authoring_interface_control_document_authoring" />
+    <bpmn:sequenceFlow id="Flow_659" name="재입력" sourceRef="Task_maintenance_verification_in_orbit_confirmation" targetRef="Task_maintenance_analysis_cause_analysis" />
+    <bpmn:sequenceFlow id="Flow_660" name="재입력" sourceRef="Task_maintenance_verification_solution_review" targetRef="Task_maintenance_design_change_design" />
+    <bpmn:sequenceFlow id="Flow_661" name="재입력" sourceRef="Task_maintenance_verification_patch_upload_support" targetRef="Task_maintenance_authoring_reference_image_management" />
+    <bpmn:sequenceFlow id="Flow_662" name="재입력" sourceRef="Task_planning_verification_plan_review" targetRef="Task_planning_authoring_development_plan_authoring" />
+    <bpmn:sequenceFlow id="Flow_663" name="재입력" sourceRef="Task_assurance_design_problem_disposition" targetRef="Task_specification_analysis_requirement_collection" />
+    <bpmn:sequenceFlow id="Flow_664" name="재입력" sourceRef="Task_specification_verification_software_requirements_review" targetRef="Task_specification_authoring_requirements_specification_authoring" />
+    <bpmn:sequenceFlow id="Flow_665" name="재입력" sourceRef="Task_assurance_verification_independent_specification_verification" targetRef="Task_specification_authoring_requirements_specification_authoring" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_fsw_development_work_process">
     <bpmndi:BPMNPlane id="Plane_fsw_development_work_process" bpmnElement="Collaboration_fsw_development_work_process">
