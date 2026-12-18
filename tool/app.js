@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.15.0';
+const VER = '0.15.1';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -1379,6 +1379,14 @@ function makeViewer() {
   bus.on('canvas.viewbox.changed', () => rootEl.querySelectorAll('[data-id="zoom"], [data-id="zoom2"]').forEach(z => { z.textContent = zoomText(); }));
 }
 $('flow').addEventListener('contextmenu', e => e.preventDefault());
+/* 그림에서 끌기 시작하면 놓을 때까지 글자를 고르지 않는다. 그림 밖으로 끌려 나가도 같다. */
+{
+  let drag = false;
+  const off = () => { drag = false; };
+  $('flow').addEventListener('mousedown', e => { if (!e.target.closest('input, textarea, select, [contenteditable]')) { drag = true; const sel = getSelection(); if (sel && String(sel)) sel.removeAllRanges(); } }, true);
+  addEventListener('mouseup', off, true); addEventListener('blur', off);
+  document.addEventListener('selectstart', e => { if (drag) e.preventDefault(); }, true);
+}
 /* 끌어서 놓은 곳에 무엇이 있는지 알려 준다. */
 function wire(from, e0) {
   const line = $('wire').querySelector('line'), start = from.getBoundingClientRect();

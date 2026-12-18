@@ -290,3 +290,6 @@
 .wp dialog:has(textarea[rows="22"]) { width: min(760px, 94vw); max-width: none; }
 
 .wp .notetext { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; color: var(--ink); }
+/* 그림을 끌 때 글자가 골라지지 않게 한다. 그림 밖까지 끌어도 같다. */
+.wp .flow, .wp .flow * { -webkit-user-select: none; user-select: none; }
+.wp .flow input, .wp .flow textarea, .wp .flow [contenteditable] { -webkit-user-select: text; user-select: text; }
