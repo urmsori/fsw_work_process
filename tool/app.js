@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.15.1';
+const VER = '0.16.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -1343,7 +1343,7 @@ const isItem = id => !!ix.byId[id] && ix.byId[id].kind === 'item';
 const hold = b => { ['pointerdown', 'mousedown', 'dblclick'].forEach(t => b.addEventListener(t, e => e.stopPropagation())); return b; };
 function makeViewer() {
   const css = getComputedStyle(rootEl), v = name => css.getPropertyValue(name).trim();
-  viewer = new BpmnJS({ container: $('flow'), bpmnRenderer: { defaultFillColor: v('--panel'), defaultStrokeColor: v('--ink'), defaultLabelColor: v('--text') } });
+  viewer = new BpmnJS({ container: $('flow'), bpmnRenderer: { defaultFillColor: v('--panel'), defaultStrokeColor: v('--ink'), defaultLabelColor: v('--text') }, textRenderer: { defaultStyle: { fontSize: 15, lineHeight: 1.25 }, externalStyle: { fontSize: 13, lineHeight: 1.2 } } });
   const bus = viewer.get('eventBus');
   const flowOf = e => G.flows.find(x => x.id === e.element.id);
   const pickFlow = f => {
@@ -1469,7 +1469,7 @@ async function draw(keepView) {
     }
     else {
       canvas.zoom('fit-viewport', 'auto');
-      if (canvas.zoom() < 0.8) { canvas.zoom(0.8); const vb = canvas.viewbox(); canvas.viewbox({ x: -10, y: -26, width: vb.width, height: vb.height }); lastSel = null; }
+      if (canvas.zoom() < 1) { canvas.zoom(1); const vb = canvas.viewbox(); canvas.viewbox({ x: -10, y: -26, width: vb.width, height: vb.height }); lastSel = null; }
     }
     {
       /* 기준점은 그림을 위에서 아래로 가르는 세로줄이다. */

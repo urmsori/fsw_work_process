@@ -5,7 +5,8 @@
 })(this, function () {
   const TYPE_ORDER = ['analysis', 'design', 'authoring', 'verification'];
   const ORDER = ['시점', '입력', '재입력', '출력', '작업 스텝'];
-  const COL_W = 300, HEAD_W = 30, TASK_W = 120, TASK_H = 70, GW = 40, EV = 36, DATA_W = 36, DATA_H = 46;
+  /* 네모는 칸을 채울 만큼 크게 그린다. 칸에는 합치는 곳, 네모, 나누는 곳이 차례로 들어간다. */
+  const COL_W = 320, TASK_X = 62, HEAD_W = 30, TASK_W = 196, TASK_H = 80, GW = 40, EV = 36, DATA_W = 36, DATA_H = 46;
 
   /* README.md */
   function parse(text) {
@@ -222,7 +223,8 @@
   /* 그림의 자리. expanded가 없으면 모두 펼친다. keep이 있으면 그 작업 항목만 남긴다. */
   function graph(ix, proc, opt = {}) {
     const open = id => !opt.expanded || opt.expanded.has(id), keep = opt.keep || null, withData = opt.data !== false;
-    const ROW = withData ? 190 : 110, X0 = HEAD_W * 3;
+    /* 산출물을 그리는 줄만 높게 잡는다. */
+    const ROW = withData ? 206 : 124, ROW_S = 124, X0 = HEAD_W * 3;
     const mine = ix.items.filter(n => ix.processOf(n.id) === proc.id), rank = {};
     /* 기준점은 `○○까지`인 것을 모두 왼쪽에, `○○부터`인 것을 모두 오른쪽에 두고 그 사이에 세로줄로 긋는다. 순서와 어긋나는 기준점은 긋지 않는다. */
     const marks = {}, bad = new Set(), withMarks = opt.marks !== false;
@@ -319,11 +321,12 @@
       n.lane.rows = Math.max(n.lane.rows, n.stack + 1);
     });
     let y = 0;
-    lanes.forEach(l => { l.y = y; l.h = l.rows * ROW; y += l.h; });
+    nodes.forEach(n => { if (withData && n.kind === 'task' && (n.unit.node.outputs || []).length) n.lane.tall = true; });
+    lanes.forEach(l => { l.row = l.tall ? ROW : ROW_S; l.y = y; l.h = l.rows * l.row; y += l.h; });
     nodes.forEach(n => {
-      const x0 = X0 + n.col * COL_W, y0 = n.lane.y + n.stack * ROW;
-      n.cy = y0 + 20 + TASK_H / 2;
-      n.box = n.kind === 'task' || n.kind === 'sub' ? [x0 + 80, y0 + 20, TASK_W, TASK_H] : [x0 + 80 + (TASK_W - EV) / 2, n.cy - EV / 2, EV, EV];
+      const x0 = X0 + n.col * COL_W, y0 = n.lane.y + n.stack * n.lane.row;
+      n.cy = y0 + 22 + TASK_H / 2;
+      n.box = n.kind === 'task' || n.kind === 'sub' ? [x0 + TASK_X, y0 + 22, TASK_W, TASK_H] : [x0 + TASK_X + (TASK_W - EV) / 2, n.cy - EV / 2, EV, EV];
       n.in = [n.box[0], n.cy]; n.out = [n.box[0] + n.box[2], n.cy];
       n.rowTop = y0; n.inId = n.outId = n.id;
     });
@@ -342,10 +345,10 @@
         node.in = [x0 + 10, node.cy]; node.inId = g.id;
       }
       if (u.succs.length + (u.end ? 1 : 0) > 1) {
-        const g = { id: 'Split_' + u.id, kind: 'gateway', lane: u.lane, box: [x0 + 230, node.cy - GW / 2, GW, GW] };
+        const g = { id: 'Split_' + u.id, kind: 'gateway', lane: u.lane, box: [x0 + 270, node.cy - GW / 2, GW, GW] };
         gateways.push(g);
-        flow(node.id, g.id, [node.out, [x0 + 230, node.cy]]);
-        node.out = [x0 + 230 + GW, node.cy]; node.outId = g.id;
+        flow(node.id, g.id, [node.out, [x0 + 270, node.cy]]);
+        node.out = [x0 + 270 + GW, node.cy]; node.outId = g.id;
       }
       if (withData && !u.group) (u.node.outputs || []).forEach((name, n) => {
         data.push({ id: `Data_${u.id}_${n}`, name: inName(name), task: node, n, box: [node.box[0] + 10 + n * (DATA_W + 30), node.box[1] + TASK_H + 20, DATA_W, DATA_H] });
@@ -473,7 +476,7 @@
       const first = y - (lines.length - 1) * (size + 2) / 2;
       lines.forEach((line, n) => out.push(`<text x="${x}" y="${first + n * (size + 2)}" text-anchor="middle" dominant-baseline="middle" font-size="${size}">${esc(line)}</text>`));
     };
-    const header = (x, y, h, text) => out.push(`<text transform="translate(${x + HEAD_W / 2},${y + h / 2}) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="13">${esc(text)}</text>`);
+    const header = (x, y, h, text) => out.push(`<text transform="translate(${x + HEAD_W / 2},${y + h / 2}) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">${esc(text)}</text>`);
     const frame = (x, y, w, h) => out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#333"/>`);
     frame(0, 0, width, height); header(0, 0, height, g.title);
     (g.marks || []).forEach(m => {
@@ -498,7 +501,7 @@
       const [x, y, w, h] = n.box;
       if (n.kind === 'task' || n.kind === 'sub') {
         out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#333"/>`);
-        label(x + w / 2, y + h / 2 - (n.kind === 'sub' ? 6 : 0), wrap(n.name, 8));
+        label(x + w / 2, y + h / 2 - (n.kind === 'sub' ? 6 : 0), wrap(n.name, 11), 15);
         /* 시점은 작업 항목 위에 딱지로 적는다. */
         let tx = x;
         (n.when || []).slice(0, 3).forEach(t => {
