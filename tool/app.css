@@ -143,8 +143,8 @@
 .wp .sec select, .wp .sec .adder { margin-top: 3px; }
 .wp .sec .adder { border-style: dashed; background: transparent; }
 .wp .sec .adder:focus { border-style: solid; background: var(--bg); }
-.wp .next { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.wp .line { display: flex; align-items: center; gap: 4px; min-height: 24px; padding: 1px 2px; border-radius: 3px; border: 1px solid transparent; }
+
+.wp .line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 24px; padding: 1px 2px; border-radius: 3px; border: 1px solid transparent; }
 .wp .line:hover, .wp .line:focus { background: var(--bg); border-color: var(--line); outline: none; }
 .wp .line:focus { border-color: var(--accent); }
 .wp .line.over { border-top-color: var(--accent); box-shadow: 0 -2px 0 var(--accent); }
@@ -283,3 +283,8 @@
 .wp .lnk, .wp .lk { flex: none; border: 0; background: none; padding: 0 3px; cursor: pointer; color: var(--accent, #1a5fb4); font-size: 13px; line-height: 1; }
 .wp .lk { opacity: .35; font-size: 11px; }
 .wp .line:hover .lk, .wp .line:focus-within .lk, .wp .lk:focus { opacity: 1; }
+
+.wp .sub { flex-basis: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 1px 0 3px 18px; }
+.wp dl .sub { padding-left: 10px; }
+.wp dialog textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.5; }
+.wp dialog:has(textarea[rows="22"]) { width: min(760px, 94vw); max-width: none; }
