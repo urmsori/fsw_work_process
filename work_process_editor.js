@@ -876,14 +876,6 @@ function confluenceStore(env) {
     });
     return out;
   }
-  /* 링크는 Confluence의 링크로 옮긴다. `files/파일 이름`은 그 페이지의 첨부 파일이다. */
-  const attr = t => esc(t).replace(/"/g, '&quot;');
-  function linked(t) {
-    const url = WP.linkOf(t), name = WP.inName(t), file = WP.fileOfLink(url), tail = '';
-    if (!url) return esc(t);
-    if (file) return `<ac:link><ri:attachment ri:filename="${attr(file)}"/><ac:plain-text-link-body>${cdata(name)}</ac:plain-text-link-body></ac:link>${esc(tail)}`;
-    return `<a href="${attr(url)}">${esc(name)}</a>${esc(tail)}`;
-  }
   /* 목록 한 줄을 읽는다. 링크는 `[이름](주소)`로 읽는다. */
   function lineOf(li) {
     const keep = [], hold = md => { keep.push(md); return `\u0001${keep.length - 1}\u0001`; }, clean = x => plain(x).replace(/[\[\]]/g, '');
@@ -896,55 +888,53 @@ function confluenceStore(env) {
     return plain(html).replace(/\u0001(\d+)\u0001/g, (_, i) => keep[i]);
   }
   const cdata = t => '<![CDATA[' + String(t).replace(/\]\]>/g, ']]]]\x3e<![CDATA[>') + ']]\x3e';
-  function wanted(n, ix) {
-    const refs = n.when.filter(w => w.text);
-    return {
-      시점: refs.map(w => ({ sig: 'T:' + w.text, html: `<li>${esc(w.text)}</li>` })),
-      재입력: (n.reinputs || []).map(t => ({ sig: 'T:' + t, html: `<li>${linked(t)}</li>` })),
-      입력: n.inputs.map(t => ({ sig: 'T:' + t, html: `<li>${linked(t)}</li>` })),
-      출력: n.outputs.map(t => ({ sig: 'T:' + t, html: `<li>${linked(t)}</li>` })),
-      '작업 스텝': (n.steps || []).map(t => ({ sig: 'T:' + t, html: `<li>${esc(t)}</li>` })),
-    };
+
+  /* 페이지 본문은 그 문서의 md다. Numbered Headings 매크로로 감싼 Markdown 매크로에 넣는다.
+     이미 감싼 페이지를 읽으면 그 매크로를 본으로 삼는다. 매크로 이름이나 설정이 달라도 새 페이지가 그대로 따른다. */
+  const OPEN = '<ac:plain-text-body>', CLOSE = '</ac:plain-text-body>';
+  let wrap = { head: '<ac:structured-macro ac:name="numberedheadings"><ac:rich-text-body><ac:structured-macro ac:name="markdown">' + OPEN, tail: CLOSE + '</ac:structured-macro></ac:rich-text-body></ac:structured-macro>', learned: false };
+  function mdAt(s) {
+    let from = 0;
+    for (;;) {
+      const a = s.indexOf(OPEN, from), b = a < 0 ? -1 : s.indexOf(CLOSE, a);
+      if (b < 0) return null;
+      const start = a + OPEN.length, text = s.slice(start, b).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, c) => c);
+      if (/^\s*# \S/.test(text)) return { start, end: b, text: text.replace(/^\s+/, '') };
+      from = b + CLOSE.length;
+    }
   }
-  function writeBody(s, n, ix) {
-    const r = readBody(s), edits = [];
-    let tail = '';
-    const p = t => `<p>${esc(t)}</p>`;
-    const desc = String(n.desc || ''), descHtml = desc ? desc.split(/\n\s*\n/).map(x => `<p>${x.split('\n').map(esc).join('<br/>')}</p>`).join('') : '';
-    if (!r.koEl) edits.push([0, 0, p(n.ko) + descHtml]);
-    else {
-      if (r.ko !== n.ko) edits.push([r.koEl.start, r.koEl.end, p(n.ko)]);
-      if (!r.descEls.length) { if (desc) edits.push([r.koEl.end, r.koEl.end, descHtml]); }
-      else if (r.desc !== desc) r.descEls.forEach((e, i) => edits.push([e.start, e.end, i ? '' : descHtml]));
-    }
-    if (linkable(n)) {
-      const want = wanted(n, ix);
-      SECTIONS.forEach(title => {
-        const tag = title === '작업 스텝' ? 'ol' : 'ul', sec = r.sec[title], html = want[title].length ? `<${tag}>${want[title].map(x => x.html).join('')}</${tag}>` : '';
-        if (!sec) {
-          /* 재입력은 있을 때만 적고, 입력 바로 뒤에 둔다. */
-          if (title === '재입력') { const inp = r.sec['입력']; if (html && inp) edits.push([(inp.ul || inp.h).end, (inp.ul || inp.h).end, `<h2>${title}</h2>${html}`]); else if (html) tail += `<h2>${title}</h2>${html}`; return; }
-          if (tag === 'ul' || html) tail += `<h2>${title}</h2>${html}`;
-          return;
-        }
-        const have = sec.list.map(x => (x.title ? 'R:' + key(x.title) + '|' + x.text : 'T:' + x.text));
-        if (have.join('\n') === want[title].map(x => x.sig).join('\n')) return;
-        edits.push(sec.ul ? [sec.ul.start, sec.ul.end, html] : [sec.h.end, sec.h.end, html]);
-      });
-    }
-    /* 설명 제목은 바뀌었을 때만 다시 쓴다. 바뀌지 않았으면 페이지에 있던 그대로 둔다. */
-    const notes = (n.notes || []).map(x => ({ title: x.title, text: x.text }));
-    if (JSON.stringify(r.notes.map(x => ({ title: x.title, text: x.text }))) !== JSON.stringify(notes)) {
-      r.notes.forEach(x => edits.push([x.start, x.end, '']));
-      const blockHtml = b => { const ls = b.split('\n'); return ls.every(l => l.startsWith('- ')) ? `<ul>${ls.map(l => `<li>${esc(l.slice(2))}</li>`).join('')}</ul>` : ls.every(l => /^\d+\.\s/.test(l)) ? `<ol>${ls.map(l => `<li>${esc(l.replace(/^\d+\.\s+/, ''))}</li>`).join('')}</ol>` : `<p>${ls.map(esc).join('<br/>')}</p>`; };
-      tail += notes.map(x => `<h2>${esc(x.title)}</h2>${x.text ? x.text.split(/\n\s*\n/).map(blockHtml).join('') : ''}`).join('');
-    }
-    edits.sort((a, b) => b[0] - a[0] || b[1] - a[1]).forEach(([a, b, t]) => { s = s.slice(0, a) + t + s.slice(b); });
-    return s + tail;
+  function learn(s, at) {
+    if (wrap.learned) return;
+    const el = top(s).find(e => e.start <= at.start && e.end >= at.end);
+    if (!el) return;
+    const clean = t => t.replace(/\s+ac:macro-id="[^"]*"/g, '');
+    wrap = { head: clean(s.slice(el.start, at.start)), tail: clean(s.slice(at.end, el.end)), learned: true };
+  }
+  /* `files/파일 이름`은 그 페이지의 첨부 파일 주소로 적고, 읽을 때 되돌린다. 주소에는 호스트를 적지 않는다. */
+  const mdOf = (n, id) => {
+    const md = serialize(WP.toDoc(n, n.doc || (n.doc = parse('# ' + n.en + '\n' + n.ko + '\n')), linkable(n)));
+    return id ? md.replace(/\]\((files\/[^)\s]+)\)/g, (all, u) => `](${fileUrl(id, WP.fileOfLink(u)).replace(/^https?:\/\/[^/]+/, '').replace(/[()]/g, c => '%' + c.charCodeAt(0).toString(16))})`) : md;
+  };
+  const mdIn = (text, id) => text.replace(new RegExp('\\]\\([^()\\s]*/download/attachments/' + id + '/([^()\\s?#]+)[^()\\s]*\\)', 'g'), (all, name) => { try { return `](${WP.fileLink(decodeURIComponent(name))})`; } catch (e) { return all; } });
+  function writeBody(s, n, id) {
+    const md = cdata(mdOf(n, id)), at = mdAt(s);
+    return at ? s.slice(0, at.start) + md + s.slice(at.end) : wrap.head + md + wrap.tail;
   }
 
   function nodeOf(page, parent, kind) {
-    const en = strip(page.title), body = (page.body && page.body.storage && page.body.storage.value) || '', b = readBody(body);
+    const en = strip(page.title), body = (page.body && page.body.storage && page.body.storage.value) || '', at = mdAt(body);
+    if (at) {
+      learn(body, at);
+      const n = fromDoc(parse(mdIn(at.text, page.id)), { id: parent.id + '/' + slug(en), kind, children: [] });
+      n.en = en; n.ko = n.ko || en; n.path = page.title; n.url = url(page.id); n.h = { id: String(page.id), base: body, title: page.title };
+      return n;
+    }
+    /* 예전 모습의 페이지다. 읽기만 하고, 저장하면 새 모습으로 바꾼다. */
+    const b = readBody(body), n = legacyOf(page, parent, kind, en, body, b);
+    dirty.add(n);
+    return n;
+  }
+  function legacyOf(page, parent, kind, en, body, b) {
     const list = t => ((b.sec[t] || {}).list || []);
     return { id: parent.id + '/' + slug(en), kind, name: slug(en), en, ko: b.ko || en, desc: b.desc, children: [], path: page.title, url: url(page.id),
       when: list('시점').map(x => (x.title ? { title: x.title } : { text: x.text })), inputs: list('입력').map(x => x.text), reinputs: list('재입력').map(x => x.text), outputs: list('출력').map(x => x.text), steps: list('작업 스텝').map(x => x.text), notes: b.notes.map(x => ({ title: x.title, text: x.text })),
@@ -1015,7 +1005,7 @@ function confluenceStore(env) {
         const d = await fresh(n.h.id), now = d.body.storage.value;
         const ours = n.when.some(w => renamed.has(w.ref));
         if (now !== n.h.base && !ours) throw new Error('읽은 뒤에 페이지가 바뀌었다. 다시 읽어야 한다.');
-        const body = { id: n.h.id, type: d.type || 'page', title: d.title, version: version(d), body: { storage: { value: writeBody(now, n, ix), representation: 'storage' } } };
+        const body = { id: n.h.id, type: d.type || 'page', title: d.title, version: version(d), body: { storage: { value: writeBody(now, n, n.h.id), representation: 'storage' } } };
         if (n.h.moved) body.ancestors = [{ id: ix.byId[ix.parent[n.id]].h.id }];
         if (n.h.moved) await titled(n, title => api('PUT', `/${n.h.id}`, Object.assign({}, body, { title }))); else await api('PUT', `/${n.h.id}`, body);
         const after = await fresh(n.h.id);
@@ -1026,10 +1016,16 @@ function confluenceStore(env) {
       const post = async n => {
         const parent = ix.byId[ix.parent[n.id]];
         if (!parent.h.id) throw new Error('상위 페이지가 만들어지지 않았다.');
-        const d = await titled(n, title => api('POST', '', { type: 'page', title, space: { key: space }, ancestors: [{ id: parent.h.id }], body: { storage: { value: writeBody('', n, ix), representation: 'storage' } } }));
-        const after = await fresh(d.id), held = n.h.files || {};
-        n.h = { id: String(d.id), base: after.body.storage.value, title: after.title };
-        for (const name of Object.keys(held)) await upload(n.h.id, name, held[name]);
+        const d = await titled(n, title => api('POST', '', { type: 'page', title, space: { key: space }, ancestors: [{ id: parent.h.id }], body: { storage: { value: writeBody('', n, ''), representation: 'storage' } } }));
+        let after = await fresh(d.id);
+        const held = n.h.files || {}, id = String(d.id);
+        for (const name of Object.keys(held)) await upload(id, name, held[name]);
+        /* 첨부 파일 주소는 페이지가 생겨야 정해진다. 링크한 파일이 있으면 한 번 더 쓴다. */
+        if (filesOf(n).length) {
+          await api('PUT', `/${id}`, { id, type: after.type || 'page', title: after.title, version: version(after), body: { storage: { value: writeBody(after.body.storage.value, n, id), representation: 'storage' } } });
+          after = await fresh(id);
+        }
+        n.h = { id, base: after.body.storage.value, title: after.title };
         n.path = after.title; n.url = url(n.h.id);
       };
       const run = async (title, fn, done) => {
@@ -1205,7 +1201,7 @@ return { NAME, slug, linkable, filesOf, IO_FORMAT, exportTree, planTree, applyPl
 (function () {
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.16.0';
+const VER = '0.17.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = (window.WP_DATA || null);
 const { parse, fromDoc, TYPE_ORDER } = WP;
