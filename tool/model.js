@@ -184,7 +184,7 @@ function folderStore(handle, opt) {
     async init(guide) { await write(await real.getDirectoryHandle('work_process', { create: true }), 'README.md', guide); },
     async load() {
       const base = await child(handle, 'work_process'), t = base && await read(base, 'README.md');
-      if (!base) throw new Error('이 폴더에는 work_process 폴더가 없습니다. 저장소의 맨 위 폴더를 골라야 합니다.');
+      if (!base) throw new Error('이 폴더에는 work_process 폴더가 없습니다. 저장소의 맨 위 폴더를 선택해야 합니다.');
       if (t === null) throw new Error('work_process/README.md가 없습니다.');
       const root = fromDoc(parse(t), { id: 'work_process', kind: 'root', h: { dir: base, at: 'work_process' } });
       const rank = x => { const i = TYPE_ORDER.indexOf(x.name); return i < 0 ? 99 : i; };
@@ -477,7 +477,7 @@ function confluenceStore(env) {
       for (const n of olds.filter(n => n.h.moved)) await run(titleOf(n), () => put(n), () => dirty.delete(n));
       for (const n of ix.all.filter(n => n.h && n.h.isNew).sort((a, b) => depthOf(a, ix) - depthOf(b, ix))) await run(titleOf(n), () => post(n));
       for (const n of olds.filter(n => dirty.has(n))) await run(titleOf(n), () => put(n), () => dirty.delete(n));
-      for (const r of removed.slice()) await run(r.title + ' 지우기', () => api('DELETE', `/${r.id}`), () => removed.splice(removed.indexOf(r), 1));
+      for (const r of removed.slice()) await run(r.title + ' 삭제', () => api('DELETE', `/${r.id}`), () => removed.splice(removed.indexOf(r), 1));
       return log;
     },
     /* 이 편집기를 새 것으로 바꾼다. source가 파일이면 첨부 파일을 그 파일로 바꾼다.

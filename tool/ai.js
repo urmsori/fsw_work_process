@@ -35,8 +35,8 @@
     let url = String(s.url || '').trim().replace(/\/+$/, '');
     if (!url) throw new Error('LLM 주소를 적어야 합니다.');
     if (!/\/chat\/completions$/.test(url)) url += '/chat/completions';
-    const headers = Object.assign({ 'content-type': 'application/json' }, s.key ? { authorization: 'Bearer ' + s.key } : {}, obj(s.headers, '더 보낼 헤더'));
-    const b = Object.assign({ messages, tools: TOOLS }, s.model ? { model: s.model } : {}, s.reasoning ? { reasoning_effort: s.reasoning } : {}, obj(s.extra, '더 보낼 것'));
+    const headers = Object.assign({ 'content-type': 'application/json' }, s.key ? { authorization: 'Bearer ' + s.key } : {}, obj(s.headers, '추가 헤더'));
+    const b = Object.assign({ messages, tools: TOOLS }, s.model ? { model: s.model } : {}, s.reasoning ? { reasoning_effort: s.reasoning } : {}, obj(s.extra, '추가 본문'));
     return { url, headers, body: b };
   }
   /* 답이 나올 때까지 주고받는다. o.send가 보내고, o.call이 도구를 실행한다. o.messages에 주고받은 것이 쌓인다. */

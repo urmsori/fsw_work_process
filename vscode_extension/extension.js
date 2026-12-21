@@ -1,43 +1,125 @@
-/* VSCode 확장. VSCode에 든 Node로 도구를 돌리므로 Node.js를 따로 설치하지 않아도 된다.
-   편집기 서버, 검사, BPMN 만들기, Confluence 맞추기는 tool/의 것을 그대로 쓴다. */
-const vscode = require('vscode'), fs = require('fs'), path = require('path');
+/* VSCode extension. It runs the tools with the Node that ships inside VSCode, so no separate Node.js install is needed.
+   The editor server, the check, the BPMN build and the Confluence sync are the ones in tool/. */
+const vscode = require('vscode'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const WP = require('./tool/core.js'), M = require('./tool/model.js'), sync = require('./tool/sync.js'), { start } = require('./tool/serve.js');
 
-const TOKEN = 'workProcess.confluenceToken';
 let ctx = null, problems = null;
 const servers = {};
+const say = m => vscode.window.showInformationMessage(m), warn = m => vscode.window.showWarningMessage(m);
 
-/* work_process가 있는 폴더를 고른다. 없으면 첫 폴더다. */
+/* The folder that holds work_process, or the first folder. */
 function rootOf() {
   const all = (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath);
   return all.find(d => fs.existsSync(path.join(d, 'work_process'))) || all[0] || '';
 }
-/* 처음 여는 폴더에는 형식을 적은 work_process/README.md를 만든다. */
+/* A new folder gets work_process/README.md, which defines the format. */
 async function ready() {
   const root = rootOf();
-  if (!root) { vscode.window.showErrorMessage('폴더를 먼저 여세요.'); return ''; }
+  if (!root) { vscode.window.showErrorMessage('Open a folder first.'); return ''; }
   const guide = path.join(root, 'work_process', 'README.md');
   if (fs.existsSync(guide)) return root;
-  const yes = '만들기';
-  if (await vscode.window.showInformationMessage('이 폴더에는 작업 프로세스가 없습니다. work_process 폴더와 형식을 적은 README.md를 만들까요?', { modal: true }, yes) !== yes) return '';
+  const yes = 'Create';
+  if (await vscode.window.showInformationMessage('This folder has no work process yet. Create the work_process folder and its README.md, which defines the format?', { modal: true }, yes) !== yes) return '';
   fs.mkdirSync(path.dirname(guide), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'work_process', 'README.md'), guide);
   return root;
 }
-/* 마지막으로 맞춘 모습은 저장소가 아니라 VSCode의 작업 영역 저장소에 둔다. 토큰은 VSCode의 비밀 저장소에 둔다. */
-function syncOf(root) {
-  const dir = (ctx.storageUri || ctx.globalStorageUri).fsPath;
+
+/* Confluence pages are kept in the workspace settings. Tokens are kept in VSCode secret storage, one per Confluence address. */
+const conf = () => vscode.workspace.getConfiguration('workProcess.confluence');
+const pages = () => (conf().get('pages') || []).filter(p => p && p.name && p.base && p.pageId);
+const savePages = list => conf().update('pages', list, vscode.ConfigurationTarget.Workspace);
+const tokenKey = base => 'workProcess.token:' + base;
+const current = () => { const all = pages(); return all.find(p => p.name === ctx.workspaceState.get('page')) || all[0] || null; };
+const choose = p => ctx.workspaceState.update('page', p.name);
+/* A page address gives the Confluence address and, when it has one, the page ID. */
+function parsePage(text) {
+  let u = null;
+  try { u = new URL(String(text).trim()); } catch (e) { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const at = u.pathname.search(/\/(pages|display|spaces|x)\//), id = u.searchParams.get('pageId') || (/\/pages\/(\d+)/.exec(u.pathname) || [])[1] || '';
+  return { base: u.origin + (at > 0 ? u.pathname.slice(0, at) : at === 0 ? '' : u.pathname.replace(/\/$/, '')), pageId: id };
+}
+async function pickPage(title) {
+  const all = pages();
+  if (!all.length) { const add = 'Add Confluence Page'; if (await warn('No Confluence page is set up yet.', add) === add) return addPage(); return null; }
+  if (all.length === 1) return all[0];
+  const cur = current(), got = await vscode.window.showQuickPick(all.map(p => ({ label: p.name, description: `${p.base} · page ${p.pageId}${cur && cur.name === p.name ? ' · current' : ''}`, page: p })), { title });
+  return got ? got.page : null;
+}
+async function addPage() {
+  const ask = o => vscode.window.showInputBox(Object.assign({ ignoreFocusOut: true }, o));
+  const url = await ask({ title: 'Add Confluence Page (1/4)', prompt: 'Address of the top page that holds the work processes. Copy it from the browser.', placeHolder: 'https://confluence.example.com/pages/viewpage.action?pageId=123456', validateInput: v => (parsePage(v) ? '' : 'Enter an http or https address.') });
+  if (!url) return null;
+  const got = parsePage(url);
+  const pageId = await ask({ title: 'Add Confluence Page (2/4)', prompt: 'Page ID of the top page.', value: got.pageId, validateInput: v => (/^\d+$/.test(v.trim()) ? '' : 'The page ID is a number. It is in the address of Page Information.') });
+  if (!pageId) return null;
+  const base = await ask({ title: 'Add Confluence Page (3/4)', prompt: 'Confluence address, without the page part.', value: got.base, validateInput: v => (/^https?:\/\/\S+$/.test(v.trim()) ? '' : 'Enter an http or https address.') });
+  if (!base) return null;
+  const name = await ask({ title: 'Add Confluence Page (4/4)', prompt: 'Name to show for this page. An existing name replaces that page.', value: `${new URL(base).host} ${pageId.trim()}` });
+  if (!name) return null;
+  const page = { name: name.trim(), base: base.trim().replace(/\/$/, ''), pageId: pageId.trim() };
+  const had = await ctx.secrets.get(tokenKey(page.base));
+  const token = await ask({ title: 'Confluence Token', password: true, prompt: `Personal access token for ${page.base}. It stays in this VSCode only.${had ? ' Leave empty to keep the stored token.' : ''}` });
+  if (token === undefined) return null;
+  if (token) await ctx.secrets.store(tokenKey(page.base), token);
+  await savePages(pages().filter(p => p.name !== page.name).concat(page));
+  await choose(page);
+  say(`Added Confluence page "${page.name}".${token || had ? '' : ' It has no token yet. Run Add Confluence Page again to enter one.'}`);
+  return page;
+}
+async function removePage() {
+  const all = pages();
+  if (!all.length) return void say('No Confluence page is set up.');
+  const got = await vscode.window.showQuickPick(all.map(p => ({ label: p.name, description: `${p.base} · page ${p.pageId}`, page: p })), { title: 'Remove Confluence Page' });
+  if (!got) return;
+  const rest = all.filter(p => p.name !== got.page.name);
+  await savePages(rest);
+  if (!rest.some(p => p.base === got.page.base)) await ctx.secrets.delete(tokenKey(got.page.base));
+  say(`Removed Confluence page "${got.page.name}". The page on Confluence is not changed.`);
+}
+/* What the sync needs for one page. The last synced state stays in VSCode workspace storage, not in the repository. */
+function syncOf(root, page) {
+  const p = page || current(), dir = (ctx.storageUri || ctx.globalStorageUri).fsPath;
   fs.mkdirSync(dir, { recursive: true });
+  const id = p ? crypto.createHash('sha1').update(p.base + '\n' + p.pageId).digest('hex').slice(0, 12) : 'none';
   return {
-    root, baseFile: path.join(dir, 'confluence_base.json'), configFile: path.join(root, 'tool', 'confluence.json'),
-    conf: () => { const c = vscode.workspace.getConfiguration('workProcess.confluence'), base = c.get('base'), pageId = c.get('pageId'); return base && pageId ? { base, pageId } : null; },
-    token: () => ctx.secrets.get(TOKEN),
-    needConf: '설정의 workProcess.confluence.base와 workProcess.confluence.pageId에 Confluence 주소와 맨 위 페이지 ID를 적어야 합니다.',
-    needToken: 'VSCode의 명령 `작업 프로세스: Confluence 토큰 넣기`로 개인 액세스 토큰을 넣어야 합니다.',
+    root, baseFile: path.join(dir, `confluence_base_${id}.json`), configFile: path.join(dir, 'none.json'),
+    conf: () => (p ? { base: p.base, pageId: p.pageId } : null), token: () => (p ? ctx.secrets.get(tokenKey(p.base)) : ''),
+    needConf: 'VSCode 명령 `Work Process: Add Confluence Page`로 Confluence 페이지를 추가하세요.',
+    needToken: 'VSCode 명령 `Work Process: Add Confluence Page`를 다시 실행해 토큰을 넣으세요.',
   };
 }
+async function syncNow() {
+  const root = await ready();
+  if (!root) return;
+  const page = await pickPage('Sync with Confluence');
+  if (!page) return;
+  await choose(page);
+  const o = syncOf(root, page), busy = (title, fn) => vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title }, fn);
+  const st = await busy(`Comparing with "${page.name}"…`, () => sync.status(o));
+  if (!st.configured) return void vscode.window.showErrorMessage(/토큰/.test(st.error) ? `"${page.name}" has no token. Run Add Confluence Page again to enter one.` : st.error);
+  if (!st.changes.length) return void say(`The folder and "${page.name}" are the same.`);
+  const dir = { push: 'Upload to Confluence', pull: 'Download to this folder', conflict: 'Changed on both sides' }, what = { create: 'new', update: 'changed', delete: 'deleted' };
+  const n = d => st.changes.filter(c => c.dir === d).length, go = 'Sync';
+  const detail = st.changes.slice(0, 30).map(c => `${dir[c.dir]}: ${c.path} (${what[c.what]})`).join('\n') + (st.changes.length > 30 ? `\n… and ${st.changes.length - 30} more` : '');
+  if (await vscode.window.showInformationMessage(`Sync with "${page.name}": ${n('push')} to upload, ${n('pull')} to download, ${n('conflict')} changed on both sides.`, { modal: true, detail }, go) !== go) return;
+  const choices = {};
+  for (const c of st.changes.filter(x => x.dir === 'conflict')) {
+    const got = await vscode.window.showQuickPick([{ label: 'Keep the version in this folder', side: 'local' }, { label: 'Keep the version on Confluence', side: 'remote' }], { title: `Changed on both sides: ${c.path}`, ignoreFocusOut: true });
+    if (!got) return;
+    choices[c.key] = got.side;
+  }
+  const r = await busy(`Syncing with "${page.name}"…`, () => sync.apply(choices, 'Synced from VSCode', o));
+  await check(false);
+  if (r.error) return void vscode.window.showErrorMessage(r.error);
+  const bad = r.log.filter(x => !x.ok);
+  if (bad.length) vscode.window.showErrorMessage(`Could not sync ${bad.length} of ${r.log.length}. Run the sync again. ${bad.slice(0, 3).map(x => `${x.title}: ${x.msg}`).join(' / ')}`);
+  else say(`Synced with "${page.name}".`);
+}
+
 async function urlOf(root) {
-  if (!servers[root]) servers[root] = await start({ root, port: 0, page: path.join(__dirname, 'work_process_editor.html'), sync: syncOf(root) });
+  if (!servers[root]) servers[root] = await start({ root, port: 0, page: path.join(__dirname, 'work_process_editor.html'), sync: () => syncOf(root) });
   return `http://localhost:${servers[root].address().port}/`;
 }
 async function open(outside) {
@@ -47,7 +129,7 @@ async function open(outside) {
   if (outside) await vscode.env.openExternal(vscode.Uri.parse(url));
   else await vscode.commands.executeCommand('simpleBrowser.show', url);
 }
-/* 문서를 읽어 문제를 문제 패널에 올린다. make이면 BPMN과 SVG도 만든다. */
+/* Reads the documents and puts the problems in the Problems panel. With make, it also writes the BPMN and SVG files. */
 async function check(make) {
   const root = rootOf();
   if (!root || !fs.existsSync(path.join(root, 'work_process', 'README.md'))) return null;
@@ -58,7 +140,7 @@ async function check(make) {
   if (make) await store.artifacts(ix);
   return { found: found.length, items: ix.items.length };
 }
-const quiet = fn => fn().catch(e => { vscode.window.showErrorMessage('작업 프로세스: ' + e.message); });
+const quiet = fn => fn().catch(e => { vscode.window.showErrorMessage('Work Process: ' + e.message); });
 
 function activate(context) {
   ctx = context;
@@ -69,26 +151,22 @@ function activate(context) {
   cmd('workProcess.build', async () => {
     if (!(await ready())) return;
     const r = await check(true);
-    vscode.window.showInformationMessage(r.found ? `BPMN을 만들었습니다. 문제 ${r.found}개가 문제 패널에 있습니다.` : `BPMN을 만들었습니다. 작업 항목 ${r.items}개에 문제가 없습니다.`);
+    say(r.found ? `Built the BPMN files. ${r.found} problem(s) are in the Problems panel.` : `Built the BPMN files. No problems in ${r.items} work item(s).`);
   });
-  cmd('workProcess.token', async () => {
-    const t = await vscode.window.showInputBox({ password: true, ignoreFocusOut: true, prompt: 'Confluence 개인 액세스 토큰. 비우면 지웁니다. 이 PC의 VSCode에만 남습니다.' });
-    if (t === undefined) return;
-    if (t) await context.secrets.store(TOKEN, t); else await context.secrets.delete(TOKEN);
-    vscode.window.showInformationMessage(t ? '토큰을 넣었습니다.' : '토큰을 지웠습니다.');
-  });
-  cmd('workProcess.files', async () => {
-    const to = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, openLabel: '여기에 꺼내기' });
+  cmd('workProcess.addPage', addPage);
+  cmd('workProcess.removePage', removePage);
+  cmd('workProcess.sync', syncNow);
+  cmd('workProcess.exportEditor', async () => {
+    const to = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, openLabel: 'Export Here' });
     if (!to || !to[0]) return;
     const names = ['work_process_editor.js', 'confluence_macro.html', 'work_process_editor.html'];
     names.forEach(n => fs.copyFileSync(path.join(__dirname, n), path.join(to[0].fsPath, n)));
-    vscode.window.showInformationMessage(`${names.join(', ')}을 꺼냈습니다.`);
+    say(`Exported ${names.join(', ')}.`);
   });
-  /* 문서를 저장하면 다시 검사한다. */
+  /* Check again when a document changes, whether VSCode or the editor wrote it. */
   let timer = null;
   const later = () => { clearTimeout(timer); timer = setTimeout(() => quiet(() => check(false)), 300); };
   const mine = uri => { const root = rootOf(); return !!root && uri.fsPath.startsWith(path.join(root, 'work_process') + path.sep) && uri.fsPath.endsWith('.md'); };
-  /* 편집기가 고친 파일도 본다. */
   const watch = vscode.workspace.createFileSystemWatcher('**/work_process/**/*.md');
   [watch.onDidChange, watch.onDidCreate, watch.onDidDelete].forEach(on => on(uri => { if (mine(uri)) later(); }));
   context.subscriptions.push(problems, watch, vscode.workspace.onDidSaveTextDocument(d => { if (mine(d.uri)) later(); }),

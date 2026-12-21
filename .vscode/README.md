@@ -20,7 +20,7 @@ Node.js가 없으면 [VSCode 확장](../vscode_extension/README.md)을 쓴다. �
 1. `Ctrl+Shift+P`에서 `Tasks: Run Task`를 고르고 `편집기 열기`를 실행한다.
 2. `Ctrl+Shift+P`에서 `Simple Browser: Show`를 고르고 `http://localhost:8770/`을 연다.
 3. 편집기에서 고치고 `저장`을 누르면 문서 파일이 바뀐다. 소스 제어 패널에서 바뀐 것을 확인하고 커밋한다.
-4. 편집기의 `Confluence 맞추기`를 누르면 Confluence와 맞춘다. [도구](../tool/README.md)에 준비할 것이 있다.
+4. 편집기의 `Confluence 동기화`를 누르면 Confluence와 동기화한다. [도구](../tool/README.md)에 준비할 것이 있다.
 
 ## 둘러보기
 

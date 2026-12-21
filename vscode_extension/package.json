@@ -1,30 +1,100 @@
 {
   "name": "fsw-work-process",
   "displayName": "FSW Work Process",
-  "description": "작업 프로세스를 그림으로 고치고, 검사하고, Confluence와 맞춘다.",
+  "description": "Edit work processes as a diagram, check them, and sync them with Confluence.",
   "version": "0.0.0",
   "publisher": "urmsori",
-  "repository": { "type": "git", "url": "https://github.com/urmsori/fsw_work_process.git", "directory": "vscode_extension" },
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Other"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/urmsori/fsw_work_process.git",
+    "directory": "vscode_extension"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
   "main": "./extension.js",
-  "activationEvents": ["workspaceContains:work_process/README.md"],
+  "activationEvents": [
+    "workspaceContains:work_process/README.md"
+  ],
   "contributes": {
     "commands": [
-      { "command": "workProcess.open", "category": "작업 프로세스", "title": "편집기 열기" },
-      { "command": "workProcess.openExternal", "category": "작업 프로세스", "title": "브라우저에서 편집기 열기" },
-      { "command": "workProcess.build", "category": "작업 프로세스", "title": "검사하고 BPMN 만들기" },
-      { "command": "workProcess.token", "category": "작업 프로세스", "title": "Confluence 토큰 넣기" },
-      { "command": "workProcess.files", "category": "작업 프로세스", "title": "Confluence에 올릴 편집기 파일 꺼내기" }
+      {
+        "command": "workProcess.open",
+        "category": "Work Process",
+        "title": "Open Editor"
+      },
+      {
+        "command": "workProcess.openExternal",
+        "category": "Work Process",
+        "title": "Open Editor in Browser"
+      },
+      {
+        "command": "workProcess.build",
+        "category": "Work Process",
+        "title": "Check and Build BPMN"
+      },
+      {
+        "command": "workProcess.sync",
+        "category": "Work Process",
+        "title": "Sync with Confluence"
+      },
+      {
+        "command": "workProcess.addPage",
+        "category": "Work Process",
+        "title": "Add Confluence Page"
+      },
+      {
+        "command": "workProcess.removePage",
+        "category": "Work Process",
+        "title": "Remove Confluence Page"
+      },
+      {
+        "command": "workProcess.exportEditor",
+        "category": "Work Process",
+        "title": "Export Editor Files for Confluence"
+      }
     ],
     "configuration": {
-      "title": "작업 프로세스",
+      "title": "Work Process",
       "properties": {
-        "workProcess.confluence.base": { "type": "string", "default": "", "description": "Confluence 주소. 예: https://confluence.example.com" },
-        "workProcess.confluence.pageId": { "type": "string", "default": "", "description": "작업 프로세스를 둔 맨 위 페이지의 ID." }
+        "workProcess.confluence.pages": {
+          "type": "array",
+          "default": [],
+          "description": "Confluence pages to sync with. Use the command \"Work Process: Add Confluence Page\" to fill this in. Tokens are not stored here.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "base",
+              "pageId"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name to show for this page."
+              },
+              "base": {
+                "type": "string",
+                "description": "Confluence address, for example https://confluence.example.com"
+              },
+              "pageId": {
+                "type": "string",
+                "description": "ID of the top page that holds the work processes."
+              }
+            }
+          }
+        }
       }
     },
-    "snippets": [{ "language": "markdown", "path": "./work_item.code-snippets" }],
+    "snippets": [
+      {
+        "language": "markdown",
+        "path": "./work_item.code-snippets"
+      }
+    ],
     "configurationDefaults": {
       "markdown.validate.enabled": true,
       "markdown.updateLinksOnFileMove.enabled": "always"

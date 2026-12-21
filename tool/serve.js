@@ -7,6 +7,8 @@ const sync = require('./sync.js');
    VSCode 확장도 이 함수로 편집기를 띄운다. */
 function start(o) {
 const ROOT = o.root, HTML = o.page || path.join(ROOT, 'work_process_editor.html');
+/* o.sync가 함수이면 부를 때마다 묻는다. 맞출 페이지가 바뀔 수 있기 때문이다. */
+const so = () => (typeof o.sync === 'function' ? o.sync() : o.sync);
 
 /* work_process/ 아래만 읽고 쓴다. */
 function resolve(p) {
@@ -31,8 +33,8 @@ const server = http.createServer((q, r) => {
     const bytes = Buffer.concat(parts), raw = bytes.toString('utf8');
     try {
       if (u.pathname === '/' && q.method === 'GET') return send(r, 200, page(), 'text/html; charset=utf-8');
-      if (u.pathname === '/api/sync/status') return json(r, 200, await sync.status(o.sync));
-      if (u.pathname === '/api/sync/apply' && q.method === 'POST') { const b = raw ? JSON.parse(raw) : {}; return json(r, 200, await sync.apply(b.choices, b.message, o.sync)); }
+      if (u.pathname === '/api/sync/status') return json(r, 200, await sync.status(so()));
+      if (u.pathname === '/api/sync/apply' && q.method === 'POST') { const b = raw ? JSON.parse(raw) : {}; return json(r, 200, await sync.apply(b.choices, b.message, so())); }
       /* 브라우저가 다른 사이트를 막을 때 LLM과 주소를 대신 부른다. 키는 지나가기만 하고 남기지 않는다. */
       if (u.pathname === '/api/ai/chat' && q.method === 'POST') {
         const b = JSON.parse(raw), res = await fetch(b.url, { method: 'POST', headers: b.headers, body: JSON.stringify(b.body) });

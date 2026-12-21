@@ -94,7 +94,7 @@ async function apply(choices, message, o = HERE) {
   const changes = compare(s), pick = {};
   for (const c of changes) {
     const side = c.dir === 'pull' ? 'remote' : c.dir === 'push' ? 'local' : (choices || {})[c.key];
-    if (side !== 'local' && side !== 'remote') return { ok: false, error: `양쪽이 다 바뀐 것을 고르지 않았습니다 (${c.path})`, log: [] };
+    if (side !== 'local' && side !== 'remote') return { ok: false, error: `양쪽이 다 바뀐 것을 선택하지 않았습니다 (${c.path})`, log: [] };
     pick[c.key] = side;
   }
   const merged = {}, order = [...new Set([...s.l.order, ...s.r.order])];
@@ -112,7 +112,7 @@ async function apply(choices, message, o = HERE) {
   };
   /* PC에서는 링크의 글도 이름을 따라가도록 작업 항목을 모두 다시 쓴다. 바뀐 것이 없는 파일은 그대로다. */
   await run(s.local, s.L, async ix => { await s.local.artifacts(ix); }, true);
-  await run(s.remote, s.R, async ix => { if (s.remote.count(ix)) log.push(...await s.remote.flush(message || 'PC와 맞춤', ix)); });
+  await run(s.remote, s.R, async ix => { if (s.remote.count(ix)) log.push(...await s.remote.flush(message || 'PC와 동기화', ix)); });
   /* 링크한 파일은 없는 쪽에 채운다. 이름이 같으면 같은 파일로 본다. */
   if (log.every(x => x.ok)) {
     const lf = flatNodes(s.L), rf = flatNodes(s.R);
@@ -142,13 +142,13 @@ if (require.main === module) {
     if (!st.configured) { console.error(st.error); process.exit(1); }
     if (!st.changes.length) return console.log('PC와 Confluence가 같습니다.');
     st.changes.forEach(c => console.log(`${label[c.dir]}: ${c.path} (${what[c.what]})`));
-    if (args[0] !== 'apply') return console.log('맞추려면 node tool/sync.js apply 를 실행하세요. 양쪽이 다 바뀐 것은 --prefer local 이나 --prefer remote 로 정하세요.');
+    if (args[0] !== 'apply') return console.log('동기화하려면 node tool/sync.js apply 를 실행하세요. 양쪽이 다 바뀐 것은 --prefer local 이나 --prefer remote 로 정하세요.');
     const prefer = opt('--prefer'), choices = {};
     st.changes.filter(c => c.dir === 'conflict').forEach(c => { choices[c.key] = prefer; });
     const r = await apply(choices, opt('-m'));
     if (r.error) { console.error(r.error); process.exit(1); }
     r.log.filter(x => !x.ok).forEach(x => console.error(`저장하지 못했다: ${x.title} — ${x.msg}`));
-    console.log(r.ok ? '맞췄습니다.' : '일부를 맞추지 못했습니다. 다시 실행하세요.');
+    console.log(r.ok ? '동기화했습니다.' : '일부를 동기화하지 못했습니다. 다시 실행하세요.');
     process.exit(r.ok ? 0 : 1);
   })().catch(e => { console.error(e.message); process.exit(1); });
 }

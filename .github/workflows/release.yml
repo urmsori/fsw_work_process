@@ -26,11 +26,11 @@ jobs:
             echo "$ver 는 이미 있다."
             exit 0
           fi
-          # 확장에는 편집기, 검사, PC 서버, Confluence 맞추기가 들어 있다. 스킬은 AI 에이전트가 폴더에서 읽으므로 따로 올린다.
+          # 확장에는 편집기, 검사, PC 서버, Confluence 동기화가 들어 있다. 스킬은 AI 에이전트가 폴더에서 읽으므로 따로 올린다.
           cp work_process.json example_work_process.json
           node vscode_extension/pack.js
           (cd vscode_extension/out && npx --yes @vscode/vsce@3 package --skip-license -o ../../fsw_work_process.vsix)
           zip -q -r work_process_skill.zip .agents README.md collaboration_rule.md korean_writing.md work_process/README.md
           gh release create "$ver" --target "$GITHUB_SHA" --title "FSW Work Process Editor $ver" \
-            --notes "fsw_work_process.vsix 는 VSCode 확장이다. VSCode의 확장 패널에서 VSIX에서 설치로 넣는다. Node.js는 없어도 된다. 편집기, 검사, BPMN 만들기, Confluence 맞추기가 들어 있고, Confluence에 올릴 편집기 파일도 확장에서 꺼낸다. work_process_skill.zip 은 AI 스킬과 형식 문서다. 작업 프로세스를 둔 폴더에 푼다. work_process_editor.js 는 Confluence 페이지에 첨부하거나, 편집기의 편집기 업데이트에서 고른다. confluence_macro.html 은 처음 한 번만 HTML Macro에 붙여 넣는다. work_process_editor.html 은 PC에서 브라우저로 연다. example_work_process.json 은 예시 작업 프로세스이고, 편집기의 가져오기로 넣는다." \
+            --notes "fsw_work_process.vsix 는 VSCode 확장이다. VSCode의 확장 패널에서 VSIX에서 설치로 넣는다. Node.js는 없어도 된다. 편집기, 검사, BPMN 만들기, Confluence 동기화가 들어 있고,  work_process_skill.zip 은 AI 스킬과 형식 문서다. 작업 프로세스를 둔 폴더에 푼다. work_process_editor.js 는 Confluence 페이지에 첨부하거나, 편집기의 편집기 업데이트에서 고른다. confluence_macro.html 은 처음 한 번만 HTML Macro에 붙여 넣는다. work_process_editor.html 은 PC에서 브라우저로 연다. example_work_process.json 은 예시 작업 프로세스이고, 편집기의 가져오기로 넣는다." \
             fsw_work_process.vsix work_process_skill.zip work_process_editor.js confluence_macro.html work_process_editor.html example_work_process.json
