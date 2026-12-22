@@ -10,15 +10,26 @@
     when: list('시점. 예: PDR부터, CDR까지. 없으면 빈 목록'), inputs: list('입력의 이름. 링크는 [이름](주소)로 적는다'), reinputs: list('재입력. 뒤에서 돌아와 다시 받는 것의 이름. 없으면 빈 목록'), outputs: list('출력의 이름. 링크는 [이름](주소)로 적는다'), steps: list('작업 스텝. 번호 없이 한 문장씩'),
     order: list('바로 아래에 있는 것의 순서. 영문 이름을 차례로 적는다. 작업 항목에는 없다. 빈 목록이면 도구가 정한다'),
   };
-  /* LLM에게 내어 주는 도구. 편집기가 하는 일과 같다. */
+  const flag = d => ({ type: 'boolean', description: d });
+  /* LLM에게 내어 주는 도구. 사용자가 편집기에서 하는 일을 모두 할 수 있어야 한다. */
   const TOOLS = [
+    fn('state', '지금 화면을 본다. 사용자가 고른 것, 숨긴 것, 저장하지 않은 것, 최근에 바뀐 것, 쓸 수 있는 명령이 나온다.', {}),
     fn('list', '있는 것의 목록을 본다. id, 종류, 이름이 나온다.', { id: str('이 아래만 본다. 비우면 전부') }),
     fn('read', '고른 것의 내용을 모두 읽는다. 시점, 입력, 출력, 작업 스텝, 앞뒤 작업 항목이 나온다.', { ids: list('읽을 것의 id') }, ['ids']),
     fn('create', '새로 만든다. parent가 저장소이면 작업 프로세스, 작업 프로세스이면 작업 페이즈, 작업 페이즈이면 작업 유형, 작업 유형이면 작업 항목이 된다.',
       Object.assign({ parent: str('만들 곳의 id'), name: str('작업 유형을 만들 때만 적는다. 종류를 나타내는 디렉토리 이름이다. 예: analysis') }, body), ['parent', 'en', 'ko']),
-    fn('update', '있는 것을 고친다. 적은 것만 바뀐다. 목록은 통째로 바뀐다.', Object.assign({ id: str('고칠 것의 id') }, body), ['id']),
+    fn('update', '있는 것을 고친다. 적은 것만 바뀐다. 목록은 통째로 바뀐다.', Object.assign({ id: str('고칠 것의 id'), file: str('작업 항목의 파일 이름을 바꿀 때만 적는다. .md는 빼고 적는다') }, body), ['id']),
     fn('move', '작업 항목을 다른 작업 유형으로 옮긴다.', { id: str('작업 항목의 id'), type: str('옮길 작업 유형의 id') }, ['id', 'type']),
-    fn('delete', '지운다. 안에 든 것도 함께 지워진다. 사용자에게 먼저 묻는다.', { id: str('지울 것의 id') }, ['id']),
+    fn('delete', '지운다. 안에 든 것도 함께 지워진다. 편집기가 사용자에게 확인을 받는다. 여럿이면 한 번에 부른다.', { ids: list('지울 것의 id') }, ['ids']),
+    fn('connect', 'from의 출력을 to의 입력으로 적어 둘을 연결한다.', { from: str('주는 것의 id'), to: str('받는 것의 id'), output: str('넘기는 출력의 이름. from에 없는 이름이면 from의 출력에 새로 적는다. 출력이 하나뿐이면 비운다'), reinput: flag('to가 from보다 앞이라 재입력으로 연결할 때만 true') }, ['from', 'to']),
+    fn('disconnect', 'to의 입력과 재입력에서 from의 출력을 뺀다. 받는 곳을 바꾸려면 disconnect 뒤에 connect를 부른다.', { from: str('주는 것의 id'), to: str('받는 것의 id') }, ['from', 'to']),
+    fn('duplicate', '복제한다. 작업 항목은 여럿도 되고, 작업 프로세스는 하나를 통째로 복제한다.', { ids: list('복제할 것의 id'), en: str('작업 프로세스의 새 영문 이름'), ko: str('작업 프로세스의 새 국문 이름') }, ['ids']),
+    fn('read_md', '문서 원본인 md를 읽는다. 자유롭게 적은 다른 제목까지 나온다.', { id: str('읽을 것의 id') }, ['id']),
+    fn('write_md', '문서를 md로 통째로 고친다. 자유롭게 적는 제목을 더하거나 고치거나 지울 때 쓴다. read_md로 먼저 읽는다.', { id: str('고칠 것의 id'), md: str('md 전체. 첫 줄은 # 영문 이름, 둘째 줄은 국문 이름이다') }, ['id', 'md']),
+    fn('read_file', '입력이나 출력에 달린 파일의 글을 읽는다.', { id: str('파일이 달린 것의 id'), file: str('파일 이름') }, ['id', 'file']),
+    fn('write_file', '글을 파일로 만들어 입력이나 출력에 단다.', { id: str('파일을 달 것의 id'), name: str('파일을 달 입력이나 출력의 이름'), file: str('파일 이름. 예: checklist.md'), text: str('파일에 적을 글') }, ['id', 'name', 'file', 'text']),
+    fn('view', '사용자의 화면을 바꾼다. 문서는 바뀌지 않는다. 적은 것만 한다.', { select: list('고를 것의 id. 화면이 그곳으로 간다'), hide: list('그림에서 숨길 것의 id'), show: list('다시 보일 것의 id'), only: list('이것만 보일 것의 id'), expand: list('펼칠 것의 id'), collapse: list('접을 것의 id'), filter: str('트리를 이 이름으로 거른다. 빈 글이면 푼다'), save_view: str('지금 숨긴 것을 이 이름의 보기로 저장한다'), load_view: str('저장한 보기를 연다'), drop_view: str('저장한 보기를 지운다') }),
+    fn('run', '편집기의 명령을 실행한다.', { command: { type: 'string', enum: [], description: '' }, ids: list('먼저 고를 것의 id. 고른 것에 하는 명령에만 적는다'), example: str('example에서 열 예시의 디렉토리 이름') }, ['command']),
     fn('check', '형식과 순서의 문제를 확인한다. 고친 뒤에 부른다.', {}),
     fn('read_url', '주소의 글을 읽는다. 사용자가 주소를 주면 부른다.', { url: str('읽을 주소'), offset: { type: 'number', description: '이어 읽을 때 시작할 글자 위치' } }, ['url']),
   ];
@@ -40,20 +51,45 @@
     const b = Object.assign({ messages, tools: TOOLS }, s.model ? { model: s.model } : {}, s.reasoning ? { reasoning_effort: s.reasoning } : {}, obj(s.extra, '추가 본문'));
     return { url, headers, body: b };
   }
-  /* 답이 나올 때까지 주고받는다. o.send가 보내고, o.call이 도구를 실행한다. o.messages에 주고받은 것이 쌓인다. */
+  /* 대화가 길어지면 지난 물음의 도구 결과부터 줄인다. 말은 줄이지 않는다. 지금 물음의 것도 줄이지 않는다. */
+  const LIMIT = 80000, CUT = '(오래되어 줄였다. 필요하면 다시 읽는다)';
+  function compact(messages, limit = LIMIT) {
+    const size = m => String(m.content || '').length + (m.tool_calls || []).reduce((a, c) => a + String(c.function.arguments || '').length, 0), last = messages.map(m => m.role === 'user' && !m.aside).lastIndexOf(true);
+    let total = messages.reduce((a, m) => a + size(m), 0);
+    return messages.map((m, i) => {
+      const { aside, ...out } = m;
+      if (total > limit && i < last && m.role === 'tool' && size(m) > 200) { total -= size(m) - CUT.length; out.content = CUT; }
+      return out;
+    });
+  }
+  /* 도중에 끊긴 대화를 다시 보낼 수 있게 맞춘다. 답이 없는 도구에는 끊겼다고 적는다. */
+  function mend(messages) {
+    const out = [];
+    messages.forEach((m, i) => {
+      out.push(m);
+      if (!m.tool_calls) return;
+      const got = new Set();
+      for (let k = i + 1; k < messages.length && messages[k].role === 'tool'; k++) got.add(messages[k].tool_call_id);
+      if (m.tool_calls.some(c => !got.has(c.id))) m.tool_calls = m.tool_calls.filter(c => got.has(c.id));
+      if (!m.tool_calls.length) { delete m.tool_calls; if (!m.content) out.pop(); }
+    });
+    return out;
+  }
+  /* 답이 나올 때까지 주고받는다. o.inbox는 그 사이에 사용자가 한 말과 한 일을 돌려준다. o.send가 보내고, o.call이 도구를 실행한다. o.messages에 주고받은 것이 쌓인다. */
   async function run(o) {
     const max = Math.max(1, Number(o.settings.steps) || DEFAULTS.steps), say = o.onEvent || (() => {}), stopped = () => !!(o.signal && o.signal.aborted);
     for (let step = 0; step < max; step++) {
       if (stopped()) throw new Error('멈췄습니다.');
-      const res = await o.send(request(o.settings, o.messages), o.signal);
+      if (step) (o.inbox ? o.inbox() : []).forEach(m => o.messages.push(m));
+      const res = await o.send(request(o.settings, compact(o.messages)), o.signal);
       const choice = res && res.choices && res.choices[0], m = choice && choice.message;
       if (!m) throw new Error('LLM의 답을 읽지 못했습니다. ' + JSON.stringify(res && res.error ? res.error : res).slice(0, 300));
       const calls = Array.isArray(m.tool_calls) ? m.tool_calls.filter(c => c && c.function && c.function.name) : [];
       const text = typeof m.content === 'string' ? m.content : Array.isArray(m.content) ? m.content.map(p => (p && p.text) || '').join('') : '';
-      calls.forEach((c, i) => { if (!c.id) c.id = `call_${step}_${i}`; if (!c.type) c.type = 'function'; });
+      calls.forEach((c, i) => { if (!c.id) c.id = `call_${o.messages.length}_${i}`; if (!c.type) c.type = 'function'; });
       o.messages.push(Object.assign({ role: 'assistant', content: text }, calls.length ? { tool_calls: calls } : {}));
       if (text) say({ type: 'text', text });
-      if (!calls.length) { if (choice.finish_reason === 'length') say({ type: 'note', text: 'LLM의 답이 길이 제한에 잘렸습니다.' }); return text; }
+      if (!calls.length) { if (choice.finish_reason === 'length') say({ type: 'note', text: 'LLM의 답이 길이 제한에 잘렸습니다.' }); if (o.waiting && o.waiting()) continue; return text; }
       for (const c of calls) {
         let args = {}, out;
         if (stopped()) out = { error: '사용자가 멈췄습니다.' };
@@ -69,5 +105,5 @@
     say({ type: 'note', text: `${max}번 주고받고 멈췄습니다. 이어서 하려면 다시 보내세요.` });
     return '';
   }
-  return { TOOLS, DEFAULTS, REASONING, request, run };
+  return { TOOLS, DEFAULTS, REASONING, request, run, compact, mend };
 });
