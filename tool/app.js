@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.27.0';
+const VER = '0.28.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -83,7 +83,7 @@ const changed = new Set(), created = new Set(), changes = [];
 const hidden = new Set(load('wp-hidden', []));
 const saveHidden = () => keep('wp-hidden', [...hidden]);
 const isHidden = id => ix.ancestors(id).some(a => hidden.has(a));
-let views = load('wp-views', {});
+let views = load('wp-views', {}), gridOn = load('wp-grid', null);
 
 /* 화면 도구 */
 const el = (tag, attrs = {}, ...kids) => {
@@ -108,13 +108,13 @@ function toast(msg, kind) {
 /* AI가 한 일이 아니면 사용자가 한 일이다. 다음에 AI와 주고받을 때 알려 준다. */
 let aiActing = false;
 const userDid = [];
-const log = msg => { if (!aiActing) { userDid.push(msg); if (userDid.length > 40) userDid.shift(); } changes.unshift(msg); if (changes.length > 200) changes.pop(); };
+const log = msg => { if (!hist.busy) hist.said.push(msg); if (!aiActing) { userDid.push(msg); if (userDid.length > 40) userDid.shift(); } changes.unshift(msg); if (changes.length > 200) changes.pop(); };
 /* 창은 한 번에 하나만 뜬다. 창이 떠 있는데 또 물으면 앞의 창이 닫힌 뒤에 뜬다. */
 let asking = Promise.resolve();
 /* 사용자가 편집기에서 일하고 있는지. 다시 그리다 초점을 잃어도 단축키가 이어지게 한다. */
 let inside = false;
 ['focusin', 'pointerdown'].forEach(t => addEventListener(t, e => { inside = rootEl.contains(e.target); }, true));
-/* more.check는 적은 것에 잘못이 있으면 그 까닭을 돌려준다. 창은 닫히지 않고 적은 것도 남는다. more.careful이면 Enter로 바로 되지 않는다. */
+/* more.check는 적은 것에 잘못이 있으면 그 까닭을 돌려준다. 창은 닫히지 않고 적은 것도 남는다. more.careful이면 Enter로 바로 되지 않는다. more.no는 취소 대신 쓸 말이고, 누르면 false가 온다. */
 function ask(heading, fields, ok, text, more) {
   const p = asking.then(() => askNow(heading, fields, ok, text, more || {}));
   asking = p.catch(() => {});
@@ -130,16 +130,16 @@ function askNow(heading, fields, ok, text, more) {
         : f.area ? el('textarea', { id, rows: f.rows || 2, readonly: f.readonly ? 'readonly' : false, spellcheck: 'false', placeholder: f.placeholder || '' }, f.value || '')
         : el('input', { id, type: f.type || 'text', placeholder: f.placeholder || '', value: f.value || '', autocomplete: 'off', list: f.list ? id + '-list' : false });
       form.append(el('label', { for: id }, f.label), inputs[f.name], f.list ? el('datalist', { id: id + '-list' }, f.list.map(v => el('option', { value: v }))) : '');
-      if (!i) setTimeout(() => { inputs[f.name].focus(); if (inputs[f.name].select) inputs[f.name].select(); }, 0);
+      if (!i) setTimeout(() => { inputs[f.name].focus(); if (f.area) inputs[f.name].setSelectionRange(0, 0); else if (inputs[f.name].select) inputs[f.name].select(); }, 0);
     });
     const err = el('p', { class: 'err', role: 'alert', hidden: 'hidden' }), main = el('button', { class: 'btn primary', value: 'ok' }, ok || '닫기');
     const values = () => Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.type === 'file' ? i.files[0] || null : i.value.trim()]));
-    form.append(err, el('div', { class: 'actions' }, ok ? el('button', { class: 'btn', type: 'button', onclick: () => d.close('') }, '취소') : '', main));
+    form.append(err, el('div', { class: 'actions' }, ok ? el('button', { class: 'btn', type: 'button', onclick: () => d.close(more.no ? 'no' : '') }, more.no || '취소') : '', main));
     form.addEventListener('submit', e => { const bad = more.check ? more.check(values()) : ''; err.hidden = !bad; err.textContent = bad || ''; if (bad) e.preventDefault(); });
     /* 여러 줄을 적는 칸에서는 Ctrl+Enter가 확인이다. */
     form.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); form.requestSubmit(main); } });
     d.replaceChildren(form);
-    d.onclose = () => { if (inside && !rootEl.contains(document.activeElement)) $('tree').focus({ preventScroll: true }); resolve(d.returnValue === 'ok' ? values() : null); };
+    d.onclose = () => { if (inside && !rootEl.contains(document.activeElement)) $('tree').focus({ preventScroll: true }); resolve(d.returnValue === 'ok' ? values() : d.returnValue === 'no' ? false : null); };
     d.returnValue = '';
     d.showModal();
     if (!fields.length && !more.careful) main.focus();
@@ -192,24 +192,35 @@ const typeOf = n => (!n ? null : n.kind === 'type' ? n : n.kind === 'item' ? ix.
 
 /* 고치기 */
 /* 되돌리기. 고칠 때마다 그 앞의 모습을 쌓아 두고, 되돌릴 때는 그 모습에 맞춰 만들고 고치고 지운다. 가져오기와 같은 길이다. */
-const hist = { undo: [], redo: [], snap: null, of: null, at: 0, busy: false };
+const hist = { undo: [], redo: [], snap: null, of: null, at: 0, busy: false, said: [], more: false };
 function track() {
-  if (!DATA || !store) { hist.undo = []; hist.redo = []; hist.snap = null; hist.of = null; return; }
+  if (!DATA || !store) { hist.undo = []; hist.redo = []; hist.snap = null; hist.of = null; hist.said = []; return; }
   const cur = JSON.stringify(WPModel.exportTree(DATA).root);
-  if (hist.of !== DATA) { hist.undo = []; hist.redo = []; hist.snap = cur; hist.of = DATA; return; }
-  if (cur === hist.snap) return;
+  if (hist.of !== DATA) { hist.undo = []; hist.redo = []; hist.snap = cur; hist.of = DATA; hist.said = []; hist.more = false; return; }
+  const last = hist.undo[hist.undo.length - 1], said = hist.busy ? [] : hist.said.splice(0);
+  /* 다시 그린 뒤에 적은 말은 앞의 걸음에 붙인다. */
+  if (cur === hist.snap) { if (last && Date.now() - hist.at < 1500) last.what.push(...said); return; }
   if (!hist.busy) {
     /* 한 번에 여럿을 고치는 일은 한 걸음으로 친다. */
-    if (Date.now() - hist.at > 500) { hist.undo.push(hist.snap); if (hist.undo.length > 50) hist.undo.shift(); }
+    if (Date.now() - hist.at > 500 || !last) { hist.undo.push({ s: hist.snap, what: said }); if (hist.undo.length > 50) { hist.undo.shift(); hist.more = true; } } else last.what.push(...said);
     hist.redo = []; hist.at = Date.now();
   }
   hist.snap = cur;
+  draftLater();
+}
+/* from의 i번째 걸음까지 한 번에 간다. 사이의 걸음은 to로 옮긴다. */
+async function stepTo(from, to, i, done) {
+  const keep = [from.slice(), to.slice(), hist.snap];
+  while (from.length > i + 1) { const e = from.pop(); to.push({ s: hist.snap, what: e.what, saved: e.saved }); hist.snap = e.s; }
+  const size = from.length;
+  await stepBack(from, to, done);
+  if (from.length === size) { from.splice(0, size, ...keep[0]); to.splice(0, to.length, ...keep[1]); hist.snap = keep[2]; }
 }
 async function stepBack(from, to, done) {
-  const text = from.pop(), src = JSON.parse(text), plan = WPModel.planTree(DATA, src, { dropAll: true });
-  if (store.titled && (plan.drop.length || plan.pairs.some(p => !p.n))) { from.push(text); return toast('Confluence에서는 만들기, 삭제, 이동, 영문 이름 바꾸기를 실행 취소할 수 없습니다. 저장하기 전이라면 `새로 고침`으로 버리세요.'); }
+  const step = from.pop(), src = JSON.parse(step.s), plan = WPModel.planTree(DATA, src, { dropAll: true });
+  if (store.titled && (plan.drop.length || plan.pairs.some(p => !p.n))) { from.push(step); return toast('Confluence에서는 만들기, 삭제, 이동, 영문 이름 바꾸기를 실행 취소할 수 없습니다. 저장하기 전이라면 `새로 고침`으로 버리세요.'); }
   const trail = ix.ancestors(sel);
-  to.push(hist.snap); hist.busy = true;
+  to.push({ s: hist.snap, what: step.what, saved: step.saved }); hist.busy = true;
   try {
     const touched = await WPModel.applyPlan(DATA, store, plan);
     ix.all.forEach(n => { if (n.kind === 'type') n.children.sort((x, y) => (x.id < y.id ? -1 : 1)); });
@@ -217,7 +228,7 @@ async function stepBack(from, to, done) {
     await commit(touched.filter(n => ix.byId[n.id] === n), true);
   } catch (e) { toast('실행 취소하다 멈췄습니다. ' + e.message); }
   hist.busy = false;
-  toast(done + '.');
+  toast(done + '.' + (step.what.length ? ` ${step.what[0]}${step.what.length > 1 ? ` 외 ${step.what.length - 1}개` : ''}.` : ''), 'ok');
   const back = trail.slice().reverse().find(id => ix.byId[id]);
   if (back && back !== sel) go(back); else render(true);
   return undefined;
@@ -709,9 +720,79 @@ async function mount(next) {
   held = {};
   try { DATA = await next.load(); } catch (e) { busy = ''; toast(e.message); render(); return false; }
   busy = '';
-  store = next; changed.clear(); created.clear(); changes.length = 0; aiSeen.clear(); userDid.length = 0; userDid.push('문서를 새로 읽었습니다. id가 바뀌었을 수 있습니다'); picked = new Set(); selFlow = null;
+  store = next; base = store.peek ? flatOf(DATA) : new Map(); warned = ''; changed.clear(); created.clear(); changes.length = 0; aiSeen.clear(); userDid.length = 0; userDid.push('문서를 새로 읽었습니다. id가 바뀌었을 수 있습니다'); picked = new Set(); selFlow = null;
   reindex(); unfold(); render();
   return true;
+}
+/* 밖에서 바뀐 것. 연 뒤나 저장한 뒤의 모습과 지금 폴더의 모습을 견준다. */
+let base = new Map(), looked = 0, warned = '';
+const flat = root => { const m = new Map(); (function walk(n) { m.set(n.id, JSON.stringify(Object.assign({}, n, { children: 0 }))); (n.children || []).forEach(walk); })(root); return m; };
+const flatOf = data => flat(WPModel.exportTree(data).root);
+const differ = (a, b) => [...new Set([...a.keys(), ...b.keys()])].filter(id => a.get(id) !== b.get(id));
+const pathOf = id => (id.split('/').length === 5 ? id + '.md' : id + '/README.md');
+async function outside() {
+  if (!store || !store.peek) return null;
+  const now = flatOf(await store.peek()), ids = differ(base, now);
+  return { now, ids };
+}
+/* 다른 창에서 돌아오면 폴더를 다시 본다. 고친 것이 없으면 바로 다시 읽고, 있으면 알리기만 한다. */
+async function lookOutside() {
+  if (!store || !store.peek || busy || aiBusy || document.hidden || Date.now() - looked < 3000) return;
+  looked = Date.now();
+  let o = null;
+  const was = store;
+  try { o = await outside(); } catch (e) { return; }
+  if (!o || !o.ids.length || store !== was || busy) return;
+  const f = document.activeElement, typing = $('dialog').open || (f && rootEl.contains(f) && f.matches('input, textarea') && f.value !== f.defaultValue);
+  if (store.count(ix) || typing) {
+    const key = o.ids.join('|');
+    if (key !== warned) { warned = key; toast(`밖에서 ${o.ids.length}개가 바뀌었습니다. 저장할 때 겹치는 것이 있으면 묻습니다.`, 'info'); }
+    return;
+  }
+  if (await mount(store)) toast(`밖에서 바뀐 ${o.ids.length}개를 다시 읽었습니다.`);
+}
+['focus', 'visibilitychange'].forEach(t => addEventListener(t, () => { if (!document.hidden) lookOutside(); }));
+/* 저장하기 전에 밖에서 바뀐 것과 내가 고친 것이 겹치는지 본다. 겹치면 어느 쪽을 남길지 묻는다. 그만두면 null이다. */
+async function settle() {
+  const o = await outside();
+  if (!o || !o.ids.length) return { again: false };
+  const mine = flatOf(DATA), my = new Set(differ(base, mine)), gone = [...my].filter(id => !mine.has(id));
+  const clash = o.ids.filter(id => (my.has(id) && mine.get(id) !== o.now.get(id)) || gone.some(g => id.startsWith(g + '/')));
+  const name = id => { const t = o.now.get(id) || mine.get(id) || base.get(id); return t ? JSON.parse(t).ko : id; };
+  let keepOut = false;
+  if (clash.length) {
+    const v = await ask('밖에서 바뀐 파일', [{ name: 'who', label: '겹치는 파일을 어떻게 할까요', options: [{ value: '', label: '선택하세요' }, { value: 'out', label: '밖에서 바뀐 것을 남기고 내가 고친 것을 버립니다' }, { value: 'my', label: '내가 고친 것으로 덮어씁니다' }] }], '저장',
+      el('div', {}, el('p', {}, '편집기를 연 뒤에 다른 곳에서도 고친 파일이 있습니다. 겹치지 않는 것은 양쪽 다 남습니다.'), el('ul', {}, clash.slice(0, 12).map(id => el('li', {}, `${name(id)} (${pathOf(id)})` + (o.now.has(id) ? mine.has(id) ? '' : ' — 여기서는 삭제' : ' — 밖에서 삭제')))), clash.length > 12 ? el('p', {}, `그 밖에 ${clash.length - 12}개`) : ''),
+      { check: x => (x.who ? '' : '어느 쪽을 남길지 선택해야 합니다.') });
+    if (!v) return null;
+    keepOut = v.who === 'out';
+  }
+  const mineWins = new Set(keepOut ? [] : clash);
+  store.forget(o.ids.filter(id => !mineWins.has(id)).map(pathOf));
+  return { again: true };
+}
+/* 저장하지 않은 것은 브라우저에 남겨 둔다. 닫거나 새로 고쳐도 같은 폴더를 열면 이어서 한다. 저장하면 지운다. */
+const DRAFT = 'wp-draft';
+let draftTimer = 0, draftMine = false;
+const mark32 = m => { let h = 5381; [...m].sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach(([k, v]) => { for (const c of k + v) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; }); return h; };
+function draftNow() {
+  clearTimeout(draftTimer); draftTimer = 0;
+  if (!store || !store.peek) return;
+  if (store.count(ix)) { draftMine = true; keep(DRAFT, { label: store.label, at: Date.now(), base: mark32(base), snap: hist.snap }); } else if (draftMine) { draftMine = false; try { localStorage.removeItem(DRAFT); } catch (e) { /* 지우지 못해도 다음에 덮어쓴다 */ } }
+}
+function draftLater() { clearTimeout(draftTimer); draftTimer = setTimeout(draftNow, 700); }
+addEventListener('pagehide', () => { if (draftTimer) draftNow(); });
+async function offerDraft() {
+  const d = load(DRAFT, null);
+  if (!d || !store || !store.peek || d.label !== store.label || !d.snap || d.snap === hist.snap) return;
+  const t = new Date(d.at), v = await ask('저장하지 않은 변경', [], '이어서 하기', `${t.getMonth() + 1}월 ${t.getDate()}일 ${t.getHours()}시 ${t.getMinutes()}분에 저장하지 않고 닫은 변경이 있습니다.` + (d.base === mark32(base) ? '' : ' 그 뒤에 폴더의 파일도 바뀌었습니다. 이어서 하면 바뀐 파일이 그때의 모습으로 돌아가므로, 저장하기 전에 변경을 확인하세요.'), { no: '버리기', careful: d.base !== mark32(base) });
+  if (v === false) { try { localStorage.removeItem(DRAFT); } catch (e) { /* 다음에 다시 묻는다 */ } }
+  if (!v) return;
+  try {
+    const touched = await WPModel.applyPlan(DATA, store, WPModel.planTree(DATA, JSON.parse(d.snap), { dropAll: true }));
+    reindex(); log('저장하지 않은 변경을 이어서 합니다'); await commit(touched.filter(n => ix.byId[n.id] === n), true);
+    toast('저장하지 않은 변경을 불러왔습니다. 저장을 눌러야 파일에 씁니다.');
+  } catch (e) { toast('이어서 하지 못했습니다. ' + e.message); }
 }
 async function openFolder() {
   if (!window.showDirectoryPicker) return toast('이 브라우저는 폴더를 열 수 없습니다. Chrome이나 Edge로 열어야 합니다.');
@@ -722,7 +803,7 @@ async function openFolder() {
       if (!await ask('여기서 새로 시작하기', [], '시작', `${next.label && next.label !== '폴더' ? next.label + ' 폴더' : '이 폴더'}에는 작업 프로세스가 없습니다. work_process 폴더와 형식을 적은 README.md를 만듭니다.`)) return;
       await next.init(window.WP_GUIDE.replace(/\[도구\]\([^)]*\)가 이 형식을 확인한다\./, '편집기가 이 형식을 확인합니다.'));
     }
-    if (await mount(next)) toast(`${next.label}${jo(next.label, '을', '를')} 열었습니다. 수정한 뒤 저장을 눌러야 파일에 씁니다.`);
+    if (await mount(next)) { toast(`${next.label}${jo(next.label, '을', '를')} 열었습니다. 수정한 뒤 저장을 눌러야 파일에 씁니다.`); await offerDraft(); }
   } catch (e) { if (e.name !== 'AbortError') toast('폴더를 열지 못했습니다. ' + e.message); }
 }
 async function saveAll() {
@@ -732,11 +813,24 @@ async function saveAll() {
   const what = store.titled ? '페이지' : '파일';
   const v = store.titled ? await ask('저장', [{ name: 'msg', label: '변경 설명 (페이지 버전에 남습니다)' }], '저장 확인', `바뀐 페이지 ${n}개를 Confluence에 씁니다.`) : { msg: '' };
   if (!v) return;
+  let look = null;
+  try { look = await settle(); } catch (e) { return toast('폴더를 다시 읽지 못해 저장하지 않았습니다. ' + e.message); }
+  if (!look) return;
   $('save').disabled = true; $('save').textContent = '저장하는 중';
   const done = await store.flush(v.msg, ix), bad = done.filter(l => !l.ok);
   $('save').disabled = false;
   if (done.length > bad.length) log(`${what} ${n}개를 저장했습니다`);
-  if (!bad.length) { changed.clear(); created.clear(); }
+  if (!bad.length) { changed.clear(); created.clear(); const last = hist.undo[hist.undo.length - 1]; if (last) { [...hist.undo, ...hist.redo].forEach(x => { x.saved = false; }); last.saved = true; } }
+  if (!bad.length && store.peek) {
+    draftNow();
+    if (look.again) {
+      await mount(store);
+      /* 그림 파일은 합친 모습으로 다시 쓴다. */
+      try { await store.artifacts(ix); await store.flush('', ix); } catch (e) { /* 다음에 저장할 때 다시 쓴다 */ }
+      return toast(`${what} ${n}개를 저장하고, 밖에서 바뀐 것을 다시 읽었습니다.`);
+    }
+    try { base = flatOf(await store.peek()); } catch (e) { base = flatOf(DATA); }
+  }
   reindex(); render(true);
   if (!bad.length) return toast(`${what} ${n}개를 저장했습니다.`);
   await ask(`저장하지 못한 ${what}`, [], '', el('ul', {}, bad.map(l => el('li', {}, `${l.title} — ${l.msg}`))));
@@ -744,6 +838,7 @@ async function saveAll() {
 async function reload() {
   if (store.count && store.count(ix) && !(await ask('새로 고침', [], '버리고 새로 고침', `저장하지 않은 변경 ${store.count(ix)}개를 버립니다.`, { careful: true }))) return;
   if (store.discard) store.discard();
+  draftNow();
   if (await mount(store)) toast('새로 고침했습니다.');
 }
 async function updateApp() {
@@ -1141,10 +1236,10 @@ function aiBox() {
   aiTap = id => tap(labelOf(CMD[id]), () => run(id));
   /* 한 번의 답이 바꾼 것을 통째로 되돌린다. 그 사이에 사용자가 고친 것이 섞였으면 내놓지 않는다. */
   const offerUndo = (before, after) => {
-    if (!store || !after || before === after || !hist.undo.includes(before)) return;
+    if (!store || !after || before === after || !hist.undo.some(x => x.s === before)) return;
     tap('이 답의 변경 실행 취소', async b => {
       if (aiBusy) return toast('먼저 멈추세요.');
-      const at = hist.undo.lastIndexOf(before);
+      const at = hist.undo.map(x => x.s).lastIndexOf(before);
       if (hist.snap !== after || at < 0) return toast('그 뒤에 수정한 것이 있어 한 번에 실행 취소할 수 없습니다. Ctrl+Z로 하나씩 실행 취소하세요.');
       const saved = hist.undo.slice();
       hist.undo.length = at + 1;
@@ -1360,9 +1455,11 @@ function openCmd() {
     const many = DATA && ix.all.filter(n => n.kind === 'process').length > 1;
     const nodes = only || !DATA ? [] : ix.all.filter(n => n.kind !== 'root' && (n.ko + ' ' + n.en).toLowerCase().includes(q)).slice(0, q ? 30 : 8)
       .map(n => ({ label: n.ko, sub: `${KIND[n.kind]} · ${n.en}` + (many && n.kind !== 'process' ? ` · ${ix.byId[ix.processOf(n.id)].ko}` : ''), run: () => { ix.ancestors(n.id).slice(0, -1).forEach(a => expanded.add(a)); pick(n.id); } }));
+    const outs = only || !DATA || !q ? [] : ix.items.flatMap(n => (n.outputs || []).map(o => [WP.inName(o), n])).filter(([o]) => o.toLowerCase().includes(q)).slice(0, 12)
+      .map(([o, n]) => ({ label: o, sub: `출력 · ${n.ko}` + (many ? ` · ${ix.byId[ix.processOf(n.id)].ko}` : ''), run: () => pick(n.id) }));
     const cmds = Object.entries(CMD).filter(([id, c]) => id !== 'palette' && labelOf(c).toLowerCase().includes(q))
       .map(([id, c]) => { const why = c.why ? c.why() : ''; return { label: labelOf(c), sub: why || '명령', key: c.show || c.key, off: !!why, run: () => run(id) }; });
-    rows = [...nodes, ...cmds]; at = Math.min(at, Math.max(rows.length - 1, 0));
+    rows = [...nodes, ...outs, ...cmds]; at = Math.min(at, Math.max(rows.length - 1, 0));
     list.replaceChildren(...(rows.length ? rows.map((r, i) => el('div', { class: 'opt' + (i === at ? ' at' : '') + (r.off ? ' off' : ''), role: 'option', 'aria-selected': i === at ? 'true' : 'false', onpointerdown: e => { e.preventDefault(); close(); r.run(); } },
       el('span', { class: 'l' }, r.label), el('span', { class: 's' }, r.sub), r.key ? el('kbd', {}, r.key) : '')) : [el('div', { class: 'none' }, '찾는 것이 없습니다.')]));
     const cur = list.querySelector('.at'); if (cur) cur.scrollIntoView({ block: 'nearest' });
@@ -1406,6 +1503,7 @@ const onKey = e => {
     if (combo === 'Ctrl+S' || combo === 'Ctrl+P') { e.preventDefault(); if (typing) e.target.blur(); run(KEYS[combo]); }
     /* 글을 적는 칸에서는 브라우저가 글자를 되돌린다. */
     else if ((!typing || same) && (combo === 'Ctrl+Z' || combo === 'Ctrl+Y')) { e.preventDefault(); run(combo === 'Ctrl+Y' || e.shiftKey ? 'redo' : 'undo'); }
+    else if ((e.key === 'Enter' || e.key === 'ArrowDown') && !e.isComposing && e.target.matches('.filter')) { e.preventDefault(); const hit = treeRows.find(id => hits(ix.byId[id])); if (!hit) return; $('tree').focus(); if (!query || !hits(ix.byId[sel])) pick(hit); }
     else if (e.key === 'Escape' && typing && e.target.closest('.side-tools')) { e.target.value = ''; query = ''; renderTree(); $('tree').focus(); }
     else if (e.key === 'Escape' && inProps) { e.preventDefault(); $('tree').focus({ preventScroll: true }); }
     return;
@@ -1422,7 +1520,7 @@ const onKey = e => {
   else if (e.key === 'ArrowLeft' && n) { if ((n.children || []).length && expanded.has(n.id)) toggle(n.id); else if (ix.parent[n.id]) pick(ix.parent[n.id]); }
   else if (e.key === 'Enter' && n) { if ((n.children || []).length) toggle(n.id); else if (store) run('rename'); }
   else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { const r = $('tree').querySelector('.row.current'), b = (r || $('tree')).getBoundingClientRect(); openMenu(b.left + 40, b.bottom, MENU_NODE); }
-  else if (e.key === 'Escape') { if (clip) { clip = null; render(true); } if (selFlow || picked.size > 1) { selFlow = null; picked = new Set([sel]); anchor = sel; render(true); } }
+  else if (e.key === 'Escape') { if (query) { query = ''; const f = $('sidetools').querySelector('.filter'); if (f) f.value = ''; render(true); } else if (clip) { clip = null; render(true); } if (selFlow || picked.size > 1) { selFlow = null; picked = new Set([sel]); anchor = sel; render(true); } }
   else return;
   e.preventDefault();
 };
@@ -1478,6 +1576,8 @@ function renderSide() {
       };
       const own = t => { const off = isHidden(t.id); return el('button', { class: 'cell' + (off ? ' off' : ''), 'aria-pressed': String(!off), title: `${t.ko} ${off ? '표시' : '숨기기'}`, 'aria-label': `${t.ko} ${off ? '표시' : '숨기기'}`, onclick: () => gridToggle([t]) }); };
       const name = Object.keys(views).find(k => JSON.stringify(views[k].slice().sort()) === JSON.stringify([...hidden].sort())) || '';
+      /* 작업 페이즈가 많으면 표가 트리 자리를 차지하므로 접어 두고 시작한다. */
+      const gridOpen = gridOn === null ? proc.children.length <= 8 : gridOn;
       const pickView = el('select', { 'aria-label': '저장한 보기', title: '저장한 보기를 선택합니다', onchange: e => {
         const v = e.target.value;
         if (v === '!save') return saveView();
@@ -1487,8 +1587,8 @@ function renderSide() {
       } }, el('option', { value: '', selected: name ? false : 'selected' }, hidden.size ? '이름 없는 보기' : '모두 표시'),
         Object.keys(views).map(k => el('option', { value: k, selected: k === name ? 'selected' : false }, k)),
         el('option', { value: '!all' }, '모두 표시'), el('option', { value: '!save' }, '지금 보기 저장…'), name ? el('option', { value: '!drop' }, `${name} 삭제`) : '');
-      kids.push(el('div', { class: 'vis' }, el('div', { class: 'vis-head' }, el('span', { class: 'cap' }, '보기'), pickView),
-        shared ? el('div', { class: 'grid', style: `grid-template-columns: max-content repeat(${cols.length}, minmax(30px, auto))` },
+      kids.push(el('div', { class: 'vis' }, el('div', { class: 'vis-head' }, el('button', { class: 'cap fold', 'aria-expanded': String(gridOpen), title: gridOpen ? '표를 접습니다' : '작업 페이즈와 작업 유형을 켜고 끄는 표를 펼칩니다', onclick: () => { gridOn = !gridOpen; keep('wp-grid', gridOn); render(true); } }, (gridOpen ? '\u25BE' : '\u25B8') + ' 보기'), pickView),
+        !gridOpen ? '' : shared ? el('div', { class: 'grid', style: `grid-template-columns: max-content repeat(${cols.length}, minmax(30px, auto))` },
           el('span', {}), cols.map(c => el('button', { class: 'gh', title: `${colKo(c)} 줄을 한 번에 켜고 끕니다`, onclick: () => gridToggle(all.filter(t => columnOf(t) === c)) }, colKo(c))),
           proc.children.map(ph => [el('button', { class: 'gh row-h', title: `${ph.ko} 줄을 한 번에 켜고 끕니다`, onclick: () => gridToggle(ph.children) }, ph.ko), cols.map(c => cell(ph, c))]))
           : el('div', { class: 'grid own' }, proc.children.map(ph => [el('button', { class: 'gh row-h', title: `${ph.ko} 줄을 한 번에 켜고 끕니다`, onclick: () => gridToggle(ph.children) }, ph.ko), el('span', { class: 'cells' }, ph.children.map(own))]))));
@@ -1504,11 +1604,14 @@ async function saveView(name) {
   render(true);
 }
 function dropView(name) { delete views[name]; keep('wp-views', views); toast(`${name} 보기를 삭제했습니다.`); render(true); }
+const hits = n => !!n && !!query && (n.ko + ' ' + n.en).toLowerCase().includes(query);
+/* 필터에 맞은 글자를 칠한다. */
+const lit = t => { const i = query ? t.toLowerCase().indexOf(query) : -1; return i < 0 ? t : [t.slice(0, i), el('mark', {}, t.slice(i, i + query.length)), t.slice(i + query.length)]; };
 function renderTree() {
   const tree = $('tree');
   treeRows = [];
   if (!DATA) return tree.replaceChildren();
-  const want = query ? new Set(ix.all.filter(n => (n.ko + ' ' + n.en).toLowerCase().includes(query)).flatMap(n => ix.ancestors(n.id))) : null;
+  const want = query ? new Set(ix.all.filter(hits).flatMap(n => ix.ancestors(n.id))) : null;
   const rows = [];
   (function walk(n, d) {
     if (want && !want.has(n.id)) return;
@@ -1518,7 +1621,7 @@ function renderTree() {
     treeRows.push(n.id);
     rows.push(el('div', { class: `row k-${n.kind}` + (n.id === sel ? ' current' : '') + (picked.has(n.id) ? ' picked' : '') + (eyeable && isHidden(n.id) ? ' dim' : '') + (clip && clip.cut && clip.ids.includes(n.id) ? ' cutting' : ''), role: 'treeitem', 'data-node': n.id, draggable: store && canOrder(n) ? 'true' : false, 'aria-level': d + 1,
       'aria-selected': String(picked.has(n.id)), 'aria-expanded': has ? String(open) : false, style: `padding-left:${4 + d * 12}px`, title: `${n.ko} (${n.en})` },
-      el('span', { class: 'caret' }, has ? (open ? '\u25BE' : '\u25B8') : ''), el('span', { class: 'dot' }), el('span', { class: 'label' }, n.ko),
+      el('span', { class: 'caret' }, has ? (open ? '\u25BE' : '\u25B8') : ''), el('span', { class: 'dot' }), el('span', { class: 'label' }, lit(n.ko)),
       mark ? el('span', { class: 'mark ' + mark, title: mark === 'U' ? '새로 만들었습니다' : '수정했습니다' }, mark) : '',
       eyeable ? el('button', { class: 'eye' + (off ? ' off' : ''), title: tip + '. Alt를 누르고 누르면 이것만 보입니다', 'aria-label': `${n.ko} ${tip}`, html: ICON.eye(off) }) : ''));
     if (open) n.children.forEach(c => walk(c, d + 1));
@@ -1624,7 +1727,7 @@ function renderPanel() {
   const timed = ix.all.filter(n => linkable(n) && inHere(n)), whens = {};
   timed.forEach(n => (n.when || []).forEach(w => (whens[w.text] = whens[w.text] || []).push(n)));
   const whenKeys = Object.keys(whens).sort((x, y) => x.localeCompare(y, 'ko')), bare = timed.filter(n => n.kind === 'item' && !(n.when || []).length);
-  const tabs = [['issues', '문제', found.length], ['when', '시점', whenKeys.length], ['ext', '밖에서 받는 입력', ext.length], ['log', '변경 내역', changes.length]];
+  const tabs = [['issues', '문제', found.length], ['when', '시점', whenKeys.length], ['ext', '밖에서 받는 입력', ext.length], ['log', '변경 내역', hist.undo.length]];
   const head = el('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, label, k]) => el('button', { role: 'tab', class: panelOn && panelTab === id ? 'on' : '', 'aria-selected': String(panelOn && panelTab === id),
     onclick: () => { const was = panelOn; if (panelOn && panelTab === id) panelOn = false; else { panelOn = true; panelTab = id; } render(true); if (was !== panelOn && viewer) viewer.get('canvas').resized(); } }, label, el('span', { class: 'n' + (id === 'issues' && k ? ' warn' : '') }, String(k)))),
     el('span', { class: 'grow' }), el('button', { class: 'ic', title: panelOn ? '아래 창 접기 (Ctrl+J)' : '아래 창 펴기 (Ctrl+J)', 'aria-label': '아래 창 열기/닫기', onclick: () => run('panel') }, panelOn ? '\u25BE' : '\u25B4'));
@@ -1641,7 +1744,15 @@ function renderPanel() {
   }
   else if (panelTab === 'ext') body = ext.length ? el('ul', { class: 'issues' }, ext.map(x => el('li', {}, el('strong', {}, x), el('span', {}, '받는 곳'), ix.items.filter(n => inHere(n) && n.inputs.map(WP.inName).includes(x)).map(n => link(n.id)))))
     : el('p', { class: 'empty' }, '없습니다. 모든 입력이 어느 작업 항목의 출력입니다.');
-  else body = changes.length ? el('ol', { class: 'log' }, changes.map(c => el('li', {}, c))) : el('p', { class: 'empty' }, '연 뒤로 수정한 것이 없습니다.');
+  else {
+    /* 누르면 그것을 한 때로 간다. 위의 흐린 것은 실행 취소한 것이다. */
+    const step = (x, on, off, go, saved) => el('li', { class: (on ? 'now' : '') + (off ? ' off' : '') }, el('button', { title: on ? '지금 여기입니다' : off ? '여기까지 다시 실행합니다' : '이때로 되돌립니다', 'aria-current': on ? 'step' : false, onclick: () => (on ? undefined : go()) }, x), saved ? el('span', { class: 'hint' }, '저장함') : '');
+    const say = x => (x.what.length ? x.what.join('. ') : '수정했습니다'), u = hist.undo, k = u.length;
+    body = k + hist.redo.length ? el('ul', { class: 'log' }, hist.redo.map((x, i) => step(say(x), false, true, () => stepTo(hist.redo, hist.undo, i, '다시 실행했습니다'), x.saved)),
+      u.map((x, i) => step(say(x), i === k - 1, false, () => stepTo(hist.undo, hist.redo, i + 1, '실행 취소했습니다'), x.saved)).reverse(),
+      step(hist.more ? '더 앞은 되돌릴 수 없습니다' : '열었을 때', !k, false, () => stepTo(hist.undo, hist.redo, 0, '실행 취소했습니다')))
+      : el('p', { class: 'empty' }, '연 뒤로 수정한 것이 없습니다. 수정하면 여기에 쌓이고, 누르면 그때로 되돌립니다.');
+  }
   box.replaceChildren(head, el('div', { class: 'panel-body' }, body));
 }
 
@@ -2252,7 +2363,7 @@ window.WPApp = { mount, folderStore, confluenceStore, appSource, saveAll, loadEx
 
 if (window.WP_FOLDER_API) {
   DATA = null; reindex(); busy = '폴더를 읽는 중입니다.'; render();
-  mount(folderStore(WPModel.httpDir(window.WP_FOLDER_API, '', window.WP_FOLDER_NAME), { buffered: true })).then(ok => { if (ok) syncStatus(true); });
+  mount(folderStore(WPModel.httpDir(window.WP_FOLDER_API, '', window.WP_FOLDER_NAME), { buffered: true })).then(ok => { if (ok) { syncStatus(true); offerDraft(); } });
 } else if (env.inside) {
   rootEl.classList.add('embedded');
   DATA = null; reindex(); render();

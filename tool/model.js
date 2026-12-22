@@ -126,6 +126,11 @@ function buffer(real) {
     } });
   return { root: dirAt(''), ops,
     discard() { over.clear(); ops.length = 0; dirs.clear(); },
+    forget(paths) {
+      for (const p of paths) {
+        for (let i = ops.length - 1; i >= 0; i--) if (ops[i].path === p || (ops[i].op === 'remove' && p.startsWith(ops[i].path + '/'))) { over.delete(ops[i].path); ops.splice(i, 1); }
+      }
+    },
     /* 모아 둔 차례대로 쓴다. 쓰지 못한 것은 남긴다. 쓰는 동안 새로 모인 것도 남긴다. */
     async flush() {
       const done = [], left = [], todo = ops.splice(0);
@@ -165,13 +170,15 @@ function folderStore(handle, opt) {
     for await (const [name, h] of parent.h.dir.entries()) {
       if (kind === 'item' ? h.kind === 'file' && name.endsWith('.md') && name !== 'README.md' : h.kind === 'directory') found.push([name.replace(/\.md$/, ''), h]);
     }
-    for (const [name, h] of found.sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    /* 여럿을 함께 읽는다. 하나씩 읽으면 문서가 많을 때 느리다. 순서는 이름순 그대로다. */
+    const got = await Promise.all(found.sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(async ([name, h]) => {
       const dir = kind === 'item' ? parent.h.dir : h, t = await read(dir, kind === 'item' ? name + '.md' : 'README.md');
-      if (t === null) continue;
+      if (t === null) return null;
       const n = fromDoc(parse(t), { id: `${parent.id}/${name}`, kind, h: kind === 'item' ? { dir, at: parent.h.at } : { dir, up: parent.h.dir, at: `${parent.h.at}/${name}` } });
-      parent.children.push(n);
       if (next) await next(n);
-    }
+      return n;
+    }));
+    parent.children.push(...got.filter(Boolean));
   };
   return {
     label: real.name || '폴더',
@@ -180,6 +187,9 @@ function folderStore(handle, opt) {
     count: () => (buf ? new Set(buf.ops.filter(o => o.op !== 'mkdir').map(o => o.path).filter(p => !/\.(bpmn|svg)$/.test(p))).size : 0),
     flush: () => buf.flush(),
     discard: () => buf && buf.discard(),
+    /* 모아 둔 것을 빼고 지금 폴더에 있는 것을 읽는다. forget은 그 파일에 쓰려던 것을 버린다. */
+    peek: buf ? () => folderStore(real).load() : null,
+    forget: paths => buf.forget(paths),
     /* 처음 여는 폴더인가. work_process/README.md가 없으면 그렇다. */
     async fresh() { const base = await child(handle, 'work_process'); return !base || (await read(base, 'README.md')) === null; },
     /* 처음 여는 폴더에 정의를 적은 work_process/README.md를 만든다. */
