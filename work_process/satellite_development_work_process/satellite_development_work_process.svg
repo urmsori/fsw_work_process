@@ -613,16 +613,16 @@
 <line x1="500" y1="110" x2="500" y2="130" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M482,130 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="500" y="186" text-anchor="middle" dominant-baseline="middle" font-size="11">사용자 요구</text>
-<line x1="566" y1="110" x2="566" y2="130" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M548,130 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="566" y="186" text-anchor="middle" dominant-baseline="middle" font-size="11">임무 목표</text>
+<line x1="594" y1="110" x2="594" y2="130" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M576,130 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="594" y="186" text-anchor="middle" dominant-baseline="middle" font-size="11">임무 목표</text>
 <line x1="834" y1="110" x2="834" y2="130" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M816,130 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="834" y="186" text-anchor="middle" dominant-baseline="middle" font-size="11">궤도 후보</text>
-<line x1="900" y1="110" x2="900" y2="130" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M882,130 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="900" y="186" text-anchor="middle" dominant-baseline="middle" font-size="11">지상국 접속</text>
-<text x="900" y="199" text-anchor="middle" dominant-baseline="middle" font-size="11">시간</text>
+<line x1="928" y1="110" x2="928" y2="130" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M910,130 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="928" y="186" text-anchor="middle" dominant-baseline="middle" font-size="11">지상국 접속</text>
+<text x="928" y="199" text-anchor="middle" dominant-baseline="middle" font-size="11">시간</text>
 <line x1="834" y1="776" x2="834" y2="796" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M816,796 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="834" y="852" text-anchor="middle" dominant-baseline="middle" font-size="11">임무 요구사항</text>
@@ -691,10 +691,10 @@
 <line x1="4050" y1="2338" x2="4050" y2="2358" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M4032,2358 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4050" y="2414" text-anchor="middle" dominant-baseline="middle" font-size="11">시스템 사양</text>
-<line x1="4116" y1="2338" x2="4116" y2="2358" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M4098,2358 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="4116" y="2414" text-anchor="middle" dominant-baseline="middle" font-size="11">요구사항</text>
-<text x="4116" y="2427" text-anchor="middle" dominant-baseline="middle" font-size="11">추적표</text>
+<line x1="4144" y1="2338" x2="4144" y2="2358" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4126,2358 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4144" y="2414" text-anchor="middle" dominant-baseline="middle" font-size="11">요구사항</text>
+<text x="4144" y="2427" text-anchor="middle" dominant-baseline="middle" font-size="11">추적표</text>
 <line x1="4404" y1="2980" x2="4404" y2="3000" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M4386,3000 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4404" y="3056" text-anchor="middle" dominant-baseline="middle" font-size="11">SRR 결과</text>
@@ -702,9 +702,9 @@
 <path d="M5074,1486 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5092" y="1542" text-anchor="middle" dominant-baseline="middle" font-size="11">시스템</text>
 <text x="5092" y="1555" text-anchor="middle" dominant-baseline="middle" font-size="11">아키텍처</text>
-<line x1="5158" y1="1466" x2="5158" y2="1486" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M5140,1486 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="5158" y="1542" text-anchor="middle" dominant-baseline="middle" font-size="11">제품 트리</text>
+<line x1="5186" y1="1466" x2="5186" y2="1486" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5168,1486 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5186" y="1542" text-anchor="middle" dominant-baseline="middle" font-size="11">제품 트리</text>
 <line x1="5466" y1="1236" x2="5466" y2="1256" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M5448,1256 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5466" y="1312" text-anchor="middle" dominant-baseline="middle" font-size="11">질량 예산</text>
@@ -730,10 +730,10 @@
 <line x1="5466" y1="1680" x2="5466" y2="1700" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M5448,1700 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5466" y="1756" text-anchor="middle" dominant-baseline="middle" font-size="11">전기 블록도</text>
-<line x1="5532" y1="1680" x2="5532" y2="1700" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M5514,1700 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="5532" y="1756" text-anchor="middle" dominant-baseline="middle" font-size="11">전자파 통제</text>
-<text x="5532" y="1769" text-anchor="middle" dominant-baseline="middle" font-size="11">계획</text>
+<line x1="5560" y1="1680" x2="5560" y2="1700" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5542,1700 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5560" y="1756" text-anchor="middle" dominant-baseline="middle" font-size="11">전자파 통제</text>
+<text x="5560" y="1769" text-anchor="middle" dominant-baseline="middle" font-size="11">계획</text>
 <line x1="5466" y1="1894" x2="5466" y2="1914" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M5448,1914 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5466" y="1970" text-anchor="middle" dominant-baseline="middle" font-size="11">운용 모드</text>
@@ -751,14 +751,14 @@
 <path d="M5872,5418 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5890" y="5474" text-anchor="middle" dominant-baseline="middle" font-size="11">FMECA</text>
 <text x="5890" y="5487" text-anchor="middle" dominant-baseline="middle" font-size="11">보고서</text>
-<line x1="5956" y1="5398" x2="5956" y2="5418" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M5938,5418 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="5956" y="5474" text-anchor="middle" dominant-baseline="middle" font-size="11">단일 고장점</text>
-<text x="5956" y="5487" text-anchor="middle" dominant-baseline="middle" font-size="11">목록</text>
-<line x1="6022" y1="5398" x2="6022" y2="5418" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M6004,5418 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="6022" y="5474" text-anchor="middle" dominant-baseline="middle" font-size="11">신뢰도 예측</text>
-<text x="6022" y="5487" text-anchor="middle" dominant-baseline="middle" font-size="11">보고서</text>
+<line x1="5984" y1="5398" x2="5984" y2="5418" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5966,5418 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5984" y="5474" text-anchor="middle" dominant-baseline="middle" font-size="11">단일 고장점</text>
+<text x="5984" y="5487" text-anchor="middle" dominant-baseline="middle" font-size="11">목록</text>
+<line x1="6078" y1="5398" x2="6078" y2="5418" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6060,5418 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6078" y="5474" text-anchor="middle" dominant-baseline="middle" font-size="11">신뢰도 예측</text>
+<text x="6078" y="5487" text-anchor="middle" dominant-baseline="middle" font-size="11">보고서</text>
 <line x1="5890" y1="2338" x2="5890" y2="2358" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M5872,2358 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5890" y="2414" text-anchor="middle" dominant-baseline="middle" font-size="11">인터페이스</text>
@@ -770,13 +770,13 @@
 <line x1="5890" y1="2766" x2="5890" y2="2786" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M5872,2786 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5890" y="2842" text-anchor="middle" dominant-baseline="middle" font-size="11">검증 계획</text>
-<line x1="5956" y1="2766" x2="5956" y2="2786" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M5938,2786 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="5956" y="2842" text-anchor="middle" dominant-baseline="middle" font-size="11">검증 통제</text>
-<text x="5956" y="2855" text-anchor="middle" dominant-baseline="middle" font-size="11">문서</text>
-<line x1="6022" y1="2766" x2="6022" y2="2786" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M6004,2786 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="6022" y="2842" text-anchor="middle" dominant-baseline="middle" font-size="11">AIT 계획</text>
+<line x1="5984" y1="2766" x2="5984" y2="2786" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5966,2786 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5984" y="2842" text-anchor="middle" dominant-baseline="middle" font-size="11">검증 통제</text>
+<text x="5984" y="2855" text-anchor="middle" dominant-baseline="middle" font-size="11">문서</text>
+<line x1="6078" y1="2766" x2="6078" y2="2786" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6060,2786 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6078" y="2842" text-anchor="middle" dominant-baseline="middle" font-size="11">AIT 계획</text>
 <line x1="6354" y1="5398" x2="6354" y2="5418" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M6336,5418 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6354" y="5474" text-anchor="middle" dominant-baseline="middle" font-size="11">위험 평가</text>
@@ -837,17 +837,17 @@
 <path d="M6810,3214 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6828" y="3270" text-anchor="middle" dominant-baseline="middle" font-size="11">구조 해석</text>
 <text x="6828" y="3283" text-anchor="middle" dominant-baseline="middle" font-size="11">보고서</text>
-<line x1="6894" y1="3194" x2="6894" y2="3214" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M6876,3214 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="6894" y="3270" text-anchor="middle" dominant-baseline="middle" font-size="11">위성 유한</text>
-<text x="6894" y="3283" text-anchor="middle" dominant-baseline="middle" font-size="11">요소 모델</text>
+<line x1="6922" y1="3194" x2="6922" y2="3214" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6904,3214 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6922" y="3270" text-anchor="middle" dominant-baseline="middle" font-size="11">위성 유한</text>
+<text x="6922" y="3283" text-anchor="middle" dominant-baseline="middle" font-size="11">요소 모델</text>
 <line x1="6828" y1="3408" x2="6828" y2="3428" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M6810,3428 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6828" y="3484" text-anchor="middle" dominant-baseline="middle" font-size="11">열 해석</text>
 <text x="6828" y="3497" text-anchor="middle" dominant-baseline="middle" font-size="11">보고서</text>
-<line x1="6894" y1="3408" x2="6894" y2="3428" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M6876,3428 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="6894" y="3484" text-anchor="middle" dominant-baseline="middle" font-size="11">열 수학 모델</text>
+<line x1="6922" y1="3408" x2="6922" y2="3428" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6904,3428 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6922" y="3484" text-anchor="middle" dominant-baseline="middle" font-size="11">열 수학 모델</text>
 <line x1="6828" y1="3638" x2="6828" y2="3658" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M6810,3658 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6828" y="3714" text-anchor="middle" dominant-baseline="middle" font-size="11">장치 목록</text>
@@ -873,27 +873,27 @@
 <path d="M8416,3658 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="8434" y="3714" text-anchor="middle" dominant-baseline="middle" font-size="11">자세 제어</text>
 <text x="8434" y="3727" text-anchor="middle" dominant-baseline="middle" font-size="11">상세 설계</text>
-<line x1="8500" y1="3638" x2="8500" y2="3658" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M8482,3658 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="8500" y="3714" text-anchor="middle" dominant-baseline="middle" font-size="11">자세 제어</text>
-<text x="8500" y="3727" text-anchor="middle" dominant-baseline="middle" font-size="11">알고리즘 사양</text>
+<line x1="8528" y1="3638" x2="8528" y2="3658" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M8510,3658 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="8528" y="3714" text-anchor="middle" dominant-baseline="middle" font-size="11">자세 제어</text>
+<text x="8528" y="3727" text-anchor="middle" dominant-baseline="middle" font-size="11">알고리즘 사양</text>
 <line x1="8434" y1="3868" x2="8434" y2="3888" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M8416,3888 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="8434" y="3944" text-anchor="middle" dominant-baseline="middle" font-size="11">전장 상세</text>
 <text x="8434" y="3957" text-anchor="middle" dominant-baseline="middle" font-size="11">설계</text>
-<line x1="8500" y1="3868" x2="8500" y2="3888" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M8482,3888 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="8500" y="3944" text-anchor="middle" dominant-baseline="middle" font-size="11">회로도</text>
-<line x1="8566" y1="3868" x2="8566" y2="3888" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M8548,3888 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="8566" y="3944" text-anchor="middle" dominant-baseline="middle" font-size="11">부품 목록</text>
+<line x1="8528" y1="3868" x2="8528" y2="3888" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M8510,3888 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="8528" y="3944" text-anchor="middle" dominant-baseline="middle" font-size="11">회로도</text>
+<line x1="8622" y1="3868" x2="8622" y2="3888" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M8604,3888 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="8622" y="3944" text-anchor="middle" dominant-baseline="middle" font-size="11">부품 목록</text>
 <line x1="8434" y1="4098" x2="8434" y2="4118" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M8416,4118 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="8434" y="4174" text-anchor="middle" dominant-baseline="middle" font-size="11">기계 상세</text>
 <text x="8434" y="4187" text-anchor="middle" dominant-baseline="middle" font-size="11">설계</text>
-<line x1="8500" y1="4098" x2="8500" y2="4118" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M8482,4118 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="8500" y="4174" text-anchor="middle" dominant-baseline="middle" font-size="11">제작 도면</text>
+<line x1="8528" y1="4098" x2="8528" y2="4118" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M8510,4118 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="8528" y="4174" text-anchor="middle" dominant-baseline="middle" font-size="11">제작 도면</text>
 <line x1="8434" y1="4312" x2="8434" y2="4332" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M8416,4332 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="8434" y="4388" text-anchor="middle" dominant-baseline="middle" font-size="11">탑재체 상세</text>
@@ -937,10 +937,10 @@
 <path d="M9314,5418 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="9332" y="5474" text-anchor="middle" dominant-baseline="middle" font-size="11">최악 조건</text>
 <text x="9332" y="5487" text-anchor="middle" dominant-baseline="middle" font-size="11">해석 보고서</text>
-<line x1="9398" y1="5398" x2="9398" y2="5418" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M9380,5418 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="9398" y="5474" text-anchor="middle" dominant-baseline="middle" font-size="11">부품 경감</text>
-<text x="9398" y="5487" text-anchor="middle" dominant-baseline="middle" font-size="11">해석 보고서</text>
+<line x1="9426" y1="5398" x2="9426" y2="5418" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M9408,5418 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="9426" y="5474" text-anchor="middle" dominant-baseline="middle" font-size="11">부품 경감</text>
+<text x="9426" y="5487" text-anchor="middle" dominant-baseline="middle" font-size="11">해석 보고서</text>
 <line x1="9332" y1="8046" x2="9332" y2="8066" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M9314,8066 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="9332" y="8122" text-anchor="middle" dominant-baseline="middle" font-size="11">수출 허가</text>
@@ -957,18 +957,18 @@
 <path d="M9718,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="9736" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">승인한 부품</text>
 <text x="9736" y="5725" text-anchor="middle" dominant-baseline="middle" font-size="11">목록</text>
-<line x1="9802" y1="5636" x2="9802" y2="5656" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M9784,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="9802" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">승인한 재료</text>
-<text x="9802" y="5725" text-anchor="middle" dominant-baseline="middle" font-size="11">공정 목록</text>
+<line x1="9830" y1="5636" x2="9830" y2="5656" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M9812,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="9830" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">승인한 재료</text>
+<text x="9830" y="5725" text-anchor="middle" dominant-baseline="middle" font-size="11">공정 목록</text>
 <line x1="9736" y1="7166" x2="9736" y2="7186" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M9718,7186 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="9736" y="7242" text-anchor="middle" dominant-baseline="middle" font-size="11">전기 지상</text>
 <text x="9736" y="7255" text-anchor="middle" dominant-baseline="middle" font-size="11">지원 장비</text>
-<line x1="9802" y1="7166" x2="9802" y2="7186" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M9784,7186 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="9802" y="7242" text-anchor="middle" dominant-baseline="middle" font-size="11">기계 지상</text>
-<text x="9802" y="7255" text-anchor="middle" dominant-baseline="middle" font-size="11">지원 장비</text>
+<line x1="9830" y1="7166" x2="9830" y2="7186" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M9812,7186 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="9830" y="7242" text-anchor="middle" dominant-baseline="middle" font-size="11">기계 지상</text>
+<text x="9830" y="7255" text-anchor="middle" dominant-baseline="middle" font-size="11">지원 장비</text>
 <line x1="10130" y1="7166" x2="10130" y2="7186" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M10112,7186 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="10130" y="7242" text-anchor="middle" dominant-baseline="middle" font-size="11">플랫샛</text>
@@ -979,22 +979,22 @@
 <path d="M10112,7630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="10130" y="7686" text-anchor="middle" dominant-baseline="middle" font-size="11">EM 시험</text>
 <text x="10130" y="7699" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
-<line x1="10196" y1="7610" x2="10196" y2="7630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M10178,7630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="10196" y="7686" text-anchor="middle" dominant-baseline="middle" font-size="11">설계 변경</text>
-<text x="10196" y="7699" text-anchor="middle" dominant-baseline="middle" font-size="11">요청</text>
+<line x1="10224" y1="7610" x2="10224" y2="7630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M10206,7630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="10224" y="7686" text-anchor="middle" dominant-baseline="middle" font-size="11">설계 변경</text>
+<text x="10224" y="7699" text-anchor="middle" dominant-baseline="middle" font-size="11">요청</text>
 <line x1="10130" y1="7824" x2="10130" y2="7844" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M10112,7844 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="10130" y="7900" text-anchor="middle" dominant-baseline="middle" font-size="11">구조 열 모델</text>
 <text x="10130" y="7913" text-anchor="middle" dominant-baseline="middle" font-size="11">시험 결과</text>
-<line x1="10196" y1="7824" x2="10196" y2="7844" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M10178,7844 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="10196" y="7900" text-anchor="middle" dominant-baseline="middle" font-size="11">보정한 유한</text>
-<text x="10196" y="7913" text-anchor="middle" dominant-baseline="middle" font-size="11">요소 모델</text>
-<line x1="10262" y1="7824" x2="10262" y2="7844" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M10244,7844 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="10262" y="7900" text-anchor="middle" dominant-baseline="middle" font-size="11">보정한 열</text>
-<text x="10262" y="7913" text-anchor="middle" dominant-baseline="middle" font-size="11">수학 모델</text>
+<line x1="10224" y1="7824" x2="10224" y2="7844" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M10206,7844 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="10224" y="7900" text-anchor="middle" dominant-baseline="middle" font-size="11">보정한 유한</text>
+<text x="10224" y="7913" text-anchor="middle" dominant-baseline="middle" font-size="11">요소 모델</text>
+<line x1="10318" y1="7824" x2="10318" y2="7844" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M10300,7844 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="10318" y="7900" text-anchor="middle" dominant-baseline="middle" font-size="11">보정한 열</text>
+<text x="10318" y="7913" text-anchor="middle" dominant-baseline="middle" font-size="11">수학 모델</text>
 <line x1="10644" y1="6286" x2="10644" y2="6306" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M10626,6306 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="10644" y="6362" text-anchor="middle" dominant-baseline="middle" font-size="11">최종 연성</text>
@@ -1041,14 +1041,14 @@
 <path d="M12432,7630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="12450" y="7686" text-anchor="middle" dominant-baseline="middle" font-size="11">비행 모델</text>
 <text x="12450" y="7699" text-anchor="middle" dominant-baseline="middle" font-size="11">장치</text>
-<line x1="12516" y1="7610" x2="12516" y2="7630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M12498,7630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="12516" y="7686" text-anchor="middle" dominant-baseline="middle" font-size="11">장치 수락</text>
-<text x="12516" y="7699" text-anchor="middle" dominant-baseline="middle" font-size="11">시험 결과</text>
-<line x1="12582" y1="7610" x2="12582" y2="7630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M12564,7630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="12582" y="7686" text-anchor="middle" dominant-baseline="middle" font-size="11">장치 비적합</text>
-<text x="12582" y="7699" text-anchor="middle" dominant-baseline="middle" font-size="11">보고서</text>
+<line x1="12544" y1="7610" x2="12544" y2="7630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M12526,7630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="12544" y="7686" text-anchor="middle" dominant-baseline="middle" font-size="11">장치 수락</text>
+<text x="12544" y="7699" text-anchor="middle" dominant-baseline="middle" font-size="11">시험 결과</text>
+<line x1="12638" y1="7610" x2="12638" y2="7630" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M12620,7630 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="12638" y="7686" text-anchor="middle" dominant-baseline="middle" font-size="11">장치 비적합</text>
+<text x="12638" y="7699" text-anchor="middle" dominant-baseline="middle" font-size="11">보고서</text>
 <line x1="12450" y1="9568" x2="12450" y2="9588" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M12432,9588 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="12450" y="9644" text-anchor="middle" dominant-baseline="middle" font-size="11">QR 결과</text>
@@ -1087,26 +1087,26 @@
 <path d="M15324,9588 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="15342" y="9644" text-anchor="middle" dominant-baseline="middle" font-size="11">시험 검토</text>
 <text x="15342" y="9657" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
-<line x1="15408" y1="9568" x2="15408" y2="9588" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M15390,9588 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="15408" y="9644" text-anchor="middle" dominant-baseline="middle" font-size="11">시스템 비적합</text>
-<text x="15408" y="9657" text-anchor="middle" dominant-baseline="middle" font-size="11">보고서</text>
+<line x1="15436" y1="9568" x2="15436" y2="9588" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M15418,9588 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="15436" y="9644" text-anchor="middle" dominant-baseline="middle" font-size="11">시스템 비적합</text>
+<text x="15436" y="9657" text-anchor="middle" dominant-baseline="middle" font-size="11">보고서</text>
 <line x1="15696" y1="5636" x2="15696" y2="5656" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M15678,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="15696" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">비적합 처리</text>
 <text x="15696" y="5725" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
-<line x1="15762" y1="5636" x2="15762" y2="5656" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M15744,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="15762" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">재작업 지시</text>
-<line x1="15828" y1="5636" x2="15828" y2="5656" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M15810,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="15828" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">면제 요청</text>
+<line x1="15790" y1="5636" x2="15790" y2="5656" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M15772,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="15790" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">재작업 지시</text>
+<line x1="15884" y1="5636" x2="15884" y2="5656" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M15866,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="15884" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">면제 요청</text>
 <line x1="16040" y1="5636" x2="16040" y2="5656" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M16022,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="16040" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">승인한 면제</text>
-<line x1="16106" y1="5636" x2="16106" y2="5656" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M16088,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="16106" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">반려한 면제</text>
+<line x1="16134" y1="5636" x2="16134" y2="5656" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M16116,5656 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="16134" y="5712" text-anchor="middle" dominant-baseline="middle" font-size="11">반려한 면제</text>
 <line x1="16444" y1="8474" x2="16444" y2="8494" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M16426,8494 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="16444" y="8550" text-anchor="middle" dominant-baseline="middle" font-size="11">인수 자료</text>

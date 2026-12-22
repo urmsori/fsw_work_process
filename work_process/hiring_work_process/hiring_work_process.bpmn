@@ -2980,11 +2980,11 @@
         <di:waypoint x="1198" y="376" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_planning_job_definition_job_analysis_1_di" bpmnElement="Data_Task_planning_job_definition_job_analysis_1">
-        <dc:Bounds x="1246" y="376" width="36" height="46" />
+        <dc:Bounds x="1274" y="376" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_planning_job_definition_job_analysis_1_Association_di" bpmnElement="Data_Task_planning_job_definition_job_analysis_1_Association">
-        <di:waypoint x="1264" y="356" />
-        <di:waypoint x="1264" y="376" />
+        <di:waypoint x="1292" y="356" />
+        <di:waypoint x="1292" y="376" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_planning_job_definition_compensation_band_0_di" bpmnElement="Data_Task_planning_job_definition_compensation_band_0">
         <dc:Bounds x="1524" y="376" width="36" height="46" />
@@ -3008,11 +3008,11 @@
         <di:waypoint x="2230" y="606" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_planning_process_design_selection_plan_1_di" bpmnElement="Data_Task_planning_process_design_selection_plan_1">
-        <dc:Bounds x="2278" y="606" width="36" height="46" />
+        <dc:Bounds x="2306" y="606" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_planning_process_design_selection_plan_1_Association_di" bpmnElement="Data_Task_planning_process_design_selection_plan_1_Association">
-        <di:waypoint x="2296" y="586" />
-        <di:waypoint x="2296" y="606" />
+        <di:waypoint x="2324" y="586" />
+        <di:waypoint x="2324" y="606" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_sourcing_posting_channel_selection_0_di" bpmnElement="Data_Task_sourcing_posting_channel_selection_0">
         <dc:Bounds x="2212" y="1462" width="36" height="46" />
@@ -3036,11 +3036,11 @@
         <di:waypoint x="2644" y="606" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_planning_process_design_applicant_data_policy_1_di" bpmnElement="Data_Task_planning_process_design_applicant_data_policy_1">
-        <dc:Bounds x="2692" y="606" width="36" height="46" />
+        <dc:Bounds x="2720" y="606" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_planning_process_design_applicant_data_policy_1_Association_di" bpmnElement="Data_Task_planning_process_design_applicant_data_policy_1_Association">
-        <di:waypoint x="2710" y="586" />
-        <di:waypoint x="2710" y="606" />
+        <di:waypoint x="2738" y="586" />
+        <di:waypoint x="2738" y="606" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_planning_process_design_fair_hiring_review_0_di" bpmnElement="Data_Task_planning_process_design_fair_hiring_review_0">
         <dc:Bounds x="2626" y="812" width="36" height="46" />
@@ -3057,11 +3057,11 @@
         <di:waypoint x="2644" y="1026" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_planning_process_design_interview_guide_1_di" bpmnElement="Data_Task_planning_process_design_interview_guide_1">
-        <dc:Bounds x="2692" y="1026" width="36" height="46" />
+        <dc:Bounds x="2720" y="1026" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_planning_process_design_interview_guide_1_Association_di" bpmnElement="Data_Task_planning_process_design_interview_guide_1_Association">
-        <di:waypoint x="2710" y="1006" />
-        <di:waypoint x="2710" y="1026" />
+        <di:waypoint x="2738" y="1006" />
+        <di:waypoint x="2738" y="1026" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_planning_process_design_work_sample_design_0_di" bpmnElement="Data_Task_planning_process_design_work_sample_design_0">
         <dc:Bounds x="2626" y="1240" width="36" height="46" />
@@ -3071,11 +3071,11 @@
         <di:waypoint x="2644" y="1240" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_planning_process_design_work_sample_design_1_di" bpmnElement="Data_Task_planning_process_design_work_sample_design_1">
-        <dc:Bounds x="2692" y="1240" width="36" height="46" />
+        <dc:Bounds x="2720" y="1240" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_planning_process_design_work_sample_design_1_Association_di" bpmnElement="Data_Task_planning_process_design_work_sample_design_1_Association">
-        <di:waypoint x="2710" y="1220" />
-        <di:waypoint x="2710" y="1240" />
+        <di:waypoint x="2738" y="1220" />
+        <di:waypoint x="2738" y="1240" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_sourcing_outreach_agency_request_0_di" bpmnElement="Data_Task_sourcing_outreach_agency_request_0">
         <dc:Bounds x="2626" y="1898" width="36" height="46" />
@@ -3127,11 +3127,11 @@
         <di:waypoint x="3736" y="1462" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_sourcing_posting_application_intake_1_di" bpmnElement="Data_Task_sourcing_posting_application_intake_1">
-        <dc:Bounds x="3784" y="1462" width="36" height="46" />
+        <dc:Bounds x="3812" y="1462" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_sourcing_posting_application_intake_1_Association_di" bpmnElement="Data_Task_sourcing_posting_application_intake_1_Association">
-        <di:waypoint x="3802" y="1442" />
-        <di:waypoint x="3802" y="1462" />
+        <di:waypoint x="3830" y="1442" />
+        <di:waypoint x="3830" y="1462" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_selection_screening_resume_screening_0_di" bpmnElement="Data_Task_selection_screening_resume_screening_0">
         <dc:Bounds x="4396" y="2342" width="36" height="46" />
@@ -3141,11 +3141,11 @@
         <di:waypoint x="4414" y="2342" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_selection_screening_resume_screening_1_di" bpmnElement="Data_Task_selection_screening_resume_screening_1">
-        <dc:Bounds x="4462" y="2342" width="36" height="46" />
+        <dc:Bounds x="4490" y="2342" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_selection_screening_resume_screening_1_Association_di" bpmnElement="Data_Task_selection_screening_resume_screening_1_Association">
-        <di:waypoint x="4480" y="2322" />
-        <di:waypoint x="4480" y="2342" />
+        <di:waypoint x="4508" y="2322" />
+        <di:waypoint x="4508" y="2342" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_selection_screening_phone_screen_0_di" bpmnElement="Data_Task_selection_screening_phone_screen_0">
         <dc:Bounds x="4750" y="2342" width="36" height="46" />
@@ -3155,11 +3155,11 @@
         <di:waypoint x="4768" y="2342" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_selection_screening_phone_screen_1_di" bpmnElement="Data_Task_selection_screening_phone_screen_1">
-        <dc:Bounds x="4816" y="2342" width="36" height="46" />
+        <dc:Bounds x="4844" y="2342" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_selection_screening_phone_screen_1_Association_di" bpmnElement="Data_Task_selection_screening_phone_screen_1_Association">
-        <di:waypoint x="4834" y="2322" />
-        <di:waypoint x="4834" y="2342" />
+        <di:waypoint x="4862" y="2322" />
+        <di:waypoint x="4862" y="2342" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_selection_assessment_work_sample_0_di" bpmnElement="Data_Task_selection_assessment_work_sample_0">
         <dc:Bounds x="5094" y="2572" width="36" height="46" />
@@ -3176,11 +3176,11 @@
         <di:waypoint x="5466" y="2572" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_selection_assessment_interview_scheduling_1_di" bpmnElement="Data_Task_selection_assessment_interview_scheduling_1">
-        <dc:Bounds x="5514" y="2572" width="36" height="46" />
+        <dc:Bounds x="5542" y="2572" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_selection_assessment_interview_scheduling_1_Association_di" bpmnElement="Data_Task_selection_assessment_interview_scheduling_1_Association">
-        <di:waypoint x="5532" y="2552" />
-        <di:waypoint x="5532" y="2572" />
+        <di:waypoint x="5560" y="2552" />
+        <di:waypoint x="5560" y="2572" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_operations_measurement_weekly_pipeline_sync_0_di" bpmnElement="Data_Task_operations_measurement_weekly_pipeline_sync_0">
         <dc:Bounds x="5822" y="5386" width="36" height="46" />
@@ -3218,11 +3218,11 @@
         <di:waypoint x="6528" y="3000" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_selection_decision_reference_consent_1_di" bpmnElement="Data_Task_selection_decision_reference_consent_1">
-        <dc:Bounds x="6576" y="3000" width="36" height="46" />
+        <dc:Bounds x="6604" y="3000" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_selection_decision_reference_consent_1_Association_di" bpmnElement="Data_Task_selection_decision_reference_consent_1_Association">
-        <di:waypoint x="6594" y="2980" />
-        <di:waypoint x="6594" y="3000" />
+        <di:waypoint x="6622" y="2980" />
+        <di:waypoint x="6622" y="3000" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_selection_decision_reference_check_0_di" bpmnElement="Data_Task_selection_decision_reference_check_0">
         <dc:Bounds x="6864" y="2794" width="36" height="46" />
@@ -3239,18 +3239,18 @@
         <di:waypoint x="7226" y="2794" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_selection_decision_hiring_decision_1_di" bpmnElement="Data_Task_selection_decision_hiring_decision_1">
-        <dc:Bounds x="7274" y="2794" width="36" height="46" />
+        <dc:Bounds x="7302" y="2794" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_selection_decision_hiring_decision_1_Association_di" bpmnElement="Data_Task_selection_decision_hiring_decision_1_Association">
-        <di:waypoint x="7292" y="2774" />
-        <di:waypoint x="7292" y="2794" />
+        <di:waypoint x="7320" y="2774" />
+        <di:waypoint x="7320" y="2794" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_selection_decision_hiring_decision_2_di" bpmnElement="Data_Task_selection_decision_hiring_decision_2">
-        <dc:Bounds x="7340" y="2794" width="36" height="46" />
+        <dc:Bounds x="7396" y="2794" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_selection_decision_hiring_decision_2_Association_di" bpmnElement="Data_Task_selection_decision_hiring_decision_2_Association">
-        <di:waypoint x="7358" y="2774" />
-        <di:waypoint x="7358" y="2794" />
+        <di:waypoint x="7414" y="2774" />
+        <di:waypoint x="7414" y="2794" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_offer_proposal_offer_draft_0_di" bpmnElement="Data_Task_offer_proposal_offer_draft_0">
         <dc:Bounds x="7582" y="3214" width="36" height="46" />
@@ -3288,18 +3288,18 @@
         <di:waypoint x="8602" y="3428" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_offer_settlement_negotiation_1_di" bpmnElement="Data_Task_offer_settlement_negotiation_1">
-        <dc:Bounds x="8650" y="3428" width="36" height="46" />
+        <dc:Bounds x="8678" y="3428" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_offer_settlement_negotiation_1_Association_di" bpmnElement="Data_Task_offer_settlement_negotiation_1_Association">
-        <di:waypoint x="8668" y="3408" />
-        <di:waypoint x="8668" y="3428" />
+        <di:waypoint x="8696" y="3408" />
+        <di:waypoint x="8696" y="3428" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_offer_settlement_negotiation_2_di" bpmnElement="Data_Task_offer_settlement_negotiation_2">
-        <dc:Bounds x="8716" y="3428" width="36" height="46" />
+        <dc:Bounds x="8772" y="3428" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_offer_settlement_negotiation_2_Association_di" bpmnElement="Data_Task_offer_settlement_negotiation_2_Association">
-        <di:waypoint x="8734" y="3408" />
-        <di:waypoint x="8734" y="3428" />
+        <di:waypoint x="8790" y="3408" />
+        <di:waypoint x="8790" y="3428" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_offer_settlement_acceptance_0_di" bpmnElement="Data_Task_offer_settlement_acceptance_0">
         <dc:Bounds x="8928" y="3428" width="36" height="46" />
@@ -3309,11 +3309,11 @@
         <di:waypoint x="8946" y="3428" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_offer_settlement_acceptance_1_di" bpmnElement="Data_Task_offer_settlement_acceptance_1">
-        <dc:Bounds x="8994" y="3428" width="36" height="46" />
+        <dc:Bounds x="9022" y="3428" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_offer_settlement_acceptance_1_Association_di" bpmnElement="Data_Task_offer_settlement_acceptance_1_Association">
-        <di:waypoint x="9012" y="3408" />
-        <di:waypoint x="9012" y="3428" />
+        <di:waypoint x="9040" y="3408" />
+        <di:waypoint x="9040" y="3428" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_offer_settlement_decline_handling_0_di" bpmnElement="Data_Task_offer_settlement_decline_handling_0">
         <dc:Bounds x="8928" y="3650" width="36" height="46" />
@@ -3323,11 +3323,11 @@
         <di:waypoint x="8946" y="3650" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_offer_settlement_decline_handling_1_di" bpmnElement="Data_Task_offer_settlement_decline_handling_1">
-        <dc:Bounds x="8994" y="3650" width="36" height="46" />
+        <dc:Bounds x="9022" y="3650" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_offer_settlement_decline_handling_1_Association_di" bpmnElement="Data_Task_offer_settlement_decline_handling_1_Association">
-        <di:waypoint x="9012" y="3630" />
-        <di:waypoint x="9012" y="3650" />
+        <di:waypoint x="9040" y="3630" />
+        <di:waypoint x="9040" y="3650" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_offer_settlement_requisition_close_0_di" bpmnElement="Data_Task_offer_settlement_requisition_close_0">
         <dc:Bounds x="9302" y="3650" width="36" height="46" />
@@ -3344,11 +3344,11 @@
         <di:waypoint x="9320" y="3864" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_onboarding_preboarding_account_equipment_setup_1_di" bpmnElement="Data_Task_onboarding_preboarding_account_equipment_setup_1">
-        <dc:Bounds x="9368" y="3864" width="36" height="46" />
+        <dc:Bounds x="9396" y="3864" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_onboarding_preboarding_account_equipment_setup_1_Association_di" bpmnElement="Data_Task_onboarding_preboarding_account_equipment_setup_1_Association">
-        <di:waypoint x="9386" y="3844" />
-        <di:waypoint x="9386" y="3864" />
+        <di:waypoint x="9414" y="3844" />
+        <di:waypoint x="9414" y="3864" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_onboarding_preboarding_onboarding_plan_0_di" bpmnElement="Data_Task_onboarding_preboarding_onboarding_plan_0">
         <dc:Bounds x="9302" y="4078" width="36" height="46" />
@@ -3358,11 +3358,11 @@
         <di:waypoint x="9320" y="4078" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_onboarding_preboarding_onboarding_plan_1_di" bpmnElement="Data_Task_onboarding_preboarding_onboarding_plan_1">
-        <dc:Bounds x="9368" y="4078" width="36" height="46" />
+        <dc:Bounds x="9396" y="4078" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_onboarding_preboarding_onboarding_plan_1_Association_di" bpmnElement="Data_Task_onboarding_preboarding_onboarding_plan_1_Association">
-        <di:waypoint x="9386" y="4058" />
-        <di:waypoint x="9386" y="4078" />
+        <di:waypoint x="9414" y="4058" />
+        <di:waypoint x="9414" y="4078" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_onboarding_preboarding_preboarding_notice_0_di" bpmnElement="Data_Task_onboarding_preboarding_preboarding_notice_0">
         <dc:Bounds x="9302" y="4292" width="36" height="46" />
@@ -3400,11 +3400,11 @@
         <di:waypoint x="10766" y="4506" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_onboarding_settling_first_day_1_di" bpmnElement="Data_Task_onboarding_settling_first_day_1">
-        <dc:Bounds x="10814" y="4506" width="36" height="46" />
+        <dc:Bounds x="10842" y="4506" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_onboarding_settling_first_day_1_Association_di" bpmnElement="Data_Task_onboarding_settling_first_day_1_Association">
-        <di:waypoint x="10832" y="4486" />
-        <di:waypoint x="10832" y="4506" />
+        <di:waypoint x="10860" y="4486" />
+        <di:waypoint x="10860" y="4506" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_onboarding_settling_thirty_day_checkin_0_di" bpmnElement="Data_Task_onboarding_settling_thirty_day_checkin_0">
         <dc:Bounds x="11102" y="4506" width="36" height="46" />
@@ -3442,11 +3442,11 @@
         <di:waypoint x="12202" y="4720" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_onboarding_probation_probation_decision_1_di" bpmnElement="Data_Task_onboarding_probation_probation_decision_1">
-        <dc:Bounds x="12250" y="4720" width="36" height="46" />
+        <dc:Bounds x="12278" y="4720" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_onboarding_probation_probation_decision_1_Association_di" bpmnElement="Data_Task_onboarding_probation_probation_decision_1_Association">
-        <di:waypoint x="12268" y="4700" />
-        <di:waypoint x="12268" y="4720" />
+        <di:waypoint x="12296" y="4700" />
+        <di:waypoint x="12296" y="4720" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_operations_measurement_quality_of_hire_review_0_di" bpmnElement="Data_Task_operations_measurement_quality_of_hire_review_0">
         <dc:Bounds x="12184" y="5386" width="36" height="46" />

@@ -355,13 +355,13 @@
 <line x1="1552" y1="356" x2="1552" y2="376" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M1534,376 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="1552" y="432" text-anchor="middle" dominant-baseline="middle" font-size="11">사전 안내문</text>
-<line x1="1618" y1="356" x2="1618" y2="376" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M1600,376 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="1618" y="432" text-anchor="middle" dominant-baseline="middle" font-size="11">장정결제</text>
-<line x1="1684" y1="356" x2="1684" y2="376" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M1666,376 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="1684" y="432" text-anchor="middle" dominant-baseline="middle" font-size="11">대변 채취</text>
-<text x="1684" y="445" text-anchor="middle" dominant-baseline="middle" font-size="11">용기</text>
+<line x1="1646" y1="356" x2="1646" y2="376" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1628,376 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1646" y="432" text-anchor="middle" dominant-baseline="middle" font-size="11">장정결제</text>
+<line x1="1740" y1="356" x2="1740" y2="376" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1722,376 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1740" y="432" text-anchor="middle" dominant-baseline="middle" font-size="11">대변 채취</text>
+<text x="1740" y="445" text-anchor="middle" dominant-baseline="middle" font-size="11">용기</text>
 <line x1="1896" y1="356" x2="1896" y2="376" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M1878,376 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="1896" y="432" text-anchor="middle" dominant-baseline="middle" font-size="11">확정한 예약</text>
@@ -369,20 +369,20 @@
 <line x1="2250" y1="1244" x2="2250" y2="1264" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M2232,1264 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="2250" y="1320" text-anchor="middle" dominant-baseline="middle" font-size="11">당일 배치표</text>
-<line x1="2316" y1="1244" x2="2316" y2="1264" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M2298,1264 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="2316" y="1320" text-anchor="middle" dominant-baseline="middle" font-size="11">주의 수검자</text>
-<text x="2316" y="1333" text-anchor="middle" dominant-baseline="middle" font-size="11">명단</text>
+<line x1="2344" y1="1244" x2="2344" y2="1264" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2326,1264 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2344" y="1320" text-anchor="middle" dominant-baseline="middle" font-size="11">주의 수검자</text>
+<text x="2344" y="1333" text-anchor="middle" dominant-baseline="middle" font-size="11">명단</text>
 <line x1="2250" y1="1458" x2="2250" y2="1478" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M2232,1478 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="2250" y="1534" text-anchor="middle" dominant-baseline="middle" font-size="11">채혈 물품</text>
 <line x1="2928" y1="1680" x2="2928" y2="1700" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M2910,1700 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="2928" y="1756" text-anchor="middle" dominant-baseline="middle" font-size="11">접수 기록</text>
-<line x1="2994" y1="1680" x2="2994" y2="1700" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M2976,1700 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="2994" y="1756" text-anchor="middle" dominant-baseline="middle" font-size="11">개인정보</text>
-<text x="2994" y="1769" text-anchor="middle" dominant-baseline="middle" font-size="11">동의서</text>
+<line x1="3022" y1="1680" x2="3022" y2="1700" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3004,1700 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3022" y="1756" text-anchor="middle" dominant-baseline="middle" font-size="11">개인정보</text>
+<text x="3022" y="1769" text-anchor="middle" dominant-baseline="middle" font-size="11">동의서</text>
 <line x1="3282" y1="1680" x2="3282" y2="1700" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M3264,1700 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="3282" y="1756" text-anchor="middle" dominant-baseline="middle" font-size="11">수검자 팔찌</text>
@@ -393,12 +393,12 @@
 <line x1="3646" y1="2124" x2="3646" y2="2144" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M3628,2144 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="3646" y="2200" text-anchor="middle" dominant-baseline="middle" font-size="11">검진 차트</text>
-<line x1="3712" y1="2124" x2="3712" y2="2144" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M3694,2144 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="3712" y="2200" text-anchor="middle" dominant-baseline="middle" font-size="11">검체 라벨</text>
-<line x1="3778" y1="2124" x2="3778" y2="2144" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M3760,2144 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="3778" y="2200" text-anchor="middle" dominant-baseline="middle" font-size="11">탈의실 열쇠</text>
+<line x1="3740" y1="2124" x2="3740" y2="2144" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3722,2144 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3740" y="2200" text-anchor="middle" dominant-baseline="middle" font-size="11">검체 라벨</text>
+<line x1="3834" y1="2124" x2="3834" y2="2144" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3816,2144 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3834" y="2200" text-anchor="middle" dominant-baseline="middle" font-size="11">탈의실 열쇠</text>
 <line x1="3646" y1="1902" x2="3646" y2="1922" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M3628,1922 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="3646" y="1978" text-anchor="middle" dominant-baseline="middle" font-size="11">장정결 확인</text>
@@ -417,9 +417,9 @@
 <line x1="4030" y1="3416" x2="4030" y2="3436" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M4012,3436 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4030" y="3492" text-anchor="middle" dominant-baseline="middle" font-size="11">혈액 검체</text>
-<line x1="4096" y1="3416" x2="4096" y2="3436" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M4078,3436 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="4096" y="3492" text-anchor="middle" dominant-baseline="middle" font-size="11">채혈 기록</text>
+<line x1="4124" y1="3416" x2="4124" y2="3436" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4106,3436 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4124" y="3492" text-anchor="middle" dominant-baseline="middle" font-size="11">채혈 기록</text>
 <line x1="4030" y1="3622" x2="4030" y2="3642" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M4012,3642 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4030" y="3698" text-anchor="middle" dominant-baseline="middle" font-size="11">대변 검체</text>
@@ -436,12 +436,12 @@
 <line x1="4030" y1="2552" x2="4030" y2="2572" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M4012,2572 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4030" y="2628" text-anchor="middle" dominant-baseline="middle" font-size="11">내시경 동의서</text>
-<line x1="4096" y1="2552" x2="4096" y2="2572" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M4078,2572 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="4096" y="2628" text-anchor="middle" dominant-baseline="middle" font-size="11">진정 동의서</text>
-<line x1="4162" y1="2552" x2="4162" y2="2572" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M4144,2572 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="4162" y="2628" text-anchor="middle" dominant-baseline="middle" font-size="11">조영제 동의서</text>
+<line x1="4124" y1="2552" x2="4124" y2="2572" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4106,2572 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4124" y="2628" text-anchor="middle" dominant-baseline="middle" font-size="11">진정 동의서</text>
+<line x1="4218" y1="2552" x2="4218" y2="2572" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4200,2572 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4218" y="2628" text-anchor="middle" dominant-baseline="middle" font-size="11">조영제 동의서</text>
 <line x1="4030" y1="2124" x2="4030" y2="2144" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M4012,2144 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4030" y="2200" text-anchor="middle" dominant-baseline="middle" font-size="11">문진표</text>
@@ -460,10 +460,10 @@
 <path d="M4446,4514 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4464" y="4570" text-anchor="middle" dominant-baseline="middle" font-size="11">유방 촬영</text>
 <text x="4464" y="4583" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
-<line x1="4530" y1="4494" x2="4530" y2="4514" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M4512,4514 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="4530" y="4570" text-anchor="middle" dominant-baseline="middle" font-size="11">골밀도 검사</text>
-<text x="4530" y="4583" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="4558" y1="4494" x2="4558" y2="4514" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4540,4514 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4558" y="4570" text-anchor="middle" dominant-baseline="middle" font-size="11">골밀도 검사</text>
+<text x="4558" y="4583" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
 <line x1="4464" y1="4716" x2="4464" y2="4736" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M4446,4736 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4464" y="4792" text-anchor="middle" dominant-baseline="middle" font-size="11">조영제 사전</text>
@@ -485,10 +485,10 @@
 <path d="M4810,4736 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4828" y="4792" text-anchor="middle" dominant-baseline="middle" font-size="11">CT 검사</text>
 <text x="4828" y="4805" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
-<line x1="4894" y1="4716" x2="4894" y2="4736" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M4876,4736 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="4894" y="4792" text-anchor="middle" dominant-baseline="middle" font-size="11">조영제 투여</text>
-<text x="4894" y="4805" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="4922" y1="4716" x2="4922" y2="4736" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4904,4736 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4922" y="4792" text-anchor="middle" dominant-baseline="middle" font-size="11">조영제 투여</text>
+<text x="4922" y="4805" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
 <line x1="4828" y1="5810" x2="4828" y2="5830" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M4810,5830 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4828" y="5886" text-anchor="middle" dominant-baseline="middle" font-size="11">낙상 보고서</text>
@@ -503,10 +503,10 @@
 <path d="M5154,4736 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5172" y="4792" text-anchor="middle" dominant-baseline="middle" font-size="11">조영제 관찰</text>
 <text x="5172" y="4805" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
-<line x1="5238" y1="4716" x2="5238" y2="4736" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M5220,4736 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="5238" y="4792" text-anchor="middle" dominant-baseline="middle" font-size="11">조영제</text>
-<text x="5238" y="4805" text-anchor="middle" dominant-baseline="middle" font-size="11">이상반응 보고</text>
+<line x1="5266" y1="4716" x2="5266" y2="4736" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5248,4736 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5266" y="4792" text-anchor="middle" dominant-baseline="middle" font-size="11">조영제</text>
+<text x="5266" y="4805" text-anchor="middle" dominant-baseline="middle" font-size="11">이상반응 보고</text>
 <line x1="5526" y1="4050" x2="5526" y2="4070" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M5508,4070 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5526" y="4126" text-anchor="middle" dominant-baseline="middle" font-size="11">재채혈 요청</text>
@@ -514,10 +514,10 @@
 <path d="M5508,6488 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5526" y="6544" text-anchor="middle" dominant-baseline="middle" font-size="11">수신한 검사</text>
 <text x="5526" y="6557" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
-<line x1="5592" y1="6468" x2="5592" y2="6488" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M5574,6488 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="5592" y="6544" text-anchor="middle" dominant-baseline="middle" font-size="11">결과 누락</text>
-<text x="5592" y="6557" text-anchor="middle" dominant-baseline="middle" font-size="11">명단</text>
+<line x1="5620" y1="6468" x2="5620" y2="6488" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5602,6488 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5620" y="6544" text-anchor="middle" dominant-baseline="middle" font-size="11">결과 누락</text>
+<text x="5620" y="6557" text-anchor="middle" dominant-baseline="middle" font-size="11">명단</text>
 <line x1="6214" y1="6468" x2="6214" y2="6488" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M6196,6488 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6214" y="6544" text-anchor="middle" dominant-baseline="middle" font-size="11">이상 수치</text>
@@ -525,10 +525,10 @@
 <line x1="6548" y1="5160" x2="6548" y2="5180" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M6530,5180 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6548" y="5236" text-anchor="middle" dominant-baseline="middle" font-size="11">진정 기록</text>
-<line x1="6614" y1="5160" x2="6614" y2="5180" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M6596,5180 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="6614" y="5236" text-anchor="middle" dominant-baseline="middle" font-size="11">내시경 검사</text>
-<text x="6614" y="5249" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="6642" y1="5160" x2="6642" y2="5180" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6624,5180 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6642" y="5236" text-anchor="middle" dominant-baseline="middle" font-size="11">내시경 검사</text>
+<text x="6642" y="5249" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
 <line x1="6548" y1="6468" x2="6548" y2="6488" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M6530,6488 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6548" y="6544" text-anchor="middle" dominant-baseline="middle" font-size="11">이상 수치</text>
@@ -540,10 +540,10 @@
 <line x1="6932" y1="5160" x2="6932" y2="5180" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M6914,5180 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6932" y="5236" text-anchor="middle" dominant-baseline="middle" font-size="11">조직 검체</text>
-<line x1="6998" y1="5160" x2="6998" y2="5180" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M6980,5180 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="6998" y="5236" text-anchor="middle" dominant-baseline="middle" font-size="11">조직 검사</text>
-<text x="6998" y="5249" text-anchor="middle" dominant-baseline="middle" font-size="11">의뢰서</text>
+<line x1="7026" y1="5160" x2="7026" y2="5180" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7008,5180 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7026" y="5236" text-anchor="middle" dominant-baseline="middle" font-size="11">조직 검사</text>
+<text x="7026" y="5249" text-anchor="middle" dominant-baseline="middle" font-size="11">의뢰서</text>
 <line x1="6932" y1="5374" x2="6932" y2="5394" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M6914,5394 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6932" y="5450" text-anchor="middle" dominant-baseline="middle" font-size="11">회복 기록</text>
@@ -562,9 +562,9 @@
 <line x1="7296" y1="5374" x2="7296" y2="5394" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M7278,5394 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="7296" y="5450" text-anchor="middle" dominant-baseline="middle" font-size="11">퇴실 평가표</text>
-<line x1="7362" y1="5374" x2="7362" y2="5394" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M7344,5394 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="7362" y="5450" text-anchor="middle" dominant-baseline="middle" font-size="11">귀가 안내문</text>
+<line x1="7390" y1="5374" x2="7390" y2="5394" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7372,5394 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7390" y="5450" text-anchor="middle" dominant-baseline="middle" font-size="11">귀가 안내문</text>
 <line x1="7296" y1="5596" x2="7296" y2="5616" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M7278,5616 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="7296" y="5672" text-anchor="middle" dominant-baseline="middle" font-size="11">세척한 내시경</text>
@@ -575,18 +575,18 @@
 <line x1="7770" y1="5596" x2="7770" y2="5616" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M7752,5616 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="7770" y="5672" text-anchor="middle" dominant-baseline="middle" font-size="11">소독한 내시경</text>
-<line x1="7836" y1="5596" x2="7836" y2="5616" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M7818,5616 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="7836" y="5672" text-anchor="middle" dominant-baseline="middle" font-size="11">내시경 소독</text>
-<text x="7836" y="5685" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="7864" y1="5596" x2="7864" y2="5616" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7846,5616 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7864" y="5672" text-anchor="middle" dominant-baseline="middle" font-size="11">내시경 소독</text>
+<text x="7864" y="5685" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
 <line x1="7770" y1="6238" x2="7770" y2="6258" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M7752,6258 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="7770" y="6314" text-anchor="middle" dominant-baseline="middle" font-size="11">대조한 검사</text>
 <text x="7770" y="6327" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
-<line x1="7836" y1="6238" x2="7836" y2="6258" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M7818,6258 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="7836" y="6314" text-anchor="middle" dominant-baseline="middle" font-size="11">미실시 검사</text>
-<text x="7836" y="6327" text-anchor="middle" dominant-baseline="middle" font-size="11">명단</text>
+<line x1="7864" y1="6238" x2="7864" y2="6258" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7846,6258 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7864" y="6314" text-anchor="middle" dominant-baseline="middle" font-size="11">미실시 검사</text>
+<text x="7864" y="6327" text-anchor="middle" dominant-baseline="middle" font-size="11">명단</text>
 <line x1="8144" y1="5596" x2="8144" y2="5616" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M8126,5616 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="8144" y="5672" text-anchor="middle" dominant-baseline="middle" font-size="11">보관한 내시경</text>

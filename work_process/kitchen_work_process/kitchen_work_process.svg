@@ -284,21 +284,21 @@
 <line x1="854" y1="126" x2="854" y2="146" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M836,146 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="854" y="202" text-anchor="middle" dominant-baseline="middle" font-size="11">표준 레시피</text>
-<line x1="920" y1="126" x2="920" y2="146" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M902,146 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="920" y="202" text-anchor="middle" dominant-baseline="middle" font-size="11">알레르기 표</text>
+<line x1="948" y1="126" x2="948" y2="146" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M930,146 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="948" y="202" text-anchor="middle" dominant-baseline="middle" font-size="11">알레르기 표</text>
 <line x1="854" y1="340" x2="854" y2="360" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M836,360 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="854" y="416" text-anchor="middle" dominant-baseline="middle" font-size="11">납품 단가표</text>
-<line x1="920" y1="340" x2="920" y2="360" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M902,360 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="920" y="416" text-anchor="middle" dominant-baseline="middle" font-size="11">납품 일정</text>
+<line x1="948" y1="340" x2="948" y2="360" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M930,360 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="948" y="416" text-anchor="middle" dominant-baseline="middle" font-size="11">납품 일정</text>
 <line x1="1198" y1="126" x2="1198" y2="146" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M1180,146 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="1198" y="202" text-anchor="middle" dominant-baseline="middle" font-size="11">원가표</text>
-<line x1="1264" y1="126" x2="1264" y2="146" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M1246,146 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="1264" y="202" text-anchor="middle" dominant-baseline="middle" font-size="11">판매가</text>
+<line x1="1292" y1="126" x2="1292" y2="146" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1274,146 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1292" y="202" text-anchor="middle" dominant-baseline="middle" font-size="11">판매가</text>
 <line x1="1198" y1="570" x2="1198" y2="590" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M1180,590 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="1198" y="646" text-anchor="middle" dominant-baseline="middle" font-size="11">위생 관리</text>
@@ -322,12 +322,12 @@
 <line x1="1582" y1="1014" x2="1582" y2="1034" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M1564,1034 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="1582" y="1090" text-anchor="middle" dominant-baseline="middle" font-size="11">검수한 재료</text>
-<line x1="1648" y1="1014" x2="1648" y2="1034" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M1630,1034 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="1648" y="1090" text-anchor="middle" dominant-baseline="middle" font-size="11">검수 기록</text>
-<line x1="1714" y1="1014" x2="1714" y2="1034" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M1696,1034 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="1714" y="1090" text-anchor="middle" dominant-baseline="middle" font-size="11">반품 목록</text>
+<line x1="1676" y1="1014" x2="1676" y2="1034" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1658,1034 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1676" y="1090" text-anchor="middle" dominant-baseline="middle" font-size="11">검수 기록</text>
+<line x1="1770" y1="1014" x2="1770" y2="1034" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1752,1034 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1770" y="1090" text-anchor="middle" dominant-baseline="middle" font-size="11">반품 목록</text>
 <line x1="1582" y1="1236" x2="1582" y2="1256" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M1564,1256 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="1582" y="1312" text-anchor="middle" dominant-baseline="middle" font-size="11">온도 기록</text>
@@ -374,9 +374,9 @@
 <path d="M3718,1930 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="3736" y="1986" text-anchor="middle" dominant-baseline="middle" font-size="11">식힌 육수와</text>
 <text x="3736" y="1999" text-anchor="middle" dominant-baseline="middle" font-size="11">소스</text>
-<line x1="3802" y1="1910" x2="3802" y2="1930" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M3784,1930 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="3802" y="1986" text-anchor="middle" dominant-baseline="middle" font-size="11">냉각 기록</text>
+<line x1="3830" y1="1910" x2="3830" y2="1930" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3812,1930 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3830" y="1986" text-anchor="middle" dominant-baseline="middle" font-size="11">냉각 기록</text>
 <line x1="4100" y1="2568" x2="4100" y2="2588" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M4082,2588 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="4100" y="2644" text-anchor="middle" dominant-baseline="middle" font-size="11">차린 스테이션</text>
@@ -395,10 +395,10 @@
 <line x1="5486" y1="2790" x2="5486" y2="2810" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M5468,2810 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5486" y="2866" text-anchor="middle" dominant-baseline="middle" font-size="11">주문서</text>
-<line x1="5552" y1="2790" x2="5552" y2="2810" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M5534,2810 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="5552" y="2866" text-anchor="middle" dominant-baseline="middle" font-size="11">알레르기</text>
-<text x="5552" y="2879" text-anchor="middle" dominant-baseline="middle" font-size="11">주문서</text>
+<line x1="5580" y1="2790" x2="5580" y2="2810" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5562,2810 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5580" y="2866" text-anchor="middle" dominant-baseline="middle" font-size="11">알레르기</text>
+<text x="5580" y="2879" text-anchor="middle" dominant-baseline="middle" font-size="11">주문서</text>
 <line x1="5840" y1="3012" x2="5840" y2="3032" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M5822,3032 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="5840" y="3088" text-anchor="middle" dominant-baseline="middle" font-size="11">알레르기 대응</text>
@@ -416,10 +416,10 @@
 <line x1="6214" y1="3432" x2="6214" y2="3452" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M6196,3452 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6214" y="3508" text-anchor="middle" dominant-baseline="middle" font-size="11">구운 요리</text>
-<line x1="6280" y1="3432" x2="6280" y2="3452" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M6262,3452 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="6280" y="3508" text-anchor="middle" dominant-baseline="middle" font-size="11">중심 온도</text>
-<text x="6280" y="3521" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
+<line x1="6308" y1="3432" x2="6308" y2="3452" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6290,3452 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6308" y="3508" text-anchor="middle" dominant-baseline="middle" font-size="11">중심 온도</text>
+<text x="6308" y="3521" text-anchor="middle" dominant-baseline="middle" font-size="11">기록</text>
 <line x1="6214" y1="3638" x2="6214" y2="3658" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M6196,3658 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="6214" y="3714" text-anchor="middle" dominant-baseline="middle" font-size="11">볶은 요리</text>
@@ -436,18 +436,18 @@
 <line x1="7286" y1="4074" x2="7286" y2="4094" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M7268,4094 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="7286" y="4150" text-anchor="middle" dominant-baseline="middle" font-size="11">나간 접시</text>
-<line x1="7352" y1="4074" x2="7352" y2="4094" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M7334,4094 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="7352" y="4150" text-anchor="middle" dominant-baseline="middle" font-size="11">다시 만들</text>
-<text x="7352" y="4163" text-anchor="middle" dominant-baseline="middle" font-size="11">주문</text>
+<line x1="7380" y1="4074" x2="7380" y2="4094" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7362,4094 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7380" y="4150" text-anchor="middle" dominant-baseline="middle" font-size="11">다시 만들</text>
+<text x="7380" y="4163" text-anchor="middle" dominant-baseline="middle" font-size="11">주문</text>
 <line x1="7650" y1="4296" x2="7650" y2="4316" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M7632,4316 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="7650" y="4372" text-anchor="middle" dominant-baseline="middle" font-size="11">보관한 남은</text>
 <text x="7650" y="4385" text-anchor="middle" dominant-baseline="middle" font-size="11">재료</text>
-<line x1="7716" y1="4296" x2="7716" y2="4316" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
-<path d="M7698,4316 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
-<text x="7716" y="4372" text-anchor="middle" dominant-baseline="middle" font-size="11">폐기할 재료</text>
-<text x="7716" y="4385" text-anchor="middle" dominant-baseline="middle" font-size="11">목록</text>
+<line x1="7744" y1="4296" x2="7744" y2="4316" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M7726,4316 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="7744" y="4372" text-anchor="middle" dominant-baseline="middle" font-size="11">폐기할 재료</text>
+<text x="7744" y="4385" text-anchor="middle" dominant-baseline="middle" font-size="11">목록</text>
 <line x1="7650" y1="4510" x2="7650" y2="4530" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
 <path d="M7632,4530 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
 <text x="7650" y="4586" text-anchor="middle" dominant-baseline="middle" font-size="11">소독한 식기</text>

@@ -3853,18 +3853,18 @@
         <di:waypoint x="1552" y="376" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reservation_pre_guidance_preparation_notice_1_di" bpmnElement="Data_Task_reservation_pre_guidance_preparation_notice_1">
-        <dc:Bounds x="1600" y="376" width="36" height="46" />
+        <dc:Bounds x="1628" y="376" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_reservation_pre_guidance_preparation_notice_1_Association_di" bpmnElement="Data_Task_reservation_pre_guidance_preparation_notice_1_Association">
-        <di:waypoint x="1618" y="356" />
-        <di:waypoint x="1618" y="376" />
+        <di:waypoint x="1646" y="356" />
+        <di:waypoint x="1646" y="376" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reservation_pre_guidance_preparation_notice_2_di" bpmnElement="Data_Task_reservation_pre_guidance_preparation_notice_2">
-        <dc:Bounds x="1666" y="376" width="36" height="46" />
+        <dc:Bounds x="1722" y="376" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_reservation_pre_guidance_preparation_notice_2_Association_di" bpmnElement="Data_Task_reservation_pre_guidance_preparation_notice_2_Association">
-        <di:waypoint x="1684" y="356" />
-        <di:waypoint x="1684" y="376" />
+        <di:waypoint x="1740" y="356" />
+        <di:waypoint x="1740" y="376" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reservation_pre_guidance_reminder_call_0_di" bpmnElement="Data_Task_reservation_pre_guidance_reminder_call_0">
         <dc:Bounds x="1878" y="376" width="36" height="46" />
@@ -3881,11 +3881,11 @@
         <di:waypoint x="2250" y="1264" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_opening_arrangement_staff_briefing_1_di" bpmnElement="Data_Task_opening_arrangement_staff_briefing_1">
-        <dc:Bounds x="2298" y="1264" width="36" height="46" />
+        <dc:Bounds x="2326" y="1264" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_opening_arrangement_staff_briefing_1_Association_di" bpmnElement="Data_Task_opening_arrangement_staff_briefing_1_Association">
-        <di:waypoint x="2316" y="1244" />
-        <di:waypoint x="2316" y="1264" />
+        <di:waypoint x="2344" y="1244" />
+        <di:waypoint x="2344" y="1264" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_opening_arrangement_supply_setup_0_di" bpmnElement="Data_Task_opening_arrangement_supply_setup_0">
         <dc:Bounds x="2232" y="1478" width="36" height="46" />
@@ -3902,11 +3902,11 @@
         <di:waypoint x="2928" y="1700" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reception_identification_identity_check_1_di" bpmnElement="Data_Task_reception_identification_identity_check_1">
-        <dc:Bounds x="2976" y="1700" width="36" height="46" />
+        <dc:Bounds x="3004" y="1700" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_reception_identification_identity_check_1_Association_di" bpmnElement="Data_Task_reception_identification_identity_check_1_Association">
-        <di:waypoint x="2994" y="1680" />
-        <di:waypoint x="2994" y="1700" />
+        <di:waypoint x="3022" y="1680" />
+        <di:waypoint x="3022" y="1700" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reception_identification_wristband_0_di" bpmnElement="Data_Task_reception_identification_wristband_0">
         <dc:Bounds x="3264" y="1700" width="36" height="46" />
@@ -3930,18 +3930,18 @@
         <di:waypoint x="3646" y="2144" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reception_guidance_chart_issue_1_di" bpmnElement="Data_Task_reception_guidance_chart_issue_1">
-        <dc:Bounds x="3694" y="2144" width="36" height="46" />
+        <dc:Bounds x="3722" y="2144" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_reception_guidance_chart_issue_1_Association_di" bpmnElement="Data_Task_reception_guidance_chart_issue_1_Association">
-        <di:waypoint x="3712" y="2124" />
-        <di:waypoint x="3712" y="2144" />
+        <di:waypoint x="3740" y="2124" />
+        <di:waypoint x="3740" y="2144" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reception_guidance_chart_issue_2_di" bpmnElement="Data_Task_reception_guidance_chart_issue_2">
-        <dc:Bounds x="3760" y="2144" width="36" height="46" />
+        <dc:Bounds x="3816" y="2144" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_reception_guidance_chart_issue_2_Association_di" bpmnElement="Data_Task_reception_guidance_chart_issue_2_Association">
-        <di:waypoint x="3778" y="2124" />
-        <di:waypoint x="3778" y="2144" />
+        <di:waypoint x="3834" y="2124" />
+        <di:waypoint x="3834" y="2144" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reception_readiness_bowel_prep_check_0_di" bpmnElement="Data_Task_reception_readiness_bowel_prep_check_0">
         <dc:Bounds x="3628" y="1922" width="36" height="46" />
@@ -3979,11 +3979,11 @@
         <di:waypoint x="4030" y="3436" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_basic_exam_sampling_blood_draw_1_di" bpmnElement="Data_Task_basic_exam_sampling_blood_draw_1">
-        <dc:Bounds x="4078" y="3436" width="36" height="46" />
+        <dc:Bounds x="4106" y="3436" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_basic_exam_sampling_blood_draw_1_Association_di" bpmnElement="Data_Task_basic_exam_sampling_blood_draw_1_Association">
-        <di:waypoint x="4096" y="3416" />
-        <di:waypoint x="4096" y="3436" />
+        <di:waypoint x="4124" y="3416" />
+        <di:waypoint x="4124" y="3436" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_basic_exam_sampling_stool_receive_0_di" bpmnElement="Data_Task_basic_exam_sampling_stool_receive_0">
         <dc:Bounds x="4012" y="3642" width="36" height="46" />
@@ -4021,18 +4021,18 @@
         <di:waypoint x="4030" y="2572" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reception_consent_procedure_consent_1_di" bpmnElement="Data_Task_reception_consent_procedure_consent_1">
-        <dc:Bounds x="4078" y="2572" width="36" height="46" />
+        <dc:Bounds x="4106" y="2572" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_reception_consent_procedure_consent_1_Association_di" bpmnElement="Data_Task_reception_consent_procedure_consent_1_Association">
-        <di:waypoint x="4096" y="2552" />
-        <di:waypoint x="4096" y="2572" />
+        <di:waypoint x="4124" y="2552" />
+        <di:waypoint x="4124" y="2572" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reception_consent_procedure_consent_2_di" bpmnElement="Data_Task_reception_consent_procedure_consent_2">
-        <dc:Bounds x="4144" y="2572" width="36" height="46" />
+        <dc:Bounds x="4200" y="2572" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_reception_consent_procedure_consent_2_Association_di" bpmnElement="Data_Task_reception_consent_procedure_consent_2_Association">
-        <di:waypoint x="4162" y="2552" />
-        <di:waypoint x="4162" y="2572" />
+        <di:waypoint x="4218" y="2552" />
+        <di:waypoint x="4218" y="2572" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_reception_guidance_history_taking_0_di" bpmnElement="Data_Task_reception_guidance_history_taking_0">
         <dc:Bounds x="4012" y="2144" width="36" height="46" />
@@ -4070,11 +4070,11 @@
         <di:waypoint x="4464" y="4514" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_imaging_exam_assist_mammography_bone_density_1_di" bpmnElement="Data_Task_imaging_exam_assist_mammography_bone_density_1">
-        <dc:Bounds x="4512" y="4514" width="36" height="46" />
+        <dc:Bounds x="4540" y="4514" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_imaging_exam_assist_mammography_bone_density_1_Association_di" bpmnElement="Data_Task_imaging_exam_assist_mammography_bone_density_1_Association">
-        <di:waypoint x="4530" y="4494" />
-        <di:waypoint x="4530" y="4514" />
+        <di:waypoint x="4558" y="4494" />
+        <di:waypoint x="4558" y="4514" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_imaging_exam_contrast_contrast_screening_0_di" bpmnElement="Data_Task_imaging_exam_contrast_contrast_screening_0">
         <dc:Bounds x="4446" y="4736" width="36" height="46" />
@@ -4119,11 +4119,11 @@
         <di:waypoint x="4828" y="4736" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_imaging_exam_contrast_contrast_ct_assist_1_di" bpmnElement="Data_Task_imaging_exam_contrast_contrast_ct_assist_1">
-        <dc:Bounds x="4876" y="4736" width="36" height="46" />
+        <dc:Bounds x="4904" y="4736" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_imaging_exam_contrast_contrast_ct_assist_1_Association_di" bpmnElement="Data_Task_imaging_exam_contrast_contrast_ct_assist_1_Association">
-        <di:waypoint x="4894" y="4716" />
-        <di:waypoint x="4894" y="4736" />
+        <di:waypoint x="4922" y="4716" />
+        <di:waypoint x="4922" y="4736" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_safety_response_fall_response_0_di" bpmnElement="Data_Task_safety_response_fall_response_0">
         <dc:Bounds x="4810" y="5830" width="36" height="46" />
@@ -4154,11 +4154,11 @@
         <di:waypoint x="5172" y="4736" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_imaging_exam_contrast_contrast_observation_1_di" bpmnElement="Data_Task_imaging_exam_contrast_contrast_observation_1">
-        <dc:Bounds x="5220" y="4736" width="36" height="46" />
+        <dc:Bounds x="5248" y="4736" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_imaging_exam_contrast_contrast_observation_1_Association_di" bpmnElement="Data_Task_imaging_exam_contrast_contrast_observation_1_Association">
-        <di:waypoint x="5238" y="4716" />
-        <di:waypoint x="5238" y="4736" />
+        <di:waypoint x="5266" y="4716" />
+        <di:waypoint x="5266" y="4736" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_basic_exam_specimen_rejected_specimen_handling_0_di" bpmnElement="Data_Task_basic_exam_specimen_rejected_specimen_handling_0">
         <dc:Bounds x="5508" y="4070" width="36" height="46" />
@@ -4175,11 +4175,11 @@
         <di:waypoint x="5526" y="6488" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_result_review_lab_result_intake_1_di" bpmnElement="Data_Task_result_review_lab_result_intake_1">
-        <dc:Bounds x="5574" y="6488" width="36" height="46" />
+        <dc:Bounds x="5602" y="6488" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_result_review_lab_result_intake_1_Association_di" bpmnElement="Data_Task_result_review_lab_result_intake_1_Association">
-        <di:waypoint x="5592" y="6468" />
-        <di:waypoint x="5592" y="6488" />
+        <di:waypoint x="5620" y="6468" />
+        <di:waypoint x="5620" y="6488" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_result_review_critical_check_0_di" bpmnElement="Data_Task_result_review_critical_check_0">
         <dc:Bounds x="6196" y="6488" width="36" height="46" />
@@ -4196,11 +4196,11 @@
         <di:waypoint x="6548" y="5180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_endoscopy_procedure_sedation_monitoring_1_di" bpmnElement="Data_Task_endoscopy_procedure_sedation_monitoring_1">
-        <dc:Bounds x="6596" y="5180" width="36" height="46" />
+        <dc:Bounds x="6624" y="5180" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_endoscopy_procedure_sedation_monitoring_1_Association_di" bpmnElement="Data_Task_endoscopy_procedure_sedation_monitoring_1_Association">
-        <di:waypoint x="6614" y="5160" />
-        <di:waypoint x="6614" y="5180" />
+        <di:waypoint x="6642" y="5160" />
+        <di:waypoint x="6642" y="5180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_result_review_critical_report_0_di" bpmnElement="Data_Task_result_review_critical_report_0">
         <dc:Bounds x="6530" y="6488" width="36" height="46" />
@@ -4224,11 +4224,11 @@
         <di:waypoint x="6932" y="5180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_endoscopy_procedure_biopsy_handling_1_di" bpmnElement="Data_Task_endoscopy_procedure_biopsy_handling_1">
-        <dc:Bounds x="6980" y="5180" width="36" height="46" />
+        <dc:Bounds x="7008" y="5180" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_endoscopy_procedure_biopsy_handling_1_Association_di" bpmnElement="Data_Task_endoscopy_procedure_biopsy_handling_1_Association">
-        <di:waypoint x="6998" y="5160" />
-        <di:waypoint x="6998" y="5180" />
+        <di:waypoint x="7026" y="5160" />
+        <di:waypoint x="7026" y="5180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_endoscopy_recovery_recovery_watch_0_di" bpmnElement="Data_Task_endoscopy_recovery_recovery_watch_0">
         <dc:Bounds x="6914" y="5394" width="36" height="46" />
@@ -4266,11 +4266,11 @@
         <di:waypoint x="7296" y="5394" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_endoscopy_recovery_discharge_assessment_1_di" bpmnElement="Data_Task_endoscopy_recovery_discharge_assessment_1">
-        <dc:Bounds x="7344" y="5394" width="36" height="46" />
+        <dc:Bounds x="7372" y="5394" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_endoscopy_recovery_discharge_assessment_1_Association_di" bpmnElement="Data_Task_endoscopy_recovery_discharge_assessment_1_Association">
-        <di:waypoint x="7362" y="5374" />
-        <di:waypoint x="7362" y="5394" />
+        <di:waypoint x="7390" y="5374" />
+        <di:waypoint x="7390" y="5394" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_endoscopy_reprocessing_endoscope_manual_cleaning_0_di" bpmnElement="Data_Task_endoscopy_reprocessing_endoscope_manual_cleaning_0">
         <dc:Bounds x="7278" y="5616" width="36" height="46" />
@@ -4294,11 +4294,11 @@
         <di:waypoint x="7770" y="5616" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_endoscopy_reprocessing_high_level_disinfection_1_di" bpmnElement="Data_Task_endoscopy_reprocessing_high_level_disinfection_1">
-        <dc:Bounds x="7818" y="5616" width="36" height="46" />
+        <dc:Bounds x="7846" y="5616" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_endoscopy_reprocessing_high_level_disinfection_1_Association_di" bpmnElement="Data_Task_endoscopy_reprocessing_high_level_disinfection_1_Association">
-        <di:waypoint x="7836" y="5596" />
-        <di:waypoint x="7836" y="5616" />
+        <di:waypoint x="7864" y="5596" />
+        <di:waypoint x="7864" y="5616" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_result_checkout_record_check_0_di" bpmnElement="Data_Task_result_checkout_record_check_0">
         <dc:Bounds x="7752" y="6258" width="36" height="46" />
@@ -4308,11 +4308,11 @@
         <di:waypoint x="7770" y="6258" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_result_checkout_record_check_1_di" bpmnElement="Data_Task_result_checkout_record_check_1">
-        <dc:Bounds x="7818" y="6258" width="36" height="46" />
+        <dc:Bounds x="7846" y="6258" width="36" height="46" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Data_Task_result_checkout_record_check_1_Association_di" bpmnElement="Data_Task_result_checkout_record_check_1_Association">
-        <di:waypoint x="7836" y="6238" />
-        <di:waypoint x="7836" y="6258" />
+        <di:waypoint x="7864" y="6238" />
+        <di:waypoint x="7864" y="6258" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Data_Task_endoscopy_reprocessing_endoscope_storage_0_di" bpmnElement="Data_Task_endoscopy_reprocessing_endoscope_storage_0">
         <dc:Bounds x="8126" y="5616" width="36" height="46" />

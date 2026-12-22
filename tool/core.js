@@ -348,8 +348,8 @@
       const n = u.task, x0 = colX[n.col];
       if (u.join) { u.join.box = [x0 + 10, n.cy - GW / 2, GW, GW]; flow({ s: u.join.id, t: n.id, net: u.join.id, points: [[x0 + 10 + GW, n.cy], [n.box[0], n.cy]] }); }
       if (u.split) { u.split.box = [x0 + 270, n.cy - GW / 2, GW, GW]; flow({ s: n.id, t: u.split.id, net: 'to' + u.split.id, points: [[n.outX, n.cy], [x0 + 270, n.cy]] }); n.outX = x0 + 270 + GW; }
-      if (withData && !u.group) (u.node.outputs || []).forEach((name, i) => {
-        data.push({ id: `Data_${u.id}_${i}`, name: inName(name), task: n, n: i, box: [n.box[0] + 10 + i * (DATA_W + 30), n.box[1] + TASK_H + 20, DATA_W, DATA_H] });
+      if (withData && !u.group) (u.node.outputs || []).forEach((name, i, all) => {
+        data.push({ id: `Data_${u.id}_${i}`, name: inName(name), task: n, n: i, box: [n.box[0] + 10 + i * (all.length > 3 ? DATA_W + 30 : 94), n.box[1] + TASK_H + 20, DATA_W, DATA_H] });
       });
     });
     /* 들어가는 자리. 여럿이 들어가면 높이를 나누어 서로 겹치지 않게 한다. 바로 왼쪽에서 곧게 오는 선이 가운데다. */
