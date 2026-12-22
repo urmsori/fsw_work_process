@@ -45,7 +45,7 @@ function flat(root) {
     (n.children || []).forEach(c => {
       out[key[c.id]] = { kind: c.kind, name: c.name, en: c.en, ko: c.ko || c.en, desc: c.desc || '',
         when: (c.when || []).filter(w => w.text).map(w => ({ text: w.text })),
-        inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), notes: (c.notes || []).map(x => ({ title: x.title, text: x.text })) };
+        inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), order: (c.order || []).slice(), notes: (c.notes || []).map(x => ({ title: x.title, text: x.text })) };
       order.push(key[c.id]); walk(c);
     });
   })(root);
@@ -56,7 +56,7 @@ function flatNodes(root) {
   (function walk(n, k) { (n.children || []).forEach(c => { const ck = (k ? k + '/' : '') + M.slug(c.en); out[ck] = c; walk(c, ck); }); })(root, '');
   return out;
 }
-const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || []]) : '');
+const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || [], v.order || []]) : '');
 const up = k => k.split('/').slice(0, -1).join('/');
 
 async function read(o) {
@@ -107,7 +107,7 @@ async function apply(choices, message, o = HERE) {
   const log = [];
   const run = async (store, data, save, all) => {
     const touched = await M.applyPlan(data, store, M.planTree(data, root, { dropAll: true })), ix = WP.index(data);
-    for (const n of all ? ix.all.filter(M.linkable) : touched) await store.save(n, ix);
+    for (const n of new Set(all ? [...touched, ...ix.all.filter(M.linkable)] : touched)) await store.save(n, ix);
     return save(ix);
   };
   /* PC에서는 링크의 글도 이름을 따라가도록 작업 항목을 모두 다시 쓴다. 바뀐 것이 없는 파일은 그대로다. */

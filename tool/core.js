@@ -4,7 +4,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api; else root.WP = api;
 })(this, function () {
   const TYPE_ORDER = ['analysis', 'design', 'authoring', 'verification'];
-  const ORDER = ['시점', '입력', '재입력', '출력', '작업 스텝'];
+  const ORDER = ['시점', '입력', '재입력', '출력', '작업 스텝', '순서'];
   /* 네모는 칸을 채울 만큼 크게 그린다. 칸에는 합치는 곳, 네모, 나누는 곳이 차례로 들어간다. */
   const COL_W = 320, TASK_X = 62, HEAD_W = 30, TASK_W = 196, TASK_H = 80, GW = 40, EV = 36, DATA_W = 36, DATA_H = 46;
 
@@ -43,16 +43,16 @@
     const rest = s.lines.filter(l => l.trim() && !l.startsWith('- '));
     s.lines = ['', ...list.map(v => '- ' + v), ...(list.length ? [''] : []), ...(rest.length ? [...rest, ''] : [])];
   }
-  /* 작업 스텝은 번호 목록이다. 없으면 절도 두지 않는다. */
-  const getSteps = doc => ((doc.sections.find(s => s.title === '작업 스텝') || {}).lines || []).filter(l => /^\d+\.\s/.test(l)).map(l => l.replace(/^\d+\.\s+/, '').trim());
-  function setSteps(doc, list) {
-    let s = doc.sections.find(x => x.title === '작업 스텝');
+  /* 작업 스텝과 순서는 번호 목록이다. 없으면 절도 두지 않는다. */
+  const getSteps = (doc, title = '작업 스텝') => ((doc.sections.find(s => s.title === title) || {}).lines || []).filter(l => /^\d+\.\s/.test(l)).map(l => l.replace(/^\d+\.\s+/, '').trim());
+  function setSteps(doc, list, title = '작업 스텝') {
+    let s = doc.sections.find(x => x.title === title);
     if (!list.length) { if (s) doc.sections.splice(doc.sections.indexOf(s), 1); return; }
-    if (!s) { s = { title: '작업 스텝', lines: [] }; doc.sections.push(s); const last = doc.sections[doc.sections.length - 2]; if (last && last.lines[last.lines.length - 1] !== '') last.lines.push(''); }
+    if (!s) { s = { title, lines: [] }; doc.sections.push(s); const last = doc.sections[doc.sections.length - 2]; if (last && last.lines[last.lines.length - 1] !== '') last.lines.push(''); }
     const rest = s.lines.filter(l => l.trim() && !/^\d+\.\s/.test(l));
     s.lines = ['', ...list.map((v, i) => `${i + 1}. ${v}`), '', ...(rest.length ? [...rest, ''] : [])];
   }
-  /* 도구가 읽는 제목은 ORDER의 다섯이다. 다른 제목은 설명이라 그대로 둔다. */
+  /* 도구가 읽는 제목은 ORDER의 여섯이다. 다른 제목은 설명이라 그대로 둔다. */
   const noteText = s => s.lines.map(l => l.replace(/\s+$/, '')).join('\n').replace(/^\n+|\n+$/g, '');
   const getNotes = doc => doc.sections.filter(s => !ORDER.includes(s.title)).map(s => ({ title: s.title, text: noteText(s) }));
   function setNotes(doc, notes) {
@@ -70,6 +70,8 @@
     });
     left.forEach(x => { const last = doc.sections[doc.sections.length - 1]; if (last && last.lines[last.lines.length - 1] !== '') last.lines.push(''); doc.sections.push({ title: x.title, lines: ['', ...(x.text ? [...x.text.split('\n'), ''] : [])] }); });
   }
+  /* 안에 든 것의 순서를 적는 문서인가. 작업 프로세스, 작업 페이즈, 작업 유형이다. */
+  const ordered = n => ['process', 'phase', 'type'].includes(n.kind);
   /* 작업 항목이나 작업 페이즈에 적힌 것을 문서로 옮긴다. 없는 절은 제목도 적지 않는다. */
   function toDoc(n, doc, lists) {
     doc.h1 = n.en; doc.ko = n.ko; setDesc(doc, n.desc);
@@ -79,6 +81,7 @@
       setList(doc, '입력', n.inputs || []); opt('재입력', n.reinputs || []); setList(doc, '출력', n.outputs || []);
       if (n.kind === 'item') setSteps(doc, n.steps || []);
     }
+    if (ordered(n)) setSteps(doc, n.order || [], '순서');
     /* 맨 위 README.md는 정의를 적는 곳이라 건드리지 않는다. */
     if (n.kind !== 'root') setNotes(doc, n.notes || []);
     return doc;
@@ -103,7 +106,7 @@
     n.name = n.id.split('/').pop();
     /* 시점은 순서와 다른 축이다. 글로만 적는다. */
     n.when = getList(doc, '시점').map(text => ({ text }));
-    n.inputs = getList(doc, '입력'); n.reinputs = getList(doc, '재입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.notes = n.kind === 'root' ? [] : getNotes(doc); n.children = n.children || [];
+    n.inputs = getList(doc, '입력'); n.reinputs = getList(doc, '재입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.order = ordered(n) ? getSteps(doc, '순서') : []; n.notes = n.kind === 'root' ? [] : getNotes(doc); n.children = n.children || [];
     return n;
   }
 
@@ -167,6 +170,7 @@
     });
     ix.items = ix.all.filter(n => n.kind === 'item');
     ix.all.forEach(n => ix.refs(n).forEach(p => (ix.succs[p] = ix.succs[p] || []).push(n.id)));
+    ix.all.filter(n => ordered(n) && (n.order || []).length).forEach(n => { n.children = arrange(ix, n); });
     /* 만드는 곳과 받는 곳은 작업 프로세스 안에서만 찾는다. */
     const io = {};
     ix.io = proc => io[proc] || { producer: {}, consumers: {} };
@@ -176,6 +180,16 @@
       [...(n.inputs || []), ...(n.reinputs || [])].forEach(i => (m.consumers[inName(i)] = m.consumers[inName(i)] || []).push(n.id));
     });
     return ix;
+  }
+  /* `## 순서`에 적은 차례로 놓는다. 적지 않은 것은 적은 것 뒤에 계산한 차례로 둔다.
+     작업 항목은 입력이 정한 앞뒤가 먼저다. 앞에 와야 할 것이 남아 있으면 그것부터 놓는다. */
+  function arrange(ix, n) {
+    const list = n.order.map(x => x.toLowerCase()), at = c => { const i = list.indexOf(String(c.en).toLowerCase()); return i < 0 ? list.length : i; };
+    const left = n.children.map((c, i) => [at(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+    if (n.kind !== 'type') return left;
+    const out = [], before = new Map(left.map(c => [c, left.filter(x => x !== c && reaches(ix, x.id, c.id))]));
+    while (left.length) { const i = left.findIndex(c => !before.get(c).some(x => left.includes(x))); out.push(left.splice(Math.max(0, i), 1)[0]); }
+    return out;
   }
   function reaches(ix, from, to, seen = new Set()) {
     if (from === to) return true;
@@ -188,17 +202,28 @@
     const seen = {};
     ix.all.filter(n => n.kind !== 'root').forEach(n => { const k = ix.processOf(n.id) + '|' + String(n.en).toLowerCase(); if (seen[k]) out.push({ id: n.id, msg: `영문 이름이 겹칩니다 (${seen[k].path})` }); else seen[k] = n; });
     /* 형식. 맨 위 README.md는 정의를 적는 곳이라 보지 않는다. */
-    const LIST = ['시점', '입력', '재입력', '출력'], STEP = '작업 스텝';
+    const LIST = ['시점', '입력', '재입력', '출력'], STEPS = ['작업 스텝', '순서'];
     ix.all.filter(n => n.kind !== 'root' && n.doc).forEach(n => {
       const say = msg => out.push({ id: n.id, msg });
       if (n.doc.head === false) say('첫 줄이 `# 영문 이름`이 아닙니다');
       if (!String(n.ko || '').trim() || /^#/.test(n.ko)) say('둘째 줄에 국문 이름이 없습니다');
       (n.doc.sections || []).forEach(sec => {
         /* 다른 제목은 설명이라 보지 않는다. */
-        if (!LIST.includes(sec.title) && sec.title !== STEP) return undefined;
-        const ok = sec.title === STEP ? l => /^\d+\.\s/.test(l) : l => l.startsWith('- ');
+        if (!LIST.includes(sec.title) && !STEPS.includes(sec.title)) return undefined;
+        if (sec.title === '순서' && !ordered(n)) return say('작업 항목에는 `## 순서`를 적지 않습니다');
+        const ok = STEPS.includes(sec.title) ? l => /^\d+\.\s/.test(l) : l => l.startsWith('- ');
         const bad = sec.lines.find(l => l.trim() && !ok(l));
-        if (bad !== undefined) say(`\`## ${sec.title}\`에 ${sec.title === STEP ? '`1. `처럼 번호' : '`- `'}로 시작하지 않는 줄이 있습니다 (${bad.trim().slice(0, 20)})`);
+        if (bad !== undefined) say(`\`## ${sec.title}\`에 ${STEPS.includes(sec.title) ? '`1. `처럼 번호' : '`- `'}로 시작하지 않는 줄이 있습니다 (${bad.trim().slice(0, 20)})`);
+      });
+    });
+    /* 순서에 적은 이름은 바로 아래에 있어야 하고, 한 번만 적는다. */
+    ix.all.filter(n => ordered(n)).forEach(n => {
+      const had = new Set();
+      (n.order || []).forEach(x => {
+        const k = x.toLowerCase();
+        if (had.has(k)) out.push({ id: n.id, msg: `\`## 순서\`에 \`${x}\`가 두 번 있습니다` });
+        else if (!(n.children || []).some(c => String(c.en).toLowerCase() === k)) out.push({ id: n.id, msg: `\`## 순서\`에 적은 \`${x}\`가 이 안에 없습니다. 바로 아래에 있는 것의 영문 이름을 적으세요` });
+        had.add(k);
       });
     });
     /* `○○부터`인 것의 출력이 `○○까지`인 것으로 흘러가면 시점과 순서가 어긋난 것이다. */
@@ -297,7 +322,10 @@
       pairs.add(a.id + '>' + b.id); b.preds.push(a); a.succs.push(b);
     }));
 
-    units.sort((a, b) => a.rank - b.rank || (a.node.id < b.node.id ? -1 : 1));
+    /* 순서를 적은 작업 프로세스는 같은 칸에서도 그 차례로 쌓는다. */
+    const seq = {}, listed = ix.all.some(n => (n.order || []).length && (n === proc || ix.processOf(n.id) === proc.id));
+    if (listed) { let k = 0; (function walk(n) { seq[n.id] = k++; n.children.forEach(walk); })(proc); }
+    units.sort((a, b) => a.rank - b.rank || (listed ? seq[a.node.id] - seq[b.node.id] : a.node.id < b.node.id ? -1 : 1));
     const nodes = [];
     units.forEach(u => {
       u.starts = u.preds.length ? [] : [{ id: `Start_${u.id}_0`, kind: 'start', name: '', lane: u.lane, rawCol: u.rank }];
@@ -528,5 +556,5 @@
     return out.join('\n');
   }
 
-  return { whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

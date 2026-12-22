@@ -15,7 +15,7 @@ const filesOf = n => [...new Set([...(n.inputs || []), ...(n.reinputs || []), ..
 const IO_KINDS = ['process', 'phase', 'type', 'item'], IO_FORMAT = 'fsw_work_process';
 function exportTree(data) {
   const pick = n => ({ id: n.id, kind: n.kind, name: n.name, en: n.en, ko: n.ko, desc: n.desc || '',
-    when: (n.when || []).filter(w => w.text).map(w => ({ text: w.text })), inputs: (n.inputs || []).slice(), reinputs: (n.reinputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(),
+    when: (n.when || []).filter(w => w.text).map(w => ({ text: w.text })), inputs: (n.inputs || []).slice(), reinputs: (n.reinputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(), order: (n.order || []).slice(),
     notes: (n.notes || []).map(x => ({ title: x.title, text: x.text })), children: (n.children || []).map(pick) });
   return { format: IO_FORMAT, version: 1, root: pick(data) };
 }
@@ -49,6 +49,8 @@ async function applyPlan(data, store, plan) {
     }
     const want = { ko: c.ko, desc: c.desc || '', inputs: c.inputs || [], reinputs: c.reinputs || [], outputs: c.outputs || [], steps: c.steps || [], notes: c.notes || [] };
     if (!store.titled) want.en = c.en;
+    /* 순서를 모르는 예전 파일이면 있던 순서를 그대로 둔다. */
+    if (c.order && WP.ordered(n)) want.order = c.order;
     Object.keys(want).forEach(k => {
       if (same(n[k] || (Array.isArray(want[k]) ? [] : ''), want[k])) return;
       n[k] = Array.isArray(want[k]) ? want[k].slice() : want[k]; touched.add(n);
