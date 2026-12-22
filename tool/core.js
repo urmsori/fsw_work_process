@@ -245,6 +245,188 @@
   }
   const externals = (ix, proc) => [...new Set(ix.items.filter(n => !proc || ix.processOf(n.id) === proc).flatMap(n => n.inputs.map(inName).filter(i => !ix.io(ix.processOf(n.id)).producer[i])))].sort();
 
+  /* 줄기의 색. 나란한 줄기를 눈으로 가르려는 것이고 뜻은 없다. 재입력은 늘 보라색이다. */
+  const INKS = ['#333333', '#0b7285', '#2b8a3e', '#a61e4d', '#8a5a00', '#4c6a92'], LOOP_INK = '#7a3fb5';
+  /* 칸의 경계는 바탕일 뿐이라 선보다 훨씬 옅게 긋는다. 작업 페이즈의 경계가 작업 유형의 경계보다 조금 진하다. */
+  const EDGE = '#d9dce1', EDGE_IN = '#eceef1';
+  /* 상자와 선의 자리. 한 곳에서 나온 선은 한 줄기로 가다가 갈라지고, 다른 곳에서 나온 선과는 같은 길을 쓰지 않는다.
+     세로로 가는 길은 칸과 칸 사이에, 가로로 멀리 가는 길은 줄의 위쪽에 둔다. 선이 많으면 그 자리를 넓힌다.
+     room은 고치기 전의 자리다. 있으면 넓히지 않고 그 안에서 좁혀 놓아 상자가 움직이지 않는다. */
+  function place({ units, nodes, lanes, lines, cols, withData, room, tall, low, X0, loops }) {
+    const PITCH = 10, LIFT = 8, gateways = [], data = [], flows = [], nets = new Map();
+    const add = (map, key, v) => (map[key] = map[key] || []).push(v);
+    units.forEach(u => {
+      u.sources = [...u.preds.map(p => p.task), ...u.starts];
+      const outs = [...u.succs.map(t => t.task), ...(u.end ? [u.endNode] : [])];
+      if (u.sources.length > 1) { u.join = { id: 'Join_' + u.id, kind: 'gateway', lane: u.lane }; gateways.push(u.join); u.task.inId = u.join.id; }
+      if (outs.length > 1) { u.split = { id: 'Split_' + u.id, kind: 'gateway', lane: u.lane }; gateways.push(u.split); u.task.outId = u.split.id; }
+    });
+    const links = [], link = (src, dst, pair) => { const l = { src, dst, pair, straight: dst.col === src.col + 1 && dst.rowKey === src.rowKey }; links.push(l); if (!nets.has(src)) nets.set(src, { src, links: [] }); nets.get(src).links.push(l); };
+    units.forEach(u => { u.sources.forEach(src => link(src, u.task, src.unit ? [src.unit.node.id, u.node.id] : null)); if (u.end) link(u.task, u.endNode, null); });
+
+    /* 가로 길. 줄마다 겹치지 않는 것끼리 한 길을 쓴다. */
+    const rows = {}, want = (key, from, to) => { const h = { from, to }; add(rows, key, h); return h; };
+    nets.forEach(net => {
+      const c0 = net.src.col + 1, far = net.links.filter(l => l.dst.col !== c0).map(l => l.dst.col);
+      if (far.length) net.lift = want(net.src.rowKey, Math.min(c0, ...far) - 0.5, Math.max(c0, ...far) - 0.5);
+    });
+    const seen = {}, turn = id => { seen[id] = (seen[id] || 0) + 1; return seen[id] - 1; };
+    const backs = loops.map(([a, b]) => {
+      const s = a.task, t = b.task, same = s.rowKey === t.rowKey, k = { a, b, s, t, same, i: turn('t' + t.id), j: turn('s' + s.id) };
+      if (same) k.ls = k.lt = want(s.rowKey, Math.min(s.col, t.col), Math.max(s.col, t.col));
+      else { k.ls = want(s.rowKey, Math.min(s.col, t.col + 0.5), Math.max(s.col, t.col + 0.5)); k.lt = want(t.rowKey, t.col, t.col + 0.5); }
+      return k;
+    });
+    const roomNow = { lanes: lanes.map(l => l.id), cols: {}, rows: {}, stacks: Object.fromEntries(nodes.map(n => [n.id, [n.slot, n.stack]])) };
+    let y = 0;
+    lanes.forEach(l => {
+      /* 고치는 동안에는 비게 된 줄도 그대로 둔다. */
+      if (room) while (room.rows[l.id + ':' + l.rows] !== undefined) l.rows++;
+      l.y = y; l.tops = [];
+      for (let i = 0; i < l.rows; i++) {
+        const key = l.id + ':' + i, list = (rows[key] || []).sort((p, q) => p.from - q.from || q.to - p.to), ends = [];
+        list.forEach(h => { let t = ends.findIndex(e => e < h.from); if (t < 0) t = ends.length; ends[t] = h.to; h.t = t; });
+        const cap = room && room.rows[key] !== undefined ? room.rows[key] : ends.length, step = ends.length > cap ? Math.max(5, cap * LIFT) / ends.length : LIFT;
+        list.forEach(h => { h.y = y + (h.t + 1) * step; });
+        roomNow.rows[key] = cap; l.tops[i] = y + cap * LIFT;
+        y += cap * LIFT + (l.tall ? tall : low);
+      }
+      l.h = y - l.y;
+    });
+    nodes.forEach(n => { n.top = n.lane.tops[n.stack] + 22; n.cy = n.top + TASK_H / 2; });
+
+    /* 세로 길. 칸 사이마다 엇갈림이 적은 차례로 놓는다. L과 R은 왼쪽과 오른쪽으로 뻗는 가로선의 높이다. */
+    const gaps = {}, at = (net, c) => { net.v = net.v || {}; if (!net.v[c]) { net.v[c] = { L: [], R: [] }; add(gaps, c, net.v[c]); } return net.v[c]; };
+    nets.forEach(net => {
+      const c0 = net.src.col + 1, side = (v, c, other) => v[other > c ? 'R' : 'L'].push(net.lift.y);
+      if (net.lift || net.links.some(l => !l.straight)) at(net, c0).L.push(net.src.cy);
+      net.links.forEach(l => { if (!l.straight || net.v) at(net, l.dst.col).R.push(l.dst.cy); });
+      if (net.lift) Object.keys(net.v).map(Number).forEach(c => { if (net.lift.from < c - 0.5) side(net.v[c], c, -1); if (net.lift.to > c - 0.5) side(net.v[c], c, 1e9); });
+    });
+    backs.filter(k => !k.same).forEach(k => { const v = at(k, k.t.col + 1); v[k.s.col > k.t.col ? 'R' : 'L'].push(k.ls.y); v.L.push(k.lt.y); });
+    const colX = [], near = new Map();
+    nets.forEach((net, src) => { net.key = [...src.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); Object.values(net.v || {}).forEach(v => { v.of = net; }); near.set(net, new Set()); });
+    let x = X0;
+    for (let c = 0; c <= cols.length; c++) {
+      const list = gaps[c] || [];
+      list.forEach(v => { const all = [...v.L, ...v.R]; v.lo = Math.min(...all) - 12; v.hi = Math.max(...all) + 12; });
+      const hits = (ys, v) => ys.filter(h => h > v.lo && h < v.hi).length, cost = (p, q) => hits(p.R, q) + hits(q.L, p);
+      const order = list.slice().sort((p, q) => p.lo - q.lo || p.hi - q.hi);
+      for (let pass = 0, moved = true; moved && pass < 6; pass++) {
+        moved = false;
+        list.forEach(v => {
+          const from = order.indexOf(v); order.splice(from, 1);
+          let now = order.reduce((s, q) => s + cost(v, q), 0), best = now, to = 0; const costs = [now];
+          order.forEach((q, i) => { now += cost(q, v) - cost(v, q); costs.push(now); if (now < best) { best = now; to = i + 1; } });
+          if (costs[from] <= best) to = from; else moved = true;
+          order.splice(to, 0, v);
+        });
+      }
+      order.forEach((v, i) => { v.t = Math.max(-1, ...order.slice(0, i).filter(q => q.lo < v.hi && v.lo < q.hi).map(q => q.t)) + 1; });
+      list.forEach(v => list.forEach(q => { if (v !== q && v.of && q.of && Math.abs(v.t - q.t) < 3 && v.lo < q.hi && q.lo < v.hi) near.get(v.of).add(q.of); }));
+      const n = Math.max(0, ...list.map(v => v.t + 1)), raw = cols[c] === undefined ? 'end' : cols[c], cap = room && room.cols[raw] !== undefined ? room.cols[raw] : n;
+      roomNow.cols[raw] = cap;
+      const wide = cap ? 14 + (cap - 1) * PITCH : 0, step = n > cap ? wide / n : PITCH;
+      list.forEach(v => { v.x = x + (n > cap ? 0 : 4) + v.t * step; });
+      x += wide; colX[c] = x; x += COL_W;
+    }
+    x = colX[cols.length];
+    /* 색은 나온 곳의 이름으로 정하고, 가까이 나란한 줄기와 겹칠 때만 다른 색으로 바꾼다. */
+    nets.forEach(net => {
+      const used = [...near.get(net)].map(q => q.ink).filter(Boolean), count = c => used.filter(u => u === c).length;
+      net.ink = net.v ? INKS.map((c, i) => INKS[(net.key + i) % INKS.length]).reduce((a, c) => (count(c) < count(a) ? c : a)) : INKS[0];
+    });
+
+    nodes.forEach(n => {
+      const x0 = colX[n.col];
+      n.box = n.kind === 'task' || n.kind === 'sub' ? [x0 + TASK_X, n.top, TASK_W, TASK_H] : [x0 + TASK_X + (TASK_W - EV) / 2, n.cy - EV / 2, EV, EV];
+      n.outX = n.box[0] + n.box[2];
+    });
+    lines.forEach(l => { l.x = colX[cols.indexOf(l.rawCol)] + COL_W / 2; l.y = 0; l.h = Math.max(y, tall); Object.assign(l, whenColor(l.name)); });
+    const flow = f => flows.push(Object.assign({ id: 'Flow_' + flows.length, pair: null }, f));
+    units.forEach(u => {
+      const n = u.task, x0 = colX[n.col];
+      if (u.join) { u.join.box = [x0 + 10, n.cy - GW / 2, GW, GW]; flow({ s: u.join.id, t: n.id, net: u.join.id, points: [[x0 + 10 + GW, n.cy], [n.box[0], n.cy]] }); }
+      if (u.split) { u.split.box = [x0 + 270, n.cy - GW / 2, GW, GW]; flow({ s: n.id, t: u.split.id, net: 'to' + u.split.id, points: [[n.outX, n.cy], [x0 + 270, n.cy]] }); n.outX = x0 + 270 + GW; }
+      if (withData && !u.group) (u.node.outputs || []).forEach((name, i) => {
+        data.push({ id: `Data_${u.id}_${i}`, name: inName(name), task: n, n: i, box: [n.box[0] + 10 + i * (DATA_W + 30), n.box[1] + TASK_H + 20, DATA_W, DATA_H] });
+      });
+    });
+    /* 들어가는 자리. 여럿이 들어가면 높이를 나누어 서로 겹치지 않게 한다. 바로 왼쪽에서 곧게 오는 선이 가운데다. */
+    const taken = new Set([...nets.keys()].map(n => n.col + '|' + n.rowKey)), into = new Map();
+    links.forEach(l => { if (!into.has(l.dst)) into.set(l.dst, []); into.get(l.dst).push(l); });
+    into.forEach((list, dst) => {
+      const net = l => nets.get(l.src), xOf = l => net(l).v[dst.col].x, from = l => (dst.col === l.src.col + 1 && !(net(l).lift && dst.col !== l.src.col + 1) ? l.src.cy : net(l).lift.y);
+      const bent = list.filter(l => !l.straight), up = bent.filter(l => from(l) <= dst.cy).sort((a, b) => xOf(b) - xOf(a)), down = bent.filter(l => from(l) > dst.cy).sort((a, b) => xOf(a) - xOf(b));
+      const mid = taken.has((dst.col - 1) + '|' + dst.rowKey), gate = dst.inId !== dst.id, max = gate ? 17 : 14, set = (l, dy) => {
+        l.y = dst.cy + dy;
+        l.x = gate ? colX[dst.col] + 10 + Math.abs(dy) : dst.kind === 'end' ? dst.box[0] + EV / 2 - Math.sqrt(EV * EV / 4 - dy * dy) : dst.box[0];
+      };
+      list.filter(l => l.straight).forEach(l => set(l, 0));
+      if (mid) { const p = Math.min(gate ? 8 : 14, max / Math.max(up.length, down.length, 1)); up.forEach((l, i) => set(l, (i - up.length) * p)); down.forEach((l, i) => set(l, (i + 1) * p)); }
+      else { const all = [...up, ...down], p = Math.min(8, 2 * max / Math.max(1, all.length - 1)); all.forEach((l, i) => set(l, (i - (all.length - 1) / 2) * p)); }
+    });
+    links.forEach(l => {
+      const net = nets.get(l.src), c0 = l.src.col + 1, o = [l.src.outX, l.src.cy], e = [l.x, l.y];
+      let points = [o, e];
+      if (!l.straight) {
+        const v0 = net.v[c0].x;
+        points = l.dst.col === c0 ? [o, [v0, o[1]], [v0, e[1]], e] : [o, [v0, o[1]], [v0, net.lift.y], [net.v[l.dst.col].x, net.lift.y], [net.v[l.dst.col].x, e[1]], e];
+      }
+      flow({ s: l.src.outId, t: l.dst.inId, net: l.src.outId, points, pair: l.pair, ink: net.ink });
+    });
+    /* 재입력은 뒤에서 앞으로 돌아오는 선이다. 제 줄의 위로 올라가, 받는 쪽 상자의 바로 오른쪽에서 줄을 옮기고, 받는 쪽 상자의 위로 들어간다. */
+    backs.forEach(k => {
+      const sx = k.s.box[0] + TASK_W / 2 + 20 - k.j * Math.min(9, 100 / seen['s' + k.s.id]), tx = k.t.box[0] + TASK_W - 8 - k.i * Math.min(9, 60 / seen['t' + k.t.id]), vx = k.same ? 0 : k.v[k.t.col + 1].x;
+      const points = k.same ? [[sx, k.s.top], [sx, k.ls.y], [tx, k.lt.y], [tx, k.t.top]] : [[sx, k.s.top], [sx, k.ls.y], [vx, k.ls.y], [vx, k.lt.y], [tx, k.lt.y], [tx, k.t.top]];
+      flow({ s: k.s.id, t: k.t.id, net: `${k.s.id}>${k.t.id}`, points, pair: [k.a.node.id, k.b.node.id], loop: true, first: k.i === 0, ink: LOOP_INK });
+    });
+    trace(flows);
+    return { gateways, data, flows, size: { box: [x, Math.max(y, tall)], room: roomNow } };
+  }
+
+  /* 선의 모양. 한 줄기에서 갈라지는 곳에는 점을 찍고, 상관없는 선과 엇갈리는 곳은 넘어가게 그린다. */
+  function trace(flows) {
+    const R = 4, vert = [], nets = {};
+    flows.forEach(f => {
+      f.points = f.points.filter((p, i, all) => !i || p[0] !== all[i - 1][0] || p[1] !== all[i - 1][1]);
+      f.points.slice(1).forEach((q, i) => {
+        const p = f.points[i], g = { net: f.net, p, q };
+        (nets[f.net] = nets[f.net] || []).push(g);
+        if (p[0] === q[0]) vert.push({ net: f.net, x: p[0], lo: Math.min(p[1], q[1]), hi: Math.max(p[1], q[1]) });
+      });
+    });
+    vert.sort((a, b) => a.x - b.x);
+    flows.forEach(f => {
+      const P = f.points, last = P.length - 1, d = [], n = v => Math.round(v * 100) / 100;
+      f.dots = P.slice(1, last).filter(([x, y]) => {
+        const dirs = new Set();
+        nets[f.net].forEach(({ p, q }) => {
+          if (p[1] === q[1] && p[1] === y) { const lo = Math.min(p[0], q[0]), hi = Math.max(p[0], q[0]); if (x >= lo && x <= hi) { if (x > lo) dirs.add('l'); if (x < hi) dirs.add('r'); } }
+          if (p[0] === q[0] && p[0] === x) { const lo = Math.min(p[1], q[1]), hi = Math.max(p[1], q[1]); if (y >= lo && y <= hi) { if (y > lo) dirs.add('u'); if (y < hi) dirs.add('d'); } }
+        });
+        return dirs.size > 2;
+      });
+      f.dots.forEach(([x, y]) => d.push(`M${n(x - 2)},${n(y)} a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M${n(x - 3.5)},${n(y)} a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0`));
+      d.push(`M${n(P[0][0])},${n(P[0][1])}`);
+      f.hops = 0;
+      for (let i = 1; i <= last; i++) {
+        const p = P[i - 1], q = P[i], len = Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]), s = [Math.sign(q[0] - p[0]), Math.sign(q[1] - p[1])];
+        if (s[1] === 0) {
+          const lo = Math.min(p[0], q[0]), hi = Math.max(p[0], q[0]), xs = [...new Set(vert.filter(v => v.net !== f.net && v.x > lo && v.x < hi && v.lo < p[1] && v.hi > p[1]).map(v => v.x))];
+          if (s[0] < 0) xs.reverse();
+          f.hops += xs.length;
+          xs.forEach((x, k) => {
+            const r = Math.min(R, x - lo, hi - x, ...(k ? [Math.abs(x - xs[k - 1]) / 2] : []), ...(k < xs.length - 1 ? [Math.abs(xs[k + 1] - x) / 2] : []));
+            d.push(`L${n(x - s[0] * r)},${n(p[1])} A${n(r)},${n(r)} 0 0 ${s[0] > 0 ? 1 : 0} ${n(x + s[0] * r)},${n(p[1])}`);
+          });
+        }
+        d.push(`L${n(q[0])},${n(q[1])}`);
+      }
+      f.d = d.join(' ');
+    });
+  }
+
   /* 그림의 자리. expanded가 없으면 모두 펼친다. keep이 있으면 그 작업 항목만 남긴다. */
   function graph(ix, proc, opt = {}) {
     const open = id => !opt.expanded || opt.expanded.has(id), keep = opt.keep || null, withData = opt.data !== false;
@@ -308,6 +490,13 @@
     });
     if (keep) lanes = lanes.filter(l => units.some(u => u.lane === l));
     lanes.forEach(l => { l.id = mkid('Lane', l.type || l.phase); l.phaseId = l.type ? null : l.id; });
+    /* 고치는 동안에는 칸의 차례도 그대로 둔다. 새 칸은 바로 앞에 있던 칸 뒤에 놓는다. */
+    if (opt.room) {
+      const was = l => opt.room.lanes.indexOf(l.id), top = new Map();
+      let ph = -1, ty = -1;
+      lanes.forEach(l => { if (!top.has(l.phase)) { const at = lanes.filter(x => x.phase === l.phase).map(was).filter(i => i >= 0); ph = at.length ? Math.min(...at) : ph + 0.001; ty = -1; top.set(l.phase, ph); } ty = was(l) < 0 ? ty + 0.001 : was(l); l.key = [top.get(l.phase), ty]; });
+      lanes.sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1]);
+    }
     const phases = [];
     lanes.forEach(l => {
       let p = phases.find(x => x.phase === l.phase);
@@ -347,71 +536,23 @@
     lanes.forEach(l => { l.rows = 1; });
     nodes.forEach(n => {
       n.col = cols.indexOf(n.rawCol);
-      const slot = n.lane.id + ':' + n.col;
-      n.stack = stacks.get(slot) || 0;
-      stacks.set(slot, n.stack + 1);
+      n.slot = n.lane.id + ':' + n.col;
+      if (!stacks.has(n.slot)) stacks.set(n.slot, new Set());
+      const was = opt.room && opt.room.stacks[n.id];
+      n.stack = was && was[0] === n.slot ? was[1] : -1;
+      if (n.stack >= 0) stacks.get(n.slot).add(n.stack);
+    });
+    /* 고치는 동안에는 있던 줄에 그대로 두고, 새것만 빈 줄에 놓는다. */
+    nodes.forEach(n => {
+      const used = stacks.get(n.slot);
+      if (n.stack < 0) { n.stack = 0; while (used.has(n.stack)) n.stack++; used.add(n.stack); }
       n.lane.rows = Math.max(n.lane.rows, n.stack + 1);
     });
-    let y = 0;
-    nodes.forEach(n => { if (withData && n.kind === 'task' && (n.unit.node.outputs || []).length) n.lane.tall = true; });
-    lanes.forEach(l => { l.row = l.tall ? ROW : ROW_S; l.y = y; l.h = l.rows * l.row; y += l.h; });
-    nodes.forEach(n => {
-      const x0 = X0 + n.col * COL_W, y0 = n.lane.y + n.stack * n.lane.row;
-      n.cy = y0 + 22 + TASK_H / 2;
-      n.box = n.kind === 'task' || n.kind === 'sub' ? [x0 + TASK_X, y0 + 22, TASK_W, TASK_H] : [x0 + TASK_X + (TASK_W - EV) / 2, n.cy - EV / 2, EV, EV];
-      n.in = [n.box[0], n.cy]; n.out = [n.box[0] + n.box[2], n.cy];
-      n.rowTop = y0; n.inId = n.outId = n.id;
-    });
-
-    lines.forEach(l => { l.x = X0 + cols.indexOf(l.rawCol) * COL_W + COL_W / 2; l.y = 0; l.h = Math.max(y, ROW); Object.assign(l, whenColor(l.name)); });
-
-    const gateways = [], data = [], flows = [];
-    const flow = (s, t, points, pair) => flows.push({ id: 'Flow_' + flows.length, s, t, points, pair: pair || null });
-    units.forEach(u => {
-      const node = u.task, x0 = X0 + node.col * COL_W;
-      u.sources = [...u.preds.map(p => p.task), ...u.starts];
-      if (u.sources.length > 1) {
-        const g = { id: 'Join_' + u.id, kind: 'gateway', lane: u.lane, box: [x0 + 10, node.cy - GW / 2, GW, GW] };
-        gateways.push(g);
-        flow(g.id, node.id, [[x0 + 10 + GW, node.cy], node.in]);
-        node.in = [x0 + 10, node.cy]; node.inId = g.id;
-      }
-      if (u.succs.length + (u.end ? 1 : 0) > 1) {
-        const g = { id: 'Split_' + u.id, kind: 'gateway', lane: u.lane, box: [x0 + 270, node.cy - GW / 2, GW, GW] };
-        gateways.push(g);
-        flow(node.id, g.id, [node.out, [x0 + 270, node.cy]]);
-        node.out = [x0 + 270 + GW, node.cy]; node.outId = g.id;
-      }
-      if (withData && !u.group) (u.node.outputs || []).forEach((name, n) => {
-        data.push({ id: `Data_${u.id}_${n}`, name: inName(name), task: node, n, box: [node.box[0] + 10 + n * (DATA_W + 30), node.box[1] + TASK_H + 20, DATA_W, DATA_H] });
-      });
-    });
-    const route = (src, dst) => {
-      const [sx, sy] = src.out, [tx, ty] = dst.in, step = dst.col - src.col, mid = X0 + dst.col * COL_W - 5;
-      if (sy === ty && step === 1) return [[sx, sy], [tx, ty]];
-      if (step === 1) return [[sx, sy], [mid, sy], [mid, ty], [tx, ty]];
-      const lift = src.rowTop + 8, near = sx + 12;
-      return [[sx, sy], [near, sy], [near, lift], [mid, lift], [mid, ty], [tx, ty]];
-    };
-    units.forEach(u => {
-      u.sources.forEach(src => flow(src.outId, u.task.inId, route(src, u.task), src.unit ? [src.unit.node.id, u.node.id] : null));
-      if (u.end) flow(u.task.outId, u.endNode.id, route(u.task, u.endNode));
-    });
-    /* 재입력은 뒤에서 앞으로 돌아오는 선이다.  */
-    const loops = new Set(), into = {}, lift = {};
-    const slot = (map, key, max) => { const v = map[key] = (map[key] || 0) + 1; return (v - 1) % max; };
-    mine.forEach(n => ix.loops(n).forEach(p => {
-      const a = rep[p], b = rep[n.id];
-      if (!a || !b || a === b || loops.has(a.id + '>' + b.id)) return;
-      loops.add(a.id + '>' + b.id);
-      /* 제 줄의 위로 올라가, 받는 쪽 상자의 바로 오른쪽에서 줄을 옮기고, 받는 쪽 상자의 위로 들어간다. 상자를 지나지 않는다. 같은 곳으로 돌아오는 선은 조금씩 벌린다. */
-      const s = a.task, t = b.task, j = slot(into, t.id, 6), sx = s.box[0] + s.box[2] / 2 + 20, tx = t.box[0] + t.box[2] - 8 - j * 9;
-      const ls = s.rowTop + 1.5 + slot(lift, s.rowTop, 4) * 1.6, lt = s.rowTop === t.rowTop ? ls : t.rowTop + 1.5 + slot(lift, t.rowTop, 4) * 1.6, vx = t.box[0] + t.box[2] + 6 + j * 4;
-      const points = ls === lt ? [[sx, s.box[1]], [sx, ls], [tx, lt], [tx, t.box[1]]] : [[sx, s.box[1]], [sx, ls], [vx, ls], [vx, lt], [tx, lt], [tx, t.box[1]]];
-      flows.push({ id: 'Flow_' + flows.length, s: s.id, t: t.id, points, pair: [a.node.id, b.node.id], loop: true, first: j === 0 });
-    }));
+    nodes.forEach(n => { if (withData && n.kind === 'task' && (n.unit.node.outputs || []).length) n.lane.tall = true; n.rowKey = n.lane.id + ':' + n.stack; n.inId = n.outId = n.id; });
+    const { gateways, data, flows, size } = place({ units, nodes, lanes, lines, cols, withData, room: opt.room || null, tall: ROW, low: ROW_S, X0,
+      loops: mine.flatMap(n => ix.loops(n).map(p => [rep[p], rep[n.id]])).filter(([a, b], i, all) => a && b && a !== b && all.findIndex(x => x[0] === a && x[1] === b) === i) });
     return { name: seg(proc.id), title: proc.ko, nodes, gateways, flows, data, lanes, phases, elements, withData, marks: lines, clash: [...bad], ranks: rank, cols,
-      size: [X0 + Math.max(1, cols.length) * COL_W, Math.max(y, ROW)] };
+      size: size.box, room: size.room };
   }
 
   /* BPMN 2.0 */
@@ -420,7 +561,7 @@
     const id = g.name.replace(/[^\p{L}\p{N}_]/gu, '_'), q = s => `"${esc(s)}"`;
     const out = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" ' +
-      'xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" ' +
+      'xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" ' +
       `id="Definitions_${id}" targetNamespace="https://github.com/urmsori/fsw_work_process">`,
       `  <bpmn:collaboration id="Collaboration_${id}">`,
       `    <bpmn:participant id="Participant_${id}" name=${q(g.title)} processRef="Process_${id}" />`,
@@ -470,14 +611,14 @@
 
     const shape = (el, [x, y, w, h], extra = '') => [`      <bpmndi:BPMNShape id="${el}_di" bpmnElement="${el}"${extra}>`,
       `        <dc:Bounds x="${x}" y="${y}" width="${w}" height="${h}" />`, '      </bpmndi:BPMNShape>'];
-    const edge = (el, points) => [`      <bpmndi:BPMNEdge id="${el}_di" bpmnElement="${el}">`,
+    const edge = (el, points, ink) => [`      <bpmndi:BPMNEdge id="${el}_di" bpmnElement="${el}"${ink && ink !== INKS[0] ? ` bioc:stroke="${ink}"` : ''}>`,
       ...points.map(([x, y]) => `        <di:waypoint x="${x}" y="${y}" />`), '      </bpmndi:BPMNEdge>'];
     const [width, height] = g.size, flat = ' isHorizontal="true"';
     out.push(`  <bpmndi:BPMNDiagram id="Diagram_${id}">`, `    <bpmndi:BPMNPlane id="Plane_${id}" bpmnElement="Collaboration_${id}">`,
-      ...shape(`Participant_${id}`, [0, 0, width, height], flat));
+      ...shape(`Participant_${id}`, [0, 0, width, height], flat + ` bioc:stroke="${EDGE}"`));
     g.phases.forEach(p => {
-      out.push(...shape(p.id, [HEAD_W, p.lanes[0].y, width - HEAD_W, p.lanes.reduce((a, l) => a + l.h, 0)], flat));
-      if (p.lanes[0].type) p.lanes.forEach(l => out.push(...shape(l.id, [HEAD_W * 2, l.y, width - HEAD_W * 2, l.h], flat)));
+      out.push(...shape(p.id, [HEAD_W, p.lanes[0].y, width - HEAD_W, p.lanes.reduce((a, l) => a + l.h, 0)], flat + ` bioc:stroke="${EDGE}"`));
+      if (p.lanes[0].type) p.lanes.forEach((l, i, all) => out.push(...shape(l.id, [HEAD_W * 2, l.y + (i ? 0 : 1), width - HEAD_W * 2 - 1, l.h - (i ? 0 : 1) - (i < all.length - 1 ? 0 : 1)], flat + ` bioc:stroke="${EDGE_IN}"`)));
     });
     g.nodes.forEach(n => out.push(...shape(n.id, n.box, n.kind === 'sub' ? ' isExpanded="false"' : '')));
     g.gateways.forEach(w => out.push(...shape(w.id, w.box)));
@@ -485,7 +626,7 @@
       const [x, y, w] = d.box;
       out.push(...shape(d.id, d.box), ...edge(`${d.id}_Association`, [[x + w / 2, d.task.box[1] + TASK_H], [x + w / 2, y]]));
     });
-    g.flows.forEach(f => out.push(...edge(f.id, f.points)));
+    g.flows.forEach(f => out.push(...edge(f.id, f.points, f.ink)));
     out.push('    </bpmndi:BPMNPlane>', '  </bpmndi:BPMNDiagram>', '</bpmn:definitions>', '');
     return out.join('\n');
   }
@@ -500,16 +641,16 @@
     return line ? [...lines, line] : lines;
   }
   function toSvg(g) {
-    const [width, height] = g.size;
+    const [width, height] = g.size, mark = c => (!c || c.startsWith('#333') ? 'arrow' : 'arrow' + c.slice(1));
     const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="sans-serif" font-size="12">`,
-      '<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>',
+      `<defs>${['#333', ...INKS.slice(1), LOOP_INK].map(c => `<marker id="${mark(c)}" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="${c}"/></marker>`).join('')}</defs>`,
       `<rect width="${width}" height="${height}" fill="#fff"/>`];
     const label = (x, y, lines, size = 12) => {
       const first = y - (lines.length - 1) * (size + 2) / 2;
       lines.forEach((line, n) => out.push(`<text x="${x}" y="${first + n * (size + 2)}" text-anchor="middle" dominant-baseline="middle" font-size="${size}">${esc(line)}</text>`));
     };
     const header = (x, y, h, text) => out.push(`<text transform="translate(${x + HEAD_W / 2},${y + h / 2}) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">${esc(text)}</text>`);
-    const frame = (x, y, w, h) => out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#333"/>`);
+    const frame = (x, y, w, h, c = EDGE) => out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${c}"/>`);
     frame(0, 0, width, height); header(0, 0, height, g.title);
     (g.marks || []).forEach(m => {
       const w = [...m.name].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 13 : 8), 16);
@@ -518,10 +659,11 @@
     });
     g.phases.forEach(p => {
       const y = p.lanes[0].y, h = p.lanes.reduce((a, l) => a + l.h, 0);
-      frame(HEAD_W, y, width - HEAD_W, h); header(HEAD_W, y, h, p.phase.ko);
-      if (p.lanes[0].type) p.lanes.forEach(l => { frame(HEAD_W * 2, l.y, width - HEAD_W * 2, l.h); header(HEAD_W * 2, l.y, l.h, l.type.ko); });
+      header(HEAD_W, y, h, p.phase.ko);
+      if (p.lanes[0].type) p.lanes.forEach(l => { frame(HEAD_W * 2, l.y, width - HEAD_W * 2, l.h, EDGE_IN); header(HEAD_W * 2, l.y, l.h, l.type.ko); });
+      frame(HEAD_W, y, width - HEAD_W, h);
     });
-    g.flows.forEach(f => out.push(`<polyline points="${f.points.map(p => p.join(',')).join(' ')}" fill="none" stroke="${f.loop ? '#7a3fb5' : '#333'}"${f.loop ? ' stroke-dasharray="7 4"' : ''} marker-end="url(#arrow)"/>`));
+    g.flows.forEach(f => out.push(`<path d="${f.d}" fill="none" stroke="${f.ink || '#333'}"${f.loop ? ' stroke-dasharray="7 4"' : ' stroke-width="1.5"'} marker-end="url(#${mark(f.ink)})"/>`));
     g.flows.filter(f => f.loop && f.first).forEach(f => { const [x, y] = f.points[f.points.length - 2], v = f.points.length > 4 ? f.points[2][0] : x; out.push(`<text x="${Math.max(x, v) + 5}" y="${y + 12}" font-size="10" fill="#7a3fb5">재입력</text>`); });
     g.data.forEach(d => {
       const [x, y, w, h] = d.box, ty = d.task.box[1] + TASK_H, lines = wrap(d.name, 7);

@@ -12,6 +12,11 @@
     --process: #4daafc; --phase: #5fd0b6; --type: #f0b35a; --item: #b9a3ff;
   }
 }
+/* 어두운 화면에서는 선을 밝히고 칸의 경계를 어둡게 한다. */
+@media (prefers-color-scheme: dark) {
+  .wp.auto:not(.embedded) .djs-connection > .djs-visual { filter: brightness(1.9); }
+  .wp.auto:not(.embedded) [data-element-id^="Lane_"]:not(.sel) > .djs-visual > rect, .wp.auto:not(.embedded) [data-element-id^="Participant_"] > .djs-visual > * { stroke: var(--line2) !important; }
+}
 .wp.embedded { height: 80vh; border: 1px solid var(--line2); }
 .wp.full { position: fixed; inset: 0; height: 100vh; z-index: 2147483000; }
 .wp, .wp * { box-sizing: border-box; }
@@ -222,6 +227,7 @@
 .wp .djs-shape.sel:not(.lane) > .djs-visual > :first-child { fill: var(--accent-bg) !important; }
 .wp .djs-shape.multi > .djs-visual > :first-child { stroke: var(--accent) !important; stroke-width: 2px !important; stroke-dasharray: 5 3; fill: var(--accent-bg) !important; }
 .wp .djs-connection.loop > .djs-visual > path { stroke: #7a3fb5 !important; stroke-dasharray: 7 4; }
+.wp .djs-connection.over > .djs-visual > path { stroke: #d9480f !important; stroke-width: 3px !important; }
 .wp .djs-connection.hot > .djs-visual > path { stroke: var(--accent) !important; stroke-width: 2.5px !important; }
 .wp .djs-connection.cut > .djs-visual > path { stroke: var(--bad) !important; stroke-width: 3.5px !important; stroke-dasharray: 7 4; }
 .wp .djs-element.pick, .wp .djs-connection { cursor: pointer; }

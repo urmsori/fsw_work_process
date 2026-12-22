@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.24.0';
+const VER = '0.25.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -232,6 +232,7 @@ async function placeAt(n, at) {
     if (early) return toast(`${n.ko}${jo(n.ko, '은', '는')} ${early.ko} 다음에 하는 일이라 ${early.ko}보다 앞에 둘 수 없습니다. 입력이 정한 순서입니다.`);
   }
   up.order = kids.map(c => c.en);
+  held = {};
   log(`${up.ko}의 순서를 수정했습니다`);
   return commit([up]);
 }
@@ -1487,7 +1488,7 @@ function renderProps() {
       options.length ? el('datalist', { id }, options.map(o => el('option', { value: o }))) : '', L.hint ? el('p', { class: 'hint' }, L.hint) : ''));
   });
   if ((n.order || []).length) sections.push(el('section', { class: 'sec' }, el('h3', {}, '순서'), el('p', { class: 'hint' }, `${KIND[CHILD[n.kind]]}의 순서를 직접 정했습니다. 트리에서 끌거나 Alt+↑↓로 바꿉니다.`),
-    el('button', { class: 'btn', title: '적은 순서를 삭제하고 입력으로 계산한 순서를 씁니다', onclick: () => listEdit(n, 'order', [], '순서') }, '자동 순서로 바꾸기')));
+    el('button', { class: 'btn', title: '적은 순서를 삭제하고 입력으로 계산한 순서를 씁니다', onclick: () => { held = {}; return listEdit(n, 'order', [], '순서'); } }, '자동 순서로 바꾸기')));
   const foot = el('div', { class: 'p-foot' }, el('div', { class: 'path' }, where()),
     linkable(n) ? el('p', { class: 'hint' }, 'Enter 다음 줄 · Alt+↑↓ 순서 바꾸기 · Esc 취소') : '',
     el('div', { class: 'gap' }, el('button', { class: 'btn', title: 'md 원본을 보고 수정합니다', onclick: () => editMd(n) }, 'md로 수정'), CHILD[n.kind] ? el('button', { class: 'btn', title: CMD.create.why() || 'A', onclick: () => run('create') }, `새 ${KIND[CHILD[n.kind]]}`) : '',
@@ -1504,7 +1505,7 @@ function renderProps() {
 }
 
 /* BPMN 그림 */
-let held = {}, stale = false, lastCols = null, lastKey = '';
+let held = {}, stale = false, lastCols = null, lastRoom = null, lastKey = '';
 /* 미니맵. 전체 그림을 작게 그리고, 지금 보는 곳을 네모로 보인다. */
 let mapOn = load('wp-map', false), mapScale = 1;
 function renderMini() {
@@ -1580,6 +1581,28 @@ function makeViewer() {
   bus.on('canvas.viewbox.changed', () => rootEl.querySelectorAll('[data-id="zoom"], [data-id="zoom2"]').forEach(z => { z.textContent = zoomText(); }));
 }
 $('flow').addEventListener('contextmenu', e => e.preventDefault());
+/* 선에 마우스를 올리면 그 자리를 지나는 선만 끝까지 밝히고, 어디서 어디로 가는지 알려 준다. */
+let overed = '';
+function hoverFlow(e) {
+  if (!viewer || !G) return;
+  const on = !linking && !e.buttons && e.target.closest && e.target.closest('.djs-connection'), canvas = viewer.get('canvas');
+  let list = [];
+  if (on) {
+    const vb = canvas.viewbox(), r = $('flow').getBoundingClientRect(), x = vb.x + (e.clientX - r.left) / vb.scale, y = vb.y + (e.clientY - r.top) / vb.scale, top = G.flows.find(f => f.id === on.getAttribute('data-element-id'));
+    const hit = f => f.points.slice(1).some((q, i) => { const p = f.points[i], m = 4; return x > Math.min(p[0], q[0]) - m && x < Math.max(p[0], q[0]) + m && y > Math.min(p[1], q[1]) - m && y < Math.max(p[1], q[1]) + m; });
+    if (top) { const net = G.flows.filter(f => f.net === top.net); list = net.filter(hit); if (!list.length) list = [top]; }
+  }
+  const key = list.map(f => f.id).join(' ');
+  if (key === overed) return;
+  const reg = viewer.get('elementRegistry');
+  overed.split(' ').forEach(id => { if (id && reg.get(id)) canvas.removeMarker(id, 'over'); });
+  overed = key;
+  list.forEach(f => canvas.addMarker(f.id, 'over'));
+  const name = id => { const n = ix.byId[id]; return n ? n.ko : ''; }, said = list.filter(f => f.pair).map(f => `${name(f.pair[0])} \u2192 ${name(f.pair[1])}${f.loop ? ' (재입력)' : ''}`);
+  $('flow').title = said.slice(0, 8).join('\n') + (said.length > 8 ? `\n외 ${said.length - 8}개` : '');
+}
+$('flow').addEventListener('mousemove', hoverFlow);
+$('flow').addEventListener('mouseleave', hoverFlow);
 /* 그림에서 끌기 시작하면 놓을 때까지 글자를 고르지 않는다. 그림 밖으로 끌려 나가도 같다. */
 {
   let drag = false;
@@ -1659,9 +1682,10 @@ async function draw(keepView) {
   const first = !held[proc.id], key = [proc.id, [...expanded].sort().join(','), only ? [...only].sort().join(',') : '*', showData, showMarks].join('|');
   if (first) held[proc.id] = Object.assign({}, fresh.ranks);
   const hold = held[proc.id], was = stale;
-  G = first ? fresh : WP.graph(ix, proc, Object.assign({ hold, cols: lastKey === key ? lastCols : null }, opts));
-  stale = G.cols.length !== fresh.cols.length || Object.keys(fresh.ranks).some(id => hold[id] !== undefined && hold[id] !== fresh.ranks[id]);
-  lastCols = G.cols; lastKey = key;
+  G = first ? fresh : WP.graph(ix, proc, Object.assign({ hold, cols: lastKey === key ? lastCols : null, room: lastKey === key ? lastRoom : null }, opts));
+  const tight = r => Object.keys(fresh.room[r]).length !== Object.keys(G.room[r]).length || Object.keys(fresh.room[r]).some(k => G.room[r][k] !== fresh.room[r][k]);
+  stale = G.cols.length !== fresh.cols.length || tight('cols') || tight('rows') || G.room.lanes.join() !== fresh.room.lanes.join() || G.nodes.some(n => { const w = fresh.room.stacks[n.id]; return w && w[1] !== n.stack; }) || Object.keys(fresh.ranks).some(id => hold[id] !== undefined && hold[id] !== fresh.ranks[id]);
+  lastCols = G.cols; lastRoom = G.room; lastKey = key;
   Object.keys(G.ranks).forEach(id => { if (hold[id] === undefined) hold[id] = G.ranks[id]; });
   if (was !== stale) renderTools();
   const xml = WP.toBpmn(G), turn = ++drawing;
@@ -1680,6 +1704,11 @@ async function draw(keepView) {
     else {
       canvas.zoom('fit-viewport', 'auto');
       if (canvas.zoom() < 1) { canvas.zoom(1); const vb = canvas.viewbox(); canvas.viewbox({ x: -10, y: -26, width: vb.width, height: vb.height }); lastSel = null; }
+    }
+    {
+      /* 선의 모양은 도구가 정한 것을 쓴다. 갈라지는 점과 넘어가는 곳이 들어 있다. */
+      const reg = viewer.get('elementRegistry');
+      G.flows.forEach(f => { const g = reg.getGraphics(f.id), p = g && g.querySelector('.djs-visual > path'); if (p) p.setAttribute('d', f.d); });
     }
     {
       /* 기준점은 그림을 위에서 아래로 가르는 세로줄이다. */
