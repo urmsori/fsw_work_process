@@ -1,0 +1,453 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7372 5296" width="7372" height="5296" font-family="sans-serif" font-size="12">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker><marker id="arrow0b7285" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#0b7285"/></marker><marker id="arrow2b8a3e" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#2b8a3e"/></marker><marker id="arrowa61e4d" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#a61e4d"/></marker><marker id="arrow8a5a00" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#8a5a00"/></marker><marker id="arrow4c6a92" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#4c6a92"/></marker><marker id="arrow7a3fb5" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#7a3fb5"/></marker></defs>
+<rect width="7372" height="5296" fill="#fff"/>
+<rect x="0" y="0" width="7372" height="5296" fill="none" stroke="#d9dce1"/>
+<text transform="translate(15,2648) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">편집기 개발 작업 프로세스</text>
+<line x1="4848" y1="0" x2="4848" y2="5296" stroke="#2f6fb7" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="4810" y="4" width="76" height="20" rx="10" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="4848" y="15" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="#12406f">버전 확정</text>
+<text transform="translate(45,265) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">요청</text>
+<rect x="60" y="0" width="7312" height="316" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,158) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">요청 분석</text>
+<rect x="60" y="316" width="7312" height="214" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,423) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">요청 결정</text>
+<rect x="30" y="0" width="7342" height="530" fill="none" stroke="#d9dce1"/>
+<text transform="translate(45,1044) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">형식</text>
+<rect x="60" y="530" width="7312" height="214" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,637) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">형식 분석</text>
+<rect x="60" y="744" width="7312" height="292" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,890) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">형식 설계</text>
+<rect x="60" y="1036" width="7312" height="308" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,1190) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">형식 작성</text>
+<rect x="60" y="1344" width="7312" height="214" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,1451) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">형식 검증</text>
+<rect x="30" y="530" width="7342" height="1028" fill="none" stroke="#d9dce1"/>
+<text transform="translate(45,1926) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">예시</text>
+<rect x="60" y="1558" width="7312" height="300" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,1708) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">예시 분석</text>
+<rect x="60" y="1858" width="7312" height="222" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,1969) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">예시 작성</text>
+<rect x="60" y="2080" width="7312" height="214" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,2187) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">예시 검증</text>
+<rect x="30" y="1558" width="7342" height="736" fill="none" stroke="#d9dce1"/>
+<text transform="translate(45,3153) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">편집기</text>
+<rect x="60" y="2294" width="7312" height="214" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,2401) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">편집기 분석</text>
+<rect x="60" y="2508" width="7312" height="222" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,2619) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">편집기 설계</text>
+<rect x="60" y="2730" width="7312" height="546" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,3003) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">편집기 작성</text>
+<rect x="60" y="3276" width="7312" height="736" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,3644) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">편집기 검증</text>
+<rect x="30" y="2294" width="7342" height="1718" fill="none" stroke="#d9dce1"/>
+<text transform="translate(45,4337) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">배포</text>
+<rect x="60" y="4012" width="7312" height="214" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,4119) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">배포 결정</text>
+<rect x="60" y="4226" width="7312" height="222" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,4337) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">배포 작성</text>
+<rect x="60" y="4448" width="7312" height="214" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,4555) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">배포 검증</text>
+<rect x="30" y="4012" width="7342" height="650" fill="none" stroke="#d9dce1"/>
+<text transform="translate(45,4979) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">사용</text>
+<rect x="60" y="4662" width="7312" height="206" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,4765) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">내부망 반영</text>
+<rect x="60" y="4868" width="7312" height="428" fill="none" stroke="#eceef1"/>
+<text transform="translate(75,5082) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="15">사용 의견</text>
+<rect x="30" y="4662" width="7342" height="634" fill="none" stroke="#d9dce1"/>
+<path d="M668,172 L680,172" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1022,172 L1034,172" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1168,386 L1180,386" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1376,386 L1388,386" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1720,1714 L1732,1714" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1512,2364 L1524,2364" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1720,2364 L1732,2364" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1866,2586 L1878,2586" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2074,2586 L2086,2586" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2428,1200 L2440,1200" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2220,2586 L2232,2586" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2220,2832 L2232,2832" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2584,1414 L2596,1414" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2584,1936 L2596,1936" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2792,1936 L2804,1936" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2584,2832 L2596,2832" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2792,2832 L2804,2832" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2938,2150 L2950,2150" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2938,2832 L2950,2832" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M3146,2832 L3158,2832" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M3302,2832 L3314,2832" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M3676,2832 L3688,2832" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M3884,2832 L3896,2832" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M4030,3646 L4042,3646" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M4030,3868 L4042,3868" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M4404,4082 L4416,4082" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M5082,4304 L5094,4304" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M5290,4304 L5302,4304" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M5436,4304 L5448,4304" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M5644,4304 L5656,4304" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M6114,4518 L6126,4518" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M6656,4724 L6668,4724" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M268,172 L472,172" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M720,172 L730,172 A4,4 0 0 1 738,172 L740,172 A4,4 0 0 1 748,172 L826,172" fill="none" stroke="#2b8a3e" stroke-width="1.5" marker-end="url(#arrow2b8a3e)"/>
+<path d="M752,172 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M750.5,172 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M720,172 L730,172 A4,4 0 0 1 738,172 L740,172 A4,4 0 0 1 748,172 L754,172 L754,386 L826,386" fill="none" stroke="#2b8a3e" stroke-width="1.5" marker-end="url(#arrow2b8a3e)"/>
+<path d="M752,172 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M750.5,172 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M720,172 L730,172 A4,4 0 0 1 738,172 L740,172 A4,4 0 0 1 748,172 L754,172 L754,24 L1010,24 A4,4 0 0 1 1018,24 L1088,24 L1088,378 L1094,378 A4,4 0 0 1 1102,378 L1136,378" fill="none" stroke="#2b8a3e" stroke-width="1.5" marker-end="url(#arrow2b8a3e)"/>
+<path d="M1022,386 L1094,386 A4,4 0 0 1 1102,386 L1128,386" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1106,172 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1104.5,172 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1074,172 L1084,172 A4,4 0 0 1 1092,172 L1094,172 A4,4 0 0 1 1102,172 L1108,172 L1108,370 L1144,370" fill="none" stroke="#8a5a00" stroke-width="1.5" marker-end="url(#arrow8a5a00)"/>
+<path d="M1450,386 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1448.5,386 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1450,600 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1448.5,600 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1428,386 L1438,386 A4,4 0 0 1 1446,386 L1452,386 L1452,600 L1524,600" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M1450,386 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1448.5,386 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1450,1714 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1448.5,1714 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1428,386 L1438,386 A4,4 0 0 1 1446,386 L1452,386 L1452,1714 L1524,1714" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M1450,386 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1448.5,386 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1428,386 L1438,386 A4,4 0 0 1 1446,386 L1452,386 L1452,2360 L1476,2360" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M1106,172 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1104.5,172 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1440,16 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1438.5,16 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1074,172 L1084,172 A4,4 0 0 1 1092,172 L1094,172 A4,4 0 0 1 1102,172 L1108,172 L1108,16 L1442,16 L1442,2368 L1476,2368" fill="none" stroke="#8a5a00" stroke-width="1.5" marker-end="url(#arrow8a5a00)"/>
+<path d="M1720,600 L1782,600 A4,4 0 0 1 1790,600 L1792,600 A4,4 0 0 1 1800,600 L1806,600 L1806,892 L1878,892" fill="none" stroke="#0b7285" stroke-width="1.5" marker-end="url(#arrow0b7285)"/>
+<path d="M1794,2364 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1792.5,2364 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1772,2364 L1782,2364 A4,4 0 0 1 1790,2364 L1796,2364 L1796,2582 L1830,2582" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1450,386 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1448.5,386 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1784,324 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1782.5,324 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1428,386 L1438,386 A4,4 0 0 1 1446,386 L1452,386 L1452,324 L1786,324 L1786,2590 L1830,2590" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M2074,892 L2136,892 A4,4 0 0 1 2144,892 L2146,892 A4,4 0 0 1 2154,892 L2160,892 L2160,1200 L2232,1200" fill="none" stroke="#0b7285" stroke-width="1.5" marker-end="url(#arrow0b7285)"/>
+<path d="M2126,2586 L2136,2586 A4,4 0 0 1 2144,2586 L2180,2586" fill="none" stroke="#a61e4d" stroke-width="1.5" marker-end="url(#arrowa61e4d)"/>
+<path d="M1450,386 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1448.5,386 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2148,324 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2146.5,324 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1428,386 L1438,386 A4,4 0 0 1 1446,386 L1452,386 L1452,324 L2136,324 A4,4 0 0 1 2144,324 L2150,324 L2150,2578 L2156,2578 A4,4 0 0 1 2164,2578 L2188,2578" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M1106,172 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1104.5,172 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1074,172 L1084,172 A4,4 0 0 1 1092,172 L1094,172 A4,4 0 0 1 1102,172 L1108,172 L1108,16 L2140,16 L2140,2836 L2184,2836" fill="none" stroke="#8a5a00" stroke-width="1.5" marker-end="url(#arrow8a5a00)"/>
+<path d="M2158,2586 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2156.5,2586 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2126,2586 L2136,2586 A4,4 0 0 1 2144,2586 L2160,2586 L2160,2828 L2184,2828" fill="none" stroke="#a61e4d" stroke-width="1.5" marker-end="url(#arrowa61e4d)"/>
+<path d="M2522,1200 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2520.5,1200 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2522,1410 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2520.5,1410 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2480,1200 L2500,1200 A4,4 0 0 1 2508,1200 L2510,1200 A4,4 0 0 1 2518,1200 L2524,1200 L2524,1410 L2548,1410" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1450,386 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1448.5,386 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2502,324 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2500.5,324 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2502,1418 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2500.5,1418 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1428,386 L1438,386 A4,4 0 0 1 1446,386 L1452,386 L1452,324 L2136,324 A4,4 0 0 1 2144,324 L2504,324 L2504,1418 L2520,1418 A4,4 0 0 1 2528,1418 L2548,1418" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M2512,1566 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2510.5,1566 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1772,1714 L1782,1714 A4,4 0 0 1 1790,1714 L1796,1714 L1796,1566 L2136,1566 A4,4 0 0 1 2144,1566 L2146,1566 A4,4 0 0 1 2154,1566 L2500,1566 A4,4 0 0 1 2508,1566 L2514,1566 L2514,1940 L2520,1940 A4,4 0 0 1 2528,1940 L2548,1940" fill="none" stroke="#a61e4d" stroke-width="1.5" marker-end="url(#arrowa61e4d)"/>
+<path d="M2522,1200 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2520.5,1200 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2522,1932 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2520.5,1932 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2480,1200 L2500,1200 A4,4 0 0 1 2508,1200 L2510,1200 A4,4 0 0 1 2518,1200 L2524,1200 L2524,1932 L2548,1932" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2522,1200 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2520.5,1200 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2480,1200 L2500,1200 A4,4 0 0 1 2508,1200 L2510,1200 A4,4 0 0 1 2518,1200 L2524,1200 L2524,2816 L2560,2816" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1450,386 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1448.5,386 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2502,324 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2500.5,324 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1428,386 L1438,386 A4,4 0 0 1 1446,386 L1452,386 L1452,324 L2136,324 A4,4 0 0 1 2144,324 L2504,324 L2504,2824 L2552,2824" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M2876,1936 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2874.5,1936 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2844,1936 L2854,1936 A4,4 0 0 1 2862,1936 L2864,1936 A4,4 0 0 1 2872,1936 L2878,1936 L2878,2146 L2902,2146" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M1772,1714 L1782,1714 A4,4 0 0 1 1790,1714 L1796,1714 L1796,1566 L2136,1566 A4,4 0 0 1 2144,1566 L2146,1566 A4,4 0 0 1 2154,1566 L2500,1566 A4,4 0 0 1 2508,1566 L2520,1566 A4,4 0 0 1 2528,1566 L2858,1566 L2858,2154 L2902,2154" fill="none" stroke="#a61e4d" stroke-width="1.5" marker-end="url(#arrowa61e4d)"/>
+<path d="M2158,2586 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2156.5,2586 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2126,2586 L2136,2586 A4,4 0 0 1 2144,2586 L2160,2586 L2160,2516 L2500,2516 A4,4 0 0 1 2508,2516 L2520,2516 A4,4 0 0 1 2528,2516 L2868,2516 L2868,2824 L2874,2824 A4,4 0 0 1 2882,2824 L2906,2824" fill="none" stroke="#a61e4d" stroke-width="1.5" marker-end="url(#arrowa61e4d)"/>
+<path d="M2844,2832 L2854,2832 A4,4 0 0 1 2862,2832 L2898,2832" fill="none" stroke="#8a5a00" stroke-width="1.5" marker-end="url(#arrow8a5a00)"/>
+<path d="M2428,2586 L2500,2586 A4,4 0 0 1 2508,2586 L2514,2586 L2514,2524 L2520,2524 A4,4 0 0 1 2528,2524 L2864,2524 A4,4 0 0 1 2872,2524 L3232,2524 L3232,2824 L3238,2824 A4,4 0 0 1 3246,2824 L3270,2824" fill="none" stroke="#2b8a3e" stroke-width="1.5" marker-end="url(#arrow2b8a3e)"/>
+<path d="M3198,2832 L3208,2832 A4,4 0 0 1 3216,2832 L3218,2832 A4,4 0 0 1 3226,2832 L3262,2832" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M3240,2832 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M3238.5,2832 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M3198,2832 L3208,2832 A4,4 0 0 1 3216,2832 L3218,2832 A4,4 0 0 1 3226,2832 L3242,2832 L3242,3132 L3314,3132" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2876,2832 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2874.5,2832 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2844,2832 L2854,2832 A4,4 0 0 1 2862,2832 L2878,2832 L2878,2754 L3134,2754 A4,4 0 0 1 3142,2754 L3218,2754 A4,4 0 0 1 3226,2754 L3228,2754 A4,4 0 0 1 3236,2754 L3498,2754 A4,4 0 0 1 3506,2754 L3572,2754 A4,4 0 0 1 3580,2754 L3596,2754 L3596,2823.5 L3644.5,2823.5" fill="none" stroke="#8a5a00" stroke-width="1.5" marker-end="url(#arrow8a5a00)"/>
+<path d="M3240,2832 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M3238.5,2832 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M3198,2832 L3208,2832 A4,4 0 0 1 3216,2832 L3218,2832 A4,4 0 0 1 3226,2832 L3242,2832 L3242,2770 L3498,2770 A4,4 0 0 1 3506,2770 L3572,2770 A4,4 0 0 1 3580,2770 L3586,2770 L3586,2827.75 L3640.25,2827.75" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M3510,2832 L3572,2832 A4,4 0 0 1 3580,2832 L3636,2832" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2522,1200 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2520.5,1200 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2480,1200 L2500,1200 A4,4 0 0 1 2508,1200 L2510,1200 A4,4 0 0 1 2518,1200 L2524,1200 L2524,1044 L3616,1044 L3616,2815 L3653,2815" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2876,1936 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M2874.5,1936 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M2844,1936 L2854,1936 A4,4 0 0 1 2862,1936 L2864,1936 A4,4 0 0 1 2872,1936 L2878,1936 L2878,1874 L3606,1874 L3606,2819.25 L3648.75,2819.25" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M3968,2832 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M3966.5,2832 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M3968,3432 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M3966.5,3432 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M3936,2832 L3946,2832 A4,4 0 0 1 3954,2832 L3956,2832 A4,4 0 0 1 3964,2832 L3970,2832 L3970,3432 L4042,3432" fill="none" stroke="#0b7285" stroke-width="1.5" marker-end="url(#arrow0b7285)"/>
+<path d="M3968,2832 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M3966.5,2832 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M3968,3642 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M3966.5,3642 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M3936,2832 L3946,2832 A4,4 0 0 1 3954,2832 L3956,2832 A4,4 0 0 1 3964,2832 L3970,2832 L3970,3642 L3994,3642" fill="none" stroke="#0b7285" stroke-width="1.5" marker-end="url(#arrow0b7285)"/>
+<path d="M1794,2364 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1792.5,2364 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1772,2364 L1782,2364 A4,4 0 0 1 1790,2364 L1796,2364 L1796,2302 L2136,2302 A4,4 0 0 1 2144,2302 L2146,2302 A4,4 0 0 1 2154,2302 L2500,2302 A4,4 0 0 1 2508,2302 L2520,2302 A4,4 0 0 1 2528,2302 L3602,2302 A4,4 0 0 1 3610,2302 L3612,2302 A4,4 0 0 1 3620,2302 L3960,2302 L3960,3650 L3966,3650 A4,4 0 0 1 3974,3650 L3994,3650" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M3968,2832 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M3966.5,2832 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M3936,2832 L3946,2832 A4,4 0 0 1 3954,2832 L3956,2832 A4,4 0 0 1 3964,2832 L3970,2832 L3970,3864 L3994,3864" fill="none" stroke="#0b7285" stroke-width="1.5" marker-end="url(#arrow0b7285)"/>
+<path d="M2428,2832 L2494,2832 L2494,2738 L2500,2738 A4,4 0 0 1 2508,2738 L2520,2738 A4,4 0 0 1 2528,2738 L2864,2738 A4,4 0 0 1 2872,2738 L3228,2738 A4,4 0 0 1 3236,2738 L3602,2738 A4,4 0 0 1 3610,2738 L3612,2738 A4,4 0 0 1 3620,2738 L3950,2738 L3950,3872 L3994,3872" fill="none" stroke="#2b8a3e" stroke-width="1.5" marker-end="url(#arrow2b8a3e)"/>
+<path d="M4238,3646 L4314,3646 L4314,4090 L4372,4090" fill="none" stroke="#a61e4d" stroke-width="1.5" marker-end="url(#arrowa61e4d)"/>
+<path d="M4238,3868 L4304,3868 L4304,4098 L4380,4098" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M4238,3432 L4324,3432 L4324,4082 L4364,4082" fill="none" stroke="#8a5a00" stroke-width="1.5" marker-end="url(#arrow8a5a00)"/>
+<path d="M2792,1414 L2858,1414 L2858,1352 L3612,1352 A4,4 0 0 1 3620,1352 L4344,1352 L4344,4066 L4380,4066" fill="none" stroke="#0b7285" stroke-width="1.5" marker-end="url(#arrow0b7285)"/>
+<path d="M3146,2150 L3212,2150 L3212,2088 L3602,2088 A4,4 0 0 1 3610,2088 L3612,2088 A4,4 0 0 1 3620,2088 L4334,2088 L4334,4074 L4372,4074" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M4612,4082 L4678,4082 L4678,4020 L5012,4020 L5012,4308 L5046,4308" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1450,386 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M1448.5,386 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M1428,386 L1438,386 A4,4 0 0 1 1446,386 L1452,386 L1452,324 L2136,324 A4,4 0 0 1 2144,324 L5022,324 L5022,4300 L5046,4300" fill="none" stroke="#4c6a92" stroke-width="1.5" marker-end="url(#arrow4c6a92)"/>
+<path d="M3968,2832 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M3966.5,2832 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M3936,2832 L3946,2832 A4,4 0 0 1 3954,2832 L3956,2832 A4,4 0 0 1 3964,2832 L3970,2832 L3970,2746 L4330,2746 A4,4 0 0 1 4338,2746 L4340,2746 A4,4 0 0 1 4348,2746 L5018,2746 A4,4 0 0 1 5026,2746 L5366,2746 L5366,4288 L5372,4288 A4,4 0 0 1 5380,4288 L5412,4288" fill="none" stroke="#0b7285" stroke-width="1.5" marker-end="url(#arrow0b7285)"/>
+<path d="M3510,3132 L3572,3132 A4,4 0 0 1 3580,3132 L3586,3132 L3586,2984 L3946,2984 A4,4 0 0 1 3954,2984 L3956,2984 A4,4 0 0 1 3964,2984 L3966,2984 A4,4 0 0 1 3974,2984 L4330,2984 A4,4 0 0 1 4338,2984 L4340,2984 A4,4 0 0 1 4348,2984 L5018,2984 A4,4 0 0 1 5026,2984 L5356,2984 L5356,4296 L5372,4296 A4,4 0 0 1 5380,4296 L5404,4296" fill="none" stroke="#8a5a00" stroke-width="1.5" marker-end="url(#arrow8a5a00)"/>
+<path d="M5342,4304 L5396,4304" fill="none" stroke="#a61e4d" stroke-width="1.5" marker-end="url(#arrowa61e4d)"/>
+<path d="M5708,4304 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M5706.5,4304 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M5696,4304 L5710,4304 L5710,4518 L5782,4518" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M5708,4304 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M5706.5,4304 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M5696,4304 L5710,4304 L5710,4242 L6040,4242 A4,4 0 0 1 6048,4242 L6054,4242 L6054,4502 L6090,4502" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M5978,4518 L6074,4518" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M5374,4304 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M5372.5,4304 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M5342,4304 L5376,4304 L5376,4234 L6044,4234 L6044,4510 L6082,4510" fill="none" stroke="#a61e4d" stroke-width="1.5" marker-end="url(#arrowa61e4d)"/>
+<path d="M6322,4518 L6388,4518 L6388,4724 L6460,4724" fill="none" stroke="#8a5a00" stroke-width="1.5" marker-end="url(#arrow8a5a00)"/>
+<path d="M6720,4938 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M6718.5,4938 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M6708,4724 L6722,4724 L6722,4938 L6794,4938" fill="none" stroke="#2b8a3e" stroke-width="1.5" marker-end="url(#arrow2b8a3e)"/>
+<path d="M6990,4938 L7194,4938" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M6708,4724 L6722,4724 L6722,5152 L6794,5152" fill="none" stroke="#2b8a3e" stroke-width="1.5" marker-end="url(#arrow2b8a3e)"/>
+<path d="M6990,5152 L7194,5152" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M4160,3392 L4160,3284 L3974,3284 A4,4 0 0 0 3966,3284 L3964,3284 A4,4 0 0 0 3956,3284 L3954,3284 A4,4 0 0 0 3946,3284 L3576,3284 L3576,2746 L3502,2746 L3502,2792" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow7a3fb5)"/>
+<path d="M4160,3828 L4160,3798 L3974,3798 A4,4 0 0 0 3966,3798 L3954,3798 A4,4 0 0 0 3946,3798 L3216,3798 A4,4 0 0 0 3208,3798 L2858,3798 L2858,2746 L2784,2746 L2784,2792" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow7a3fb5)"/>
+<path d="M4160,3606 L4160,3584 L3974,3584 A4,4 0 0 0 3966,3584 L3964,3584 A4,4 0 0 0 3956,3584 L3954,3584 A4,4 0 0 0 3946,3584 L3222,3584 L3222,2746 L3138,2746 L3138,2792" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow7a3fb5)"/>
+<path d="M4151,3828 L4151,3806 L3974,3806 A4,4 0 0 0 3966,3806 L3954,3806 A4,4 0 0 0 3946,3806 L3212,3806 L3212,2762 L3142,2762 A4,4 0 0 0 3134,2762 L3129,2762 L3129,2792" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow7a3fb5)"/>
+<path d="M3068,2110 L3068,2088 L2882,2088 A4,4 0 0 0 2874,2088 L2868,2088 L2868,1866 L2862,1866 A4,4 0 0 0 2854,1866 L2784,1866 L2784,1896" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow7a3fb5)"/>
+<path d="M2350,1160 L2350,1044 L2164,1044 A4,4 0 0 0 2156,1044 L2154,1044 A4,4 0 0 0 2146,1044 L2144,1044 A4,4 0 0 0 2136,1044 L1796,1044 L1796,538 L1790,538 A4,4 0 0 0 1782,538 L1712,538 L1712,560" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow7a3fb5)"/>
+<path d="M2714,1374 L2714,1352 L2528,1352 A4,4 0 0 0 2520,1352 L2514,1352 L2514,1052 L2508,1052 A4,4 0 0 0 2500,1052 L2420,1052 L2420,1160" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow7a3fb5)"/>
+<path d="M6244,4478 L6244,4456 L6058,4456 A4,4 0 0 0 6050,4456 L6048,4456 A4,4 0 0 0 6040,4456 L5714,4456 A4,4 0 0 0 5706,4456 L1098,4456 L1098,8 L1014,8 L1014,132" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow7a3fb5)"/>
+<path d="M6912,4898 L6912,4876 L6726,4876 A4,4 0 0 0 6718,4876 L744,4876 L744,8 L660,8 L660,132" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow7a3fb5)"/>
+<path d="M6912,5112 L6912,5090 L6726,5090 A4,4 0 0 0 6718,5090 L734,5090 L734,16 L664,16 A4,4 0 0 0 656,16 L651,16 L651,132" fill="none" stroke="#7a3fb5" stroke-dasharray="7 4" marker-end="url(#arrow7a3fb5)"/>
+<text x="3581" y="2758" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="2863" y="2758" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="3227" y="2758" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="2873" y="1878" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="1801" y="550" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="2519" y="1064" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="1103" y="20" font-size="10" fill="#7a3fb5">재입력</text>
+<text x="749" y="20" font-size="10" fill="#7a3fb5">재입력</text>
+<line x1="500" y1="94" x2="500" y2="115" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M482,48 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<path d="M487,57 h8 v-4 l7,7 l-7,7 v-4 h-8 z" fill="#fff" stroke="#333"/>
+<text x="500" y="38" text-anchor="middle" dominant-baseline="middle" font-size="11">사용자 요청</text>
+<line x1="500" y1="212" x2="500" y2="232" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M482,232 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="500" y="288" text-anchor="middle" dominant-baseline="middle" font-size="11">요구 목록</text>
+<line x1="594" y1="212" x2="594" y2="232" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M576,232 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="594" y="288" text-anchor="middle" dominant-baseline="middle" font-size="11">분명하지 않은</text>
+<text x="594" y="301" text-anchor="middle" dominant-baseline="middle" font-size="11">것</text>
+<line x1="854" y1="212" x2="854" y2="232" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M836,232 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="854" y="288" text-anchor="middle" dominant-baseline="middle" font-size="11">재현 절차</text>
+<line x1="948" y1="212" x2="948" y2="232" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M930,232 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="948" y="288" text-anchor="middle" dominant-baseline="middle" font-size="11">문제 원인</text>
+<line x1="854" y1="426" x2="854" y2="446" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M836,446 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="854" y="502" text-anchor="middle" dominant-baseline="middle" font-size="11">사용자 결정</text>
+<line x1="1208" y1="426" x2="1208" y2="446" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1190,446 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1208" y="502" text-anchor="middle" dominant-baseline="middle" font-size="11">작업 범위</text>
+<line x1="1552" y1="640" x2="1552" y2="660" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1534,660 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1552" y="716" text-anchor="middle" dominant-baseline="middle" font-size="11">형식 영향</text>
+<line x1="1552" y1="1636" x2="1552" y2="1674" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1534,1590 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<path d="M1539,1599 h8 v-4 l7,7 l-7,7 v-4 h-8 z" fill="#fff" stroke="#333"/>
+<text x="1552" y="1580" text-anchor="middle" dominant-baseline="middle" font-size="11">공개 자료</text>
+<line x1="1552" y1="1754" x2="1552" y2="1774" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1534,1774 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1552" y="1830" text-anchor="middle" dominant-baseline="middle" font-size="11">참고 자료</text>
+<line x1="1552" y1="2404" x2="1552" y2="2424" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1534,2424 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1552" y="2480" text-anchor="middle" dominant-baseline="middle" font-size="11">걸리는 곳</text>
+<text x="1552" y="2493" text-anchor="middle" dominant-baseline="middle" font-size="11">목록</text>
+<line x1="1906" y1="814" x2="1906" y2="852" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1888,768 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<path d="M1893,777 h8 v-4 l7,7 l-7,7 v-4 h-8 z" fill="#fff" stroke="#333"/>
+<text x="1906" y="758" text-anchor="middle" dominant-baseline="middle" font-size="11">협업 규칙</text>
+<line x1="1906" y1="932" x2="1906" y2="952" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1888,952 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1906" y="1008" text-anchor="middle" dominant-baseline="middle" font-size="11">형식 설계안</text>
+<line x1="1906" y1="2626" x2="1906" y2="2646" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M1888,2646 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="1906" y="2702" text-anchor="middle" dominant-baseline="middle" font-size="11">화면 설계안</text>
+<line x1="2260" y1="1122" x2="2260" y2="1160" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2242,1076 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<path d="M2247,1085 h8 v-4 l7,7 l-7,7 v-4 h-8 z" fill="#fff" stroke="#333"/>
+<text x="2260" y="1066" text-anchor="middle" dominant-baseline="middle" font-size="11">글쓰기 규칙</text>
+<line x1="2260" y1="1240" x2="2260" y2="1260" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2242,1260 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2260" y="1316" text-anchor="middle" dominant-baseline="middle" font-size="11">형식 문서</text>
+<line x1="2260" y1="2626" x2="2260" y2="2646" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2242,2646 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2260" y="2702" text-anchor="middle" dominant-baseline="middle" font-size="11">AI 도구</text>
+<text x="2260" y="2715" text-anchor="middle" dominant-baseline="middle" font-size="11">정의</text>
+<line x1="2260" y1="2872" x2="2260" y2="2892" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2242,2892 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2260" y="2948" text-anchor="middle" dominant-baseline="middle" font-size="11">검사 스크립트</text>
+<line x1="2624" y1="1454" x2="2624" y2="1474" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2606,1474 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2624" y="1530" text-anchor="middle" dominant-baseline="middle" font-size="11">형식 검토</text>
+<text x="2624" y="1543" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="2624" y1="1976" x2="2624" y2="1996" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2606,1996 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2624" y="2052" text-anchor="middle" dominant-baseline="middle" font-size="11">예시 작업</text>
+<text x="2624" y="2065" text-anchor="middle" dominant-baseline="middle" font-size="11">프로세스</text>
+<line x1="2624" y1="2872" x2="2624" y2="2892" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2606,2892 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2624" y="2948" text-anchor="middle" dominant-baseline="middle" font-size="11">문서 처리</text>
+<text x="2624" y="2961" text-anchor="middle" dominant-baseline="middle" font-size="11">코드</text>
+<line x1="2978" y1="2190" x2="2978" y2="2210" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2960,2210 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2978" y="2266" text-anchor="middle" dominant-baseline="middle" font-size="11">예시 검토</text>
+<text x="2978" y="2279" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="2978" y1="2872" x2="2978" y2="2892" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M2960,2892 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="2978" y="2948" text-anchor="middle" dominant-baseline="middle" font-size="11">화면 코드</text>
+<line x1="3342" y1="2872" x2="3342" y2="2892" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3324,2892 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3342" y="2948" text-anchor="middle" dominant-baseline="middle" font-size="11">AI 도구</text>
+<text x="3342" y="2961" text-anchor="middle" dominant-baseline="middle" font-size="11">코드</text>
+<line x1="3342" y1="3054" x2="3342" y2="3092" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3324,3008 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<path d="M3329,3017 h8 v-4 l7,7 l-7,7 v-4 h-8 z" fill="#fff" stroke="#333"/>
+<text x="3342" y="2998" text-anchor="middle" dominant-baseline="middle" font-size="11">글쓰기 규칙</text>
+<line x1="3342" y1="3172" x2="3342" y2="3192" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3324,3192 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3342" y="3248" text-anchor="middle" dominant-baseline="middle" font-size="11">도구 설명</text>
+<line x1="3716" y1="2872" x2="3716" y2="2892" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M3698,2892 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="3716" y="2948" text-anchor="middle" dominant-baseline="middle" font-size="11">시험할 편집기</text>
+<line x1="4070" y1="3354" x2="4070" y2="3375" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4052,3308 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<path d="M4057,3317 h8 v-4 l7,7 l-7,7 v-4 h-8 z" fill="#fff" stroke="#333"/>
+<text x="4070" y="3298" text-anchor="middle" dominant-baseline="middle" font-size="11">시험용 LLM</text>
+<line x1="4070" y1="3472" x2="4070" y2="3492" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4052,3492 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4070" y="3548" text-anchor="middle" dominant-baseline="middle" font-size="11">AI 시험</text>
+<text x="4070" y="3561" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="4070" y1="3686" x2="4070" y2="3706" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4052,3706 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4070" y="3762" text-anchor="middle" dominant-baseline="middle" font-size="11">직접 사용</text>
+<text x="4070" y="3775" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="4070" y1="3908" x2="4070" y2="3928" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4052,3928 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4070" y="3984" text-anchor="middle" dominant-baseline="middle" font-size="11">회귀 검사</text>
+<text x="4070" y="3997" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="4444" y1="4122" x2="4444" y2="4142" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M4426,4142 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="4444" y="4198" text-anchor="middle" dominant-baseline="middle" font-size="11">배포 판단</text>
+<text x="4444" y="4211" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="5122" y1="4344" x2="5122" y2="4364" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5104,4364 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5122" y="4420" text-anchor="middle" dominant-baseline="middle" font-size="11">버전</text>
+<line x1="5216" y1="4344" x2="5216" y2="4364" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5198,4364 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5216" y="4420" text-anchor="middle" dominant-baseline="middle" font-size="11">변경 설명</text>
+<line x1="5476" y1="4344" x2="5476" y2="4364" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5458,4364 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5476" y="4420" text-anchor="middle" dominant-baseline="middle" font-size="11">배포 묶음</text>
+<line x1="5810" y1="4558" x2="5810" y2="4578" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M5792,4578 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="5810" y="4634" text-anchor="middle" dominant-baseline="middle" font-size="11">업데이트 시험</text>
+<text x="5810" y="4647" text-anchor="middle" dominant-baseline="middle" font-size="11">결과</text>
+<line x1="6154" y1="4558" x2="6154" y2="4578" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6136,4578 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6154" y="4634" text-anchor="middle" dominant-baseline="middle" font-size="11">배포한 편집기</text>
+<line x1="6488" y1="4764" x2="6488" y2="4784" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6470,4784 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6488" y="4840" text-anchor="middle" dominant-baseline="middle" font-size="11">내부망 편집기</text>
+<line x1="6822" y1="4978" x2="6822" y2="4998" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6804,4998 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6822" y="5054" text-anchor="middle" dominant-baseline="middle" font-size="11">사용자 의견</text>
+<line x1="6822" y1="5192" x2="6822" y2="5212" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+<path d="M6804,5212 h26 l10,10 v36 h-36 z" fill="#fff" stroke="#333"/>
+<text x="6822" y="5268" text-anchor="middle" dominant-baseline="middle" font-size="11">남은 문제</text>
+<circle cx="250" cy="172" r="18" fill="#fff" stroke="#333" stroke-width="1"/>
+<rect x="472" y="132" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="570" y="172" text-anchor="middle" dominant-baseline="middle" font-size="15">요청 읽기</text>
+<rect x="472" y="116" width="102" height="14" rx="7" fill="#f3f0d8" stroke="#8a7d1f"/>
+<text x="523" y="126.5" font-size="9.5" text-anchor="middle" fill="#4d4508">요청을 받을 때마다</text>
+<rect x="826" y="132" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="924" y="172" text-anchor="middle" dominant-baseline="middle" font-size="15">문제 재현</text>
+<rect x="826" y="346" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="924" y="386" text-anchor="middle" dominant-baseline="middle" font-size="15">사용자에게 묻기</text>
+<rect x="1180" y="346" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="1278" y="386" text-anchor="middle" dominant-baseline="middle" font-size="15">작업 범위 정하기</text>
+<rect x="1524" y="560" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="1622" y="600" text-anchor="middle" dominant-baseline="middle" font-size="15">형식 영향 분석</text>
+<rect x="1524" y="1674" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="1622" y="1714" text-anchor="middle" dominant-baseline="middle" font-size="15">참고 자료 조사</text>
+<rect x="1524" y="2324" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="1622" y="2364" text-anchor="middle" dominant-baseline="middle" font-size="15">사용 흐름 살피기</text>
+<rect x="1878" y="852" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="1976" y="892" text-anchor="middle" dominant-baseline="middle" font-size="15">적는 법 설계</text>
+<rect x="1878" y="2546" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="1976" y="2586" text-anchor="middle" dominant-baseline="middle" font-size="15">화면 설계</text>
+<rect x="2232" y="1160" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="2330" y="1200" text-anchor="middle" dominant-baseline="middle" font-size="15">형식 문서 작성</text>
+<rect x="2232" y="2546" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="2330" y="2586" text-anchor="middle" dominant-baseline="middle" font-size="15">AI 도구 설계</text>
+<rect x="2232" y="2792" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="2330" y="2832" text-anchor="middle" dominant-baseline="middle" font-size="15">검사 작성</text>
+<rect x="2596" y="1374" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="2694" y="1414" text-anchor="middle" dominant-baseline="middle" font-size="15">형식 검토</text>
+<rect x="2596" y="1896" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="2694" y="1936" text-anchor="middle" dominant-baseline="middle" font-size="15">예시 만들기</text>
+<rect x="2596" y="2792" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="2694" y="2832" text-anchor="middle" dominant-baseline="middle" font-size="15">문서 처리 코드 작성</text>
+<rect x="2950" y="2110" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="3048" y="2150" text-anchor="middle" dominant-baseline="middle" font-size="15">예시 검토</text>
+<rect x="2950" y="2792" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="3048" y="2832" text-anchor="middle" dominant-baseline="middle" font-size="15">화면 코드 작성</text>
+<rect x="3314" y="2792" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="3412" y="2832" text-anchor="middle" dominant-baseline="middle" font-size="15">AI 도구 코드 작성</text>
+<rect x="3314" y="3092" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="3412" y="3132" text-anchor="middle" dominant-baseline="middle" font-size="15">도구 설명 작성</text>
+<rect x="3688" y="2792" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="3786" y="2832" text-anchor="middle" dominant-baseline="middle" font-size="15">편집기 만들기</text>
+<rect x="4042" y="3392" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="4140" y="3432" text-anchor="middle" dominant-baseline="middle" font-size="15">AI 시험</text>
+<rect x="4042" y="3376" width="76" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="4080" y="3386.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">버전 확정까지</text>
+<rect x="4042" y="3606" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="4140" y="3646" text-anchor="middle" dominant-baseline="middle" font-size="15">직접 사용</text>
+<rect x="4042" y="3590" width="76" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="4080" y="3600.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">버전 확정까지</text>
+<rect x="4042" y="3828" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="4140" y="3868" text-anchor="middle" dominant-baseline="middle" font-size="15">회귀 검사</text>
+<rect x="4042" y="3812" width="76" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="4080" y="3822.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">버전 확정까지</text>
+<rect x="4416" y="4042" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="4514" y="4082" text-anchor="middle" dominant-baseline="middle" font-size="15">배포 판단</text>
+<rect x="4416" y="4026" width="76" height="14" rx="7" fill="#fde4e4" stroke="#b84a4a"/>
+<text x="4454" y="4036.5" font-size="9.5" text-anchor="middle" fill="#6e1f1f">버전 확정까지</text>
+<rect x="5094" y="4264" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="5192" y="4304" text-anchor="middle" dominant-baseline="middle" font-size="15">버전 올리기</text>
+<rect x="5094" y="4248" width="76" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="5132" y="4258.5" font-size="9.5" text-anchor="middle" fill="#12406f">버전 확정부터</text>
+<rect x="5448" y="4264" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="5546" y="4304" text-anchor="middle" dominant-baseline="middle" font-size="15">배포 묶음 만들기</text>
+<rect x="5448" y="4248" width="76" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="5486" y="4258.5" font-size="9.5" text-anchor="middle" fill="#12406f">버전 확정부터</text>
+<rect x="5782" y="4478" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="5880" y="4518" text-anchor="middle" dominant-baseline="middle" font-size="15">업데이트 시험</text>
+<rect x="5782" y="4462" width="76" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="5820" y="4472.5" font-size="9.5" text-anchor="middle" fill="#12406f">버전 확정부터</text>
+<rect x="6126" y="4478" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="6224" y="4518" text-anchor="middle" dominant-baseline="middle" font-size="15">배포 확인</text>
+<rect x="6126" y="4462" width="76" height="14" rx="7" fill="#e7f0fb" stroke="#2f6fb7"/>
+<text x="6164" y="4472.5" font-size="9.5" text-anchor="middle" fill="#12406f">버전 확정부터</text>
+<rect x="6460" y="4684" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="6558" y="4724" text-anchor="middle" dominant-baseline="middle" font-size="15">내부망 업데이트</text>
+<rect x="6794" y="4898" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="6892" y="4938" text-anchor="middle" dominant-baseline="middle" font-size="15">의견 모으기</text>
+<circle cx="7212" cy="4938" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<rect x="6794" y="5112" width="196" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="6892" y="5152" text-anchor="middle" dominant-baseline="middle" font-size="15">현장 확인</text>
+<circle cx="7212" cy="5152" r="18" fill="#fff" stroke="#333" stroke-width="3"/>
+<path d="M700,152 L720,172 L700,192 L680,172 z" fill="#fff" stroke="#333"/>
+<path d="M691,172 h18 M700,163 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1054,152 L1074,172 L1054,192 L1034,172 z" fill="#fff" stroke="#333"/>
+<path d="M1045,172 h18 M1054,163 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1148,366 L1168,386 L1148,406 L1128,386 z" fill="#fff" stroke="#333"/>
+<path d="M1139,386 h18 M1148,377 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1408,366 L1428,386 L1408,406 L1388,386 z" fill="#fff" stroke="#333"/>
+<path d="M1399,386 h18 M1408,377 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1752,1694 L1772,1714 L1752,1734 L1732,1714 z" fill="#fff" stroke="#333"/>
+<path d="M1743,1714 h18 M1752,1705 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1492,2344 L1512,2364 L1492,2384 L1472,2364 z" fill="#fff" stroke="#333"/>
+<path d="M1483,2364 h18 M1492,2355 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1752,2344 L1772,2364 L1752,2384 L1732,2364 z" fill="#fff" stroke="#333"/>
+<path d="M1743,2364 h18 M1752,2355 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M1846,2566 L1866,2586 L1846,2606 L1826,2586 z" fill="#fff" stroke="#333"/>
+<path d="M1837,2586 h18 M1846,2577 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2106,2566 L2126,2586 L2106,2606 L2086,2586 z" fill="#fff" stroke="#333"/>
+<path d="M2097,2586 h18 M2106,2577 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2460,1180 L2480,1200 L2460,1220 L2440,1200 z" fill="#fff" stroke="#333"/>
+<path d="M2451,1200 h18 M2460,1191 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2200,2566 L2220,2586 L2200,2606 L2180,2586 z" fill="#fff" stroke="#333"/>
+<path d="M2191,2586 h18 M2200,2577 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2200,2812 L2220,2832 L2200,2852 L2180,2832 z" fill="#fff" stroke="#333"/>
+<path d="M2191,2832 h18 M2200,2823 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2564,1394 L2584,1414 L2564,1434 L2544,1414 z" fill="#fff" stroke="#333"/>
+<path d="M2555,1414 h18 M2564,1405 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2564,1916 L2584,1936 L2564,1956 L2544,1936 z" fill="#fff" stroke="#333"/>
+<path d="M2555,1936 h18 M2564,1927 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2824,1916 L2844,1936 L2824,1956 L2804,1936 z" fill="#fff" stroke="#333"/>
+<path d="M2815,1936 h18 M2824,1927 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2564,2812 L2584,2832 L2564,2852 L2544,2832 z" fill="#fff" stroke="#333"/>
+<path d="M2555,2832 h18 M2564,2823 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2824,2812 L2844,2832 L2824,2852 L2804,2832 z" fill="#fff" stroke="#333"/>
+<path d="M2815,2832 h18 M2824,2823 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2918,2130 L2938,2150 L2918,2170 L2898,2150 z" fill="#fff" stroke="#333"/>
+<path d="M2909,2150 h18 M2918,2141 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M2918,2812 L2938,2832 L2918,2852 L2898,2832 z" fill="#fff" stroke="#333"/>
+<path d="M2909,2832 h18 M2918,2823 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3178,2812 L3198,2832 L3178,2852 L3158,2832 z" fill="#fff" stroke="#333"/>
+<path d="M3169,2832 h18 M3178,2823 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3282,2812 L3302,2832 L3282,2852 L3262,2832 z" fill="#fff" stroke="#333"/>
+<path d="M3273,2832 h18 M3282,2823 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3656,2812 L3676,2832 L3656,2852 L3636,2832 z" fill="#fff" stroke="#333"/>
+<path d="M3647,2832 h18 M3656,2823 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M3916,2812 L3936,2832 L3916,2852 L3896,2832 z" fill="#fff" stroke="#333"/>
+<path d="M3907,2832 h18 M3916,2823 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M4010,3626 L4030,3646 L4010,3666 L3990,3646 z" fill="#fff" stroke="#333"/>
+<path d="M4001,3646 h18 M4010,3637 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M4010,3848 L4030,3868 L4010,3888 L3990,3868 z" fill="#fff" stroke="#333"/>
+<path d="M4001,3868 h18 M4010,3859 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M4384,4062 L4404,4082 L4384,4102 L4364,4082 z" fill="#fff" stroke="#333"/>
+<path d="M4375,4082 h18 M4384,4073 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5062,4284 L5082,4304 L5062,4324 L5042,4304 z" fill="#fff" stroke="#333"/>
+<path d="M5053,4304 h18 M5062,4295 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5322,4284 L5342,4304 L5322,4324 L5302,4304 z" fill="#fff" stroke="#333"/>
+<path d="M5313,4304 h18 M5322,4295 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5416,4284 L5436,4304 L5416,4324 L5396,4304 z" fill="#fff" stroke="#333"/>
+<path d="M5407,4304 h18 M5416,4295 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M5676,4284 L5696,4304 L5676,4324 L5656,4304 z" fill="#fff" stroke="#333"/>
+<path d="M5667,4304 h18 M5676,4295 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6094,4498 L6114,4518 L6094,4538 L6074,4518 z" fill="#fff" stroke="#333"/>
+<path d="M6085,4518 h18 M6094,4509 v18" stroke="#333" stroke-width="2.5"/>
+<path d="M6688,4704 L6708,4724 L6688,4744 L6668,4724 z" fill="#fff" stroke="#333"/>
+<path d="M6679,4724 h18 M6688,4715 v18" stroke="#333" stroke-width="2.5"/>
+</svg>

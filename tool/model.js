@@ -52,7 +52,7 @@ async function applyPlan(data, store, plan) {
     let n = p.n;
     if (!n) {
       const name = store.titled || !/^[a-z][a-z0-9_]*$/.test(c.name || '') ? slug(c.en) : c.name;
-      n = fromDoc(parse(`# ${c.en}\n${c.ko}\n\n${c.desc || ''}\n` + (linkable({ kind: p.kind }) ? '\n## 입력\n\n## 출력\n' : '')), { id: WP.idIn(up, p.kind, name), kind: p.kind });
+      n = fromDoc(parse(WP.blankDoc(p.kind, c)), { id: WP.idIn(up, p.kind, name), kind: p.kind });
       n.h = await store.create(up, n);
       shelve(up, n); touched.add(n);
     }

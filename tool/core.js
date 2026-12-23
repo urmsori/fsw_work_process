@@ -83,12 +83,16 @@
   /* 안에 든 것의 순서를 적는 문서인가. 작업 프로세스, 작업 페이즈, 작업 유형이다. */
   const ordered = n => ['process', 'phase', 'type'].includes(n.kind);
   /* 작업 항목이나 작업 페이즈에 적힌 것을 문서로 옮긴다. 없는 절은 제목도 적지 않는다. */
+  /* 새 문서의 글. */
+  const blankDoc = (kind, f) => `# ${f.en}\n${f.ko}\n${f.desc ? `\n${f.desc}\n` : ''}` + (kind === 'item' ? '\n## 입력\n\n## 출력\n' : '');
   function toDoc(n, doc, lists) {
     doc.h1 = n.en; doc.ko = n.ko; setDesc(doc, n.desc);
     if (lists) {
       const opt = (title, list) => { if (list.length) setList(doc, title, list); else doc.sections = doc.sections.filter(x => x.title !== title); };
       opt('시점', (n.when || []).filter(w => w.text).map(w => w.text));
-      setList(doc, '입력', n.inputs || []); opt('재입력', n.reinputs || []); setList(doc, '출력', n.outputs || []);
+      /* 작업 항목은 입력과 출력이 꼭 있어야 해서 제목을 남긴다. 작업 페이즈는 적은 것만 둔다. */
+      const io = n.kind === 'item' ? (title, list) => setList(doc, title, list) : opt;
+      io('입력', n.inputs || []); opt('재입력', n.reinputs || []); io('출력', n.outputs || []);
       if (n.kind === 'item') setSteps(doc, n.steps || []);
     }
     if (ordered(n)) setSteps(doc, n.order || [], '순서');
@@ -144,7 +148,9 @@
   function index(data) {
     const ix = { byId: {}, parent: {}, succs: {}, loose: [], all: [], items: [], io: () => ({ producer: {}, consumers: {} }) };
     if (!data) return ix;
-    (function walk(n, p) { ix.byId[n.id] = n; if (p) ix.parent[n.id] = p.id; kids(n).forEach(c => walk(c, n)); })(data, null);
+    /* 만든 차례나 읽은 차례와 상관없이 같은 문서에서 같은 그림이 나오게, 정한 차례로 센다. */
+    const base = c => (c.kind === 'product' ? 100 : c.kind === 'type' && TYPE_ORDER.includes(c.name) ? TYPE_ORDER.indexOf(c.name) : 99);
+    (function walk(n, p) { ix.byId[n.id] = n; if (p) ix.parent[n.id] = p.id; kids(n).slice().sort((a, b) => base(a) - base(b) || (a.id < b.id ? -1 : 1)).forEach(c => walk(c, n)); })(data, null);
     ix.all = Object.values(ix.byId);
     ix.ancestors = id => { const a = []; for (let x = id; x; x = ix.parent[x]) a.unshift(x); return a; };
     /* 순서는 입력이 정한다. 입력을 출력으로 내는 것이 앞이다. 작업 항목은 작업 항목끼리, 작업 페이즈는 작업 페이즈끼리 본다. */
@@ -171,13 +177,17 @@
     ix.goodOf = (id, name) => ix.productOf(id, name) || ix.byId[plainId(ix.processOf(id), inName(name))] || null;
     ix.all.filter(n => n.kind === 'process').forEach(proc => {
       const linked = new Set();
-      /* 작업 페이즈의 순서는 작업 페이즈에 적은 입력이 정한다. 적은 것이 없으면 그 안에서 가장 먼저 하는 작업 항목의 차례를 따른다. */
+      /* 작업 페이즈의 순서는 작업 페이즈에 적은 입력이 정한다. 적은 것이 없으면 작업 항목 사이의 흐름을 따르고, 그래도 같으면 먼저 하는 작업 항목이 든 쪽이 앞이다. */
       const rank = (p, seen) => Math.max(-1, ...ix.refs(p).filter(r => !seen.includes(r)).map(r => rank(ix.byId[r], seen.concat(p.id)))) + 1;
       proc.children.forEach(p => ix.refs(p).forEach(r => { linked.add(p.id); linked.add(r); }));
       const depth = {}, deep = (n, seen) => (depth[n.id] !== undefined ? depth[n.id] : seen.includes(n.id) ? 0 : (depth[n.id] = Math.max(-1, ...ix.refs(n).map(r => deep(ix.byId[r], seen.concat(n.id)))) + 1));
       const first = p => { let m = Infinity; (function walk(n) { if (n.kind === 'item') m = Math.min(m, deep(n, [])); (n.children || []).forEach(walk); })(p); return m; };
-      const key = p => [linked.has(p.id) ? 0 : 1, rank(p, []), first(p), p.id];
-      proc.children.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || (x[3] < y[3] ? -1 : 1); });
+      const flow = {}, ahead = {}, go = (a, b) => flow[a.id + '>' + b.id] || 0;
+      proc.children.forEach(ph => (function walk(n) { if (n.kind === 'item') ix.refs(n).forEach(r => { const a = ix.phaseOf(r); if (a && a !== ph.id) flow[a + '>' + ph.id] = (flow[a + '>' + ph.id] || 0) + 1; }); (n.children || []).forEach(walk); })(ph));
+      const after = (p, seen) => (ahead[p.id] !== undefined ? ahead[p.id] : seen.includes(p.id) ? 0 : (ahead[p.id] = Math.max(-1, ...proc.children.filter(a => go(a, p) > go(p, a)).map(a => after(a, seen.concat(p.id)))) + 1));
+      const key = p => [linked.has(p.id) ? 0 : 1, rank(p, []), linked.has(p.id) ? 0 : after(p, []), first(p), p.id];
+      proc.children.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).forEach(p => after(p, []));
+      proc.children.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3] || (x[4] < y[4] ? -1 : 1); });
       /* 작업 유형의 순서는 작업 유형 사이의 흐름을 따른다. 앞 작업 유형의 출력을 받는 작업 유형이 뒤다. 흐름이 없으면 이름 순서다. */
       proc.children.forEach(ph => {
         const cnt = {}, tr = {};
@@ -195,6 +205,8 @@
     ix.items = ix.all.filter(n => n.kind === 'item');
     ix.all.forEach(n => ix.refs(n).forEach(p => (ix.succs[p] = ix.succs[p] || []).push(n.id)));
     ix.all.filter(n => ordered(n) && (n.order || []).length).forEach(n => { n.children = arrange(ix, n); });
+    /* 그림은 정한 차례로 세고, 화면의 목록은 트리의 차례를 따른다. */
+    ix.fixed = ix.items; ix.all = []; (function walk(n) { ix.all.push(n); kids(n).forEach(walk); })(data); ix.items = ix.all.filter(n => n.kind === 'item');
     /* 만드는 곳과 받는 곳은 작업 프로세스 안에서만 찾는다. */
     const io = {};
     ix.io = proc => io[proc] || { producer: {}, consumers: {} };
@@ -204,6 +216,14 @@
       [...(n.inputs || []), ...(n.reinputs || [])].forEach(i => (m.consumers[inName(i)] = m.consumers[inName(i)] || []).push(n.id));
     });
     return ix;
+  }
+  /* 작업 페이즈가 밖과 주고받는 것. 안의 작업 항목에서 모은다. 안에서만 쓰는 것은 뺀다. */
+  function across(ix, ph) {
+    const names = list => [...new Set((list || []).map(inName))], proc = ix.processOf(ph.id), all = ix.items.filter(x => ix.processOf(x.id) === proc);
+    const mine = ph.children.flatMap(t => t.children), other = all.filter(x => ix.phaseOf(x.id) !== ph.id);
+    const get = (list, ...keys) => new Set(list.flatMap(x => keys.flatMap(k => names(x[k])))), made = get(mine, 'outputs'), used = get(mine, 'inputs', 'reinputs'), sent = get(other, 'inputs', 'reinputs');
+    const inputs = [...get(mine, 'inputs')].filter(x => !made.has(x));
+    return { inputs, reinputs: [...get(mine, 'reinputs')].filter(x => !made.has(x) && !inputs.includes(x)), outputs: [...made].filter(x => sent.has(x) || !used.has(x)) };
   }
   /* `## 순서`에 적은 차례로 놓는다. 적지 않은 것은 적은 것 뒤에 계산한 차례로 둔다.
      작업 항목은 입력이 정한 앞뒤가 먼저다. 앞에 와야 할 것이 남아 있으면 그것부터 놓는다. */
@@ -482,7 +502,7 @@
     const open = id => !opt.expanded || opt.expanded.has(id), keep = opt.keep || null, withData = opt.data !== false;
     /* 산출물을 그리는 줄만 높게 잡는다. */
     const ROW = withData ? 206 : 124, ROW_S = 124, X0 = HEAD_W * 3;
-    const mine = ix.items.filter(n => ix.processOf(n.id) === proc.id), rank = {};
+    const mine = ix.fixed.filter(n => ix.processOf(n.id) === proc.id), rank = {};
     /* 기준점은 `○○까지`인 것을 모두 왼쪽에, `○○부터`인 것을 모두 오른쪽에 두고 그 사이에 세로줄로 긋는다. 순서와 어긋나는 기준점은 긋지 않는다. */
     const marks = {}, bad = new Set(), withMarks = opt.marks !== false;
     if (withMarks) mine.forEach(n => marksOf(n).forEach(m => { const k = marks[m.name] = marks[m.name] || { name: m.name, until: [], from: [] }; (m.from ? k.from : k.until).push(n); }));
@@ -774,5 +794,5 @@
     return out.join('\n');
   }
 
-  return { SHELF, LINKS, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { blankDoc, across, SHELF, LINKS, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

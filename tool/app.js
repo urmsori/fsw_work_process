@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.34.0';
+const VER = '0.35.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -436,7 +436,9 @@ async function describe(n) {
     '이 작업 프로세스에서 같은 이름을 쓰는 입력과 출력이 이 문서를 함께 씁니다.', { check: f => whyNot(proc, 'product', { en: f.en, ko: name }) });
   if (!v) return undefined;
   const made = await makeNode(proc, 'product', { en: v.en, ko: name, desc: v.desc, links: v.url ? [v.url] : [] });
-  return made ? pick(made.id) : undefined;
+  if (!made) return undefined;
+  pendingEdit = { key: 'links', mode: 'add' };
+  return pick(made.id);
 }
 /* 잇는다는 것은 앞의 출력을 뒤의 입력으로 적는 것이다. 순서는 입력이 정한다. */
 /* given이 있으면 묻지 않고 그 답을 쓴다. AI가 부를 때다. */
@@ -611,7 +613,7 @@ async function makeNode(parent, kind, f) {
   const why = whyNot(parent, kind, f);
   if (why) { toast(why); return null; }
   try {
-    const n = fromDoc(parse(`# ${f.en}\n${f.ko}\n\n${f.desc || ''}\n` + (linkable({ kind }) ? '\n## 입력\n\n## 출력\n' : '')), { id, kind });
+    const n = fromDoc(parse(WP.blankDoc(kind, f)), { id, kind });
     ['when', 'inputs', 'reinputs', 'outputs', 'steps', 'notes', 'order', 'links'].forEach(k => { if (f[k]) n[k] = f[k]; });
     if (!n.children) n.children = [];
     n.h = await store.create(parent, n);
@@ -892,6 +894,8 @@ async function mount(next) {
   reindex(); unfold(); render();
   return true;
 }
+/* 자리가 모자라면 앞쪽부터 통째로 가린다. 지금 선택한 것은 늘 보인다. */
+const crumbSize = new ResizeObserver(([e]) => { const c = e.target, all = [...c.children]; all.forEach(x => { x.hidden = false; }); for (let i = 0; i < all.length - 1 && all[all.length - 1].getBoundingClientRect().right > c.getBoundingClientRect().right + 1; i += 2) all[i].hidden = all[i + 1].hidden = true; });
 /* 외부에서 변경된 것. 연 뒤나 저장한 뒤의 모습과 지금 폴더의 모습을 견준다. */
 let base = new Map(), looked = 0, warned = '';
 const flat = root => { const m = new Map(); (function walk(n) { m.set(n.id, JSON.stringify(Object.assign({}, n, { children: 0, products: 0 }))); WP.kids(n).forEach(walk); })(root); return m; };
@@ -962,16 +966,20 @@ async function offerDraft() {
     toast('저장하지 않은 변경을 불러왔습니다. 저장을 눌러야 파일에 씁니다.');
   } catch (e) { toast('이어서 하지 못했습니다. ' + e.message); }
 }
+/* 작업 프로세스가 없는 폴더면 만들지 묻고 연다. */
+async function openStore(next) {
+  if (await next.fresh()) {
+    if (!window.WP_GUIDE) { toast('이 폴더에는 work_process 폴더가 없습니다. 저장소의 맨 위 폴더를 선택해야 합니다.'); return false; }
+    if (!await ask('여기서 새로 시작하기', [], '시작', `${next.label && next.label !== '폴더' ? next.label + ' 폴더' : '이 폴더'}에는 작업 프로세스가 없습니다. work_process 폴더와 형식을 적은 README.md를 만듭니다.`)) return false;
+    await next.init(window.WP_GUIDE);
+  }
+  return mount(next);
+}
 async function openFolder() {
   if (!window.showDirectoryPicker) return toast('이 브라우저는 폴더를 열 수 없습니다. Chrome이나 Edge로 열어야 합니다.');
   try {
     const next = folderStore(await showDirectoryPicker({ mode: 'readwrite' }), { buffered: true });
-    if (await next.fresh()) {
-      if (!window.WP_GUIDE) return toast('이 폴더에는 work_process 폴더가 없습니다. 저장소의 맨 위 폴더를 선택해야 합니다.');
-      if (!await ask('여기서 새로 시작하기', [], '시작', `${next.label && next.label !== '폴더' ? next.label + ' 폴더' : '이 폴더'}에는 작업 프로세스가 없습니다. work_process 폴더와 형식을 적은 README.md를 만듭니다.`)) return;
-      await next.init(window.WP_GUIDE);
-    }
-    if (await mount(next)) { toast(`${next.label}${jo(next.label, '을', '를')} 열었습니다. 수정한 뒤 저장을 눌러야 파일에 씁니다.`); await offerDraft(); }
+    if (await openStore(next)) { toast(`${next.label}${jo(next.label, '을', '를')} 열었습니다. 수정한 뒤 저장을 눌러야 파일에 씁니다.`); await offerDraft(); }
   } catch (e) { if (e.name !== 'AbortError') toast('폴더를 열지 못했습니다. ' + e.message); }
 }
 async function saveAll() {
@@ -2011,7 +2019,7 @@ $('tree').addEventListener('contextmenu', e => {
 function renderTools() {
   const tools = $('tools'), proc = procOf(), blank = $('blank');
   const say = (...kids) => { blank.hidden = false; blank.replaceChildren(...kids); tools.replaceChildren(); };
-  if (!DATA && (busy || env.inside || window.WP_FOLDER_API)) return say(el('p', {}, env.inside ? 'Confluence 하위 페이지를 읽는 중입니다.' : busy || '읽지 못했습니다. 편집기 서버가 켜져 있는지 확인하세요.'));
+  if (!DATA && (busy || env.inside || window.WP_FOLDER_API)) return say(el('p', {}, env.inside ? 'Confluence 하위 페이지를 읽는 중입니다.' : busy || '열지 않았습니다. 새로 시작하려면 이 페이지를 새로 고치세요. 읽지 못했다는 알림이 나왔으면 편집기 서버가 켜져 있는지 확인하세요.'));
   if (!DATA) return say(el('h2', {}, '작업 프로세스 편집기'), el('p', {}, '폴더를 열면 작업 프로세스를 둘러보고 수정할 수 있습니다. 빈 폴더를 열면 거기서 새로 시작합니다. 예시는 폴더 없이도 볼 수 있습니다.'), el('button', { class: 'btn primary', onclick: openFolder }, '폴더 열기'), exampleButtons());
   if (!proc) {
     const seed = store && EMBEDDED;
@@ -2022,7 +2030,8 @@ function renderTools() {
   blank.hidden = true;
   const tool = (id, label, tip) => { const c = CMD[id], why = c.why ? c.why() : ''; return el('button', { class: 'btn' + (c.on && c.on() ? ' on' : '') + (why ? ' off' : ''), 'aria-pressed': c.on ? String(!!c.on()) : false, title: why || `${tip}${c.key ? ` (${c.key})` : ''}`, onclick: () => run(id) }, label); };
   const crumbs = el('div', { class: 'crumbs' });
-  ix.ancestors(sel).forEach((id, i) => { if (i) crumbs.append(el('span', { class: 'sep' }, '\u203A')); crumbs.append(el('button', { title: `${KIND[ix.byId[id].kind]}로 갑니다`, onclick: () => pick(id) }, ix.byId[id].ko)); });
+  ix.ancestors(sel).forEach((id, i) => { if (i) crumbs.append(el('span', { class: 'sep' }, '\u203A')); crumbs.append(el('button', { title: `${ix.byId[id].ko}. ${KIND[ix.byId[id].kind]}로 갑니다`, onclick: () => pick(id) }, ix.byId[id].ko)); });
+  crumbSize.disconnect(); crumbSize.observe(crumbs);
   const get = el('button', { class: 'btn', title: '그림을 파일로 다운로드합니다', 'aria-haspopup': 'menu', onclick: e => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 2, ['getBpmn', 'getSvg', 'getPng']); } }, '다운로드 \u25BE');
   tools.replaceChildren(crumbs,
     stale ? el('button', { class: 'btn primary', 'data-id': 'arrange', title: '수정하는 동안 제자리에 둔 작업 항목을 순서대로 다시 놓습니다 (R)', onclick: () => run('arrange') }, '자동 정렬') : '',
@@ -2281,6 +2290,14 @@ function renderProps() {
     sections.push(el('section', { class: 'sec' }, el('h3', {}, L.label, el('span', { class: 'n' }, String(rows.length))), lines, extra, adder,
       options.length ? el('datalist', { id }, options.map(o => el('option', { value: o }))) : '', L.hint ? el('p', { class: 'hint' }, L.hint) : ''));
   });
+  /* 작업 페이즈의 입력과 출력은 안의 작업 항목에 이미 적혀 있다. 빠진 것만 모아 넣는다. */
+  if (n.kind === 'phase') {
+    const got = WP.across(ix, n), has = keys => new Set(keys.flatMap(k => (n[k] || []).map(WP.inName))), ins = has(['inputs', 'reinputs']), outs = has(['outputs']);
+    const lack = { inputs: got.inputs.filter(x => !ins.has(x)), reinputs: got.reinputs.filter(x => !ins.has(x)), outputs: got.outputs.filter(x => !outs.has(x)) }, count = lack.inputs.length + lack.reinputs.length + lack.outputs.length;
+    if (count) sections.unshift(el('section', { class: 'sec' }, el('button', { class: 'btn', 'data-id': 'gather', title: [['입력', 'inputs'], ['재입력', 'reinputs'], ['출력', 'outputs']].filter(([, k]) => lack[k].length).map(([l, k]) => `${l} ${lack[k].join(', ')}`).join('\n'),
+      onclick: () => { Object.keys(lack).forEach(k => { if (lack[k].length) n[k] = [...(n[k] || []), ...lack[k]]; }); log(`${n.ko}의 입력과 출력을 작업 항목에서 채웠습니다`); toast(`${count}개를 채웠습니다.`); return commit([n]); } }, `작업 항목에서 입력과 출력 채우기 (${count})`),
+      el('p', { class: 'hint' }, '이 작업 페이즈가 밖에서 받는 것과 밖으로 내는 것 가운데 빠진 것을 적습니다.')));
+  }
   /* 안에 든 것의 순서. 작업 유형은 입력이 없으므로 여기서 정한다. */
   if (WP.ordered(n) && n.kind !== 'root' && n.children.length > 1) {
     const own = (n.order || []).length, what = KIND[CHILD[n.kind]], shift = (c, d) => { const at = n.children.indexOf(c) + d; return placeAt(c, at); };
@@ -2753,7 +2770,7 @@ window.WPApp = { mount, folderStore, confluenceStore, appSource, saveAll, loadEx
 
 if (window.WP_FOLDER_API) {
   DATA = null; reindex(); busy = '폴더를 읽는 중입니다.'; render();
-  mount(folderStore(WPModel.httpDir(window.WP_FOLDER_API, '', window.WP_FOLDER_NAME), { buffered: true })).then(ok => { if (ok) { syncStatus(true); offerDraft(); } });
+  openStore(folderStore(WPModel.httpDir(window.WP_FOLDER_API, '', window.WP_FOLDER_NAME), { buffered: true })).catch(e => { toast('읽지 못했습니다. ' + e.message); return false; }).then(ok => { if (!ok && !DATA) { busy = ''; render(); } return ok; }).then(ok => { if (ok) { syncStatus(true); offerDraft(); } });
 } else if (env.inside) {
   rootEl.classList.add('embedded');
   DATA = null; reindex(); render();

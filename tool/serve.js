@@ -50,10 +50,11 @@ const server = http.createServer((q, r) => {
       if (!m) return send(r, 404, '없는 주소입니다.');
       if (!at) return send(r, 403, 'work_process 밖은 쓰지 않습니다.');
       if (m[1] === 'list') {
-        if (at.rel === '') return json(r, 200, [{ name: 'work_process', kind: 'directory' }]);
+        if (at.rel === '') return json(r, 200, fs.existsSync(path.join(ROOT, 'work_process')) ? [{ name: 'work_process', kind: 'directory' }] : []);
         if (!fs.existsSync(at.abs)) return send(r, 404, '없는 폴더입니다.');
         return json(r, 200, fs.readdirSync(at.abs, { withFileTypes: true }).map(e => ({ name: e.name, kind: e.isDirectory() ? 'directory' : 'file' })));
       }
+      if (at.rel === 'work_process' && m[1] === 'dir' && q.method === 'POST' && !fs.existsSync(at.abs)) { fs.mkdirSync(at.abs); return send(r, 200, 'ok'); }
       if (at.rel === '' || at.rel === 'work_process') return send(r, 403, '맨 위 폴더는 바꾸지 않습니다.');
       if (m[1] === 'file' && q.method === 'GET') return fs.existsSync(at.abs) ? send(r, 200, fs.readFileSync(at.abs)) : send(r, 404, '없는 파일입니다.');
       if (m[1] === 'file' && q.method === 'PUT') { fs.writeFileSync(at.abs, bytes); return send(r, 200, 'ok'); }

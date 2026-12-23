@@ -2873,6 +2873,1370 @@
     ]
    },
    {
+    "id": "work_process/editor_development_work_process",
+    "kind": "process",
+    "name": "editor_development_work_process",
+    "en": "Editor Development Work Process",
+    "ko": "편집기 개발 작업 프로세스",
+    "desc": "예시로 둔 작업 프로세스다. 이 저장소의 작업 프로세스 편집기를 만드는 일을 정한다. 사용자의 요청을 받아 형식과 편집기와 예시를 고치고, 직접 써 보고, 내부망에서도 쓸 수 있게 배포한다. 지워도 된다.",
+    "when": [],
+    "inputs": [],
+    "reinputs": [],
+    "outputs": [],
+    "steps": [],
+    "order": [],
+    "notes": [],
+    "children": [
+     {
+      "id": "work_process/editor_development_work_process/request",
+      "kind": "phase",
+      "name": "request",
+      "en": "Request",
+      "ko": "요청",
+      "desc": "사용자의 말을 읽고 무엇을 어디까지 고칠지 정한다.",
+      "when": [],
+      "inputs": [
+       "사용자 요청"
+      ],
+      "reinputs": [
+       "배포한 편집기",
+       "사용자 의견",
+       "남은 문제"
+      ],
+      "outputs": [
+       "재현 절차",
+       "작업 범위"
+      ],
+      "steps": [],
+      "order": [
+       "Request Analysis",
+       "Request Decision"
+      ],
+      "notes": [],
+      "children": [
+       {
+        "id": "work_process/editor_development_work_process/request/analysis",
+        "kind": "type",
+        "name": "analysis",
+        "en": "Request Analysis",
+        "ko": "요청 분석",
+        "desc": "요청의 뜻과 문제의 원인을 찾는다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/request/analysis/problem_reproduction",
+          "kind": "item",
+          "name": "problem_reproduction",
+          "en": "Problem Reproduction",
+          "ko": "문제 재현",
+          "desc": "문제가 있다는 요청이면 고치기 전에 같은 문제를 눈으로 본다.",
+          "when": [],
+          "inputs": [
+           "요구 목록"
+          ],
+          "reinputs": [
+           "배포한 편집기"
+          ],
+          "outputs": [
+           "재현 절차",
+           "문제 원인"
+          ],
+          "steps": [
+           "사용자와 같은 순서로 눌러 본다.",
+           "문제가 나오는 가장 짧은 순서를 적는다.",
+           "코드에서 원인을 찾는다.",
+           "같은 원인으로 생길 다른 문제를 찾는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/request/analysis/request_reading",
+          "kind": "item",
+          "name": "request_reading",
+          "en": "Request Reading",
+          "ko": "요청 읽기",
+          "desc": "사용자의 말을 그대로 두고 할 것을 뽑는다.",
+          "when": [
+           {
+            "text": "요청을 받을 때마다"
+           }
+          ],
+          "inputs": [
+           "사용자 요청"
+          ],
+          "reinputs": [
+           "사용자 의견",
+           "남은 문제"
+          ],
+          "outputs": [
+           "요구 목록",
+           "분명하지 않은 것"
+          ],
+          "steps": [
+           "사용자의 말을 고치지 않고 옮겨 적는다.",
+           "한 문장에 든 요구를 하나씩 나눈다.",
+           "앞에서 정한 것과 어긋나는 요구를 표시한다.",
+           "뜻이 여럿인 말을 따로 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/request/decision",
+        "kind": "type",
+        "name": "decision",
+        "en": "Request Decision",
+        "ko": "요청 결정",
+        "desc": "사용자와 뜻을 맞추고 고칠 범위를 정한다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/request/decision/user_question",
+          "kind": "item",
+          "name": "user_question",
+          "en": "User Question",
+          "ko": "사용자에게 묻기",
+          "desc": "사용자만 정할 수 있는 것을 묻는다.",
+          "when": [],
+          "inputs": [
+           "분명하지 않은 것"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "사용자 결정"
+          ],
+          "steps": [
+           "스스로 정할 수 있는 것은 뺀다.",
+           "고를 것과 권하는 것을 함께 적는다.",
+           "말로 어려우면 그림으로 보인다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/request/decision/work_scoping",
+          "kind": "item",
+          "name": "work_scoping",
+          "en": "Work Scoping",
+          "ko": "작업 범위 정하기",
+          "desc": "꼭 필요한 것만 남긴다.",
+          "when": [],
+          "inputs": [
+           "요구 목록",
+           "사용자 결정",
+           "문제 원인"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "작업 범위"
+          ],
+          "steps": [
+           "형식, 편집기, 예시 가운데 무엇을 고칠지 정한다.",
+           "사용자가 적을 것이 늘어나는 방법은 뺀다.",
+           "이번에 하지 않을 것을 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/editor_development_work_process/format",
+      "kind": "phase",
+      "name": "format",
+      "en": "Format",
+      "ko": "형식",
+      "desc": "작업 프로세스를 md로 적는 법을 정한다. 문서가 원본이므로 편집기보다 먼저 정한다.",
+      "when": [],
+      "inputs": [
+       "작업 범위",
+       "협업 규칙",
+       "글쓰기 규칙"
+      ],
+      "reinputs": [],
+      "outputs": [
+       "형식 문서",
+       "형식 검토 결과"
+      ],
+      "steps": [],
+      "order": [
+       "Format Analysis",
+       "Format Design",
+       "Format Authoring",
+       "Format Verification"
+      ],
+      "notes": [],
+      "children": [
+       {
+        "id": "work_process/editor_development_work_process/format/analysis",
+        "kind": "type",
+        "name": "analysis",
+        "en": "Format Analysis",
+        "ko": "형식 분석",
+        "desc": "고칠 것이 형식에 닿는지 찾는다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/format/analysis/format_impact_analysis",
+          "kind": "item",
+          "name": "format_impact_analysis",
+          "en": "Format Impact Analysis",
+          "ko": "형식 영향 분석",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "작업 범위"
+          ],
+          "reinputs": [
+           "형식 문서"
+          ],
+          "outputs": [
+           "형식 영향"
+          ],
+          "steps": [
+           "md에 새로 적을 것이 있는지 본다.",
+           "이미 적힌 문서가 그대로 읽히는지 본다.",
+           "BPMN과 Confluence 페이지에서 달라질 것을 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/format/design",
+        "kind": "type",
+        "name": "design",
+        "en": "Format Design",
+        "ko": "형식 설계",
+        "desc": "새로 적을 것의 모양을 정한다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/format/design/notation_design",
+          "kind": "item",
+          "name": "notation_design",
+          "en": "Notation Design",
+          "ko": "적는 법 설계",
+          "desc": "사람이 규칙을 다 읽지 않아도 따라 적을 수 있게 한다.",
+          "when": [],
+          "inputs": [
+           "형식 영향",
+           "협업 규칙"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "형식 설계안"
+          ],
+          "steps": [
+           "적는 법의 후보를 예로 적어 본다.",
+           "md만 읽어도 뜻이 통하는 것을 고른다.",
+           "없어도 되는 제목은 적지 않아도 되게 한다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/format/authoring",
+        "kind": "type",
+        "name": "authoring",
+        "en": "Format Authoring",
+        "ko": "형식 작성",
+        "desc": "정한 형식을 문서로 적는다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/format/authoring/format_document_writing",
+          "kind": "item",
+          "name": "format_document_writing",
+          "en": "Format Document Writing",
+          "ko": "형식 문서 작성",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "형식 설계안",
+           "글쓰기 규칙"
+          ],
+          "reinputs": [
+           "형식 검토 결과"
+          ],
+          "outputs": [
+           "형식 문서"
+          ],
+          "steps": [
+           "정의와 예를 함께 적는다.",
+           "도구가 검사하는 것을 정의 안에 적는다.",
+           "짧은 문장으로 고쳐 쓴다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/format/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "Format Verification",
+        "ko": "형식 검증",
+        "desc": "적은 형식이 통하는지 확인한다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/format/verification/format_review",
+          "kind": "item",
+          "name": "format_review",
+          "en": "Format Review",
+          "ko": "형식 검토",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "형식 문서",
+           "작업 범위"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "형식 검토 결과"
+          ],
+          "steps": [
+           "문서만 읽고 작업 항목 하나를 새로 적어 본다.",
+           "헷갈리는 말과 빠진 정의를 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/editor_development_work_process/example",
+      "kind": "phase",
+      "name": "example",
+      "en": "Example",
+      "ko": "예시",
+      "desc": "사용자가 보고 따라 할 작업 프로세스를 만든다.",
+      "when": [],
+      "inputs": [
+       "작업 범위",
+       "공개 자료",
+       "형식 문서"
+      ],
+      "reinputs": [],
+      "outputs": [
+       "예시 작업 프로세스",
+       "예시 검토 결과"
+      ],
+      "steps": [],
+      "order": [
+       "Example Analysis",
+       "Example Authoring",
+       "Example Verification"
+      ],
+      "notes": [],
+      "children": [
+       {
+        "id": "work_process/editor_development_work_process/example/analysis",
+        "kind": "type",
+        "name": "analysis",
+        "en": "Example Analysis",
+        "ko": "예시 분석",
+        "desc": "예시로 삼을 일을 알아본다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/example/analysis/reference_search",
+          "kind": "item",
+          "name": "reference_search",
+          "en": "Reference Search",
+          "ko": "참고 자료 조사",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "작업 범위",
+           "공개 자료"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "참고 자료"
+          ],
+          "steps": [
+           "그 분야의 표준과 안내서를 찾는다.",
+           "실제로 주고받는 문서의 이름을 모은다.",
+           "어디서 보았는지 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/example/authoring",
+        "kind": "type",
+        "name": "authoring",
+        "en": "Example Authoring",
+        "ko": "예시 작성",
+        "desc": "형식대로 예시를 적는다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/example/authoring/example_writing",
+          "kind": "item",
+          "name": "example_writing",
+          "en": "Example Writing",
+          "ko": "예시 만들기",
+          "desc": "편집기로 직접 만들며 불편한 곳도 함께 찾는다.",
+          "when": [],
+          "inputs": [
+           "참고 자료",
+           "형식 문서"
+          ],
+          "reinputs": [
+           "예시 검토 결과"
+          ],
+          "outputs": [
+           "예시 작업 프로세스"
+          ],
+          "steps": [
+           "작업 페이즈와 작업 유형을 먼저 만든다.",
+           "작업 항목마다 입력과 출력을 적는다.",
+           "돌아와 다시 받는 것은 재입력에 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/example/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "Example Verification",
+        "ko": "예시 검증",
+        "desc": "예시가 말이 되는지 확인한다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/example/verification/example_review",
+          "kind": "item",
+          "name": "example_review",
+          "en": "Example Review",
+          "ko": "예시 검토",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "예시 작업 프로세스",
+           "참고 자료"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "예시 검토 결과"
+          ],
+          "steps": [
+           "검사에서 나온 문제를 본다.",
+           "주는 곳이 없는 입력이 정말 밖에서 오는지 본다.",
+           "너무 단순한 곳을 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/editor_development_work_process/editor",
+      "kind": "phase",
+      "name": "editor",
+      "en": "Editor",
+      "ko": "편집기",
+      "desc": "문서를 그림으로 보고 고치는 편집기를 만든다. PC의 브라우저와 VSCode와 Confluence에서 같은 편집기를 쓴다.",
+      "when": [],
+      "inputs": [
+       "작업 범위",
+       "재현 절차",
+       "형식 문서",
+       "예시 작업 프로세스",
+       "글쓰기 규칙",
+       "시험용 LLM"
+      ],
+      "reinputs": [],
+      "outputs": [
+       "시험할 편집기",
+       "도구 설명",
+       "AI 시험 결과",
+       "직접 사용 결과",
+       "회귀 검사 결과"
+      ],
+      "steps": [],
+      "order": [
+       "Editor Analysis",
+       "Editor Design",
+       "Editor Authoring",
+       "Editor Verification"
+      ],
+      "notes": [],
+      "children": [
+       {
+        "id": "work_process/editor_development_work_process/editor/analysis",
+        "kind": "type",
+        "name": "analysis",
+        "en": "Editor Analysis",
+        "ko": "편집기 분석",
+        "desc": "사용자가 어디서 걸리는지 찾는다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/editor/analysis/usage_walkthrough",
+          "kind": "item",
+          "name": "usage_walkthrough",
+          "en": "Usage Walkthrough",
+          "ko": "사용 흐름 살피기",
+          "desc": "키보드와 마우스로 처음부터 끝까지 써 본다.",
+          "when": [],
+          "inputs": [
+           "작업 범위",
+           "재현 절차"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "걸리는 곳 목록"
+          ],
+          "steps": [
+           "누를 때마다 초점이 어디로 가는지 적는다.",
+           "마우스로 되는 일이 키보드로도 되는지 본다.",
+           "손이 여러 번 가는 일을 센다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/editor/design",
+        "kind": "type",
+        "name": "design",
+        "en": "Editor Design",
+        "ko": "편집기 설계",
+        "desc": "화면과 AI가 하는 일을 정한다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/editor/design/ai_tool_design",
+          "kind": "item",
+          "name": "ai_tool_design",
+          "en": "AI Tool Design",
+          "ko": "AI 도구 설계",
+          "desc": "사용자가 하는 일은 AI도 할 수 있어야 한다.",
+          "when": [],
+          "inputs": [
+           "화면 설계안",
+           "작업 범위"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "AI 도구 정의"
+          ],
+          "steps": [
+           "사용자의 명령마다 AI가 쓸 도구를 짝짓는다.",
+           "사용자에게 확인받을 일을 정한다.",
+           "잘못 부르면 돌려줄 말을 정한다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/editor/design/screen_design",
+          "kind": "item",
+          "name": "screen_design",
+          "en": "Screen Design",
+          "ko": "화면 설계",
+          "desc": "VSCode처럼 창을 나누고, 같은 일을 하는 단추는 한 곳에만 둔다.",
+          "when": [],
+          "inputs": [
+           "걸리는 곳 목록",
+           "작업 범위"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "화면 설계안"
+          ],
+          "steps": [
+           "단추와 메뉴와 단축키의 자리를 정한다.",
+           "보기 모드와 수정 모드에서 보일 것을 나눈다.",
+           "좁은 화면에서 볼 것을 정한다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/editor/authoring",
+        "kind": "type",
+        "name": "authoring",
+        "en": "Editor Authoring",
+        "ko": "편집기 작성",
+        "desc": "설계대로 코드와 설명을 쓴다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/editor/authoring/ai_tool_coding",
+          "kind": "item",
+          "name": "ai_tool_coding",
+          "en": "AI Tool Coding",
+          "ko": "AI 도구 코드 작성",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "AI 도구 정의",
+           "화면 코드"
+          ],
+          "reinputs": [
+           "AI 시험 결과"
+          ],
+          "outputs": [
+           "AI 도구 코드"
+          ],
+          "steps": [
+           "도구의 설명과 인자를 적는다.",
+           "잘못 적은 인자는 막고 고치는 법을 돌려준다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/editor/authoring/check_authoring",
+          "kind": "item",
+          "name": "check_authoring",
+          "en": "Check Authoring",
+          "ko": "검사 작성",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "재현 절차",
+           "화면 설계안"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "검사 스크립트"
+          ],
+          "steps": [
+           "재현 절차를 그대로 검사로 옮긴다.",
+           "고치기 전의 편집기에서 실패하는지 본다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/editor/authoring/core_coding",
+          "kind": "item",
+          "name": "core_coding",
+          "en": "Core Coding",
+          "ko": "문서 처리 코드 작성",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "형식 문서",
+           "작업 범위"
+          ],
+          "reinputs": [
+           "회귀 검사 결과"
+          ],
+          "outputs": [
+           "문서 처리 코드"
+          ],
+          "steps": [
+           "md를 읽고 쓰는 코드를 고친다.",
+           "문제를 찾아 알리는 코드를 고친다.",
+           "문서에서 BPMN을 만드는 코드를 고친다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/editor/authoring/editor_build",
+          "kind": "item",
+          "name": "editor_build",
+          "en": "Editor Build",
+          "ko": "편집기 만들기",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "문서 처리 코드",
+           "화면 코드",
+           "AI 도구 코드",
+           "형식 문서",
+           "예시 작업 프로세스"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "시험할 편집기"
+          ],
+          "steps": [
+           "파일을 하나로 묶어 편집기를 만든다.",
+           "모든 작업 프로세스의 BPMN을 다시 만든다.",
+           "VSCode 확장을 만든다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/editor/authoring/guide_writing",
+          "kind": "item",
+          "name": "guide_writing",
+          "en": "Guide Writing",
+          "ko": "도구 설명 작성",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "화면 코드",
+           "글쓰기 규칙"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "도구 설명"
+          ],
+          "steps": [
+           "바뀐 사용법을 적는다.",
+           "화면에 보이는 말과 같은 말로 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/editor/authoring/screen_coding",
+          "kind": "item",
+          "name": "screen_coding",
+          "en": "Screen Coding",
+          "ko": "화면 코드 작성",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "화면 설계안",
+           "문서 처리 코드"
+          ],
+          "reinputs": [
+           "직접 사용 결과",
+           "회귀 검사 결과"
+          ],
+          "outputs": [
+           "화면 코드"
+          ],
+          "steps": [
+           "설계대로 화면을 고친다.",
+           "화면의 말을 짧고 익숙한 한국어로 적는다.",
+           "다시 그려도 초점과 보던 자리가 남게 한다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/editor/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "Editor Verification",
+        "ko": "편집기 검증",
+        "desc": "만든 편집기를 확인한다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/editor/verification/ai_check",
+          "kind": "item",
+          "name": "ai_check",
+          "en": "AI Check",
+          "ko": "AI 시험",
+          "desc": "",
+          "when": [
+           {
+            "text": "버전 확정까지"
+           }
+          ],
+          "inputs": [
+           "시험할 편집기",
+           "시험용 LLM"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "AI 시험 결과"
+          ],
+          "steps": [
+           "사용자가 할 만한 말을 시켜 본다.",
+           "도구를 일부러 잘못 불러 본다.",
+           "도중에 말을 걸고 직접 고쳐 본다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/editor/verification/hands_on_use",
+          "kind": "item",
+          "name": "hands_on_use",
+          "en": "Hands On Use",
+          "ko": "직접 사용",
+          "desc": "",
+          "when": [
+           {
+            "text": "버전 확정까지"
+           }
+          ],
+          "inputs": [
+           "시험할 편집기",
+           "걸리는 곳 목록"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "직접 사용 결과"
+          ],
+          "steps": [
+           "걸리던 곳을 다시 눌러 본다.",
+           "빈 폴더에서 작업 프로세스 하나를 만들어 본다.",
+           "화면을 찍어 겹치거나 잘린 곳을 본다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/editor/verification/regression_check",
+          "kind": "item",
+          "name": "regression_check",
+          "en": "Regression Check",
+          "ko": "회귀 검사",
+          "desc": "",
+          "when": [
+           {
+            "text": "버전 확정까지"
+           }
+          ],
+          "inputs": [
+           "시험할 편집기",
+           "검사 스크립트"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "회귀 검사 결과"
+          ],
+          "steps": [
+           "모든 검사를 돌린다.",
+           "실패하면 편집기와 검사 가운데 무엇이 틀렸는지 가린다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/editor_development_work_process/release",
+      "kind": "phase",
+      "name": "release",
+      "en": "Release",
+      "ko": "배포",
+      "desc": "내려받은 파일만으로 모든 기능을 쓸 수 있게 묶는다.",
+      "when": [],
+      "inputs": [
+       "직접 사용 결과",
+       "회귀 검사 결과",
+       "AI 시험 결과",
+       "형식 검토 결과",
+       "예시 검토 결과",
+       "시험할 편집기",
+       "도구 설명",
+       "작업 범위"
+      ],
+      "reinputs": [],
+      "outputs": [
+       "배포한 편집기"
+      ],
+      "steps": [],
+      "order": [
+       "Release Decision",
+       "Release Authoring",
+       "Release Verification"
+      ],
+      "notes": [],
+      "children": [
+       {
+        "id": "work_process/editor_development_work_process/release/decision",
+        "kind": "type",
+        "name": "decision",
+        "en": "Release Decision",
+        "ko": "배포 결정",
+        "desc": "배포해도 되는지 정한다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/release/decision/release_readiness_review",
+          "kind": "item",
+          "name": "release_readiness_review",
+          "en": "Release Readiness Review",
+          "ko": "배포 판단",
+          "desc": "",
+          "when": [
+           {
+            "text": "버전 확정까지"
+           }
+          ],
+          "inputs": [
+           "직접 사용 결과",
+           "회귀 검사 결과",
+           "AI 시험 결과",
+           "형식 검토 결과",
+           "예시 검토 결과"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "배포 판단 결과"
+          ],
+          "steps": [
+           "실패한 검사가 없는지 본다.",
+           "확인하지 못한 것을 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/release/authoring",
+        "kind": "type",
+        "name": "authoring",
+        "en": "Release Authoring",
+        "ko": "배포 작성",
+        "desc": "버전을 정하고 묶음을 만든다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/release/authoring/release_packaging",
+          "kind": "item",
+          "name": "release_packaging",
+          "en": "Release Packaging",
+          "ko": "배포 묶음 만들기",
+          "desc": "",
+          "when": [
+           {
+            "text": "버전 확정부터"
+           }
+          ],
+          "inputs": [
+           "시험할 편집기",
+           "도구 설명",
+           "버전"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "배포 묶음"
+          ],
+          "steps": [
+           "편집기와 확장과 스킬과 예시를 모은다.",
+           "모두 담은 zip을 만든다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/release/authoring/version_marking",
+          "kind": "item",
+          "name": "version_marking",
+          "en": "Version Marking",
+          "ko": "버전 올리기",
+          "desc": "",
+          "when": [
+           {
+            "text": "버전 확정부터"
+           }
+          ],
+          "inputs": [
+           "배포 판단 결과",
+           "작업 범위"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "버전",
+           "변경 설명"
+          ],
+          "steps": [
+           "편집기의 버전을 올린다.",
+           "무엇이 달라졌는지 사용자의 말로 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/release/verification",
+        "kind": "type",
+        "name": "verification",
+        "en": "Release Verification",
+        "ko": "배포 검증",
+        "desc": "받은 사람이 쓸 수 있는지 확인한다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/release/verification/publication_check",
+          "kind": "item",
+          "name": "publication_check",
+          "en": "Publication Check",
+          "ko": "배포 확인",
+          "desc": "",
+          "when": [
+           {
+            "text": "버전 확정부터"
+           }
+          ],
+          "inputs": [
+           "배포 묶음",
+           "업데이트 시험 결과",
+           "변경 설명"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "배포한 편집기"
+          ],
+          "steps": [
+           "올라간 파일의 수를 센다.",
+           "내려받아 열어 본다.",
+           "확인하지 못한 것까지 사용자에게 알린다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/release/verification/update_check",
+          "kind": "item",
+          "name": "update_check",
+          "en": "Update Check",
+          "ko": "업데이트 시험",
+          "desc": "",
+          "when": [
+           {
+            "text": "버전 확정부터"
+           }
+          ],
+          "inputs": [
+           "배포 묶음"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "업데이트 시험 결과"
+          ],
+          "steps": [
+           "쓰던 폴더에 새 버전을 덮어 본다.",
+           "사용자가 만든 작업 프로세스가 그대로인지 본다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "work_process/editor_development_work_process/use",
+      "kind": "phase",
+      "name": "use",
+      "en": "Use",
+      "ko": "사용",
+      "desc": "내부망에서 쓰고, 쓰면서 나온 말을 다음 요청으로 돌려보낸다.",
+      "when": [],
+      "inputs": [
+       "배포한 편집기"
+      ],
+      "reinputs": [],
+      "outputs": [
+       "사용자 의견",
+       "남은 문제"
+      ],
+      "steps": [],
+      "order": [
+       "Internal Transfer",
+       "Use Feedback"
+      ],
+      "notes": [],
+      "children": [
+       {
+        "id": "work_process/editor_development_work_process/use/transfer",
+        "kind": "type",
+        "name": "transfer",
+        "en": "Internal Transfer",
+        "ko": "내부망 반영",
+        "desc": "내부망에서 새 버전을 쓰게 한다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/use/transfer/internal_update",
+          "kind": "item",
+          "name": "internal_update",
+          "en": "Internal Update",
+          "ko": "내부망 업데이트",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "배포한 편집기"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "내부망 편집기"
+          ],
+          "steps": [
+           "zip을 내부망으로 옮긴다.",
+           "쓰던 폴더를 골라 새 버전으로 바꾼다.",
+           "Confluence의 편집기 첨부 파일을 바꾼다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": "work_process/editor_development_work_process/use/feedback",
+        "kind": "type",
+        "name": "feedback",
+        "en": "Use Feedback",
+        "ko": "사용 의견",
+        "desc": "쓰면서 나온 것을 모은다.",
+        "when": [],
+        "inputs": [],
+        "reinputs": [],
+        "outputs": [],
+        "steps": [],
+        "order": [],
+        "notes": [],
+        "children": [
+         {
+          "id": "work_process/editor_development_work_process/use/feedback/feedback_collection",
+          "kind": "item",
+          "name": "feedback_collection",
+          "en": "Feedback Collection",
+          "ko": "의견 모으기",
+          "desc": "",
+          "when": [],
+          "inputs": [
+           "내부망 편집기"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "사용자 의견"
+          ],
+          "steps": [
+           "헷갈린 말과 불편한 동선을 듣는다.",
+           "고쳐 달라는 말을 그대로 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         },
+         {
+          "id": "work_process/editor_development_work_process/use/feedback/field_check",
+          "kind": "item",
+          "name": "field_check",
+          "en": "Field Check",
+          "ko": "현장 확인",
+          "desc": "개발하는 곳에서 확인하지 못한 것을 본다.",
+          "when": [],
+          "inputs": [
+           "내부망 편집기"
+          ],
+          "reinputs": [],
+          "outputs": [
+           "남은 문제"
+          ],
+          "steps": [
+           "Confluence에서 열고 저장해 본다.",
+           "내부망 LLM에게 일을 시켜 본다.",
+           "안 되는 것과 나온 말을 그대로 적는다."
+          ],
+          "order": [],
+          "notes": [],
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "products": [
+     {
+      "id": "work_process/editor_development_work_process/work_product/release_package",
+      "kind": "product",
+      "name": "release_package",
+      "en": "Release Package",
+      "ko": "배포 묶음",
+      "desc": "내부망으로 한 번에 옮기는 파일 묶음이다. 편집기, VSCode 확장, AI 스킬, 예시, 폴더를 새 버전으로 바꾸는 스크립트가 들어 있다.",
+      "when": [],
+      "inputs": [],
+      "reinputs": [],
+      "outputs": [],
+      "steps": [],
+      "order": [],
+      "notes": [],
+      "links": [
+       "https://github.com/urmsori/fsw_work_process/releases"
+      ],
+      "children": []
+     },
+     {
+      "id": "work_process/editor_development_work_process/work_product/reproduction_steps",
+      "kind": "product",
+      "name": "reproduction_steps",
+      "en": "Reproduction Steps",
+      "ko": "재현 절차",
+      "desc": "문제가 나오는 가장 짧은 순서다. 연 파일, 누른 키와 단추, 나온 말을 차례대로 적는다. 검사는 이 순서를 그대로 옮긴 것이다.",
+      "when": [],
+      "inputs": [],
+      "reinputs": [],
+      "outputs": [],
+      "steps": [],
+      "order": [],
+      "notes": [],
+      "links": [],
+      "children": []
+     }
+    ]
+   },
+   {
     "id": "work_process/fsw_development_work_process",
     "kind": "process",
     "name": "fsw_development_work_process",
