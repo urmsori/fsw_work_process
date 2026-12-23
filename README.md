@@ -11,6 +11,7 @@ PC에서는 VSCode와 git으로 고치고, Confluence에서는 페이지에 넣�
 필요한 것은 [Release](https://github.com/urmsori/fsw_work_process/releases/latest)에서 받는다.
 
 - VSCode에서는 확장 `fsw_work_process.vsix`를 설치한다. Node.js 없이 모든 기능을 쓴다.
+- 이미 받은 폴더를 새 버전으로 바꿀 때는 `fsw_work_process_all.zip`의 압축을 풀고 `update.cmd`를 실행한다.
 - 브라우저에서는 `work_process_editor.html`을 연다. 예시를 고르면 BPMN으로 둘러볼 수 있다.
 
 ## 디렉토리

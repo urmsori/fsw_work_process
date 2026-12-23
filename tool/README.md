@@ -21,12 +21,22 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 
 편집기의 버전이 바뀌면 GitHub Actions가 Release를 만든다. Release만 받으면 모든 기능을 쓸 수 있다.
 
+- `fsw_work_process_all.zip`은 아래 파일을 모두 담은 것이다. 이미 받은 폴더를 새 버전으로 바꿀 때 쓴다.
 - `fsw_work_process.vsix`는 [VSCode 확장](../vscode_extension/README.md)이다. 편집기, 검사, BPMN 만들기, PC의 편집기 서버, Confluence 동기화가 들어 있다. Node.js가 없어도 된다.
 - `work_process_skill.zip`은 AI 스킬(`.agents`)과 형식 문서다. 작업 프로세스를 둔 폴더에 푼다.
 - `work_process_editor.js`는 편집기다. Confluence에서 편집기를 새 버전으로 바꿀 때는 이 파일 하나만 옮긴다.
 - `confluence_macro.html`은 HTML Macro에 넣는 로더다. 처음 한 번만 쓴다.
 - `work_process_editor.html`은 PC에서 브라우저로 여는 편집기다.
 - `example_work_process.json`은 예시 작업 프로세스를 모은 것이다. 편집기의 `가져오기`로 넣는다.
+
+폴더를 새 버전으로 바꾸는 법은 아래와 같다. Windows에서 쓴다.
+
+1. `fsw_work_process_all.zip`의 압축을 모두 푼다.
+2. `update.cmd`를 두 번 누른다.
+3. 바꿀 폴더를 고른다. `work_process` 폴더가 들어 있는 폴더다. 다음부터는 고른 폴더가 먼저 선택되어 있다.
+4. 바꿀 파일의 목록을 보고 확인을 누른다.
+
+같은 이름의 파일만 바뀐다. 직접 만든 작업 프로세스는 그대로다. 바꾸기 전의 파일은 압축을 푼 폴더의 `backup`에 남는다. VSCode가 있으면 확장도 설치할지 묻는다. Confluence의 편집기는 바뀌지 않는다. 편집기의 `편집기 업데이트`에서 `work_process_editor.js`를 고른다.
 
 GitHub Actions는 편집기를 GitHub Pages에도 올린다. 주소는 `https://urmsori.github.io/fsw_work_process/`이다. 저장소의 Settings > Pages > Source를 GitHub Actions로 한 번 정해야 한다.
 
@@ -38,6 +48,7 @@ GitHub Actions는 편집기를 GitHub Pages에도 올린다. 주소는 `https://
 - `serve.js`는 PC에서 편집기를 띄운다.
 - `sync.js`는 PC와 Confluence를 동기화한다.
 - `app.js`, `app.css`, `page.html`은 편집기다.
+- `update/`에는 받은 폴더를 새 버전으로 바꾸는 스크립트를 둔다.
 - `vendor/`에는 BPMN을 그리는 라이브러리를 둔다.
 
 ## PC에서 고치기

@@ -1,0 +1,2 @@
+# Windows에서 실행하는 파일은 줄바꿈을 바꾸지 않는다.
+tool/update/* -text
