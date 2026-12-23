@@ -140,7 +140,7 @@
   const fileLink = name => FILES + String(name).replace(/[%\s()<>[\]]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
   const fileOfLink = url => { if (!String(url).startsWith(FILES)) return ''; try { return decodeURIComponent(url.slice(FILES.length)); } catch (e) { return ''; } };
   function index(data) {
-    const ix = { byId: {}, parent: {}, succs: {}, all: [], items: [], io: () => ({ producer: {}, consumers: {} }) };
+    const ix = { byId: {}, parent: {}, succs: {}, loose: [], all: [], items: [], io: () => ({ producer: {}, consumers: {} }) };
     if (!data) return ix;
     (function walk(n, p) { ix.byId[n.id] = n; if (p) ix.parent[n.id] = p.id; kids(n).forEach(c => walk(c, n)); })(data, null);
     ix.all = Object.values(ix.byId);
@@ -158,6 +158,15 @@
     /* 입력이나 출력의 이름으로 그것을 설명하는 문서를 찾는다. 국문 이름이 같으면 그 문서다. */
     ix.productOf = (id, name) => { const proc = ix.byId[ix.processOf(id)]; return (proc && (proc.products || []).find(x => x.ko === inName(name))) || null; };
     ix.phaseOf = up('phase'); ix.typeOf = up('type'); ix.processOf = up('process');
+    /* 입출력물은 작업 항목에 딸린 것이 아니다. 같은 작업 프로세스에서 이름이 같으면 하나다. 설명 문서가 없는 것도 하나로 센다. */
+    const plainId = (proc, name) => idIn(ix.byId[proc], 'product', '=' + encodeURIComponent(name));
+    ix.all.filter(n => n.kind === 'item' || n.kind === 'phase').forEach(n => [...n.inputs, ...(n.reinputs || []), ...(n.outputs || [])].forEach(t => {
+      const name = inName(t), proc = ix.processOf(n.id), id = name && plainId(proc, name);
+      if (!name || ix.byId[id] || ix.productOf(n.id, name)) return;
+      const x = { id, kind: 'product', loose: true, name: '', en: '', ko: name, desc: '', links: [], notes: [], children: [] };
+      ix.byId[id] = x; ix.parent[id] = proc; ix.loose.push(x);
+    }));
+    ix.goodOf = (id, name) => ix.productOf(id, name) || ix.byId[plainId(ix.processOf(id), inName(name))] || null;
     ix.all.filter(n => n.kind === 'process').forEach(proc => {
       const linked = new Set();
       /* 작업 페이즈의 순서는 작업 페이즈에 적은 입력이 정한다. 적은 것이 없으면 그 안에서 가장 먼저 하는 작업 항목의 차례를 따른다. */

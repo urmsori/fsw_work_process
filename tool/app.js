@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.30.0';
+const VER = '0.31.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -181,8 +181,17 @@ const pick = id => { picked = new Set([id]); anchor = id; selFlow = null; go(id)
 const link = id => el('button', { class: 'chip', title: '이 항목으로 갑니다', onclick: () => pick(id) }, ix.byId[id].ko);
 const unfold = () => ix.all.forEach(n => { if (n.kind !== 'type' && n.kind !== 'item') expanded.add(n.id); });
 function toggle(id) { if (expanded.has(id)) expanded.delete(id); else expanded.add(id); render(true); }
-function reindex() { ix = WP.index(DATA); }
-const targets = () => { const t = ix.all.filter(n => picked.has(n.id)); return t.length ? t : ix.byId[sel] ? [ix.byId[sel]] : []; };
+function reindex() {
+  const was = ix.byId[sel]; ix = WP.index(DATA);
+  /* 입출력물은 설명 문서를 만들거나 지워도 같은 것이다. 보던 것을 놓치지 않는다. */
+  if (!was || was.kind !== 'product' || ix.byId[sel]) return;
+  const now = ix.goodOf(ix.parent[was.id] || was.id.split('/').slice(0, 2).join('/'), was.ko);
+  if (!now) return;
+  picked = new Set([now.id]); anchor = sel = now.id;
+  const at = '#wp=' + encodeURIComponent(now.id);
+  try { history.replaceState(null, '', at); } catch (e) { location.hash = at; }
+}
+const targets = () => { const t = [...ix.all, ...ix.loose].filter(n => picked.has(n.id)); return t.length ? t : ix.byId[sel] ? [ix.byId[sel]] : []; };
 const one = () => { const t = targets(); return t.length === 1 ? t[0] : null; };
 const fixed = n => !!(n.h && n.h.root);
 const below = n => { const out = []; (function walk(x) { WP.kids(x).forEach(c => { out.push(c); walk(c); }); })(n); return out; };
@@ -236,7 +245,7 @@ async function stepBack(from, to, done) {
   try { await fit(plan, done); tidy(); } catch (e) { toast('실행 취소하다 멈췄습니다. ' + e.message); }
   hist.busy = false;
   toast(done + '.' + (step.what.length ? ` ${step.what[0]}${step.what.length > 1 ? ` 외 ${step.what.length - 1}개` : ''}.` : ''), 'ok');
-  const back = trail.slice().reverse().find(id => ix.byId[id]);
+  const back = (ix.byId[sel] || {}).kind === 'product' ? sel : trail.slice().reverse().find(id => ix.byId[id]);
   if (back && back !== sel) go(back); else render(true);
   return undefined;
 }
@@ -364,11 +373,11 @@ async function setField(n, key, value) {
   }
   /* 입출력물의 이름은 그것을 적은 입력과 출력에서도 함께 바꾼다. */
   if (key === 'ko' && n.kind === 'product') {
-    if (ix.productOf(n.id, value)) { toast('그 이름을 설명하는 문서가 이미 있습니다.'); return render(true); }
     const all = usersOf(n), was = n.ko, swap = l => (l || []).map(x => (WP.inName(x) === was ? WP.withLink(value, WP.linkOf(x)) : x));
+    if (ix.productOf(n.id, value) || (all.length && ix.goodOf(n.id, value))) { toast('같은 이름의 입출력물이 이미 있습니다.'); return render(true); }
     all.forEach(x => { x.inputs = swap(x.inputs); x.reinputs = swap(x.reinputs); x.outputs = swap(x.outputs); });
     n.ko = value; log(`${was}의 이름을 ${value}${jo(value, '으로', '로')} 바꿨습니다` + (all.length ? ` (${all.length}곳)` : ''));
-    return commit([n, ...all]);
+    return commit(n.loose ? all : [n, ...all]);
   }
   log(`${n.ko}의 ${label}을 수정했습니다`);
   n[key] = value;
@@ -377,13 +386,13 @@ async function setField(n, key, value) {
 }
 /* 입출력물의 이름을 입력이나 출력에 적은 것들 */
 const usersOf = n => ix.all.filter(x => linkable(x) && ix.processOf(x.id) === ix.processOf(n.id) && [...x.inputs, ...(x.reinputs || []), ...(x.outputs || [])].some(t => WP.inName(t) === n.ko));
-/* 입력이나 출력을 설명하는 문서로 간다. 없으면 만든다. */
-async function openProduct(n, name) {
-  name = WP.inName(name);
-  const had = ix.productOf(n.id, name);
-  if (had) return pick(had.id);
+/* 입력이나 출력의 이름을 누르면 그 입출력물로 간다. */
+const openGood = (n, name) => { const x = ix.goodOf(n.id, name); return x ? pick(x.id) : undefined; };
+/* 입출력물의 설명 문서를 만든다. */
+async function describe(n) {
   if (lock()) return toast(lock());
-  const proc = ix.byId[ix.processOf(n.id)], v = await ask(`${name}의 설명 문서`, [{ name: 'en', label: '영문 이름 (파일 이름이 됩니다)', placeholder: 'Code Review Report' }, { name: 'desc', label: '설명 (없어도 됩니다)', area: true }, { name: 'url', label: '링크 (없어도 됩니다)', placeholder: 'https://' }], '만들기',
+  const name = n.ko;
+  const proc = ix.byId[ix.processOf(n.id)], v = await ask(`${name}의 설명과 링크`, [{ name: 'en', label: '영문 이름 (파일 이름이 됩니다)', placeholder: 'Code Review Report' }, { name: 'desc', label: '설명 (없어도 됩니다)', area: true }, { name: 'url', label: '링크 (없어도 됩니다)', placeholder: 'https://' }], '만들기',
     '이 작업 프로세스에서 같은 이름을 쓰는 입력과 출력이 이 문서를 함께 씁니다.', { check: f => whyNot(proc, 'product', { en: f.en, ko: name }) });
   if (!v) return undefined;
   const made = await makeNode(proc, 'product', { en: v.en, ko: name, desc: v.desc, links: v.url ? [WP.withLink(name, v.url)] : [] });
@@ -1062,7 +1071,7 @@ async function aiWait(signal) {
 const brief = n => ({ id: n.id, kind: KIND[n.kind], en: n.en, ko: n.ko });
 const whole = n => Object.assign(brief(n), { desc: n.desc || '', when: (n.when || []).map(w => w.text), inputs: n.inputs || [], reinputs: n.reinputs || [], outputs: n.outputs || [], steps: n.steps || [], order: n.order || [], links: n.links,
   children: (n.children || []).map(c => c.id), before: ix.refs(n), after: ix.succs[n.id] || [] });
-const need = id => { const n = ix.byId[id]; if (!n) throw new Error(`${id}는 없다. list로 id를 확인한다.`); return n; };
+const need = id => { const n = ix.byId[id]; if (n && n.loose) throw new Error('설명 문서가 없는 입출력물이다. describe로 적는다. 이름은 rename_output으로 바꾼다.'); if (!n) throw new Error(`${id}는 없다. list로 id를 확인한다.`); return n; };
 const texts = v => (Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : null);
 /* AI에게 고쳐 달라고 말했으면 수정 모드로 바꾼다. */
 const canWrite = () => { if (!store) throw new Error('읽기 전용이다. 사용자가 폴더를 열어야 고칠 수 있다.'); setMode(true, true); };
@@ -1290,7 +1299,7 @@ const AI_RUN = {
   getBpmn: 'BPMN을 다운로드한다', getSvg: 'SVG를 다운로드한다', getPng: 'PNG를 다운로드한다', exportAll: '전부를 json으로 내보낸다', importAll: 'json을 가져온다', example: '예시를 연다. example에 이름을 적는다', openFolder: '폴더를 연다',
   copyApp: '편집기를 복사한다', updateApp: '편집기를 업데이트한다', side: '트리를 열고 닫는다', props: '속성을 열고 닫는다', panel: '아래 창을 열고 닫는다', full: '전체 화면을 켜고 끈다',
 };
-const AI_AS = { mode: '', rename: 'update', create: 'create', next: 'create', dup: 'duplicate', changes: 'changes', revert: 'revert', copy: 'duplicate', cut: 'move', paste: 'duplicate', goNext: 'view', goPrev: 'view', keys: '', move: 'move', link: 'connect', relink: 'disconnect', md: 'write_md', del: 'delete', filter: 'view', palette: 'view', ai: '' };
+const AI_AS = { mode: '', describe: 'describe', rename: 'update', create: 'create', next: 'create', dup: 'duplicate', changes: 'changes', revert: 'revert', copy: 'duplicate', cut: 'move', paste: 'duplicate', goNext: 'view', goPrev: 'view', keys: '', move: 'move', link: 'connect', relink: 'disconnect', md: 'write_md', del: 'delete', filter: 'view', palette: 'view', ai: '' };
 const AI_TAP = ['importAll', 'openFolder', 'copyApp', 'updateApp'];
 {
   const c = WPAI.TOOLS.find(t => t.function.name === 'run').function.parameters.properties.command;
@@ -1463,8 +1472,14 @@ const lock = () => (!store ? NEED : editing ? '' : VIEWING);
 function setMode(on, quiet) {
   if (editing === on) return;
   editing = on; if (!quiet) keep('wp-edit', on);
-  if (linking) linkStop(); selFlow = null; lastXml = ''; render(true);
+  if (linking) linkStop();
+  /* 두 모드는 속성의 높이가 다르다. 맨 위에 보이던 제목을 찾아 같은 높이에 둔다. */
+  const box = $('props'), top = () => box.getBoundingClientRect().top, heads = () => [...box.querySelectorAll('dt, h3')], name = h => (h.firstChild ? h.firstChild.textContent : '').replace('국문 이름', '이름');
+  const seen = box.scrollTop ? heads().map(h => [name(h), h.getBoundingClientRect().top - top()]).filter(x => x[1] > -10) : [];
+  render(true);
+  for (const [t, y] of seen) { const h = heads().find(x => name(x) === t); if (h) { box.scrollTop += h.getBoundingClientRect().top - top() - y; break; } }
 }
+const NODOC = '아직 설명 문서가 없습니다.';
 const some = () => (targets().length ? '' : '먼저 선택하세요.');
 const itemsOnly = () => (targets().every(n => n.kind === 'item') ? '' : '작업 항목에만 쓸 수 있습니다.');
 /* 받침에 맞는 조사를 고른다. '로'는 ㄹ 받침 뒤에서도 '로'다. */
@@ -1472,6 +1487,7 @@ const jo = (word, withFinal, without) => { const c = String(word).trim().slice(-
 const n_ = label => { const k = targets().length; return k > 1 ? `선택한 ${k}개 ${label}` : label; };
 const zoomBy = step => viewer && viewer.get('zoomScroll').stepZoom(step);
 const CMD = {
+  describe: { label: '설명과 링크 적기', why: () => lock() || (one() && one().loose ? '' : '설명 문서가 없는 입출력물을 선택해야 합니다.'), run: () => describe(one()) },
   rename: { label: '이름 바꾸기', key: 'F2', why: () => lock() || (one() ? (one().kind === 'root' || fixed(one()) ? '이 페이지의 이름은 Confluence에서 바꿔야 합니다.' : '') : '하나만 선택해야 합니다.'), run: () => focusProp('국문 이름') },
   create: { label: () => { const s = spot(one()); return s && s.kind ? `여기에 새 ${KIND[s.kind]}` : '여기에 새로 만들기'; }, key: 'A',
     why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? (one() ? '입출력물은 그것을 적은 입력이나 출력에서 만들어야 합니다.' : '하나만 선택해야 합니다.') : ''); },
@@ -1485,7 +1501,7 @@ const CMD = {
   down: { label: '아래로 이동', key: 'Alt+ArrowDown', show: 'Alt+↓', why: () => whyOrder(1), run: () => stepOrder(1) },
   move: { label: () => n_('다른 작업 유형으로 이동'), key: 'Ctrl+M', why: () => lock() || some() || itemsOnly(), run: () => moveTo(targets()) },
   link: { label: '주는 작업 항목 연결', key: 'L', why: () => lock() || (one() && linkable(one()) ? '' : '작업 페이즈나 작업 유형이나 작업 항목 하나를 선택해야 합니다.'), run: () => focusProp('주는 작업 항목 선택') },
-  md: { label: () => (canEdit() && one() && !fixed(one()) ? 'md로 수정' : 'md 보기'), why: () => (one() ? '' : '하나만 선택해야 합니다.'), run: () => editMd(one()) },
+  md: { label: () => (canEdit() && one() && !fixed(one()) ? 'md로 수정' : 'md 보기'), why: () => (!one() ? '하나만 선택해야 합니다.' : one().loose ? NODOC : ''), run: () => editMd(one()) },
   changes: { label: '변경 사항 보기', key: 'C', why: () => (store ? '' : NEED), run: () => showChanges(one() && changeOf(one().id) ? one().id : '') },
   revert: { label: () => n_('저장한 때로 되돌리기'), why: () => lock() || some() || (revertable().length ? '' : '저장한 때와 같습니다.'), run: () => revert(revertable()) },
   focus: { label: () => (focusOn ? '앞뒤만 보기 끄기' : n_('앞뒤만 보기')), key: 'F', on: () => focusOn, run: () => { focusOn = !focusOn; lastXml = ''; render(); } },
@@ -1493,7 +1509,7 @@ const CMD = {
     run: () => { const t = targets(); setHidden(t, !t.every(n => isHidden(n.id))); } },
   solo: { label: () => n_('이것만 보기').replace('개 이것만', '개만'), key: 'Alt+H', why: () => some() || (targets().every(n => ['phase', 'type', 'item'].includes(n.kind)) ? '' : '작업 페이즈와 작업 유형과 작업 항목에만 쓸 수 있습니다.'), run: () => solo(targets()) },
   del: { label: () => (selFlow ? '연결 끊기' : n_('삭제')), key: 'Del', danger: true,
-    why: () => lock() || (selFlow ? '' : some() || (targets().some(n => n.kind === 'root' || fixed(n)) ? '맨 위는 삭제할 수 없습니다.' : '')),
+    why: () => lock() || (selFlow ? '' : some() || (targets().some(n => n.kind === 'root' || fixed(n)) ? '맨 위는 삭제할 수 없습니다.' : targets().some(n => n.loose) ? NODOC : '')),
     run: () => (selFlow ? cut(selFlow.a, selFlow.b) : removeNodes(targets())) },
   showAll: { label: '모두 표시', why: () => (hidden.size ? '' : '숨긴 것이 없습니다.'), run: () => { hidden.clear(); saveHidden(); render(true); toast('모두 표시합니다.'); } },
   level1: { label: '작업 페이즈까지 펼치기', key: '1', run: () => setLevel(1) },
@@ -1594,6 +1610,8 @@ function menuKey(e) {
   else return;
   e.preventDefault();
 }
+const MENU_GOOD = ['describe', 'rename', 'md', '-', 'changes', 'revert', '-', 'del'];
+const menuOf = n => (n && n.kind === 'product' && picked.size < 2 ? MENU_GOOD.filter(c => c !== 'describe' || n.loose) : MENU_NODE);
 const MENU_NODE = ['rename', 'create', 'next', '-', 'copy', 'cut', 'paste', 'dup', '-', 'up', 'down', 'move', 'link', 'md', 'changes', 'revert', '-', 'focus', 'hide', 'solo', '-', 'del'];
 const MENU_SPACE = ['create', '-', 'level1', 'level2', 'level3', '-', 'zoomSel', 'showAll', 'data', 'marks', 'map', 'fit', 'arrange', '-', 'getBpmn', 'getSvg', 'getPng'];
 addEventListener('pointerdown', e => { if (!$('menu').hidden && !$('menu').contains(e.target)) closeMenu(); }, true);
@@ -1606,13 +1624,13 @@ function openCmd() {
   const fill = () => {
     const raw = input.value.trim().toLowerCase(), only = raw.startsWith('>'), q = raw.replace(/^>\s*/, '');
     const many = DATA && ix.all.filter(n => n.kind === 'process').length > 1;
-    const nodes = only || !DATA ? [] : ix.all.filter(n => n.kind !== 'root' && (n.ko + ' ' + n.en).toLowerCase().includes(q)).slice(0, q ? 30 : 8)
-      .map(n => ({ label: n.ko, sub: `${KIND[n.kind]} · ${n.en}` + (many && n.kind !== 'process' ? ` · ${ix.byId[ix.processOf(n.id)].ko}` : ''), run: () => { ix.ancestors(n.id).slice(0, -1).forEach(a => expanded.add(a)); pick(n.id); } }));
-    const outs = only || !DATA || !q ? [] : ix.items.flatMap(n => (n.outputs || []).map(o => [WP.inName(o), n])).filter(([o]) => o.toLowerCase().includes(q)).slice(0, 12)
-      .map(([o, n]) => ({ label: o, sub: `출력 · ${n.ko}` + (many ? ` · ${ix.byId[ix.processOf(n.id)].ko}` : ''), run: () => pick(n.id) }));
+    /* 입출력물에는 만드는 작업 항목을 적는다. */
+    const maker = n => { const x = ix.items.find(x => ix.processOf(x.id) === ix.processOf(n.id) && (x.outputs || []).some(o => WP.inName(o) === n.ko)); return x ? `${x.ko}의 출력` : ''; };
+    const nodes = only || !DATA ? [] : [...ix.all, ...ix.loose].filter(n => n.kind !== 'root' && (n.ko + ' ' + n.en).toLowerCase().includes(q)).slice(0, q ? 30 : 8)
+      .map(n => ({ label: n.ko, sub: [KIND[n.kind], n.kind === 'product' ? maker(n) : n.en].filter(Boolean).join(' · ') + (many && n.kind !== 'process' ? ` · ${ix.byId[ix.processOf(n.id)].ko}` : ''), run: () => { ix.ancestors(n.id).slice(0, -1).forEach(a => expanded.add(a)); pick(n.id); } }));
     const cmds = Object.entries(CMD).filter(([id, c]) => id !== 'palette' && labelOf(c).toLowerCase().includes(q))
       .map(([id, c]) => { const why = c.why ? c.why() : ''; return { label: labelOf(c), sub: why || '명령', key: c.show || c.key, off: !!why, run: () => run(id) }; });
-    rows = [...nodes, ...outs, ...cmds]; at = Math.min(at, Math.max(rows.length - 1, 0));
+    rows = [...nodes, ...cmds]; at = Math.min(at, Math.max(rows.length - 1, 0));
     list.replaceChildren(...(rows.length ? rows.map((r, i) => el('div', { class: 'opt' + (i === at ? ' at' : '') + (r.off ? ' off' : ''), role: 'option', 'aria-selected': i === at ? 'true' : 'false', onpointerdown: e => { e.preventDefault(); close(); r.run(); } },
       el('span', { class: 'l' }, r.label), el('span', { class: 's' }, r.sub), r.key ? el('kbd', {}, r.key) : '')) : [el('div', { class: 'none' }, '찾는 것이 없습니다.')]));
     const cur = list.querySelector('.at'); if (cur) cur.scrollIntoView({ block: 'nearest' });
@@ -1764,7 +1782,7 @@ function renderTree() {
   const tree = $('tree');
   treeRows = [];
   if (!DATA) return tree.replaceChildren();
-  const want = query ? new Set(ix.all.filter(hits).flatMap(n => ix.ancestors(n.id))) : null;
+  const want = query ? new Set([...ix.all, ...ix.loose].filter(hits).flatMap(n => ix.ancestors(n.id))) : null;
   const rows = [];
   (function walk(n, d) {
     if (want && !want.has(n.id)) return;
@@ -1772,16 +1790,16 @@ function renderTree() {
     const eyeable = ['phase', 'type', 'item'].includes(n.kind), off = hidden.has(n.id), tip = off ? '그림에 표시' : '그림에서 숨기기';
     const diff = changeOf(n.id), mark = diff ? HOW[diff.how][0] : '';
     treeRows.push(n.id);
-    rows.push(el('div', { class: `row k-${n.kind}` + (n.id === sel ? ' current' : '') + (picked.has(n.id) ? ' picked' : '') + (eyeable && isHidden(n.id) ? ' dim' : '') + (clip && clip.cut && clip.ids.includes(n.id) ? ' cutting' : ''), role: 'treeitem', 'data-node': n.id, draggable: canEdit() && canOrder(n) ? 'true' : false, 'aria-level': d + 1,
-      'aria-selected': String(picked.has(n.id)), 'aria-expanded': has ? String(open) : false, style: `padding-left:${4 + d * 12}px`, title: `${n.ko} (${n.en})` },
+    rows.push(el('div', { class: `row k-${n.kind}` + (n.loose ? ' loose' : '') + (n.id === sel ? ' current' : '') + (picked.has(n.id) ? ' picked' : '') + (eyeable && isHidden(n.id) ? ' dim' : '') + (clip && clip.cut && clip.ids.includes(n.id) ? ' cutting' : ''), role: 'treeitem', 'data-node': n.id, draggable: canEdit() && canOrder(n) ? 'true' : false, 'aria-level': d + 1,
+      'aria-selected': String(picked.has(n.id)), 'aria-expanded': has ? String(open) : false, style: `padding-left:${4 + d * 12}px`, title: n.loose ? n.ko : `${n.ko} (${n.en})` },
       el('span', { class: 'caret' }, has ? (open ? '\u25BE' : '\u25B8') : ''), el('span', { class: 'dot' }), el('span', { class: 'label' }, lit(n.ko)),
       mark ? el('span', { class: 'mark ' + mark, title: `${HOW[diff.how][1]}. 누르면 무엇이 바뀌었는지 보입니다` }, mark) : '',
       eyeable ? el('button', { class: 'eye' + (off ? ' off' : ''), title: tip + '. Alt를 누르고 누르면 이것만 보입니다', 'aria-label': `${n.ko} ${tip}`, html: ICON.eye(off) }) : ''));
     if (open) n.children.forEach(c => walk(c, d + 1));
-    if (!open || !(n.products || []).length) return;
-    const shelf = `${n.id}/${WP.SHELF}`, list = n.products.filter(x => !want || want.has(x.id)), wide = !!want || expanded.has(shelf) || String(sel).startsWith(shelf + '/');
+    if (!open || n.kind !== 'process') return;
+    const shelf = `${n.id}/${WP.SHELF}`, list = [...(n.products || []), ...ix.loose.filter(x => ix.parent[x.id] === n.id)].filter(x => !want || want.has(x.id)).sort((a, b) => a.ko.localeCompare(b.ko, 'ko')), wide = !!want || expanded.has(shelf) || String(sel).startsWith(shelf + '/');
     if (!list.length) return;
-    rows.push(el('div', { class: 'row shelf', 'data-shelf': shelf, style: `padding-left:${4 + (d + 1) * 12}px`, title: '입력물과 출력물을 설명하는 문서' }, el('span', { class: 'caret' }, wide ? '\u25BE' : '\u25B8'), el('span', { class: 'dot' }), el('span', { class: 'label' }, `입출력물 ${list.length}`)));
+    rows.push(el('div', { class: 'row shelf', 'data-shelf': shelf, style: `padding-left:${4 + (d + 1) * 12}px`, title: '입력과 출력에 적은 것을 모두 모은 것입니다' }, el('span', { class: 'caret' }, wide ? '\u25BE' : '\u25B8'), el('span', { class: 'dot' }), el('span', { class: 'label' }, `입출력물 ${list.length}`)));
     if (wide) list.forEach(x => walk(x, d + 2));
   })(DATA, 0);
   tree.replaceChildren(...(rows.length ? rows : [el('p', { class: 'empty' }, '찾는 것이 없습니다.')]));
@@ -1834,7 +1852,7 @@ $('tree').addEventListener('contextmenu', e => {
   const n = rowOf(e);
   if (n && !picked.has(n.id)) { picked = new Set([n.id]); anchor = n.id; selFlow = null; sel = n.id; go(n.id); }
   $('tree').focus();
-  openMenu(e.clientX, e.clientY, n ? MENU_NODE : MENU_SPACE);
+  openMenu(e.clientX, e.clientY, n ? menuOf(n) : MENU_SPACE);
 });
 
 /* 가운데 위 */
@@ -1890,7 +1908,7 @@ function renderPanel() {
       bare.length ? el('li', {}, el('strong', {}, '시점 없음'), el('span', {}, `작업 항목 ${bare.length}개`)) : '')
       : el('p', { class: 'empty' }, '시점을 적은 것이 없습니다. 시점은 PDR부터, CDR까지처럼 순서와 다른 때를 글로 적습니다.');
   }
-  else if (panelTab === 'ext') body = ext.length ? el('ul', { class: 'issues' }, ext.map(x => el('li', {}, el('strong', {}, x), el('span', {}, '받는 곳'), ix.items.filter(n => inHere(n) && n.inputs.map(WP.inName).includes(x)).map(n => link(n.id)))))
+  else if (panelTab === 'ext') body = ext.length ? el('ul', { class: 'issues' }, ext.map(x => el('li', {}, el('button', { class: 'good', title: '이 입출력물을 봅니다', onclick: () => { const n = ix.items.find(n => inHere(n) && n.inputs.map(WP.inName).includes(x)); openGood(n, x); } }, x), el('span', {}, '받는 곳'), ix.items.filter(n => inHere(n) && n.inputs.map(WP.inName).includes(x)).map(n => link(n.id)))))
     : el('p', { class: 'empty' }, '없습니다. 모든 입력이 어느 작업 항목의 출력입니다.');
   else if (panelTab === 'diff') {
     const all = delta();
@@ -1982,18 +2000,26 @@ function renderProps() {
   const sub = (t, key) => { const xs = key === 'outputs' ? takers(t) : givers(t); return el('div', { class: 'sub' }, xs.length ? xs.map(x => link(x.id)) : el('span', { class: 'meta' + (key === 'outputs' ? '' : ' ext'), title: key === 'outputs' ? '입력으로 쓰는 작업 항목이 없습니다' : '어느 작업 항목의 출력도 아닙니다' }, key === 'inputs' ? '외부 입력' : key === 'outputs' ? '받는 곳 없음' : '주는 곳 없음')); };
   /* 설명 문서가 있으면 그 설명을 이름 아래에 한 줄로 보인다. 누르면 문서로 간다. */
   const about = t => { const d = ix.productOf(n.id, t), text = d && (String(d.desc || '').split('\n')[0] || (d.links || []).map(WP.inName).join(', ') || d.en); return d ? el('button', { class: 'about', title: '설명 문서를 엽니다', onclick: () => pick(d.id) }, text) : ''; };
-  const from = i => el('div', {}, el('span', {}, WP.withLink(i, ''), linkMark(n, i)), about(i), sub(i, 'inputs'));
-  const to = o => el('div', {}, el('span', {}, WP.inName(o), linkMark(n, o)), about(o), sub(o, 'outputs'));
-  /* 입출력물을 만드는 곳과 쓰는 곳 */
-  const where2 = () => { const all = usersOf(n), by = f => all.filter(x => f(x).some(t => WP.inName(t) === n.ko)).map(x => link(x.id)), row = l => el('div', { class: 'sub' }, l.length ? l : el('span', { class: 'meta' }, '없음')); add('만드는 곳', row(by(x => x.outputs || []))); add('쓰는 곳', row(by(x => [...x.inputs, ...(x.reinputs || [])]))); };
+  const goodName = t => el('button', { class: 'good', title: '이 입출력물을 봅니다', onclick: () => openGood(n, t) }, WP.inName(t));
+  const from = i => el('div', {}, el('span', {}, goodName(i), linkMark(n, i)), about(i), sub(i, 'inputs'));
+  const to = o => el('div', {}, el('span', {}, goodName(o), linkMark(n, o)), about(o), sub(o, 'outputs'));
+  /* 입출력물을 만드는 곳과 쓰는 곳. 작업 항목 하나에 딸린 것이 아니라 여럿이 함께 쓴다. */
+  const where2 = () => {
+    const all = usersOf(n), by = f => { const l = all.filter(x => f(x).some(t => WP.inName(t) === n.ko)), items = l.filter(x => x.kind === 'item'); return (items.length ? items : l).map(x => link(x.id)); }, row = (l, none) => el('div', { class: 'sub' }, l.length ? l : el('span', { class: 'meta' }, none));
+    add('만드는 곳', row(by(x => x.outputs || []), '없음 (외부 입력)')); add('쓰는 곳', row(by(x => [...x.inputs, ...(x.reinputs || [])]), '없음'));
+    /* 작업 항목의 입력이나 출력에 바로 건 링크도 모아 보인다. */
+    const own = all.flatMap(x => [...x.outputs || [], ...x.inputs, ...(x.reinputs || [])].filter(t => WP.inName(t) === n.ko && WP.linkOf(t)).map(t => el('span', {}, link(x.id), linkMark(x, t))));
+    if (own.length) add('작업 항목에 건 링크', list(own));
+  };
   if (!canEdit() || fixed(n)) {
-    add('이름', n.ko); add('영문 이름', n.en);
+    add('이름', n.ko); if (n.en) add('영문 이름', n.en);
     if (n.desc) add('설명', n.desc);
     if ((n.links || []).length) add('링크', list(n.links.map(t => el('span', {}, WP.inName(t), linkMark(n, t)))));
     if (n.kind === 'product') where2();
+    if (n.loose) return box.replaceChildren(head, dl);
     if ((n.when || []).length) add('시점', list(n.when.map(w => w.text)));
     if ((n.inputs || []).length) add('입력', list(n.inputs.map(from)));
-    if ((n.reinputs || []).length) add('재입력', list(n.reinputs.map(i => el('div', {}, el('span', {}, WP.inName(i), linkMark(n, i)), about(i), sub(i, 'reinputs')))));
+    if ((n.reinputs || []).length) add('재입력', list(n.reinputs.map(i => el('div', {}, el('span', {}, goodName(i), linkMark(n, i)), about(i), sub(i, 'reinputs')))));
     if ((n.steps || []).length) add('작업 스텝', el('ol', {}, n.steps.map(x => el('li', {}, x))));
     if ((n.outputs || []).length) add('출력', list(n.outputs.map(to)));
     if ((n.children || []).length) add(`${KIND[n.children[0].kind]} 순서`, el('ol', { class: 'seq' }, n.children.map(c => el('li', {}, link(c.id)))));
@@ -2012,6 +2038,12 @@ function renderProps() {
   const leave = () => $('tree').focus({ preventScroll: true });
   const field = (key, label) => add(label, el('input', { value: n[key] || '', 'aria-label': label, onchange: e => later(() => setField(n, key, e.target.value)), onkeydown: e => { if (e.isComposing) return; if (e.key === 'Enter') leave(); else if (e.key === 'Escape') { e.target.value = n[key] || ''; leave(); } } }));
   field('ko', '국문 이름');
+  if (n.loose) {
+    where2();
+    dl.append(el('dd', { class: 'gap' }, el('button', { class: 'btn', onclick: () => run('describe') }, '설명과 링크 적기')), el('dd', { class: 'hint' }, '이름을 바꾸면 만드는 곳과 쓰는 곳에서도 함께 바뀝니다.'));
+    box.replaceChildren(head, dl);
+    return back();
+  }
   if (store.titled && !(n.kind === 'item')) add('영문 이름', el('span', { title: 'Confluence 페이지 제목이라 페이지에서 바꿉니다' }, n.en)); else field('en', '영문 이름');
   /* 설명은 여러 줄로 적을 수 있다. 칸을 벗어나거나 Ctrl+Enter를 누르면 적힌다. */
   add('설명', el('textarea', { 'aria-label': '설명', rows: Math.min(12, Math.max(2, String(n.desc || '').split('\n').length + 1)), onchange: e => later(() => setField(n, 'desc', e.target.value)),
@@ -2060,7 +2092,7 @@ function renderProps() {
       const row = el('div', { class: 'line', tabindex: '0', 'data-list': L.key, 'data-i': i },
         el('span', { class: 'grip', draggable: 'true', title: '끌어서 순서를 바꿉니다 (Alt+↑↓)', 'aria-hidden': 'true' }, '\u283F'), L.key === 'steps' ? el('span', { class: 'num' }, `${i + 1}.`) : '', body, io ? linkMark(n, r) : '',
         io ? el('button', { class: 'lk', type: 'button', tabindex: '-1', title: '링크를 걸거나 파일을 올립니다', 'aria-label': `${L.label} ${i + 1} 링크`, onclick: () => linkRow(n, L.key, i, L.label) }, '\uD83D\uDD17') : '',
-        flow ? el('button', { class: 'lk doc' + (ix.productOf(n.id, r) ? ' has' : ''), type: 'button', tabindex: '-1', title: ix.productOf(n.id, r) ? '설명 문서를 엽니다' : '설명 문서를 만듭니다', 'aria-label': `${WP.inName(r)} 설명 문서`, onclick: () => openProduct(n, r) }, '\u2261') : '',
+        flow ? el('button', { class: 'lk doc' + (ix.productOf(n.id, r) ? ' has' : ''), type: 'button', tabindex: '-1', title: '이 입출력물을 봅니다', 'aria-label': `${WP.inName(r)} 보기`, onclick: () => openGood(n, r) }, '\u2261') : '',
         el('button', { class: 'x', title: '빼기 (Del)', 'aria-label': `${L.label} ${i + 1} 빼기`, tabindex: '-1', onclick: () => set(rows.filter((_, j) => j !== i), rows.length > 1 ? { i: Math.min(i, rows.length - 2), mode: 'row' } : { mode: 'add' }) }, '\u00D7'), meta);
       if (text !== null) body.addEventListener('click', () => edit(i, row));
       row.addEventListener('keydown', e => {
@@ -2215,7 +2247,7 @@ function makeViewer() {
     if (linking) { const to = G.elements[e.element.id]; if (to && !String(e.element.id).startsWith('Lane_')) linkPick(to); return undefined; }
     const f = flowOf(e), oe = e.originalEvent || {};
     if (f) return pickFlow(f);
-    const own = G.data.find(d => d.id === String(e.element.id).replace(/_label$/, '')), doc = own && ix.productOf(G.elements[own.task.id], own.name), id = doc ? doc.id : G.elements[own ? own.task.id : e.element.id];
+    const id = idAt(e.element.id);
     if (!id) { if (selFlow) { selFlow = null; mark(); renderStatus(); } return undefined; }
     if (oe.ctrlKey || oe.metaKey) {
       if (picked.has(id) && picked.size > 1) { picked.delete(id); return sel === id ? go([...picked][0]) : render(true); }
@@ -2231,9 +2263,9 @@ function makeViewer() {
     $('flow').focus();
     const f = flowOf(e);
     if (f) { if (pickFlow(f)) openMenu(oe.clientX, oe.clientY, ['relink', 'del']); return; }
-    const id = G.elements[e.element.id], lane = String(e.element.id).startsWith('Lane_');
+    const id = idAt(e.element.id), lane = String(e.element.id).startsWith('Lane_');
     if (id && !picked.has(id)) { picked = new Set([id]); anchor = id; selFlow = null; sel = id; go(id); }
-    openMenu(oe.clientX, oe.clientY, id && !lane ? MENU_NODE : MENU_SPACE);
+    openMenu(oe.clientX, oe.clientY, id && !lane ? menuOf(ix.byId[id]) : MENU_SPACE);
   });
   bus.on('canvas.viewbox.changed', strip);
   bus.on('canvas.viewbox.changed', renderMini);
@@ -2287,6 +2319,11 @@ function wire(from, e0) {
     addEventListener('pointermove', move); addEventListener('pointerup', up);
   });
 }
+/* 그림의 도형이 무엇인지 찾는다. 입력과 출력의 아이콘은 작업 항목이 아니라 그 입출력물이다. */
+/* 접힌 묶음은 그 안의 작업 항목까지 본다. */
+const holds = (n, key, name) => [n, ...below(n)].some(x => (x[key] || []).some(t => WP.inName(t) === name));
+const goodAt = eid => { const d = G.data.find(d => d.id === String(eid).replace(/_label$/, '')); return d ? ix.goodOf(G.elements[d.task.id], d.name) : null; };
+const idAt = eid => { const x = goodAt(eid); return x ? x.id : G.elements[eid]; };
 function mark() {
   if (!viewer || !G) return;
   const canvas = viewer.get('canvas'), registry = viewer.get('elementRegistry'), overlays = viewer.get('overlays');
@@ -2301,6 +2338,10 @@ function mark() {
     add(eid, 'sel');
     if (eid.startsWith('Lane_')) add(eid, 'lane'); else shapeId = eid;
   });
+  /* 고른 입출력물의 아이콘을 모두 밝히고, 그것을 넘기는 선도 밝힌다. */
+  const good = (ix.byId[sel] || {}).kind === 'product' ? ix.byId[sel] : null, icons = [];
+  G.data.forEach(d => { add(d.id, 'pick'); if (good && d.name === good.ko) { add(d.id, 'sel'); icons.push(d.id); } });
+  if (good) G.flows.forEach(f => { const a = f.pair && ix.byId[f.pair[0]], b = f.pair && ix.byId[f.pair[1]]; if (a && b && holds(a, 'outputs', good.ko) && (holds(b, 'inputs', good.ko) || holds(b, 'reinputs', good.ko))) add(f.id, 'hot'); });
   G.flows.forEach(f => { if (f.loop) add(f.id, 'loop'); if (f.pair && f.pair.includes(sel)) add(f.id, 'hot'); if (selFlow && f.pair && f.pair[0] === selFlow.a && f.pair[1] === selFlow.b) add(f.id, 'cut'); });
   overlays.remove({ type: 'pad' });
   const n = ix.byId[sel];
@@ -2312,6 +2353,8 @@ function mark() {
     overlays.add(shapeId, 'pad', { position: { top: ((G.nodes.find(x => x.id === shapeId) || {}).when || []).length ? -52 : -30, left: 0 }, html: pad, scale: false, show: { minZoom: 0.35 } });
   }
   if (sel !== lastSel && follow && shapeId) { const shape = registry.get(shapeId); if (shape) canvas.scrollToElement(shape, 60); }
+  /* 아이콘이 하나라도 보이면 그림을 옮기지 않는다. */
+  if (sel !== lastSel && follow && icons.length) { const vb = canvas.viewbox(), at = icons.map(i => registry.get(i)); if (!at.some(x => x.x >= vb.x && x.y >= vb.y && x.x + x.width <= vb.x + vb.width && x.y + x.height <= vb.y + vb.height)) canvas.scrollToElement(at[0], 60); }
   lastSel = sel;
 }
 async function draw(keepView) {
@@ -2350,11 +2393,11 @@ async function draw(keepView) {
   if (was !== stale) renderTools();
   const xml = WP.toBpmn(G), turn = ++drawing;
   if (!viewer) makeViewer();
-  if (xml !== lastXml || handles !== canEdit()) {
+  if (xml !== lastXml) {
     const canvas = viewer.get('canvas'), box = lastProc === proc.id && lastXml ? canvas.viewbox() : null;
     try { await viewer.importXML(xml); } catch (e) { return toast('그림을 그리지 못했습니다. ' + e.message); }
     if (turn !== drawing) return undefined;
-    lastXml = xml; lastProc = proc.id; marked = []; handles = canEdit();
+    lastXml = xml; lastProc = proc.id; marked = []; handles = false;
     if (box) {
       const reg = viewer.get('elementRegistry'), eid = hook && Object.keys(G.elements).find(e => !e.startsWith('Lane_') && G.elements[e] === hook.id), sh = eid && reg.get(eid);
       canvas.viewbox(sh && !sh.waypoints ? { x: sh.x - hook.dx, y: sh.y - hook.dy, width: box.width, height: box.height } : box);
@@ -2389,7 +2432,12 @@ async function draw(keepView) {
         overlays.add(n.id, 'tags', { position: { top: -19, left: 0 }, html: tags });
       });
     }
-    if (canEdit()) {
+  }
+  /* 연결 손잡이는 수정 모드에만 있다. 모드를 바꾸면 손잡이만 붙이고 뗀다. 그림은 다시 그리지 않아 보던 자리가 그대로다. */
+  if (handles !== canEdit()) {
+    handles = canEdit();
+    if (!handles) viewer.get('overlays').remove({ type: 'handle' });
+    else {
       const overlays = viewer.get('overlays');
       G.nodes.filter(n => n.kind === 'task').forEach(n => {
         const h = el('div', { class: 'handle', title: '누른 뒤 받을 작업 항목을 누르면 연결됩니다. 끌어다 놓아도 됩니다' });
@@ -2410,7 +2458,7 @@ async function draw(keepView) {
         });
         h.addEventListener('mousedown', e => e.stopPropagation());
         h.addEventListener('click', e => e.stopPropagation());
-        overlays.add(n.id, { position: { right: 7, top: 28 }, html: h, show: { minZoom: 0.35 } });
+        overlays.add(n.id, 'handle', { position: { right: 7, top: 28 }, html: h, show: { minZoom: 0.35 } });
       });
     }
   }
