@@ -30,3 +30,10 @@
 - 발주서
 - 마감 점검 기록
 - 영업 일지
+
+## 순서
+
+1. Closing Breakdown
+2. Closing Cleaning
+3. Closing Inventory
+4. Closing Shutdown

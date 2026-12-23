@@ -33,7 +33,7 @@ ix.all.filter(n => n.kind === 'process').forEach(proc => {
   const g = WP.graph(ix, proc), base = path.join(ROOT, proc.id, proc.name);
   fs.writeFileSync(base + '.bpmn', WP.toBpmn(g));
   fs.writeFileSync(base + '.svg', WP.toSvg(g));
-  console.log(`${proc.name}: 작업 항목 ${ix.items.filter(n => ix.processOf(n.id) === proc.id).length}개, 흐름 ${g.flows.length}개, 밖에서 받는 입력: ${WP.externals(ix, proc.id).join(', ')}`);
+  console.log(`${proc.name}: 작업 항목 ${ix.items.filter(n => ix.processOf(n.id) === proc.id).length}개, 흐름 ${g.flows.length}개, 외부 입력: ${WP.externals(ix, proc.id).join(', ')}`);
 });
 
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');

@@ -15,3 +15,10 @@
 ## 출력
 
 - 해결 확인 결과
+
+## 순서
+
+1. Maintenance Design
+2. Maintenance Authoring
+3. Maintenance Analysis
+4. Maintenance Verification

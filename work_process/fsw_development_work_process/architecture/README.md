@@ -40,3 +40,10 @@
 - 컴포넌트 인터페이스 정의
 - 소프트웨어 아키텍처 설계서
 - 예비 설계 리뷰 결과
+
+## 순서
+
+1. Architecture Analysis
+2. Architecture Design
+3. Architecture Authoring
+4. Architecture Verification

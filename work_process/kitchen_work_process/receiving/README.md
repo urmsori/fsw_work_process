@@ -18,3 +18,8 @@
 - 보관한 재료
 - 보관한 건재료
 - 온도 기록
+
+## 순서
+
+1. Receiving Inspection
+2. Receiving Storage

@@ -31,6 +31,8 @@
     fn('write_file', '글을 파일로 만들어 입력이나 출력에 단다.', { id: str('파일을 달 것의 id'), name: str('파일을 달 입력이나 출력의 이름'), file: str('파일 이름. 예: checklist.md'), text: str('파일에 적을 글') }, ['id', 'name', 'file', 'text']),
     fn('view', '사용자의 화면을 바꾼다. 문서는 바뀌지 않는다. 적은 것만 한다.', { select: list('고를 것의 id. 화면이 그곳으로 간다'), hide: list('그림에서 숨길 것의 id'), show: list('다시 보일 것의 id'), only: list('이것만 보일 것의 id'), expand: list('펼칠 것의 id'), collapse: list('접을 것의 id'), filter: str('트리를 이 이름으로 거른다. 빈 글이면 푼다'), save_view: str('지금 숨긴 것을 이 이름의 보기로 저장한다'), load_view: str('저장한 보기를 연다'), drop_view: str('저장한 보기를 지운다') }),
     fn('run', '편집기의 명령을 실행한다.', { command: { type: 'string', enum: [], description: '' }, ids: list('먼저 고를 것의 id. 고른 것에 하는 명령에만 적는다'), example: str('example에서 열 예시의 디렉토리 이름') }, ['command']),
+    fn('changes', '마지막으로 저장한 때와 달라진 것을 본다. 문서마다 뺀 줄은 -, 더한 줄은 +로 나온다.', {}),
+    fn('revert', '문서를 마지막으로 저장한 때로 되돌린다. 되돌리기 전에 changes로 무엇이 달라졌는지 본다. 사용자가 직접 고친 것은 사용자가 시킬 때만 되돌린다.', { ids: list('되돌릴 것의 id. changes에 나온 것'), field: str('한 칸만 되돌릴 때 그 칸의 이름. 예: 설명') }, ['ids']),
     fn('check', '형식과 순서의 문제를 확인한다. 고친 뒤에 부른다.', {}),
     fn('read_url', '주소의 글을 읽는다. 사용자가 주소를 주면 부른다.', { url: str('읽을 주소'), offset: { type: 'number', description: '이어 읽을 때 시작할 글자 위치' } }, ['url']),
   ];

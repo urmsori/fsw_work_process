@@ -20,3 +20,8 @@
 - 채혈 물품
 - 당일 배치표
 - 주의 수검자 명단
+
+## 순서
+
+1. Opening Inspection
+2. Opening Arrangement

@@ -28,3 +28,11 @@
 - 운영 시뮬레이터
 - 운영 요원 자격 인증서
 - 지상 준비 완료 선언
+
+## 순서
+
+1. Operation Preparation Planning
+2. Operation Preparation Authoring
+3. Operation Preparation Training
+4. Operation Preparation Validation
+5. Operation Preparation Review

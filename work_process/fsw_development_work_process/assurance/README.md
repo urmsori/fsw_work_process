@@ -50,3 +50,10 @@
 - 독립 설계 검증 결과
 - 독립 코드 검증 결과
 - 독립 확인 결과
+
+## 순서
+
+1. Assurance Analysis
+2. Assurance Design
+3. Assurance Verification
+4. Assurance Authoring

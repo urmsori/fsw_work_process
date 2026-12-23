@@ -39,3 +39,10 @@
 - 커버리지 보고
 - 최악 실행 시간 측정값
 - 메모리 사용량 측정값
+
+## 순서
+
+1. Code Analysis
+2. Code Design
+3. Code Authoring
+4. Code Verification

@@ -22,3 +22,8 @@
 - CT 검사 기록
 - 조영제 관찰 기록
 - 조영제 이상반응 보고
+
+## 순서
+
+1. Imaging Exam Assist
+2. Imaging Exam Contrast

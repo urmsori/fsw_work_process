@@ -24,3 +24,10 @@
 - 소프트웨어 유지보수 계획
 - 인수 시험 결과
 - 인도한 비행 소프트웨어
+
+## 순서
+
+1. Release Analysis
+2. Release Design
+3. Release Authoring
+4. Release Verification

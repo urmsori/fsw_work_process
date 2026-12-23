@@ -32,3 +32,10 @@
 - 단위 통합 시험 계획
 - 설계 추적표
 - 상세 설계 리뷰 결과
+
+## 순서
+
+1. Detailed Design Analysis
+2. Detailed Design Structuring
+3. Detailed Design Authoring
+4. Detailed Design Verification

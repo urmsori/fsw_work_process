@@ -28,3 +28,10 @@
 - 문진표
 - 낙상 위험 표시
 - 검사 순서표
+
+## 순서
+
+1. Reception Identification
+2. Reception Readiness
+3. Reception Guidance
+4. Reception Consent

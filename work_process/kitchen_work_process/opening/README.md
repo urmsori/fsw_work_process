@@ -28,3 +28,9 @@
 - 냉각 기록
 - 차린 스테이션
 - 당일 전달 사항
+
+## 순서
+
+1. Opening Check
+2. Opening Prep
+3. Opening Lineup

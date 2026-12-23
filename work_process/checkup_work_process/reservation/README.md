@@ -20,3 +20,8 @@
 - 장정결제
 - 대변 채취 용기
 - 확정한 예약 명단
+
+## 순서
+
+1. Reservation Booking
+2. Reservation Pre-Guidance

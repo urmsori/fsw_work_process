@@ -38,3 +38,9 @@
 - 전화 통보 기록
 - 결과지
 - 발송 기록
+
+## 순서
+
+1. Result Checkout
+2. Result Review
+3. Result Report

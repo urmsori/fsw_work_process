@@ -243,7 +243,12 @@
     });
     return out;
   }
-  const externals = (ix, proc) => [...new Set(ix.items.filter(n => !proc || ix.processOf(n.id) === proc).flatMap(n => n.inputs.map(inName).filter(i => !ix.io(ix.processOf(n.id)).producer[i])))].sort();
+  /* 외부 입력. 같은 작업 프로세스의 어느 출력도 아닌 입력이다. */
+  const extOf = (ix, n) => { const made = ix.io(ix.processOf(n.id)).producer; return n.inputs.map(inName).filter((i, k, all) => !made[i] && all.indexOf(i) === k); };
+  /* 시점 딱지가 상자 위의 x 자리를 덮는지 본다. 덮으면 화살표를 딱지까지만 긋는다. */
+  const tagW = t => Math.min(TASK_W, [...t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 10 : 6), 10));
+  const tagged = (n, x0, x) => { let at = x0; return (n.when || []).slice(0, 3).some(w => { const from = at; at += tagW(w.text) + 3; return x >= from && x <= at; }); };
+  const externals = (ix, proc) => [...new Set(ix.items.filter(n => !proc || ix.processOf(n.id) === proc).flatMap(n => extOf(ix, n)))].sort();
 
   /* 줄기의 색. 나란한 줄기를 눈으로 가르려는 것이고 뜻은 없다. 재입력은 늘 보라색이다. */
   const INKS = ['#333333', '#0b7285', '#2b8a3e', '#a61e4d', '#8a5a00', '#4c6a92'], LOOP_INK = '#7a3fb5';
@@ -252,7 +257,7 @@
   /* 상자와 선의 자리. 한 곳에서 나온 선은 한 줄기로 가다가 갈라지고, 다른 곳에서 나온 선과는 같은 길을 쓰지 않는다.
      세로로 가는 길은 칸과 칸 사이에, 가로로 멀리 가는 길은 줄의 위쪽에 둔다. 선이 많으면 그 자리를 넓힌다.
      room은 고치기 전의 자리다. 있으면 넓히지 않고 그 안에서 좁혀 놓아 상자가 움직이지 않는다. */
-  function place({ units, nodes, lanes, lines, cols, withData, room, tall, low, X0, loops }) {
+  function place({ units, nodes, lanes, lines, cols, withData, room, tall, low, X0, loops, over }) {
     const PITCH = 10, LIFT = 8, gateways = [], data = [], flows = [], nets = new Map();
     const add = (map, key, v) => (map[key] = map[key] || []).push(v);
     units.forEach(u => {
@@ -277,7 +282,7 @@
       else { k.ls = want(s.rowKey, Math.min(s.col, t.col + 0.5), Math.max(s.col, t.col + 0.5)); k.lt = want(t.rowKey, t.col, t.col + 0.5); }
       return k;
     });
-    const roomNow = { lanes: lanes.map(l => l.id), cols: {}, rows: {}, stacks: Object.fromEntries(nodes.map(n => [n.id, [n.slot, n.stack]])) };
+    const roomNow = { lanes: lanes.map(l => l.id), cols: {}, rows: {}, over: {}, stacks: Object.fromEntries(nodes.map(n => [n.id, [n.slot, n.stack]])) };
     let y = 0;
     lanes.forEach(l => {
       /* 고치는 동안에는 비게 된 줄도 그대로 둔다. */
@@ -288,8 +293,10 @@
         list.forEach(h => { let t = ends.findIndex(e => e < h.from); if (t < 0) t = ends.length; ends[t] = h.to; h.t = t; });
         const cap = room && room.rows[key] !== undefined ? room.rows[key] : ends.length, step = ends.length > cap ? Math.max(5, cap * LIFT) / ends.length : LIFT;
         list.forEach(h => { h.y = y + (h.t + 1) * step; });
-        roomNow.rows[key] = cap; l.tops[i] = y + cap * LIFT;
-        y += cap * LIFT + (l.tall ? tall : low);
+        /* 외부 입력은 상자 위에 그린다. 고치는 동안에는 새로 생긴 것의 자리만 늘리고, 없어진 것의 자리는 그대로 둔다. */
+        const head = Math.max(over[key] || 0, (room && room.over[key]) || 0);
+        roomNow.rows[key] = cap; roomNow.over[key] = head; l.tops[i] = y + cap * LIFT + head;
+        y += cap * LIFT + head + (l.tall ? tall : low);
       }
       l.h = y - l.y;
     });
@@ -348,6 +355,10 @@
       const n = u.task, x0 = colX[n.col];
       if (u.join) { u.join.box = [x0 + 10, n.cy - GW / 2, GW, GW]; flow({ s: u.join.id, t: n.id, net: u.join.id, points: [[x0 + 10 + GW, n.cy], [n.box[0], n.cy]] }); }
       if (u.split) { u.split.box = [x0 + 270, n.cy - GW / 2, GW, GW]; flow({ s: n.id, t: u.split.id, net: 'to' + u.split.id, points: [[n.outX, n.cy], [x0 + 270, n.cy]] }); n.outX = x0 + 270 + GW; }
+      if (roomNow.over[n.rowKey]) (u.ext || []).forEach((name, i, all) => {
+        const x = n.box[0] + 10 + i * (all.length > 3 ? DATA_W + 30 : 94), foot = tagged(u.node, n.box[0], x + DATA_W / 2) ? n.box[1] - 17 : n.box[1];
+        data.push({ id: `Ext_${u.id}_${i}`, name, task: n, n: u.node.inputs.map(inName).indexOf(name), ext: true, foot, box: [x, n.box[1] - 38 - DATA_H, DATA_W, DATA_H] });
+      });
       if (withData && !u.group) (u.node.outputs || []).forEach((name, i, all) => {
         data.push({ id: `Data_${u.id}_${i}`, name: inName(name), task: n, n: i, box: [n.box[0] + 10 + i * (all.length > 3 ? DATA_W + 30 : 94), n.box[1] + TASK_H + 20, DATA_W, DATA_H] });
       });
@@ -542,6 +553,15 @@
       n.stack = was && was[0] === n.slot ? was[1] : -1;
       if (n.stack >= 0) stacks.get(n.slot).add(n.stack);
     });
+    /* 고치는 동안에 새로 생긴 시작과 끝은 빈 줄이 있을 때만 그린다. 줄을 늘리면 그 아래가 모두 밀린다. 자동 정렬하면 그린다. */
+    if (opt.room) nodes.slice().forEach(n => {
+      if (n.stack >= 0 || (n.kind !== 'start' && n.kind !== 'end')) return;
+      let at = 0; while (stacks.get(n.slot).has(at)) at++;
+      if (at === 0 || opt.room.rows[n.lane.id + ':' + at] !== undefined || opt.room.rows[n.lane.id + ':0'] === undefined) return;
+      const u = units.find(x => x.starts.includes(n) || x.endNode === n);
+      if (n.kind === 'start') u.starts = u.starts.filter(x => x !== n); else { u.end = false; u.endNode = null; }
+      nodes.splice(nodes.indexOf(n), 1);
+    });
     /* 고치는 동안에는 있던 줄에 그대로 두고, 새것만 빈 줄에 놓는다. */
     nodes.forEach(n => {
       const used = stacks.get(n.slot);
@@ -549,7 +569,9 @@
       n.lane.rows = Math.max(n.lane.rows, n.stack + 1);
     });
     nodes.forEach(n => { if (withData && n.kind === 'task' && (n.unit.node.outputs || []).length) n.lane.tall = true; n.rowKey = n.lane.id + ':' + n.stack; n.inId = n.outId = n.id; });
-    const { gateways, data, flows, size } = place({ units, nodes, lanes, lines, cols, withData, room: opt.room || null, tall: ROW, low: ROW_S, X0,
+    const over = {};
+    if (withData) units.filter(u => !u.group).forEach(u => { u.ext = extOf(ix, u.node); if (u.ext.length) over[u.task.rowKey] = Math.max(over[u.task.rowKey] || 0, 62 + DATA_H - 22 + 14 * Math.min(3, Math.max(...u.ext.map(t => wrap(t, 7).length)) - 1)); });
+    const { gateways, data, flows, size } = place({ units, nodes, lanes, lines, cols, withData, room: opt.room || null, tall: ROW, low: ROW_S, X0, over,
       loops: mine.flatMap(n => ix.loops(n).map(p => [rep[p], rep[n.id]])).filter(([a, b], i, all) => a && b && a !== b && all.findIndex(x => x[0] === a && x[1] === b) === i) });
     return { name: seg(proc.id), title: proc.ko, nodes, gateways, flows, data, lanes, phases, elements, withData, marks: lines, clash: [...bad], ranks: rank, cols,
       size: size.box, room: size.room };
@@ -567,6 +589,9 @@
       `    <bpmn:participant id="Participant_${id}" name=${q(g.title)} processRef="Process_${id}" />`,
       '  </bpmn:collaboration>',
       `  <bpmn:process id="Process_${id}" name=${q(g.title)} isExecutable="false">`];
+    const outer = g.data.filter(d => d.ext);
+    if (outer.length) out.push(`    <bpmn:ioSpecification id="Process_${id}_Io">`, ...outer.map(d => `      <bpmn:dataInput id="${d.id}" name=${q(d.name)} />`),
+      '      <bpmn:inputSet>', ...outer.map(d => `        <bpmn:dataInputRefs>${d.id}</bpmn:dataInputRefs>`), '      </bpmn:inputSet>', '      <bpmn:outputSet />', '    </bpmn:ioSpecification>');
     const members = lane => [...g.nodes, ...g.gateways].filter(n => n.lane === lane).map(n => `            <bpmn:flowNodeRef>${n.id}</bpmn:flowNodeRef>`);
     if (g.phases.length) {
       out.push(`    <bpmn:laneSet id="LaneSet_${id}">`);
@@ -584,7 +609,7 @@
     const incoming = {}, outgoing = {};
     g.flows.forEach(f => { (outgoing[f.s] = outgoing[f.s] || []).push(f.id); (incoming[f.t] = incoming[f.t] || []).push(f.id); });
     const io = n => [...(incoming[n] || []).map(f => `      <bpmn:incoming>${f}</bpmn:incoming>`), ...(outgoing[n] || []).map(f => `      <bpmn:outgoing>${f}</bpmn:outgoing>`)];
-    g.data.forEach(d => out.push(`    <bpmn:dataObject id="${d.id}_Object" name=${q(d.name)} />`,
+    g.data.filter(d => !d.ext).forEach(d => out.push(`    <bpmn:dataObject id="${d.id}_Object" name=${q(d.name)} />`,
       `    <bpmn:dataObjectReference id="${d.id}" name=${q(d.name)} dataObjectRef="${d.id}_Object" />`));
     g.nodes.forEach(n => {
       if (n.kind === 'start') return out.push(`    <bpmn:startEvent id="${n.id}" name=${q(n.name)}>`, ...io(n.id), '    </bpmn:startEvent>');
@@ -601,7 +626,9 @@
         '        <bpmn:inputSet>', ...ins.map((_, i) => `          <bpmn:dataInputRefs>${n.id}_In_${i}</bpmn:dataInputRefs>`), '        </bpmn:inputSet>',
         '        <bpmn:outputSet>', ...outs.map((_, i) => `          <bpmn:dataOutputRefs>${n.id}_Out_${i}</bpmn:dataOutputRefs>`), '        </bpmn:outputSet>',
         '      </bpmn:ioSpecification>');
-      g.data.filter(d => d.task === n).forEach(d => out.push(`      <bpmn:dataOutputAssociation id="${d.id}_Association">`,
+      g.data.filter(d => d.task === n && d.ext).forEach(d => out.push(`      <bpmn:dataInputAssociation id="${d.id}_Association">`,
+        `        <bpmn:sourceRef>${d.id}</bpmn:sourceRef>`, `        <bpmn:targetRef>${n.id}_In_${d.n}</bpmn:targetRef>`, '      </bpmn:dataInputAssociation>'));
+      g.data.filter(d => d.task === n && !d.ext).forEach(d => out.push(`      <bpmn:dataOutputAssociation id="${d.id}_Association">`,
         `        <bpmn:sourceRef>${n.id}_Out_${d.n}</bpmn:sourceRef>`, `        <bpmn:targetRef>${d.id}</bpmn:targetRef>`, '      </bpmn:dataOutputAssociation>'));
       out.push('    </bpmn:task>');
     });
@@ -623,8 +650,13 @@
     g.nodes.forEach(n => out.push(...shape(n.id, n.box, n.kind === 'sub' ? ' isExpanded="false"' : '')));
     g.gateways.forEach(w => out.push(...shape(w.id, w.box)));
     g.data.forEach(d => {
-      const [x, y, w] = d.box;
-      out.push(...shape(d.id, d.box), ...edge(`${d.id}_Association`, [[x + w / 2, d.task.box[1] + TASK_H], [x + w / 2, y]]));
+      const [x, y, w, h] = d.box;
+      if (d.ext) {
+        const tall = wrap(d.name, 7).length * 14, at = shape(d.id, d.box), mid = x + w / 2;
+        at.splice(2, 0, '        <bpmndi:BPMNLabel>', `          <dc:Bounds x="${mid - 45}" y="${y - tall - 5}" width="90" height="${tall}" />`, '        </bpmndi:BPMNLabel>');
+        return out.push(...at, ...edge(`${d.id}_Association`, [[mid, y + h], [mid, d.foot]]));
+      }
+      return out.push(...shape(d.id, d.box), ...edge(`${d.id}_Association`, [[x + w / 2, d.task.box[1] + TASK_H], [x + w / 2, y]]));
     });
     g.flows.forEach(f => out.push(...edge(f.id, f.points, f.ink)));
     out.push('    </bpmndi:BPMNPlane>', '  </bpmndi:BPMNDiagram>', '</bpmn:definitions>', '');
@@ -667,6 +699,11 @@
     g.flows.filter(f => f.loop && f.first).forEach(f => { const [x, y] = f.points[f.points.length - 2], v = f.points.length > 4 ? f.points[2][0] : x; out.push(`<text x="${Math.max(x, v) + 5}" y="${y + 12}" font-size="10" fill="#7a3fb5">재입력</text>`); });
     g.data.forEach(d => {
       const [x, y, w, h] = d.box, ty = d.task.box[1] + TASK_H, lines = wrap(d.name, 7);
+      if (d.ext) {
+        out.push(`<line x1="${x + w / 2}" y1="${y + h}" x2="${x + w / 2}" y2="${d.foot}" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>`,
+          `<path d="M${x},${y} h${w - 10} l10,10 v${h - 10} h${-w} z" fill="#fff" stroke="#333"/>`, `<path d="M${x + 5},${y + 9} h8 v-4 l7,7 l-7,7 v-4 h-8 z" fill="#fff" stroke="#333"/>`);
+        return label(x + w / 2, y - 10 - (lines.length - 1) * 6.5, lines, 11);
+      }
       out.push(`<line x1="${x + w / 2}" y1="${ty}" x2="${x + w / 2}" y2="${y}" stroke="#333" stroke-dasharray="3,3" marker-end="url(#arrow)"/>`,
         `<path d="M${x},${y} h${w - 10} l10,10 v${h - 10} h${-w} z" fill="#fff" stroke="#333"/>`);
       label(x + w / 2, y + h + 10 + (lines.length - 1) * 6.5, lines, 11);
@@ -679,7 +716,7 @@
         /* 시점은 작업 항목 위에 딱지로 적는다. */
         let tx = x;
         (n.when || []).slice(0, 3).forEach(t => {
-          const tw = Math.min(w, [...t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 10 : 6), 10)), c = whenColor(t);
+          const tw = tagW(t), c = whenColor(t);
           out.push(`<rect x="${tx}" y="${y - 16}" width="${tw}" height="14" rx="7" fill="${c.bg}" stroke="${c.line}"/>`, `<text x="${tx + tw / 2}" y="${y - 5.5}" font-size="9.5" text-anchor="middle" fill="${c.ink}">${esc(t)}</text>`);
           tx += tw + 3;
         });
@@ -698,5 +735,5 @@
     return out.join('\n');
   }
 
-  return { ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

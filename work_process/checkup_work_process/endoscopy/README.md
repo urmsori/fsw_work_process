@@ -26,3 +26,10 @@
 - 퇴실 평가표
 - 귀가 안내문
 - 내시경 소독 기록
+
+## 순서
+
+1. Endoscopy Pretreatment
+2. Endoscopy Procedure
+3. Endoscopy Recovery
+4. Endoscopy Reprocessing

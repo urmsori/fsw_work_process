@@ -18,3 +18,9 @@
 
 - 위성 목록 번호
 - 초기 운영 종료 보고
+
+## 순서
+
+1. LEOP Flight Dynamics
+2. LEOP Execution
+3. LEOP Evaluation

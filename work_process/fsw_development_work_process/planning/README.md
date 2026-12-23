@@ -19,3 +19,10 @@
 - 코딩 표준
 - 소프트웨어 검증 계획
 - 계획 리뷰 결과
+
+## 순서
+
+1. Planning Analysis
+2. Planning Design
+3. Planning Authoring
+4. Planning Verification

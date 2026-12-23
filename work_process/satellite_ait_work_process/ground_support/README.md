@@ -22,3 +22,9 @@
 - 전기 지상 지원 장비 검증 기록
 - 교정 유효 목록
 - 청정도 감시 기록
+
+## 순서
+
+1. Ground Support Setup
+2. Ground Support Monitoring
+3. Ground Support Validation

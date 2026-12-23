@@ -24,3 +24,10 @@
 - 제품 보증 계획
 - 위험 등록부
 - PRR 결과
+
+## 순서
+
+1. Mission Analysis
+2. Mission Design
+3. Mission Authoring
+4. Mission Verification

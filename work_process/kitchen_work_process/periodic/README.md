@@ -30,3 +30,8 @@
 - 판매 분석
 - 실제 원가율
 - 설비 점검 기록
+
+## 순서
+
+1. Periodic Management Business
+2. Periodic Management Hygiene

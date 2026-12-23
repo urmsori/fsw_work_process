@@ -27,3 +27,9 @@
 - 열진공 시험 이상 기록
 - 열진공 시험 후 검토 결과
 - 열 모델 보정 보고서
+
+## 순서
+
+1. Thermal Vacuum Test Preparation
+2. Thermal Vacuum Test Execution
+3. Thermal Vacuum Test Review

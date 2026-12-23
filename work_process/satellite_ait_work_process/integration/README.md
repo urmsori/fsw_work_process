@@ -30,3 +30,9 @@
 - 초기 정렬 기록
 - 조립 형상 목록
 - 조립 이상 기록
+
+## 순서
+
+1. Integration Preparation
+2. Integration Execution
+3. Integration Inspection

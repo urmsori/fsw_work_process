@@ -24,3 +24,8 @@
 - 폐기물 인계 기록
 - 마감 인계 기록
 - 개선 과제
+
+## 순서
+
+1. Closing Cleanup
+2. Closing Handover

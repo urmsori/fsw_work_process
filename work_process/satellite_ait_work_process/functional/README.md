@@ -33,3 +33,9 @@
 - 경향 분석 보고서
 - 기능 시험 후 검토 결과
 - 환경 시험 착수 승인
+
+## 순서
+
+1. Functional Test Preparation
+2. Functional Test Execution
+3. Functional Test Review

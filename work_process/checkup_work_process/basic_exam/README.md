@@ -21,3 +21,9 @@
 - 채혈 기록
 - 검체 인계 기록
 - 재채혈 요청
+
+## 순서
+
+1. Basic Exam Measurement
+2. Basic Exam Sampling
+3. Basic Exam Specimen

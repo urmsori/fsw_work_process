@@ -32,3 +32,8 @@
 - 지원자 경험 조사 결과
 - 채용 지표 보고
 - 전형 개선안
+
+## 순서
+
+1. Operations Data
+2. Operations Measurement

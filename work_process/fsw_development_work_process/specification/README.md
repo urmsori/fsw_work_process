@@ -31,3 +31,10 @@
 - 소프트웨어 확인 계획
 - 검증 방법 배정표
 - 소프트웨어 요구사항 리뷰 결과
+
+## 순서
+
+1. Specification Analysis
+2. Specification Authoring
+3. Specification Verification
+4. Specification Design

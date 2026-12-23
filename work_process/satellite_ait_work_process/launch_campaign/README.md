@@ -21,3 +21,9 @@
 
 - 발사 준비가 된 위성
 - 발사 전 위성 상태 기록
+
+## 순서
+
+1. Launch Campaign Preparation
+2. Launch Campaign Execution
+3. Launch Campaign Review

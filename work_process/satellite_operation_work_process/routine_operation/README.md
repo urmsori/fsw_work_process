@@ -43,3 +43,11 @@
 - 추세 분석 보고
 - 추세 경고
 - 연간 운영 보고
+
+## 순서
+
+1. Routine Operation Flight Dynamics
+2. Routine Operation Planning
+3. Routine Operation Execution
+4. Routine Operation Maintenance
+5. Routine Operation Evaluation

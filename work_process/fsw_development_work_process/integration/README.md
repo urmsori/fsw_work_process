@@ -40,3 +40,10 @@
 - 스케줄 가능성 분석 보고
 - 소프트웨어 예산 보고
 - 최종 설계 심사 결과
+
+## 순서
+
+1. Integration Analysis
+2. Integration Design
+3. Integration Authoring
+4. Integration Verification

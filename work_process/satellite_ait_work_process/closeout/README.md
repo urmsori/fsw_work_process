@@ -32,3 +32,8 @@
 - 비행 전 제거품 목록
 - 시험 결과 판정
 - 시험 보고서 묶음
+
+## 순서
+
+1. Closeout Measurement
+2. Closeout Review

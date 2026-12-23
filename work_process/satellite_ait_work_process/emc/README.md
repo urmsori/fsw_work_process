@@ -22,3 +22,9 @@
 
 - 전자파 시험 후 검토 결과
 - 전자파 시험 이상 기록
+
+## 순서
+
+1. EMC Test Preparation
+2. EMC Test Execution
+3. EMC Test Review

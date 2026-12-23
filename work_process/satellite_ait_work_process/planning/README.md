@@ -23,3 +23,9 @@ AIT 계획
 - 운송 계획
 - 발사장 안전 제출 자료
 - AIT 계획 검토 결과
+
+## 순서
+
+1. AIT Planning Analysis
+2. AIT Planning Authoring
+3. AIT Planning Review

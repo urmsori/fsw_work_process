@@ -24,3 +24,8 @@
 - 채용 공고
 - 지원서
 - 접수 통지
+
+## 순서
+
+1. Sourcing Posting
+2. Sourcing Outreach

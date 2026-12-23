@@ -96,7 +96,11 @@ function buffer(real) {
   const inReal = async (p, kind) => { if (masked(p)) return false; try { const d = await realDir(up(p)); if (kind === 'file') await d.getFileHandle(last(p)); else await d.getDirectoryHandle(last(p)); return true; } catch (e) { return false; } };
   const fileAt = p => ({ kind: 'file', name: last(p),
     async getFile() { const s = over.get(p); if (s && s.kind === 'file') return { text: async () => s.text }; return (await (await realDir(up(p))).getFileHandle(last(p))).getFile(); },
-    async createWritable() { let text = ''; return { write: async t => { text += t; }, close: async () => { for (let i = ops.length - 1; i >= 0; i--) if (ops[i].op === 'write' && ops[i].path === p) ops.splice(i, 1); over.set(p, { kind: 'file', text }); ops.push({ op: 'write', path: p, text }); } }; } });
+    async createWritable() { let text = ''; return { write: async t => { text += t; }, close: async () => { for (let i = ops.length - 1; i >= 0; i--) if (ops[i].op === 'write' && ops[i].path === p) ops.splice(i, 1); 
+      /* 폴더에 있는 것과 같아졌으면 쓸 것이 없다. */
+      const cut = ops.findIndex(o => o.op === 'remove' && o.path === p);
+      if (!masked(p)) { let had = null; try { had = await (await (await (await realDir(up(p))).getFileHandle(last(p))).getFile()).text(); } catch (e) { had = null; } if (had === text) { if (cut >= 0) ops.splice(cut, 1); over.delete(p); return; } }
+      over.set(p, { kind: 'file', text }); ops.push({ op: 'write', path: p, text }); } }; } });
   const dirAt = p => ({ kind: 'directory', name: p ? last(p) : real.name,
     async getDirectoryHandle(name, opt) {
       const q = join(p, name), s = over.get(q);
@@ -126,6 +130,14 @@ function buffer(real) {
     } });
   return { root: dirAt(''), ops,
     discard() { over.clear(); ops.length = 0; dirs.clear(); },
+    /* 이 아래에 모아 둔 것을 버리고 폴더에 있는 그대로 둔다. 새로 만든 폴더 안이면 버리지 않는다. */
+    restore(p) {
+      if (masked(p)) return;
+      /* 올린 파일은 남긴다. 다시 실행하면 그 링크가 살아난다. */
+      const loaded = k => /\/files(\/|$)/.test(k) && (over.get(k) || {}).kind !== 'gone', under = k => (k === p || k.startsWith(p + '/')) && !keep.has(k), keep = new Set([...over.keys()].filter(loaded));
+      [...over.keys()].filter(under).forEach(k => over.delete(k)); [...dirs.keys()].filter(under).forEach(k => dirs.delete(k));
+      for (let i = ops.length - 1; i >= 0; i--) if (under(ops[i].path)) ops.splice(i, 1);
+    },
     forget(paths) {
       for (const p of paths) {
         for (let i = ops.length - 1; i >= 0; i--) if (ops[i].path === p || (ops[i].op === 'remove' && p.startsWith(ops[i].path + '/'))) { over.delete(ops[i].path); ops.splice(i, 1); }
@@ -186,7 +198,7 @@ function folderStore(handle, opt) {
     /* 그림 파일은 따라 바뀌는 것이라 세지 않는다. */
     count: () => (buf ? new Set(buf.ops.filter(o => o.op !== 'mkdir').map(o => o.path).filter(p => !/\.(bpmn|svg)$/.test(p))).size : 0),
     flush: () => buf.flush(),
-    discard: () => buf && buf.discard(),
+    discard: () => buf && buf.discard(), restore: q => buf && buf.restore(q),
     /* 모아 둔 것을 빼고 지금 폴더에 있는 것을 읽는다. forget은 그 파일에 쓰려던 것을 버린다. */
     peek: buf ? () => folderStore(real).load() : null,
     forget: paths => buf.forget(paths),

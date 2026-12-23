@@ -21,3 +21,10 @@
 - 소프트웨어 인터페이스 통제 문서
 - 임무 데이터베이스 입력
 - 인터페이스 리뷰 결과
+
+## 순서
+
+1. Interface Analysis
+2. Interface Design
+3. Interface Authoring
+4. Interface Verification

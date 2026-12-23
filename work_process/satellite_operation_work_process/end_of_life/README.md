@@ -16,3 +16,9 @@
 
 - 최종 폐기 보고서
 - 운영 종료 통보서
+
+## 순서
+
+1. End Of Life Planning
+2. End Of Life Execution
+3. End Of Life Evaluation

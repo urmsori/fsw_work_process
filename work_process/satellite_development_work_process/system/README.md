@@ -71,3 +71,10 @@
 - 원격 측정 명령 데이터베이스
 - PDR 결과
 - CDR 결과
+
+## 순서
+
+1. System Analysis
+2. System Design
+3. System Authoring
+4. System Verification

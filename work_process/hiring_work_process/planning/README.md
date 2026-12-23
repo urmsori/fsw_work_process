@@ -30,3 +30,9 @@
 - 개인정보 동의 양식
 - 서류 반환 안내
 - 교육받은 면접관 명단
+
+## 순서
+
+1. Planning Requisition
+2. Planning Job Definition
+3. Planning Process Design

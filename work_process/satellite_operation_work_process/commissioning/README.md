@@ -17,3 +17,9 @@
 - 영상 품질 평가 결과
 - 운영 기준값
 - 정상 운영 승인
+
+## 순서
+
+1. Commissioning Planning
+2. Commissioning Execution
+3. Commissioning Evaluation

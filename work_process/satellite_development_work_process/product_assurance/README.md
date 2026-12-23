@@ -44,3 +44,8 @@
 - 비적합 처리 결과
 - 재작업 지시
 - 승인한 면제
+
+## 순서
+
+1. Product Assurance Analysis
+2. Product Assurance Control

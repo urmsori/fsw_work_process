@@ -36,3 +36,10 @@
 - 기능 시험 결과
 - 시스템 비적합 보고서
 - AR 결과
+
+## 순서
+
+1. System AIT Authoring
+2. System AIT Integration
+3. System AIT Test
+4. System AIT Review

@@ -18,3 +18,9 @@
 - 수습 평가 결과
 - 본채용 통지
 - 수습 종료 통지
+
+## 순서
+
+1. Onboarding Preboarding
+2. Onboarding Settling
+3. Onboarding Probation

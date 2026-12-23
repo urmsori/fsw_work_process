@@ -37,3 +37,10 @@
 - 하드웨어 벤치 확인 시험 결과
 - 회귀 시험 결과
 - 인증 리뷰 결과
+
+## 순서
+
+1. Qualification Analysis
+2. Qualification Design
+3. Qualification Authoring
+4. Qualification Verification

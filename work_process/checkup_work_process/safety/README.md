@@ -14,3 +14,8 @@
 ## 출력
 
 - 환자안전 보고서
+
+## 순서
+
+1. Safety Response
+2. Safety Reporting

@@ -21,3 +21,10 @@
 - 한계값 변경 요청
 - 이상 종결 보고
 - 교훈 목록
+
+## 순서
+
+1. Anomaly Response
+2. Anomaly Investigation
+3. Anomaly Recovery
+4. Anomaly Closure

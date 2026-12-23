@@ -24,3 +24,8 @@
 - 포장한 지상 지원 장비
 - 발사장에 도착한 위성
 - 운송 환경 기록
+
+## 순서
+
+1. Shipment Review
+2. Shipment Execution

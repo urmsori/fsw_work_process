@@ -55,7 +55,10 @@
        "확정한 예약 명단"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Reservation Booking",
+       "Reservation Pre-Guidance"
+      ],
       "notes": [],
       "children": [
        {
@@ -286,7 +289,10 @@
        "주의 수검자 명단"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Opening Inspection",
+       "Opening Arrangement"
+      ],
       "notes": [],
       "children": [
        {
@@ -520,7 +526,12 @@
        "검사 순서표"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Reception Identification",
+       "Reception Readiness",
+       "Reception Guidance",
+       "Reception Consent"
+      ],
       "notes": [],
       "children": [
        {
@@ -866,7 +877,11 @@
        "재채혈 요청"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Basic Exam Measurement",
+       "Basic Exam Sampling",
+       "Basic Exam Specimen"
+      ],
       "notes": [],
       "children": [
        {
@@ -1221,7 +1236,10 @@
        "조영제 이상반응 보고"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Imaging Exam Assist",
+       "Imaging Exam Contrast"
+      ],
       "notes": [],
       "children": [
        {
@@ -1482,7 +1500,12 @@
        "내시경 소독 기록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Endoscopy Pretreatment",
+       "Endoscopy Procedure",
+       "Endoscopy Recovery",
+       "Endoscopy Reprocessing"
+      ],
       "notes": [],
       "children": [
        {
@@ -1889,7 +1912,10 @@
        "환자안전 보고서"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Safety Response",
+       "Safety Reporting"
+      ],
       "notes": [],
       "children": [
        {
@@ -2064,7 +2090,11 @@
        "발송 기록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Result Checkout",
+       "Result Review",
+       "Result Report"
+      ],
       "notes": [],
       "children": [
        {
@@ -2452,7 +2482,10 @@
        "만족도 조사 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Follow-Up Feedback",
+       "Follow-Up Tracking"
+      ],
       "notes": [],
       "children": [
        {
@@ -2663,7 +2696,10 @@
        "개선 과제"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Closing Cleanup",
+       "Closing Handover"
+      ],
       "notes": [],
       "children": [
        {
@@ -2876,7 +2912,12 @@
        "계획 리뷰 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Planning Analysis",
+       "Planning Design",
+       "Planning Authoring",
+       "Planning Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -3251,7 +3292,12 @@
        "소프트웨어 요구사항 리뷰 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Specification Analysis",
+       "Specification Authoring",
+       "Specification Verification",
+       "Specification Design"
+      ],
       "notes": [],
       "children": [
        {
@@ -3877,7 +3923,12 @@
        "인터페이스 리뷰 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Interface Analysis",
+       "Interface Design",
+       "Interface Authoring",
+       "Interface Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -4308,7 +4359,12 @@
        "예비 설계 리뷰 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Architecture Analysis",
+       "Architecture Design",
+       "Architecture Authoring",
+       "Architecture Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -4799,7 +4855,12 @@
        "설비 인수 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Test Facility Analysis",
+       "Test Facility Design",
+       "Test Facility Authoring",
+       "Test Facility Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -5094,7 +5155,12 @@
        "상세 설계 리뷰 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Detailed Design Analysis",
+       "Detailed Design Structuring",
+       "Detailed Design Authoring",
+       "Detailed Design Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -5506,7 +5572,12 @@
        "메모리 사용량 측정값"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Code Analysis",
+       "Code Design",
+       "Code Authoring",
+       "Code Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -6005,7 +6076,12 @@
        "최종 설계 심사 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Integration Analysis",
+       "Integration Design",
+       "Integration Authoring",
+       "Integration Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -6374,7 +6450,12 @@
        "인증 리뷰 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Qualification Analysis",
+       "Qualification Design",
+       "Qualification Authoring",
+       "Qualification Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -6945,7 +7026,12 @@
        "독립 확인 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Assurance Analysis",
+       "Assurance Design",
+       "Assurance Verification",
+       "Assurance Authoring"
+      ],
       "notes": [],
       "children": [
        {
@@ -7418,7 +7504,12 @@
        "인도한 비행 소프트웨어"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Release Analysis",
+       "Release Design",
+       "Release Authoring",
+       "Release Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -7798,7 +7889,12 @@
        "해결 확인 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Maintenance Design",
+       "Maintenance Authoring",
+       "Maintenance Analysis",
+       "Maintenance Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -8316,7 +8412,11 @@
        "교육받은 면접관 명단"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Planning Requisition",
+       "Planning Job Definition",
+       "Planning Process Design"
+      ],
       "notes": [],
       "children": [
        {
@@ -8700,7 +8800,10 @@
        "접수 통지"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Sourcing Posting",
+       "Sourcing Outreach"
+      ],
       "notes": [],
       "children": [
        {
@@ -8977,7 +9080,11 @@
        "불합격 통지"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Selection Screening",
+       "Selection Assessment",
+       "Selection Decision"
+      ],
       "notes": [],
       "children": [
        {
@@ -9367,7 +9474,10 @@
        "채용 마감 통지"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Offer Proposal",
+       "Offer Settlement"
+      ],
       "notes": [],
       "children": [
        {
@@ -9623,7 +9733,11 @@
        "수습 종료 통지"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Onboarding Preboarding",
+       "Onboarding Settling",
+       "Onboarding Probation"
+      ],
       "notes": [],
       "children": [
        {
@@ -9964,7 +10078,10 @@
        "전형 개선안"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Operations Data",
+       "Operations Measurement"
+      ],
       "notes": [],
       "children": [
        {
@@ -10269,7 +10386,10 @@
        "근무표"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Planning Menu",
+       "Planning Standard"
+      ],
       "notes": [],
       "children": [
        {
@@ -10552,7 +10672,10 @@
        "온도 기록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Receiving Inspection",
+       "Receiving Storage"
+      ],
       "notes": [],
       "children": [
        {
@@ -10792,7 +10915,11 @@
        "당일 전달 사항"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Opening Check",
+       "Opening Prep",
+       "Opening Lineup"
+      ],
       "notes": [],
       "children": [
        {
@@ -11254,7 +11381,11 @@
        "돌아온 접시 기록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Service Ordering",
+       "Service Cooking",
+       "Service Pass"
+      ],
       "notes": [],
       "children": [
        {
@@ -11705,7 +11836,12 @@
        "영업 일지"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Closing Breakdown",
+       "Closing Cleaning",
+       "Closing Inventory",
+       "Closing Shutdown"
+      ],
       "notes": [],
       "children": [
        {
@@ -12108,7 +12244,10 @@
        "설비 점검 기록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Periodic Management Business",
+       "Periodic Management Hygiene"
+      ],
       "notes": [],
       "children": [
        {
@@ -12440,7 +12579,11 @@
        "AIT 계획 검토 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "AIT Planning Analysis",
+       "AIT Planning Authoring",
+       "AIT Planning Review"
+      ],
       "notes": [],
       "children": [
        {
@@ -12715,7 +12858,11 @@
        "청정도 감시 기록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Ground Support Setup",
+       "Ground Support Monitoring",
+       "Ground Support Validation"
+      ],
       "notes": [],
       "children": [
        {
@@ -13137,7 +13284,11 @@
        "조립 이상 기록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Integration Preparation",
+       "Integration Execution",
+       "Integration Inspection"
+      ],
       "notes": [],
       "children": [
        {
@@ -13578,7 +13729,11 @@
        "환경 시험 착수 승인"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Functional Test Preparation",
+       "Functional Test Execution",
+       "Functional Test Review"
+      ],
       "notes": [],
       "children": [
        {
@@ -13987,7 +14142,11 @@
        "전자파 시험 이상 기록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "EMC Test Preparation",
+       "EMC Test Execution",
+       "EMC Test Review"
+      ],
       "notes": [],
       "children": [
        {
@@ -14246,7 +14405,11 @@
        "기계 환경 시험 후 검토 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Mechanical Environment Test Preparation",
+       "Mechanical Environment Test Execution",
+       "Mechanical Environment Test Review"
+      ],
       "notes": [],
       "children": [
        {
@@ -14669,7 +14832,11 @@
        "열 모델 보정 보고서"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Thermal Vacuum Test Preparation",
+       "Thermal Vacuum Test Execution",
+       "Thermal Vacuum Test Review"
+      ],
       "notes": [],
       "children": [
        {
@@ -14967,7 +15134,10 @@
        "시험 보고서 묶음"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Closeout Measurement",
+       "Closeout Review"
+      ],
       "notes": [],
       "children": [
        {
@@ -15438,7 +15608,10 @@
        "운송 환경 기록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Shipment Review",
+       "Shipment Execution"
+      ],
       "notes": [],
       "children": [
        {
@@ -15631,7 +15804,11 @@
        "발사 전 위성 상태 기록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Launch Campaign Preparation",
+       "Launch Campaign Execution",
+       "Launch Campaign Review"
+      ],
       "notes": [],
       "children": [
        {
@@ -16058,7 +16235,12 @@
        "PRR 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Mission Analysis",
+       "Mission Design",
+       "Mission Authoring",
+       "Mission Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -16543,7 +16725,12 @@
        "CDR 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "System Analysis",
+       "System Design",
+       "System Authoring",
+       "System Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -17232,7 +17419,10 @@
        "열 수학 모델"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Subsystem Analysis",
+       "Subsystem Design"
+      ],
       "notes": [],
       "children": [
        {
@@ -17874,7 +18064,10 @@
        "승인한 면제"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Product Assurance Analysis",
+       "Product Assurance Control"
+      ],
       "notes": [],
       "children": [
        {
@@ -18222,7 +18415,11 @@
        "지상 호환성 시험 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "External Interface Authoring",
+       "External Interface Analysis",
+       "External Interface Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -18522,7 +18719,11 @@
        "장치 비적합 보고서"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Production Procurement",
+       "Production Manufacturing",
+       "Production Verification"
+      ],
       "notes": [],
       "children": [
        {
@@ -19284,7 +19485,12 @@
        "AR 결과"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "System AIT Authoring",
+       "System AIT Integration",
+       "System AIT Test",
+       "System AIT Review"
+      ],
       "notes": [],
       "children": [
        {
@@ -19993,7 +20199,13 @@
        "지상 준비 완료 선언"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Operation Preparation Planning",
+       "Operation Preparation Authoring",
+       "Operation Preparation Training",
+       "Operation Preparation Validation",
+       "Operation Preparation Review"
+      ],
       "notes": [],
       "children": [
        {
@@ -20591,7 +20803,11 @@
        "초기 운영 종료 보고"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "LEOP Flight Dynamics",
+       "LEOP Execution",
+       "LEOP Evaluation"
+      ],
       "notes": [],
       "children": [
        {
@@ -20964,7 +21180,11 @@
        "정상 운영 승인"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Commissioning Planning",
+       "Commissioning Execution",
+       "Commissioning Evaluation"
+      ],
       "notes": [],
       "children": [
        {
@@ -21362,7 +21582,13 @@
        "연간 운영 보고"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Routine Operation Flight Dynamics",
+       "Routine Operation Planning",
+       "Routine Operation Execution",
+       "Routine Operation Maintenance",
+       "Routine Operation Evaluation"
+      ],
       "notes": [],
       "children": [
        {
@@ -22554,7 +22780,12 @@
        "교훈 목록"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "Anomaly Response",
+       "Anomaly Investigation",
+       "Anomaly Recovery",
+       "Anomaly Closure"
+      ],
       "notes": [],
       "children": [
        {
@@ -23021,7 +23252,11 @@
        "운영 종료 통보서"
       ],
       "steps": [],
-      "order": [],
+      "order": [
+       "End Of Life Planning",
+       "End Of Life Execution",
+       "End Of Life Evaluation"
+      ],
       "notes": [],
       "children": [
        {

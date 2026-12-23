@@ -31,3 +31,9 @@
 - 예비 연성 하중 해석 결과
 - 최종 연성 하중 해석 결과
 - 지상 호환성 시험 결과
+
+## 순서
+
+1. External Interface Authoring
+2. External Interface Analysis
+3. External Interface Verification

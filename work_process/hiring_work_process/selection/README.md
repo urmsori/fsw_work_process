@@ -28,3 +28,9 @@
 - 예비 합격자 명단
 - 불합격자 명단
 - 불합격 통지
+
+## 순서
+
+1. Selection Screening
+2. Selection Assessment
+3. Selection Decision

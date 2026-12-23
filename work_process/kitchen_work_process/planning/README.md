@@ -27,3 +27,8 @@
 - 위생 관리 기준표
 - 청소 일정표
 - 근무표
+
+## 순서
+
+1. Planning Menu
+2. Planning Standard

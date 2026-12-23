@@ -20,3 +20,8 @@
 - 입사일
 - 다시 연 채용 건
 - 채용 마감 통지
+
+## 순서
+
+1. Offer Proposal
+2. Offer Settlement

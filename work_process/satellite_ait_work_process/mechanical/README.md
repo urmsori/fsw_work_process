@@ -26,3 +26,9 @@
 - 질량 특성 기록
 - 기계 환경 시험 이상 기록
 - 기계 환경 시험 후 검토 결과
+
+## 순서
+
+1. Mechanical Environment Test Preparation
+2. Mechanical Environment Test Execution
+3. Mechanical Environment Test Review

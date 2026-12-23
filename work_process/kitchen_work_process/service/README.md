@@ -22,3 +22,9 @@
 - 나간 접시
 - 다시 만들 주문
 - 돌아온 접시 기록
+
+## 순서
+
+1. Service Ordering
+2. Service Cooking
+3. Service Pass

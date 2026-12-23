@@ -47,3 +47,9 @@
 - 비행 모델 장치
 - 장치 수락 시험 결과
 - 장치 비적합 보고서
+
+## 순서
+
+1. Production Procurement
+2. Production Manufacturing
+3. Production Verification

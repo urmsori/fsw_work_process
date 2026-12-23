@@ -18,3 +18,10 @@
 - 소프트웨어 확인 설비
 - 하드웨어 시험 벤치
 - 설비 인수 결과
+
+## 순서
+
+1. Test Facility Analysis
+2. Test Facility Design
+3. Test Facility Authoring
+4. Test Facility Verification
