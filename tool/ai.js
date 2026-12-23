@@ -7,9 +7,11 @@
   const fn = (name, description, properties, required) => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties, required: required || [] } } });
   const body = {
     en: str('영문 이름. 예: Code Review'), ko: str('국문 이름. 예: 코드 리뷰'), desc: str('설명. 없어도 되고 여러 줄이어도 된다'),
-    when: list('시점. 예: PDR부터, CDR까지. 없으면 빈 목록'), inputs: list('입력의 이름. 링크는 [이름](주소)로 적는다'), reinputs: list('재입력. 뒤에서 돌아와 다시 받는 것의 이름. 없으면 빈 목록'), outputs: list('출력의 이름. 링크는 [이름](주소)로 적는다'), steps: list('작업 스텝. 번호 없이 한 문장씩'),
+    when: list('시점. 예: PDR부터, CDR까지. 없으면 빈 목록'), inputs: list('입력의 이름만 적는다. 주소는 적지 않는다. 링크와 설명은 describe로 단다'), reinputs: list('재입력. 뒤에서 돌아와 다시 받는 것의 이름. 없으면 빈 목록'), outputs: list('출력의 이름만 적는다. 주소는 적지 않는다. 링크와 설명은 describe로 단다'), steps: list('작업 스텝. 번호 없이 한 문장씩'),
     order: list('바로 아래에 있는 것의 순서. 영문 이름을 차례로 적는다. 작업 항목에는 없다. 빈 목록이면 도구가 정한다'),
   };
+  /* 링크는 입출력물에 건다. 작업 항목에만 거는 것은 사용자가 그렇게 말했을 때다. */
+  body.link_here = { type: 'boolean', description: '사용자가 이 작업 항목의 입력이나 출력에만 링크를 걸라고 말했을 때만 true. 그때는 [이름](주소)로 적는다. 목록에 적지 않은 링크는 빠진다' };
   const flag = d => ({ type: 'boolean', description: d });
   /* LLM에게 내어 주는 도구. 사용자가 편집기에서 하는 일을 모두 할 수 있어야 한다. */
   const TOOLS = [
@@ -24,10 +26,13 @@
     fn('connect', 'from의 출력을 to의 입력으로 적어 둘을 연결한다.', { from: str('주는 것의 id'), to: str('받는 것의 id'), output: str('넘기는 출력의 이름. from에 없는 이름이면 from의 출력에 새로 적는다. 출력이 하나뿐이면 비운다'), reinput: flag('to가 from보다 앞이라 재입력으로 연결할 때만 true') }, ['from', 'to']),
     fn('disconnect', 'to의 입력과 재입력에서 from의 출력을 뺀다. 받는 곳을 바꾸려면 disconnect 뒤에 connect를 부른다.', { from: str('주는 것의 id'), to: str('받는 것의 id') }, ['from', 'to']),
     fn('rename_output', '출력의 이름을 바꾼다. 그것을 받는 쪽의 입력도 함께 바뀐다. 이름만 바꿀 때는 update 대신 이것을 쓴다.', { id: str('출력이 있는 것의 id'), from: str('지금 이름'), to: str('새 이름') }, ['id', 'from', 'to']),
-    fn('describe', '입력이나 출력을 설명하는 문서를 만들거나 고친다. 같은 작업 프로세스에서 이름이 같은 입력과 출력이 함께 쓴다. 적은 것만 바뀐다.', { of: str('그 입력이나 출력을 가진 것의 id'), name: str('입력이나 출력의 이름'), en: str('새로 만들 때 영문 이름. 예: Code Review Report'), desc: str('설명'), links: list('링크. [이름](주소)로 적는다') }, ['of', 'name']),
+    fn('describe', '입출력물(입력이나 출력에 적은 것)에 설명이나 링크를 단다. 사용자가 입력물이나 출력물에 링크를 걸어 달라고 하면 이것을 쓴다. 같은 작업 프로세스에서 이름이 같은 입력과 출력이 함께 쓴다. 적은 것만 바뀐다.', {
+      of: str('입출력물의 id, 또는 그것을 입력이나 출력으로 가진 것의 id'), name: str('입출력물의 이름. of가 입출력물이면 비운다'), en: str('설명 문서가 아직 없을 때 적는 영문 이름. 예: Code Review Report'), desc: str('설명. 링크만 걸 때는 비운다'),
+      links: { type: 'array', description: '더할 링크. 있던 링크는 남는다', items: { type: 'object', properties: { url: str('주소'), name: str('링크의 이름. 없어도 된다. 사용자가 말하지 않았으면 비운다') }, required: ['url'] } },
+      remove_links: list('뺄 링크의 주소') }, ['of']),
     fn('duplicate', '복제한다. 작업 항목은 여럿도 되고, 작업 프로세스는 하나를 통째로 복제한다.', { ids: list('복제할 것의 id'), type: str('작업 항목을 넣을 작업 유형의 id. 비우면 있던 곳에 넣는다'), en: str('작업 프로세스의 새 영문 이름'), ko: str('작업 프로세스의 새 국문 이름') }, ['ids']),
     fn('read_md', '문서 원본인 md를 읽는다. 자유롭게 적은 다른 제목까지 나온다.', { id: str('읽을 것의 id') }, ['id']),
-    fn('write_md', '문서를 md로 통째로 고친다. 자유롭게 적는 제목을 더하거나 고치거나 지울 때 쓴다. read_md로 먼저 읽는다.', { id: str('고칠 것의 id'), md: str('md 전체. 첫 줄은 # 영문 이름, 둘째 줄은 국문 이름이다') }, ['id', 'md']),
+    fn('write_md', '문서를 md로 통째로 고친다. 자유롭게 적는 제목을 더하거나 고치거나 지울 때 쓴다. read_md로 먼저 읽는다.', { id: str('고칠 것의 id'), md: str('md 전체. 첫 줄은 # 영문 이름, 둘째 줄은 국문 이름이다'), link_here: body.link_here }, ['id', 'md']),
     fn('read_file', '입력이나 출력에 달린 파일의 글을 읽는다.', { id: str('파일이 달린 것의 id'), file: str('파일 이름') }, ['id', 'file']),
     fn('write_file', '글을 파일로 만들어 입력이나 출력에 단다.', { id: str('파일을 달 것의 id'), name: str('파일을 달 입력이나 출력의 이름'), file: str('파일 이름. 예: checklist.md'), text: str('파일에 적을 글') }, ['id', 'name', 'file', 'text']),
     fn('view', '사용자의 화면을 바꾼다. 문서는 바뀌지 않는다. 적은 것만 한다.', { select: list('고를 것의 id. 화면이 그곳으로 간다'), hide: list('그림에서 숨길 것의 id'), show: list('다시 보일 것의 id'), only: list('이것만 보일 것의 id'), expand: list('펼칠 것의 id'), collapse: list('접을 것의 id'), filter: str('트리를 이 이름으로 거른다. 빈 글이면 푼다'), save_view: str('지금 숨긴 것을 이 이름의 보기로 저장한다'), load_view: str('저장한 보기를 연다'), drop_view: str('저장한 보기를 지운다') }),

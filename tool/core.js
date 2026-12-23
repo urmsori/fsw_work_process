@@ -132,10 +132,12 @@
 
   /* 색인 */
   /* 입력과 출력에는 `[이름](주소)`로 링크를 걸 수 있다. 이름은 링크를 뗀 글자다. 주소가 `files/파일 이름`이면 그 문서 옆 files 폴더의 파일이다. */
-  const MDLINK = /\[([^\]]*)\]\(([^)]*)\)/g, FILES = 'files/';
-  const inName = text => String(text).replace(MDLINK, '$1').trim();
-  const linkOf = text => (new RegExp(MDLINK.source).exec(String(text)) || [])[2] || '';
-  const withLink = (text, url) => { const name = inName(text); return url ? `[${name.replace(/[\[\]]/g, '')}](${url})` : name; };
+  const MDLINK = /\[([^\]]*)\]\(((?:[^()]|\([^()]*\))*)\)/g, FILES = 'files/';
+  /* 링크에 이름이 없으면 주소만 적는다. */
+  const BARE = /^<?(https?:\/\/[^\s<>]+)>?$/i, bareUrl = text => (BARE.exec(String(text).trim()) || [])[1] || '';
+  const inName = text => { const name = String(text).replace(MDLINK, '$1').trim(); return bareUrl(name) || name; };
+  const linkOf = text => (new RegExp(MDLINK.source).exec(String(text)) || [])[2] || bareUrl(text);
+  const withLink = (text, url) => { const name = inName(text); return url && name === url ? url : url ? `[${name.replace(/[\[\]]/g, '')}](${url})` : name; };
   /* 한글은 그대로 두고, 링크를 깨는 글자만 바꿔 적는다. */
   const fileLink = name => FILES + String(name).replace(/[%\s()<>[\]]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
   const fileOfLink = url => { if (!String(url).startsWith(FILES)) return ''; try { return decodeURIComponent(url.slice(FILES.length)); } catch (e) { return ''; } };
@@ -275,6 +277,7 @@
       if (n.kind !== 'item') return;
       if (!n.inputs.length && !(n.reinputs || []).length) out.push({ id: n.id, msg: '입력이 없습니다' });
       if (!n.outputs.length) out.push({ id: n.id, msg: '출력이 없습니다' });
+      [...n.inputs, ...(n.reinputs || []), ...n.outputs].filter(t => bareUrl(inName(t))).forEach(t => out.push({ id: n.id, msg: `입력이나 출력의 이름이 주소입니다 (${inName(t).slice(0, 40)}). 이름을 적고, 주소는 그 입출력물의 링크에 적으세요` }));
       if (ix.refs(n).some(p => reaches(ix, n.id, p))) out.push({ id: n.id, msg: '순서가 돌고 돕니다. 뒤에서 돌아와 다시 받는 것은 `## 재입력`에 적으세요' });
     });
     return out;
@@ -771,5 +774,5 @@
     return out.join('\n');
   }
 
-  return { SHELF, LINKS, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { SHELF, LINKS, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });
