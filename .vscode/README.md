@@ -3,7 +3,9 @@ VSCode
 
 이 저장소를 VSCode로 열었을 때 쓰는 설정을 둔다.
 
-Node.js가 없으면 [VSCode 확장](../vscode_extension/README.md)을 쓴다. 확장에 아래의 것이 모두 들어 있다.
+Node.js가 없으면 VSCode 확장 `fsw_work_process.vsix`를 쓴다. 확장에 아래의 것이 모두 들어 있다.
+
+저장소를 받지 않았으면 Release의 `work_process_vscode.zip`을 작업 프로세스를 둔 폴더에 푼다. 이 설정과 설정이 부르는 도구가 들어 있다. 그 폴더에 이미 `.vscode`가 있으면 덮어쓰지 말고 필요한 것만 옮긴다.
 
 ## 고치기
 

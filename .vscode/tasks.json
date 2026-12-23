@@ -49,7 +49,7 @@
       }
     },
     {
-      "label": "Confluence와 맞추기",
+      "label": "Confluence와 동기화",
       "type": "shell",
       "command": "node tool/sync.js apply",
       "presentation": {

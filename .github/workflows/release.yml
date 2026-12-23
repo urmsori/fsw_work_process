@@ -31,6 +31,7 @@ jobs:
           node vscode_extension/pack.js
           (cd vscode_extension/out && npx --yes @vscode/vsce@3 package --skip-license -o ../../fsw_work_process.vsix)
           zip -q -r work_process_skill.zip .agents README.md collaboration_rule.md korean_writing.md work_process/README.md
+          zip -q -r work_process_vscode.zip .vscode tool work_process_editor.html work_process_editor.js confluence_macro.html
           gh release create "$ver" --target "$GITHUB_SHA" --title "FSW Work Process Editor $ver" \
-            --notes "fsw_work_process.vsix 는 VSCode 확장이다. VSCode의 확장 패널에서 VSIX에서 설치로 넣는다. Node.js는 없어도 된다. 편집기, 검사, BPMN 만들기, Confluence 동기화가 들어 있고,  work_process_skill.zip 은 AI 스킬과 형식 문서다. 작업 프로세스를 둔 폴더에 푼다. work_process_editor.js 는 Confluence 페이지에 첨부하거나, 편집기의 편집기 업데이트에서 고른다. confluence_macro.html 은 처음 한 번만 HTML Macro에 붙여 넣는다. work_process_editor.html 은 PC에서 브라우저로 연다. example_work_process.json 은 예시 작업 프로세스이고, 편집기의 가져오기로 넣는다." \
-            fsw_work_process.vsix work_process_skill.zip work_process_editor.js confluence_macro.html work_process_editor.html example_work_process.json
+            --notes "fsw_work_process.vsix 는 VSCode 확장이다. VSCode의 확장 패널에서 VSIX에서 설치로 넣는다. Node.js는 없어도 된다. 편집기, 검사, BPMN 만들기, Confluence 동기화가 들어 있다. work_process_vscode.zip 은 VSCode 설정(.vscode)과 도구다. 확장을 설치하지 않고 쓸 때 작업 프로세스를 둔 폴더에 푼다. Node.js가 있어야 한다. work_process_skill.zip 은 AI 스킬과 형식 문서다. 작업 프로세스를 둔 폴더에 푼다. work_process_editor.js 는 Confluence 페이지에 첨부하거나, 편집기의 편집기 업데이트에서 고른다. confluence_macro.html 은 처음 한 번만 HTML Macro에 붙여 넣는다. work_process_editor.html 은 PC에서 브라우저로 연다. example_work_process.json 은 예시 작업 프로세스이고, 편집기의 가져오기로 넣는다." \
+            fsw_work_process.vsix work_process_vscode.zip work_process_skill.zip work_process_editor.js confluence_macro.html work_process_editor.html example_work_process.json
