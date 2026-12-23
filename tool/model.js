@@ -9,14 +9,15 @@ const NAME = 'FSW Work Process Editor';
 const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 const linkable = n => n.kind === 'item' || n.kind === 'phase';
 /* 입력과 출력에 링크한 파일의 이름들 */
-const filesOf = n => [...new Set([...(n.inputs || []), ...(n.reinputs || []), ...(n.outputs || [])].map(t => WP.fileOfLink(WP.linkOf(t))).filter(Boolean))];
+const filesOf = n => [...new Set([...(n.links || []), ...(n.inputs || []), ...(n.reinputs || []), ...(n.outputs || [])].map(t => WP.fileOfLink(WP.linkOf(t))).filter(Boolean))];
 
 /* 내보내기와 가져오기. 폴더와 Confluence가 같은 모양을 주고받는다. */
 const IO_KINDS = ['process', 'phase', 'type', 'item'], IO_FORMAT = 'fsw_work_process';
 function exportTree(data) {
   const pick = n => ({ id: n.id, kind: n.kind, name: n.name, en: n.en, ko: n.ko, desc: n.desc || '',
     when: (n.when || []).filter(w => w.text).map(w => ({ text: w.text })), inputs: (n.inputs || []).slice(), reinputs: (n.reinputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(), order: (n.order || []).slice(),
-    notes: (n.notes || []).map(x => ({ title: x.title, text: x.text })), children: (n.children || []).map(pick) });
+    notes: (n.notes || []).map(x => ({ title: x.title, text: x.text })), links: n.kind === 'product' ? (n.links || []).slice() : undefined,
+    children: (n.children || []).map(pick), products: (n.products || []).length ? n.products.map(pick) : undefined });
   return { format: IO_FORMAT, version: 1, root: pick(data) };
 }
 /* src에 맞추려면 무엇을 만들고 지워야 하는지 찾는다. 이름이 같은 것을 같은 것으로 본다. */
@@ -31,10 +32,18 @@ function planTree(data, src, opt) {
       pairs.push({ s: c, n: m || null, up: s, kind: IO_KINDS[depth] });
       if (depth + 1 < IO_KINDS.length) walk(c, m, depth + 1);
     });
+    /* 입출력물 */
+    if (s.kind === 'process') {
+      (s.products || []).forEach(c => { const m = n ? (n.products || []).find(x => !used.has(x) && (x.name === c.name || slug(x.en) === slug(c.en))) : null; if (m) used.add(m); pairs.push({ s: c, n: m || null, up: s, kind: 'product' }); });
+      if (n && all) (n.products || []).filter(x => !used.has(x)).forEach(x => drop.push(x));
+    }
     if (n) n.children.filter(x => !used.has(x) && (all || x.kind === 'item')).forEach(x => drop.push(x));
   })(src, data, 0);
   return { src, pairs, drop };
 }
+/* 만든 것을 위쪽에 넣고 뺀다. 입출력물은 작업 페이즈와 따로 둔다. */
+const shelve = (up, n) => { if (n.kind === 'product') { up.products = [...(up.products || []), n].sort((a, b) => (a.id < b.id ? -1 : 1)); } else up.children.push(n); };
+const unshelve = (up, n) => { if (n.kind === 'product') up.products = (up.products || []).filter(x => x !== n); else up.children = up.children.filter(x => x !== n); };
 /* 계획대로 만들고 고치고 지운다. 고친 것을 돌려준다. 저장은 부르는 쪽이 한다. */
 async function applyPlan(data, store, plan) {
   const local = new Map([[plan.src, data]]), map = {}, touched = new Set(), renamed = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -43,11 +52,12 @@ async function applyPlan(data, store, plan) {
     let n = p.n;
     if (!n) {
       const name = store.titled || !/^[a-z][a-z0-9_]*$/.test(c.name || '') ? slug(c.en) : c.name;
-      n = fromDoc(parse(`# ${c.en}\n${c.ko}\n\n${c.desc || ''}\n` + (linkable({ kind: p.kind }) ? '\n## 입력\n\n## 출력\n' : '')), { id: `${up.id}/${name}`, kind: p.kind });
+      n = fromDoc(parse(`# ${c.en}\n${c.ko}\n\n${c.desc || ''}\n` + (linkable({ kind: p.kind }) ? '\n## 입력\n\n## 출력\n' : '')), { id: WP.idIn(up, p.kind, name), kind: p.kind });
       n.h = await store.create(up, n);
-      up.children.push(n); touched.add(n);
+      shelve(up, n); touched.add(n);
     }
     const want = { ko: c.ko, desc: c.desc || '', inputs: c.inputs || [], reinputs: c.reinputs || [], outputs: c.outputs || [], steps: c.steps || [], notes: c.notes || [] };
+    if (n.kind === 'product') want.links = c.links || [];
     if (!store.titled) want.en = c.en;
     /* 순서를 모르는 예전 파일이면 있던 순서를 그대로 둔다. */
     if (c.order && WP.ordered(n)) want.order = c.order;
@@ -66,7 +76,7 @@ async function applyPlan(data, store, plan) {
   for (const n of plan.drop) {
     await store.remove(n);
     const up = ix.byId[ix.parent[n.id]];
-    up.children = up.children.filter(x => x !== n);
+    unshelve(up, n);
   }
   const after = WP.index(data);
   return [...touched].filter(n => after.byId[n.id] === n);
@@ -166,7 +176,7 @@ function folderStore(handle, opt) {
   const child = async (dir, name) => { try { return await dir.getDirectoryHandle(name); } catch (e) { return null; } };
   const write = async (dir, name, text) => { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close(); };
   const read = async (dir, name) => { try { return await (await (await dir.getFileHandle(name)).getFile()).text(); } catch (e) { return null; } };
-  const fileName = n => (n.kind === 'item' ? n.name + '.md' : 'README.md');
+  const fileName = n => (WP.isFile(n) ? n.name + '.md' : 'README.md');
   /* 있는 폴더는 그대로 쓰고, 없는 폴더만 만든다. */
   const filesDir = async (at, create) => {
     let d = real;
@@ -180,7 +190,7 @@ function folderStore(handle, opt) {
   const fill = async (parent, kind, next) => {
     const found = [];
     for await (const [name, h] of parent.h.dir.entries()) {
-      if (kind === 'item' ? h.kind === 'file' && name.endsWith('.md') && name !== 'README.md' : h.kind === 'directory') found.push([name.replace(/\.md$/, ''), h]);
+      if (kind === 'item' ? h.kind === 'file' && name.endsWith('.md') && name !== 'README.md' : h.kind === 'directory' && (kind !== 'phase' || name !== WP.SHELF)) found.push([name.replace(/\.md$/, ''), h]);
     }
     /* 여럿을 함께 읽는다. 하나씩 읽으면 문서가 많을 때 느리다. 순서는 이름순 그대로다. */
     const got = await Promise.all(found.sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(async ([name, h]) => {
@@ -212,14 +222,25 @@ function folderStore(handle, opt) {
       if (t === null) throw new Error('work_process/README.md가 없습니다.');
       const root = fromDoc(parse(t), { id: 'work_process', kind: 'root', h: { dir: base, at: 'work_process' } });
       const rank = x => { const i = TYPE_ORDER.indexOf(x.name); return i < 0 ? 99 : i; };
-      await fill(root, 'process', proc => fill(proc, 'phase', async phase => {
-        await fill(phase, 'type', type => fill(type, 'item'));
-        phase.children.sort((a, b) => rank(a) - rank(b));
-      }));
+      await fill(root, 'process', async proc => {
+        await fill(proc, 'phase', async phase => {
+          await fill(phase, 'type', type => fill(type, 'item'));
+          phase.children.sort((a, b) => rank(a) - rank(b));
+        });
+        const dir = await child(proc.h.dir, WP.SHELF), names = [], at = `${proc.h.at}/${WP.SHELF}`;
+        if (!dir) return;
+        for await (const [name, h] of dir.entries()) if (h.kind === 'file' && name.endsWith('.md') && name !== 'README.md') names.push(name.replace(/\.md$/, ''));
+        proc.products = await Promise.all(names.sort().map(async name => fromDoc(parse(await read(dir, name + '.md')), { id: WP.idIn(proc, 'product', name), kind: 'product', h: { dir, at } })));
+      });
       return root;
     },
     save: (n, ix) => write(n.h.dir, fileName(n), text(n, ix)),
     async create(parent, n) {
+      if (n.kind === 'product') {
+        const dir = await parent.h.dir.getDirectoryHandle(WP.SHELF, { create: true });
+        await write(dir, n.name + '.md', serialize(n.doc));
+        return { dir, at: `${parent.h.at}/${WP.SHELF}` };
+      }
       if (n.kind !== 'item') {
         const dir = await parent.h.dir.getDirectoryHandle(n.name, { create: true });
         await write(dir, 'README.md', serialize(n.doc));
@@ -229,8 +250,9 @@ function folderStore(handle, opt) {
       return { dir: parent.h.dir, at: parent.h.at };
     },
     /* 작업 항목은 파일을, 나머지는 디렉토리를 통째로 지운다. */
-    remove: n => (n.kind === 'item' ? n.h.dir.removeEntry(n.name + '.md') : n.h.up.removeEntry(n.name, { recursive: true })),
+    remove: n => (WP.isFile(n) ? n.h.dir.removeEntry(n.name + '.md') : n.h.up.removeEntry(n.name, { recursive: true })),
     async move(n, type, name) {
+      if (n.kind === 'product') { await write(n.h.dir, name + '.md', serialize(n.doc)); await n.h.dir.removeEntry(n.name + '.md'); return n.h; }
       await write(type.h.dir, name + '.md', serialize(n.doc));
       await n.h.dir.removeEntry(n.name + '.md');
       /* 링크한 파일은 옮긴 곳에도 둔다. 다른 작업 항목이 같이 쓸 수 있어 원래 것은 그대로 둔다. */
@@ -412,6 +434,12 @@ function confluenceStore(env) {
     count += kids.length;
     if (count > MAX_PAGES) throw new Error(`페이지가 ${MAX_PAGES}개를 넘습니다.`);
     parent.children = await pool(kids, async k => nodeOf(await fresh(k.id), parent, KINDS[depth]));
+    /* 작업 프로세스 아래의 페이지에 `## 링크`가 있고 입력과 출력이 없으면 입출력물이다. */
+    if (KINDS[depth] === 'phase') {
+      const has = (n, t) => !!n.doc && n.doc.sections.some(x => x.title === t), is = n => has(n, WP.LINKS) && !has(n, '입력') && !has(n, '출력');
+      const shelf = parent.children.filter(is).map(n => Object.assign(fromDoc(n.doc, { id: WP.idIn(parent, 'product', slug(n.en)), kind: 'product', h: n.h }), { en: n.en, ko: n.ko, path: n.path, url: n.url }));
+      if (shelf.length) { parent.children = parent.children.filter(n => !is(n)); parent.products = shelf.sort((a, b) => (a.id < b.id ? -1 : 1)); }
+    }
     if (KINDS[depth] === 'type') {
       const rank = t => { const i = TYPE_ORDER.findIndex(x => t.name === x || t.name.endsWith('_' + x)); return i < 0 ? 99 : i; };
       parent.children = parent.children.map((c, i) => [c, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
@@ -440,7 +468,7 @@ function confluenceStore(env) {
         path: page.title, url: url(env.id), h: { id: String(env.id), root: true, title: page.title } };
       await fill(root, 0);
       const byTitle = {};
-      (function walk(n) { byTitle[key(n.path)] = n.id; n.children.forEach(walk); })(root);
+      (function walk(n) { byTitle[key(n.path)] = n.id; WP.kids(n).forEach(walk); })(root);
       (function walk(n) { /* 예전에 시점에 건 링크는 버린다. 순서는 입력이 정한다. */ n.when = n.when.filter(w => !w.title); n.children.forEach(walk); })(root);
       return root;
     },
@@ -448,7 +476,7 @@ function confluenceStore(env) {
     create: (parent, n) => { n.path = (prefix ? prefix + ' ' : '') + n.en; return { isNew: true }; },
     /* 하위 페이지부터 지운다. */
     remove(n) {
-      (function walk(x) { (x.children || []).forEach(walk); dirty.delete(x); if (x.h && !x.h.isNew) removed.push({ id: x.h.id, title: x.h.title }); })(n);
+      (function walk(x) { WP.kids(x).forEach(walk); dirty.delete(x); if (x.h && !x.h.isNew) removed.push({ id: x.h.id, title: x.h.title }); })(n);
     },
     move(n) { if (!n.h.isNew) { n.h.moved = true; dirty.add(n); } return n.h; },
     /* 있는 페이지에는 바로 올린다. 새 작업 항목은 페이지가 없으므로 저장할 때 올린다. */
@@ -585,5 +613,5 @@ function httpDir(api, path, name, seen) {
     removeEntry: (n, o) => call('DELETE', url('entry', join(n), o && o.recursive ? '&recursive=1' : '')),
   };
 }
-return { NAME, slug, linkable, filesOf, IO_FORMAT, exportTree, planTree, applyPlan, folderStore, confluenceStore, httpDir };
+return { shelve, unshelve, NAME, slug, linkable, filesOf, IO_FORMAT, exportTree, planTree, applyPlan, folderStore, confluenceStore, httpDir };
 });

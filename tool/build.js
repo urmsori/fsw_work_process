@@ -15,15 +15,19 @@ function names(id, files) {
 }
 function load() {
   const rank = t => { const i = WP.TYPE_ORDER.indexOf(t.name); return i < 0 ? 99 : i; };
-  const fill = (parent, kind, next) => names(parent.id, kind === 'item').forEach(name => {
+  const fill = (parent, kind, next) => names(parent.id, kind === 'item').filter(name => kind !== 'phase' || name !== WP.SHELF).forEach(name => {
     const n = node(`${parent.id}/${name}`, kind);
     if (n) { parent.children.push(n); if (next) next(n); }
   });
   const root = node('work_process', 'root');
-  fill(root, 'process', proc => fill(proc, 'phase', phase => {
-    fill(phase, 'type', type => fill(type, 'item'));
-    phase.children.sort((a, b) => rank(a) - rank(b));
-  }));
+  fill(root, 'process', proc => {
+    fill(proc, 'phase', phase => {
+      fill(phase, 'type', type => fill(type, 'item'));
+      phase.children.sort((a, b) => rank(a) - rank(b));
+    });
+    const shelf = `${proc.id}/${WP.SHELF}`;
+    if (fs.existsSync(path.join(ROOT, shelf))) proc.products = names(shelf, true).map(name => node(`${shelf}/${name}`, 'product'));
+  });
   return root;
 }
 

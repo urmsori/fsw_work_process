@@ -4,6 +4,12 @@
   if (typeof module === 'object' && module.exports) module.exports = api; else root.WP = api;
 })(this, function () {
   const TYPE_ORDER = ['analysis', 'design', 'authoring', 'verification'];
+  /* 입출력물의 설명을 두는 디렉토리. 작업 프로세스 바로 아래에 있고, 작업 페이즈가 아니다. */
+  const SHELF = 'work_product', LINKS = '링크';
+  const kids = n => [...(n.children || []), ...(n.products || [])];
+  /* 파일 하나로 된 것인가. 나머지는 README.md를 둔 디렉토리다. */
+  const isFile = n => n.kind === 'item' || n.kind === 'product';
+  const idIn = (parent, kind, name) => (kind === 'product' ? `${parent.id}/${SHELF}/${name}` : `${parent.id}/${name}`);
   const ORDER = ['시점', '입력', '재입력', '출력', '작업 스텝', '순서'];
   /* 네모는 칸을 채울 만큼 크게 그린다. 칸에는 합치는 곳, 네모, 나누는 곳이 차례로 들어간다. */
   const COL_W = 320, TASK_X = 62, HEAD_W = 30, TASK_W = 196, TASK_H = 80, GW = 40, EV = 36, DATA_W = 36, DATA_H = 46;
@@ -32,12 +38,15 @@
     doc.pre = value ? ['', ...value.split('\n'), ''] : [''];
   }
   const getList = (doc, title) => ((doc.sections.find(s => s.title === title) || {}).lines || []).filter(l => l.startsWith('- ')).map(l => l.slice(2).trim());
+  const gap = l => { if (l[l.length - 1] !== '') l.push(''); };
   function setList(doc, title, list) {
     let s = doc.sections.find(x => x.title === title);
     if (!s) {
       /* 절은 시점, 입력, 재입력, 출력, 작업 스텝 순서로 둔다. */
       const at = doc.sections.findIndex(x => ORDER.indexOf(x.title) > ORDER.indexOf(title));
       s = { title, lines: [] };
+      /* 앞의 글과 제목 사이는 한 줄 띄운다. */
+      if (at < 0 ? !doc.sections.length : !at) gap(doc.pre); else gap(doc.sections[(at < 0 ? doc.sections.length : at) - 1].lines);
       if (at < 0) doc.sections.push(s); else doc.sections.splice(at, 0, s);
     }
     const rest = s.lines.filter(l => l.trim() && !l.startsWith('- '));
@@ -55,20 +64,21 @@
   /* 도구가 읽는 제목은 ORDER의 여섯이다. 다른 제목은 설명이라 그대로 둔다. */
   const noteText = s => s.lines.map(l => l.replace(/\s+$/, '')).join('\n').replace(/^\n+|\n+$/g, '');
   const getNotes = doc => doc.sections.filter(s => !ORDER.includes(s.title)).map(s => ({ title: s.title, text: noteText(s) }));
-  function setNotes(doc, notes) {
+  function setNotes(doc, notes, keep) {
+    const mine = t => ORDER.includes(t) || t === keep;
     notes = (notes || []).filter(x => x && String(x.title || '').trim() && !ORDER.includes(String(x.title).trim())).map(x => ({ title: String(x.title).trim(), text: String(x.text || '').replace(/\r/g, '').replace(/^\n+|\s+$/g, '') }));
-    if (JSON.stringify(getNotes(doc)) === JSON.stringify(notes)) return;
+    if (JSON.stringify(getNotes(doc).filter(x => x.title !== keep)) === JSON.stringify(notes)) return;
     /* 있던 자리는 지키고, 없어진 것은 빼고, 새것은 끝에 붙인다. */
     const left = notes.slice();
     doc.sections = doc.sections.filter(sec => {
-      if (ORDER.includes(sec.title)) return true;
+      if (mine(sec.title)) return true;
       const i = left.findIndex(x => x.title === sec.title);
       if (i < 0) return false;
       const x = left.splice(i, 1)[0];
       if (noteText(sec) !== x.text) sec.lines = ['', ...(x.text ? [...x.text.split('\n'), ''] : [])];
       return true;
     });
-    left.forEach(x => { const last = doc.sections[doc.sections.length - 1]; if (last && last.lines[last.lines.length - 1] !== '') last.lines.push(''); doc.sections.push({ title: x.title, lines: ['', ...(x.text ? [...x.text.split('\n'), ''] : [])] }); });
+    left.forEach(x => { const last = doc.sections[doc.sections.length - 1]; gap(last ? last.lines : doc.pre); doc.sections.push({ title: x.title, lines: ['', ...(x.text ? [...x.text.split('\n'), ''] : [])] }); });
   }
   /* 안에 든 것의 순서를 적는 문서인가. 작업 프로세스, 작업 페이즈, 작업 유형이다. */
   const ordered = n => ['process', 'phase', 'type'].includes(n.kind);
@@ -83,7 +93,8 @@
     }
     if (ordered(n)) setSteps(doc, n.order || [], '순서');
     /* 맨 위 README.md는 정의를 적는 곳이라 건드리지 않는다. */
-    if (n.kind !== 'root') setNotes(doc, n.notes || []);
+    if (n.kind !== 'root') setNotes(doc, n.notes || [], n.kind === 'product' ? LINKS : '');
+    if (n.kind === 'product') setList(doc, LINKS, n.links || []);
     return doc;
   }
   function norm(path) {
@@ -98,15 +109,15 @@
     return [...a.slice(i).map(() => '..'), ...b.slice(i)].join('/') || '.';
   }
   /* 작업 항목은 파일이고, 나머지는 README.md를 둔 디렉토리다. */
-  const fileOf = n => (n.kind === 'item' ? n.id + '.md' : n.id + '/README.md');
-  const dirOf = n => (n.kind === 'item' ? n.id.split('/').slice(0, -1).join('/') : n.id);
+  const fileOf = n => (isFile(n) ? n.id + '.md' : n.id + '/README.md');
+  const dirOf = n => (isFile(n) ? n.id.split('/').slice(0, -1).join('/') : n.id);
   const href = (n, target) => rel(dirOf(n), fileOf(target));
   function fromDoc(doc, n) {
     n.doc = doc; n.en = doc.h1; n.ko = doc.ko; n.desc = getDesc(doc); n.path = fileOf(n);
     n.name = n.id.split('/').pop();
     /* 시점은 순서와 다른 축이다. 글로만 적는다. */
     n.when = getList(doc, '시점').map(text => ({ text }));
-    n.inputs = getList(doc, '입력'); n.reinputs = getList(doc, '재입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.order = ordered(n) ? getSteps(doc, '순서') : []; n.notes = n.kind === 'root' ? [] : getNotes(doc); n.children = n.children || [];
+    n.inputs = getList(doc, '입력'); n.reinputs = getList(doc, '재입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.order = ordered(n) ? getSteps(doc, '순서') : []; n.notes = n.kind === 'root' ? [] : getNotes(doc); if (n.kind === 'product') { n.links = getList(doc, LINKS); n.notes = n.notes.filter(x => x.title !== LINKS); } n.children = n.children || [];
     return n;
   }
 
@@ -131,7 +142,7 @@
   function index(data) {
     const ix = { byId: {}, parent: {}, succs: {}, all: [], items: [], io: () => ({ producer: {}, consumers: {} }) };
     if (!data) return ix;
-    (function walk(n, p) { ix.byId[n.id] = n; if (p) ix.parent[n.id] = p.id; (n.children || []).forEach(c => walk(c, n)); })(data, null);
+    (function walk(n, p) { ix.byId[n.id] = n; if (p) ix.parent[n.id] = p.id; kids(n).forEach(c => walk(c, n)); })(data, null);
     ix.all = Object.values(ix.byId);
     ix.ancestors = id => { const a = []; for (let x = id; x; x = ix.parent[x]) a.unshift(x); return a; };
     /* 순서는 입력이 정한다. 입력을 출력으로 내는 것이 앞이다. 작업 항목은 작업 항목끼리, 작업 페이즈는 작업 페이즈끼리 본다. */
@@ -144,6 +155,8 @@
     ix.loops = n => from(n, n.reinputs || []);
     ix.texts = n => (n.when || []).filter(w => w.text).map(w => w.text);
     const up = kind => id => ix.ancestors(id).find(x => ix.byId[x].kind === kind);
+    /* 입력이나 출력의 이름으로 그것을 설명하는 문서를 찾는다. 국문 이름이 같으면 그 문서다. */
+    ix.productOf = (id, name) => { const proc = ix.byId[ix.processOf(id)]; return (proc && (proc.products || []).find(x => x.ko === inName(name))) || null; };
     ix.phaseOf = up('phase'); ix.typeOf = up('type'); ix.processOf = up('process');
     ix.all.filter(n => n.kind === 'process').forEach(proc => {
       const linked = new Set();
@@ -207,6 +220,10 @@
       const say = msg => out.push({ id: n.id, msg });
       if (n.doc.head === false) say('첫 줄이 `# 영문 이름`이 아닙니다');
       if (!String(n.ko || '').trim() || /^#/.test(n.ko)) say('둘째 줄에 국문 이름이 없습니다');
+      if (n.kind === 'product') {
+        const bad = (n.doc.sections.filter(x => x.title === LINKS).flatMap(x => x.lines)).find(l => l.trim() && !l.startsWith('- '));
+        if (bad !== undefined) say(`\`## ${LINKS}\`에 \`- \`로 시작하지 않는 줄이 있습니다 (${bad.trim().slice(0, 20)})`);
+      }
       (n.doc.sections || []).forEach(sec => {
         /* 다른 제목은 설명이라 보지 않는다. */
         if (!LIST.includes(sec.title) && !STEPS.includes(sec.title)) return undefined;
@@ -214,6 +231,16 @@
         const ok = STEPS.includes(sec.title) ? l => /^\d+\.\s/.test(l) : l => l.startsWith('- ');
         const bad = sec.lines.find(l => l.trim() && !ok(l));
         if (bad !== undefined) say(`\`## ${sec.title}\`에 ${STEPS.includes(sec.title) ? '`1. `처럼 번호' : '`- `'}로 시작하지 않는 줄이 있습니다 (${bad.trim().slice(0, 20)})`);
+      });
+    });
+    /* 입출력물은 국문 이름으로 입력과 출력에 이어진다. 이름이 겹치거나 쓰는 곳이 없으면 알린다. */
+    ix.all.filter(n => n.kind === 'process' && (n.products || []).length).forEach(proc => {
+      const used = new Set(), had = new Set();
+      ix.all.filter(n => (n.kind === 'item' || n.kind === 'phase') && ix.processOf(n.id) === proc.id).forEach(n => [...n.inputs, ...(n.reinputs || []), ...n.outputs].forEach(t => used.add(inName(t))));
+      proc.products.forEach(x => {
+        if (had.has(x.ko)) out.push({ id: x.id, msg: `\`${x.ko}\`를 설명하는 문서가 둘입니다` });
+        else if (!used.has(x.ko)) out.push({ id: x.id, msg: '이 이름을 입력이나 출력에 적은 곳이 없습니다. 국문 이름을 입력이나 출력의 이름과 같게 적으세요' });
+        had.add(x.ko);
       });
     });
     /* 순서에 적은 이름은 바로 아래에 있어야 하고, 한 번만 적는다. */
@@ -735,5 +762,5 @@
     return out.join('\n');
   }
 
-  return { extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { SHELF, LINKS, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

@@ -38,14 +38,16 @@ async function config(o) {
 }
 
 /* 나무를 이름 경로로 편다. 양쪽의 ID가 달라도 영문 이름이 같으면 같은 것이다. */
+/* 입출력물은 작업 페이즈와 이름이 겹쳐도 갈리게 앞에 ~를 붙인다. */
+const keyOf = (k, c) => (k ? k + '/' : '') + (c.kind === 'product' ? '~' : '') + M.slug(c.en);
 function flat(root) {
   const key = {}, out = {}, order = [];
-  (function walk(n, k) { (n.children || []).forEach(c => { const ck = (k ? k + '/' : '') + M.slug(c.en); key[c.id] = ck; walk(c, ck); }); })(root, '');
+  (function walk(n, k) { WP.kids(n).forEach(c => { const ck = keyOf(k, c); key[c.id] = ck; walk(c, ck); }); })(root, '');
   (function walk(n) {
-    (n.children || []).forEach(c => {
+    WP.kids(n).forEach(c => {
       out[key[c.id]] = { kind: c.kind, name: c.name, en: c.en, ko: c.ko || c.en, desc: c.desc || '',
         when: (c.when || []).filter(w => w.text).map(w => ({ text: w.text })),
-        inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), order: (c.order || []).slice(), notes: (c.notes || []).map(x => ({ title: x.title, text: x.text })) };
+        inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), order: (c.order || []).slice(), links: (c.links || []).slice(), notes: (c.notes || []).map(x => ({ title: x.title, text: x.text })) };
       order.push(key[c.id]); walk(c);
     });
   })(root);
@@ -53,10 +55,10 @@ function flat(root) {
 }
 function flatNodes(root) {
   const out = {};
-  (function walk(n, k) { (n.children || []).forEach(c => { const ck = (k ? k + '/' : '') + M.slug(c.en); out[ck] = c; walk(c, ck); }); })(root, '');
+  (function walk(n, k) { WP.kids(n).forEach(c => { const ck = keyOf(k, c); out[ck] = c; walk(c, ck); }); })(root, '');
   return out;
 }
-const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || [], v.order || []]) : '');
+const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || [], v.order || [], v.links || []]) : '');
 const up = k => k.split('/').slice(0, -1).join('/');
 
 async function read(o) {
@@ -101,8 +103,8 @@ async function apply(choices, message, o = HERE) {
   order.forEach(k => { const v = pick[k] === 'remote' ? s.r.map[k] : pick[k] === 'local' ? s.l.map[k] : s.l.map[k]; if (v && (!up(k) || merged[up(k)])) merged[k] = v; });
   const root = { id: '', kind: 'root', children: [] }, at = { '': root };
   Object.keys(merged).forEach(k => {
-    const v = merged[k], n = Object.assign({}, v, { id: k, name: (s.l.map[k] || {}).name || k.split('/').pop(), children: [] });
-    at[k] = n; at[up(k)].children.push(n);
+    const v = merged[k], n = Object.assign({}, v, { id: k, name: (s.l.map[k] || {}).name || k.split('/').pop().replace(/^~/, ''), children: [] });
+    at[k] = n; M.shelve(at[up(k)], n);
   });
   const log = [];
   const run = async (store, data, save, all) => {
@@ -118,7 +120,7 @@ async function apply(choices, message, o = HERE) {
     const lf = flatNodes(s.L), rf = flatNodes(s.R);
     for (const k of Object.keys(lf)) {
       const a = lf[k], b = rf[k];
-      if (!b || !M.linkable(a)) continue;
+      if (!b || !(M.linkable(a) || a.kind === 'product')) continue;
       for (const name of M.filesOf(a)) {
         try {
           const mine = await s.local.getFile(a, name), theirs = mine ? null : await s.remote.getFile(b, name);

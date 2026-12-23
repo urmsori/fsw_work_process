@@ -24,6 +24,7 @@
     fn('connect', 'from의 출력을 to의 입력으로 적어 둘을 연결한다.', { from: str('주는 것의 id'), to: str('받는 것의 id'), output: str('넘기는 출력의 이름. from에 없는 이름이면 from의 출력에 새로 적는다. 출력이 하나뿐이면 비운다'), reinput: flag('to가 from보다 앞이라 재입력으로 연결할 때만 true') }, ['from', 'to']),
     fn('disconnect', 'to의 입력과 재입력에서 from의 출력을 뺀다. 받는 곳을 바꾸려면 disconnect 뒤에 connect를 부른다.', { from: str('주는 것의 id'), to: str('받는 것의 id') }, ['from', 'to']),
     fn('rename_output', '출력의 이름을 바꾼다. 그것을 받는 쪽의 입력도 함께 바뀐다. 이름만 바꿀 때는 update 대신 이것을 쓴다.', { id: str('출력이 있는 것의 id'), from: str('지금 이름'), to: str('새 이름') }, ['id', 'from', 'to']),
+    fn('describe', '입력이나 출력을 설명하는 문서를 만들거나 고친다. 같은 작업 프로세스에서 이름이 같은 입력과 출력이 함께 쓴다. 적은 것만 바뀐다.', { of: str('그 입력이나 출력을 가진 것의 id'), name: str('입력이나 출력의 이름'), en: str('새로 만들 때 영문 이름. 예: Code Review Report'), desc: str('설명'), links: list('링크. [이름](주소)로 적는다') }, ['of', 'name']),
     fn('duplicate', '복제한다. 작업 항목은 여럿도 되고, 작업 프로세스는 하나를 통째로 복제한다.', { ids: list('복제할 것의 id'), type: str('작업 항목을 넣을 작업 유형의 id. 비우면 있던 곳에 넣는다'), en: str('작업 프로세스의 새 영문 이름'), ko: str('작업 프로세스의 새 국문 이름') }, ['ids']),
     fn('read_md', '문서 원본인 md를 읽는다. 자유롭게 적은 다른 제목까지 나온다.', { id: str('읽을 것의 id') }, ['id']),
     fn('write_md', '문서를 md로 통째로 고친다. 자유롭게 적는 제목을 더하거나 고치거나 지울 때 쓴다. read_md로 먼저 읽는다.', { id: str('고칠 것의 id'), md: str('md 전체. 첫 줄은 # 영문 이름, 둘째 줄은 국문 이름이다') }, ['id', 'md']),

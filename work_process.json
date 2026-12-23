@@ -8361,6 +8361,61 @@
        }
       ]
      }
+    ],
+    "products": [
+     {
+      "id": "work_process/fsw_development_work_process/work_product/code_review_result",
+      "kind": "product",
+      "name": "code_review_result",
+      "en": "Code Review Result",
+      "ko": "코드 리뷰 결과",
+      "desc": "코드를 읽고 찾은 지적 사항과 그 처리를 적은 기록이다.\n\n지적 사항마다 위치, 내용, 심각도, 처리를 적는다. 심각한 지적 사항이 남아 있으면 다음으로 넘기지 않는다.",
+      "when": [],
+      "inputs": [],
+      "reinputs": [],
+      "outputs": [],
+      "steps": [],
+      "order": [],
+      "notes": [],
+      "links": [],
+      "children": []
+     },
+     {
+      "id": "work_process/fsw_development_work_process/work_product/coding_standard",
+      "kind": "product",
+      "name": "coding_standard",
+      "en": "Coding Standard",
+      "ko": "코딩 표준",
+      "desc": "소스 코드를 쓸 때 지킬 규칙이다. 쓸 수 있는 언어 기능과 금지하는 것을 적는다.",
+      "when": [],
+      "inputs": [],
+      "reinputs": [],
+      "outputs": [],
+      "steps": [],
+      "order": [],
+      "notes": [],
+      "links": [
+       "[NASA cFS](https://github.com/nasa/cFS)"
+      ],
+      "children": []
+     },
+     {
+      "id": "work_process/fsw_development_work_process/work_product/unit_test_result",
+      "kind": "product",
+      "name": "unit_test_result",
+      "en": "Unit Test Result",
+      "ko": "단위 시험 결과",
+      "desc": "시험 케이스마다 기대한 값과 나온 값을 적은 기록이다. 시험한 소스 코드의 버전도 적는다.",
+      "when": [],
+      "inputs": [],
+      "reinputs": [],
+      "outputs": [],
+      "steps": [],
+      "order": [],
+      "notes": [],
+      "links": [],
+      "children": []
+     }
     ]
    },
    {

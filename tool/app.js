@@ -1,10 +1,10 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.29.0';
+const VER = '0.30.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
-const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 페이즈', type: '작업 유형', item: '작업 항목' };
+const KIND = { root: '저장소', process: '작업 프로세스', phase: '작업 페이즈', type: '작업 유형', item: '작업 항목', product: '입출력물' };
 const CHILD = { root: 'process', process: 'phase', phase: 'type', type: 'item' };
 const CHECK = '!check';
 const rootEl = document.getElementById('wp');
@@ -185,7 +185,7 @@ function reindex() { ix = WP.index(DATA); }
 const targets = () => { const t = ix.all.filter(n => picked.has(n.id)); return t.length ? t : ix.byId[sel] ? [ix.byId[sel]] : []; };
 const one = () => { const t = targets(); return t.length === 1 ? t[0] : null; };
 const fixed = n => !!(n.h && n.h.root);
-const below = n => { const out = []; (function walk(x) { (x.children || []).forEach(c => { out.push(c); walk(c); }); })(n); return out; };
+const below = n => { const out = []; (function walk(x) { WP.kids(x).forEach(c => { out.push(c); walk(c); }); })(n); return out; };
 const procOf = () => (DATA && (ix.byId[ix.processOf(sel)] || ix.all.find(n => n.kind === 'process'))) || null;
 const groupsOf = proc => ix.all.filter(n => (n.kind === 'phase' || n.kind === 'type') && ix.processOf(n.id) === proc.id);
 const typeOf = n => (!n ? null : n.kind === 'type' ? n : n.kind === 'item' ? ix.byId[ix.parent[n.id]] : null);
@@ -226,7 +226,7 @@ async function fit(plan, done) {
 function tidy(list) {
   if (!store.restore || !store.count(ix)) return;
   if (!delta().length) return store.restore('work_process');
-  (list || []).filter(d => d.how === 'gone' && !delta().some(x => x.id === d.id || x.id.startsWith(d.id + '/'))).forEach(d => store.restore(d.kind === 'item' ? d.id + '.md' : d.id));
+  (list || []).filter(d => d.how === 'gone' && !delta().some(x => x.id === d.id || x.id.startsWith(d.id + '/'))).forEach(d => store.restore(WP.isFile(d) ? d.id + '.md' : d.id));
 }
 async function stepBack(from, to, done) {
   const step = from.pop(), src = JSON.parse(step.s), plan = WPModel.planTree(DATA, src, { dropAll: true });
@@ -241,8 +241,8 @@ async function stepBack(from, to, done) {
   return undefined;
 }
 /* 변경 사항. 두 모습을 견주어 문서마다 무엇이 달라졌는지 찾는다. 안에 든 것까지 통째로 생기거나 없어졌으면 맨 위의 것 하나로 보인다. */
-const upOf = id => id.split('/').slice(0, -1).join('/');
-const FIELDS = [['ko', '국문 이름'], ['en', '영문 이름'], ['desc', '설명'], ['when', '시점'], ['inputs', '입력'], ['reinputs', '재입력'], ['steps', '작업 스텝'], ['outputs', '출력'], ['order', '순서'], ['notes', '다른 제목']];
+const upOf = id => id.split('/').slice(0, -1).join('/').replace(new RegExp(`/${WP.SHELF}$`), '');
+const FIELDS = [['ko', '국문 이름'], ['en', '영문 이름'], ['desc', '설명'], ['when', '시점'], ['inputs', '입력'], ['reinputs', '재입력'], ['steps', '작업 스텝'], ['outputs', '출력'], ['links', '링크'], ['order', '순서'], ['notes', '다른 제목']];
 const linesOf = (n, key) => { const v = n && n[key]; return !v || !v.length ? [] : typeof v === 'string' ? v.split('\n') : key === 'when' ? v.map(w => w.text) : key === 'order' ? [v.map((x, i) => `${i + 1}. ${x}`).join('  ')] : key === 'notes' ? v.flatMap(x => ['## ' + x.title, ...String(x.text || '').split('\n').filter(Boolean)]) : v; };
 /* 줄마다 견준다. 달라진 줄만 돌려준다. */
 function lineDiff(a, b) {
@@ -281,12 +281,12 @@ const changeOf = id => { delta(); return store ? seenDelta.by.get(id) : null; };
 /* 저장한 때로 되돌린다. key가 있으면 그 칸만 되돌린다. 되돌린 것도 한 걸음이라 실행 취소할 수 있다. */
 async function revert(list, key) {
   if (!list.length) return toast('되돌릴 변경이 없습니다.', 'info');
-  const src = WPModel.exportTree(DATA).root, find = id => { let at = src; for (const seg of id.split('/').slice(1)) { at = at && at.children.find(c => c.id === at.id + '/' + seg); } return at; };
-  const build = id => Object.assign(JSON.parse(base.get(id)), { children: [...base.keys()].filter(x => upOf(x) === id).map(build) });
+  const src = WPModel.exportTree(DATA).root, find = id => { let got = null; (function walk(n) { if (n.id === id) got = n; else if (id.startsWith(n.id + '/')) WP.kids(n).forEach(walk); })(src); return got; };
+  const build = id => Object.assign(JSON.parse(base.get(id)), { children: [], products: [] }, [...base.keys()].filter(x => upOf(x) === id).map(build).reduce((o, c) => { (c.kind === 'product' ? o.products : o.children).push(c); return o; }, { children: [], products: [] }));
   for (const d of list) {
     if (d.how === 'edit') { const n = find(d.id); if (n) (key ? [key] : FIELDS.map(f => f[0])).forEach(k => { n[k] = d.was[k]; }); }
-    if (d.how === 'new' || d.how === 'move') { const up = find(upOf(d.id)); if (up) up.children = up.children.filter(c => c.id !== d.id); }
-    if (d.how === 'gone' || d.how === 'move') { const id = d.from || d.id, up = find(upOf(id)); if (!up) return toast(`${d.name}${jo(d.name, '이', '가')} 있던 곳이 없어 되돌릴 수 없습니다. 있던 곳을 먼저 되돌리세요.`); if (!find(id)) up.children.push(build(id)); }
+    if (d.how === 'new' || d.how === 'move') { const up = find(upOf(d.id)); if (up) { up.children = up.children.filter(c => c.id !== d.id); if (up.products) up.products = up.products.filter(c => c.id !== d.id); } }
+    if (d.how === 'gone' || d.how === 'move') { const id = d.from || d.id, up = find(upOf(id)); if (!up) return toast(`${d.name}${jo(d.name, '이', '가')} 있던 곳이 없어 되돌릴 수 없습니다. 있던 곳을 먼저 되돌리세요.`); if (!find(id)) { const c = build(id); if (c.kind === 'product') up.products = [...(up.products || []), c]; else up.children.push(c); } }
   }
   const plan = WPModel.planTree(DATA, src, { dropAll: true });
   if (store.titled && (plan.drop.length || plan.pairs.some(p => !p.n))) return toast('Confluence에서는 만들기, 삭제, 이동을 하나씩 되돌릴 수 없습니다. 저장하기 전이라면 `새로 고침`으로 모두 버리세요.');
@@ -329,7 +329,7 @@ async function commit(nodes, quiet) {
 /* 안에 든 것의 순서. 위쪽 문서의 `## 순서`에 영문 이름으로 적는다. */
 const sameEn = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const dropOrder = (up, n) => { if (!(up.order || []).some(x => sameEn(x, n.en))) return false; up.order = up.order.filter(x => !sameEn(x, n.en)); return true; };
-const canOrder = n => !!n && !!ix.parent[n.id] && WP.ordered(ix.byId[ix.parent[n.id]]);
+const canOrder = n => !!n && n.kind !== 'product' && !!ix.parent[n.id] && WP.ordered(ix.byId[ix.parent[n.id]]);
 /* n을 형제 사이의 at번째 자리로 옮긴다. 그때 보이는 차례를 통째로 적는다. */
 async function placeAt(n, at) {
   const up = ix.byId[ix.parent[n.id]], kids = up.children.filter(c => c !== n);
@@ -362,10 +362,32 @@ async function setField(n, key, value) {
       return go(await moveItem(n, ix.byId[ix.parent[n.id]], slug(value), true));
     }
   }
+  /* 입출력물의 이름은 그것을 적은 입력과 출력에서도 함께 바꾼다. */
+  if (key === 'ko' && n.kind === 'product') {
+    if (ix.productOf(n.id, value)) { toast('그 이름을 설명하는 문서가 이미 있습니다.'); return render(true); }
+    const all = usersOf(n), was = n.ko, swap = l => (l || []).map(x => (WP.inName(x) === was ? WP.withLink(value, WP.linkOf(x)) : x));
+    all.forEach(x => { x.inputs = swap(x.inputs); x.reinputs = swap(x.reinputs); x.outputs = swap(x.outputs); });
+    n.ko = value; log(`${was}의 이름을 ${value}${jo(value, '으로', '로')} 바꿨습니다` + (all.length ? ` (${all.length}곳)` : ''));
+    return commit([n, ...all]);
+  }
   log(`${n.ko}의 ${label}을 수정했습니다`);
   n[key] = value;
   if (key === 'en' && ((ix.byId[ix.parent[n.id]] || {}).order || []).length) return commit([n, ix.byId[ix.parent[n.id]]]);
   return commit([n]);
+}
+/* 입출력물의 이름을 입력이나 출력에 적은 것들 */
+const usersOf = n => ix.all.filter(x => linkable(x) && ix.processOf(x.id) === ix.processOf(n.id) && [...x.inputs, ...(x.reinputs || []), ...(x.outputs || [])].some(t => WP.inName(t) === n.ko));
+/* 입력이나 출력을 설명하는 문서로 간다. 없으면 만든다. */
+async function openProduct(n, name) {
+  name = WP.inName(name);
+  const had = ix.productOf(n.id, name);
+  if (had) return pick(had.id);
+  if (lock()) return toast(lock());
+  const proc = ix.byId[ix.processOf(n.id)], v = await ask(`${name}의 설명 문서`, [{ name: 'en', label: '영문 이름 (파일 이름이 됩니다)', placeholder: 'Code Review Report' }, { name: 'desc', label: '설명 (없어도 됩니다)', area: true }, { name: 'url', label: '링크 (없어도 됩니다)', placeholder: 'https://' }], '만들기',
+    '이 작업 프로세스에서 같은 이름을 쓰는 입력과 출력이 이 문서를 함께 씁니다.', { check: f => whyNot(proc, 'product', { en: f.en, ko: name }) });
+  if (!v) return undefined;
+  const made = await makeNode(proc, 'product', { en: v.en, ko: name, desc: v.desc, links: v.url ? [WP.withLink(name, v.url)] : [] });
+  return made ? pick(made.id) : undefined;
 }
 /* 잇는다는 것은 앞의 출력을 뒤의 입력으로 적는 것이다. 순서는 입력이 정한다. */
 /* given이 있으면 묻지 않고 그 답을 쓴다. AI가 부를 때다. */
@@ -479,11 +501,11 @@ async function applyMd(n, md) {
   if (doc.head === false || !String(m.en || '').trim()) return toast('첫 줄이 `# 영문 이름`이 아닙니다. 수정하지 않았습니다.');
   if (!String(m.ko || '').trim() || /^#/.test(m.ko)) return toast('둘째 줄에 국문 이름이 없습니다. 수정하지 않았습니다.');
   const en = m.en.trim() !== n.en ? m.en.trim() : '';
-  if (en && store.titled && n.kind !== 'item') return toast('영문 이름은 Confluence 페이지 제목이라 페이지에서 바꿔야 합니다. 수정하지 않았습니다.');
+  if (en && store.titled && !WP.isFile(n)) return toast('영문 이름은 Confluence 페이지 제목이라 페이지에서 바꿔야 합니다. 수정하지 않았습니다.');
   n.ko = m.ko.trim(); n.desc = m.desc;
   if (linkable(n)) { n.when = m.when; n.inputs = m.inputs; n.reinputs = m.reinputs; n.outputs = m.outputs; if (n.kind === 'item') n.steps = m.steps; }
   if (WP.ordered(n)) n.order = m.order;
-  n.notes = m.notes;
+  n.notes = m.notes; if (n.kind === 'product') n.links = m.links;
   if (n.doc) { doc.h1 = n.en; n.doc = doc; }
   log(`${n.ko}의 md를 수정했습니다`);
   await commit([n]);
@@ -531,23 +553,25 @@ function whyNot(parent, kind, f) {
   const name = f.name || slug(f.en), proc = kind === 'process' ? '' : ix.processOf(parent.id);
   if (!name || !f.ko || !f.en) return '영문 이름과 국문 이름을 적어야 합니다.';
   if (!store.titled && !NAME_OK.test(name)) return f.name ? '디렉토리 이름은 영문 소문자로 시작하고 영문 소문자, 숫자, 밑줄로 적어야 합니다.' : '영문 이름은 영문자로 시작하고 영문자와 숫자로 적어야 합니다.';
-  return ix.byId[`${parent.id}/${name}`] || ix.all.some(x => x.kind !== 'root' && (kind === 'process' ? x.kind === 'process' : ix.processOf(x.id) === proc) && slug(x.en) === slug(f.en)) ? '같은 영문 이름이 이미 있습니다.' : '';
+  if (kind === 'phase' && name === WP.SHELF) return '이 이름은 입출력물을 두는 디렉토리에 씁니다. 다른 이름을 적어야 합니다.';
+  return ix.byId[WP.idIn(parent, kind, name)] || ix.all.some(x => x.kind !== 'root' && (kind === 'process' ? x.kind === 'process' : ix.processOf(x.id) === proc) && slug(x.en) === slug(f.en)) ? '같은 영문 이름이 이미 있습니다.' : '';
 }
 /* 종류에 상관없이 하나를 만든다. */
 async function makeNode(parent, kind, f) {
-  const name = f.name || slug(f.en), id = `${parent.id}/${name}`;
+  const name = f.name || slug(f.en), id = WP.idIn(parent, kind, name);
   const why = whyNot(parent, kind, f);
   if (why) { toast(why); return null; }
   try {
     const n = fromDoc(parse(`# ${f.en}\n${f.ko}\n\n${f.desc || ''}\n` + (linkable({ kind }) ? '\n## 입력\n\n## 출력\n' : '')), { id, kind });
-    ['when', 'inputs', 'reinputs', 'outputs', 'steps', 'notes', 'order'].forEach(k => { if (f[k]) n[k] = f[k]; });
+    ['when', 'inputs', 'reinputs', 'outputs', 'steps', 'notes', 'order', 'links'].forEach(k => { if (f[k]) n[k] = f[k]; });
     if (!n.children) n.children = [];
     n.h = await store.create(parent, n);
-    parent.children.push(n);
+    if (kind === 'product') n.doc = WP.toDoc(n, n.doc, false);
+    WPModel.shelve(parent, n);
     if (kind === 'item') parent.children.sort((a, b) => (a.id < b.id ? -1 : 1));
     if (kind === 'type') { const rank = x => { const i = TYPE_ORDER.indexOf(x.name); return i < 0 ? 99 : i; }; parent.children.sort((a, b) => rank(a) - rank(b)); }
     /* 작업 유형은 입력이 없어 순서를 적어 둔다. 순서를 적은 곳에 새로 만들면 맨 뒤에 적는다. */
-    const up = WP.ordered(parent) && !(parent.order || []).some(x => sameEn(x, n.en)) && ((parent.order || []).length || kind === 'type') ? parent : null;
+    const up = kind !== 'product' && WP.ordered(parent) && !(parent.order || []).some(x => sameEn(x, n.en)) && ((parent.order || []).length || kind === 'type') ? parent : null;
     if (up) up.order = [...((up.order || []).length ? up.order : up.children.filter(c => c !== n).map(c => c.en)), n.en];
     created.add(id); reindex();
     ix.ancestors(id).slice(0, -1).forEach(a => expanded.add(a));
@@ -557,7 +581,7 @@ async function makeNode(parent, kind, f) {
   } catch (e) { toast('만들지 못했습니다. ' + e.message); return null; }
 }
 /* 고른 것 아래에 만든다. 작업 항목을 골랐으면 같은 작업 유형에 만든다. */
-const spot = n => (!n ? null : n.kind === 'item' ? { parent: ix.byId[ix.parent[n.id]], kind: 'item' } : { parent: n, kind: CHILD[n.kind] });
+const spot = n => (!n || n.kind === 'product' ? null : n.kind === 'item' ? { parent: ix.byId[ix.parent[n.id]], kind: 'item' } : { parent: n, kind: CHILD[n.kind] });
 /* 작업 유형은 작업 프로세스마다 정한다. 같은 작업 프로세스에서 쓴 종류를 먼저 권한다. */
 const missing = phase => { const proc = ix.byId[ix.processOf(phase.id)], used = [...new Set(proc.children.flatMap(ph => ph.children.map(t => t.name)))]; return (used.length ? used : TYPE_ORDER).filter(t => !phase.children.some(c => c.name === t)); };
 const HINT = { item: ['Code Review', '코드 리뷰', '코드를 읽고 인터페이스를 충족하는지 확인한다.'], type: ['Code Verification', '코드 검증', '코드가 인터페이스를 충족하는지 확인한다.'],
@@ -581,8 +605,8 @@ async function copyProcess(n, given) {
   let count = 0;
   const walk = async (src, dst) => {
     /* 만들 때마다 순서를 다시 매기므로, 처음 순서를 잡아 두고 돈다. */
-    for (const c of src.children.slice()) {
-      const m = await makeNode(dst, c.kind, { name: store.titled ? '' : c.name, en: c.en, ko: c.ko, desc: c.desc, when: (c.when || []).map(w => ({ text: w.text })), inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), order: (c.order || []).slice(), notes: (c.notes || []).map(x => Object.assign({}, x)) });
+    for (const c of WP.kids(src)) {
+      const m = await makeNode(dst, c.kind, { name: store.titled ? '' : c.name, en: c.en, ko: c.ko, desc: c.desc, when: (c.when || []).map(w => ({ text: w.text })), inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), order: (c.order || []).slice(), links: c.links && c.links.slice(), notes: (c.notes || []).map(x => Object.assign({}, x)) });
       if (!m) throw new Error(`${c.ko}에서 멈췄습니다.`);
       await carry(c, m);
       count++; await walk(c, m);
@@ -624,7 +648,7 @@ async function removeNodes(list) {
     for (const n of list) {
       await store.remove(n);
       const p = ix.byId[ix.parent[n.id]];
-      p.children = p.children.filter(c => c !== n);
+      WPModel.unshelve(p, n);
       if (dropOrder(p, n)) ups.add(p);
       log(`${KIND[n.kind]} ${n.ko}${jo(n.ko, '을', '를')} 삭제했습니다`);
     }
@@ -637,18 +661,18 @@ async function removeNodes(list) {
   } catch (e) { reindex(); render(true); toast('삭제하지 못했습니다. ' + e.message); }
 }
 async function moveItem(n, type, name, renamed) {
-  const id = `${type.id}/${name}`, old = n.id;
+  const id = WP.idIn(type, n.kind, name), old = n.id;
   if (id === old && !renamed) return old;
   if (!store.titled && !NAME_OK.test(name)) { toast('파일 이름은 영문 소문자, 숫자, 밑줄로 적어야 합니다.'); render(true); return old; }
   if (id !== old && ix.byId[id]) { toast('같은 이름이 이미 있습니다.'); render(true); return old; }
   try {
     n.h = await store.move(n, type, name);
     const from = ix.byId[ix.parent[old]];
-    from.children = from.children.filter(c => c !== n);
-    type.children.push(n);
-    type.children.sort((a, b) => (a.id < b.id ? -1 : 1));
+    WPModel.unshelve(from, n);
     const left = from !== type && dropOrder(from, n);
     Object.assign(n, { id, name });
+    WPModel.shelve(type, n);
+    if (n.kind === 'item') type.children.sort((a, b) => (a.id < b.id ? -1 : 1));
     Object.values(held).forEach(h => { if (h[old] !== undefined) { h[id] = h[old]; delete h[old]; } });
     if (!store.titled) n.path = WP.fileOf(n);
     [hidden, changed, created, picked].forEach(s => { if (s.has(old)) { s.delete(old); s.add(id); } });
@@ -689,7 +713,7 @@ async function paste() {
   clip = null;
   return moveInto(list, type);
 }
-/* 출력의 이름을 바꾸면 그것을 받는 쪽의 이름도 바꾼다. 같은 산출물을 적은 위아래의 출력도 함께 바꾼다. 다른 곳에서도 만드는 이름이면 받는 쪽은 그대로 둔다. */
+/* 출력의 이름을 바꾸면 그것을 받는 쪽의 이름도 바꾼다. 같은 것을 적은 위아래의 출력도 함께 바꾼다. 다른 곳에서도 만드는 이름이면 받는 쪽은 그대로 둔다. */
 function renameOut(n, was, now) {
   const all = ix.all.filter(x => ix.processOf(x.id) === ix.processOf(n.id)), has = (x, k) => (x[k] || []).some(t => WP.inName(t) === was), near = x => ix.ancestors(x.id).includes(n.id) || ix.ancestors(n.id).includes(x.id);
   const other = all.filter(x => has(x, 'outputs') && !near(x)), touched = new Set([n]), swap = (x, k) => {
@@ -699,6 +723,9 @@ function renameOut(n, was, now) {
   all.filter(x => has(x, 'outputs') && near(x) && !other.some(o => ix.ancestors(o.id).includes(x.id))).forEach(x => swap(x, 'outputs'));
   const takers = all.filter(x => (has(x, 'inputs') || has(x, 'reinputs')) && !all.some(o => o.kind === x.kind && has(o, 'outputs')) && [...touched].some(t => t.kind === x.kind));
   takers.forEach(x => ['inputs', 'reinputs'].forEach(k => { if (has(x, k)) swap(x, k); }));
+  /* 옛 이름을 쓰는 곳이 남지 않았으면 설명 문서의 이름도 함께 바꾼다. */
+  const doc = ix.productOf(n.id, was);
+  if (doc && !ix.productOf(n.id, now) && !usersOf(doc).length) { doc.ko = now; touched.add(doc); }
   log(`${n.ko}의 출력 ${was}${jo(was, '을', '를')} ${now}${jo(now, '으로', '로')} 바꿨습니다`);
   if (takers.length) toast(`받는 곳 ${takers.length}곳의 이름도 함께 바꿨습니다.`);
   return commit([...touched]);
@@ -816,10 +843,10 @@ async function mount(next) {
 }
 /* 외부에서 변경된 것. 연 뒤나 저장한 뒤의 모습과 지금 폴더의 모습을 견준다. */
 let base = new Map(), looked = 0, warned = '';
-const flat = root => { const m = new Map(); (function walk(n) { m.set(n.id, JSON.stringify(Object.assign({}, n, { children: 0 }))); (n.children || []).forEach(walk); })(root); return m; };
+const flat = root => { const m = new Map(); (function walk(n) { m.set(n.id, JSON.stringify(Object.assign({}, n, { children: 0, products: 0 }))); WP.kids(n).forEach(walk); })(root); return m; };
 const flatOf = data => flat(WPModel.exportTree(data).root);
 const differ = (a, b) => [...new Set([...a.keys(), ...b.keys()])].filter(id => a.get(id) !== b.get(id));
-const pathOf = id => (id.split('/').length === 5 ? id + '.md' : id + '/README.md');
+const pathOf = id => (id.split('/').length === 5 || id.includes(`/${WP.SHELF}/`) ? id + '.md' : id + '/README.md');
 async function outside() {
   if (!store || !store.peek) return null;
   const now = flatOf(await store.peek()), ids = differ(base, now);
@@ -1033,7 +1060,7 @@ async function aiWait(signal) {
   while (typing()) { if (signal && signal.aborted) throw new Error('사용자가 멈췄다.'); await new Promise(r => setTimeout(r, 200)); }
 }
 const brief = n => ({ id: n.id, kind: KIND[n.kind], en: n.en, ko: n.ko });
-const whole = n => Object.assign(brief(n), { desc: n.desc || '', when: (n.when || []).map(w => w.text), inputs: n.inputs || [], reinputs: n.reinputs || [], outputs: n.outputs || [], steps: n.steps || [], order: n.order || [],
+const whole = n => Object.assign(brief(n), { desc: n.desc || '', when: (n.when || []).map(w => w.text), inputs: n.inputs || [], reinputs: n.reinputs || [], outputs: n.outputs || [], steps: n.steps || [], order: n.order || [], links: n.links,
   children: (n.children || []).map(c => c.id), before: ix.refs(n), after: ix.succs[n.id] || [] });
 const need = id => { const n = ix.byId[id]; if (!n) throw new Error(`${id}는 없다. list로 id를 확인한다.`); return n; };
 const texts = v => (Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : null);
@@ -1156,6 +1183,16 @@ const AI_DO = {
     const before = hist.snap;
     return told(await heard(() => revert(list, key)), () => hist.snap !== before);
   },
+  describe: async a => {
+    canWrite();
+    const at = need(a.of), name = WP.inName(String(a.name || '')), proc = ix.byId[ix.processOf(at.id)], had = proc && ix.productOf(at.id, name), links = texts(a.links);
+    if (!proc) throw new Error('of에는 작업 프로세스나 그 안에 있는 것의 id를 적는다.');
+    if (had) { fresh(had); return told(await heard(async () => { if (typeof a.desc === 'string') had.desc = a.desc.trim(); if (links) had.links = links; log(`${had.ko}의 설명 문서를 수정했습니다`); await commit([had]); }), () => true, had); }
+    if (!usersOf({ id: proc.id, ko: name }).length) throw new Error('그 이름의 입력이나 출력이 없다. 이름을 똑같이 적는다.');
+    const { r, said } = await heard(() => makeNode(proc, 'product', { en: String(a.en || '').trim(), ko: name, desc: String(a.desc || '').trim(), links: links || [] }));
+    if (!r) throw new Error(said || '만들지 못했다.');
+    sawIt(r); return { ok: true, id: r.id };
+  },
   rename_output: async a => {
     canWrite();
     const n = need(a.id), from = String(a.from || '').trim(), to = String(a.to || '').trim(), names = (n.outputs || []).map(WP.inName);
@@ -1249,7 +1286,7 @@ const told = ({ said }, done, n) => {
 const AI_RUN = {
   up: '고른 것을 앞으로 옮긴다', down: '고른 것을 뒤로 옮긴다', undo: '마지막 변경을 실행 취소한다', redo: '다시 실행한다', save: '저장한다', reload: '문서를 새로 읽는다', sync: 'PC와 Confluence를 동기화한다. 사용자가 창에서 확인한다',
   hide: '고른 것을 숨기거나 다시 보인다', solo: '고른 것만 보인다', showAll: '숨긴 것을 모두 보인다', focus: '고른 것의 앞뒤만 보기를 켜고 끈다', level1: '작업 페이즈까지 펼친다', level2: '작업 유형까지 펼친다', level3: '작업 항목까지 펼친다',
-  data: '산출물 표시를 켜고 끈다', marks: '기준점 표시를 켜고 끈다', map: '미니맵을 켜고 끈다', arrange: '그림을 자동 정렬한다', fit: '그림을 화면에 맞춘다', zoomSel: '고른 것이 가득 차게 확대한다', zoomIn: '확대한다', zoomOut: '축소한다',
+  data: '입출력물 표시를 켜고 끈다', marks: '기준점 표시를 켜고 끈다', map: '미니맵을 켜고 끈다', arrange: '그림을 자동 정렬한다', fit: '그림을 화면에 맞춘다', zoomSel: '고른 것이 가득 차게 확대한다', zoomIn: '확대한다', zoomOut: '축소한다',
   getBpmn: 'BPMN을 다운로드한다', getSvg: 'SVG를 다운로드한다', getPng: 'PNG를 다운로드한다', exportAll: '전부를 json으로 내보낸다', importAll: 'json을 가져온다', example: '예시를 연다. example에 이름을 적는다', openFolder: '폴더를 연다',
   copyApp: '편집기를 복사한다', updateApp: '편집기를 업데이트한다', side: '트리를 열고 닫는다', props: '속성을 열고 닫는다', panel: '아래 창을 열고 닫는다', full: '전체 화면을 켜고 끈다',
 };
@@ -1273,7 +1310,7 @@ async function aiCall(name, args, signal) {
     [...aiSeen.keys()].forEach(id => { const n = ix.byId[id]; if (!n) aiSeen.delete(id); else if (!stale.has(id)) sawIt(n); });
   }
 }
-const AI_SAY = { list: '목록 보기', read: '읽기', create: '만들기', update: '수정', move: '이동', delete: '삭제', check: '문제 확인', read_url: '주소 읽기', state: '화면 보기', connect: '연결', disconnect: '연결 끊기', duplicate: '복제', rename_output: '출력 이름 바꾸기', changes: '변경 사항 보기', revert: '되돌리기', read_md: 'md 읽기', write_md: 'md 수정', read_file: '파일 읽기', write_file: '파일 올리기', view: '보기 바꾸기', run: '명령' };
+const AI_SAY = { list: '목록 보기', read: '읽기', create: '만들기', update: '수정', move: '이동', delete: '삭제', check: '문제 확인', read_url: '주소 읽기', state: '화면 보기', connect: '연결', disconnect: '연결 끊기', duplicate: '복제', rename_output: '출력 이름 바꾸기', describe: '입출력물 설명', changes: '변경 사항 보기', revert: '되돌리기', read_md: 'md 읽기', write_md: 'md 수정', read_file: '파일 읽기', write_file: '파일 올리기', view: '보기 바꾸기', run: '명령' };
 const aiSystem = () => ['너는 FSW Work Process Editor 안에서 사용자와 함께 작업 프로세스를 고친다. 사용자도 같은 문서를 동시에 고친다.',
   '아래 형식을 그대로 따른다. 지금 있는 것을 list와 read로 먼저 보고 고친다. 사용자가 주소를 주면 read_url로 읽는다.',
   '사용자가 편집기에서 하는 일은 너도 도구로 모두 할 수 있다. 화면과 쓸 수 있는 명령은 state로 본다. 할 수 없다고 말하기 전에 도구를 찾는다.',
@@ -1437,7 +1474,7 @@ const zoomBy = step => viewer && viewer.get('zoomScroll').stepZoom(step);
 const CMD = {
   rename: { label: '이름 바꾸기', key: 'F2', why: () => lock() || (one() ? (one().kind === 'root' || fixed(one()) ? '이 페이지의 이름은 Confluence에서 바꿔야 합니다.' : '') : '하나만 선택해야 합니다.'), run: () => focusProp('국문 이름') },
   create: { label: () => { const s = spot(one()); return s && s.kind ? `여기에 새 ${KIND[s.kind]}` : '여기에 새로 만들기'; }, key: 'A',
-    why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? '하나만 선택해야 합니다.' : ''); },
+    why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? (one() ? '입출력물은 그것을 적은 입력이나 출력에서 만들어야 합니다.' : '하나만 선택해야 합니다.') : ''); },
     run: () => { const s = spot(one()); return createNode(s.parent, s.kind); } },
   next: { label: '받는 작업 항목 만들어 연결', why: () => lock() || (one() && one().kind === 'item' ? '' : '작업 항목 하나를 선택해야 합니다.'), run: async () => { const n = one(); if (!(n.outputs || []).length) { if (!(await newOutput(n, '새 작업 항목'))) return undefined; await commit([n]); } return createNode(ix.byId[ix.parent[n.id]], 'item', { inputs: n.outputs.map(WP.inName) }); } },
   dup: { label: () => n_('복제'), key: 'Ctrl+D', why: () => lock() || some() || (targets().length === 1 && targets()[0].kind === 'process' ? '' : targets().every(n => n.kind === 'item') ? '' : '작업 항목이나 작업 프로세스 하나에만 쓸 수 있습니다.'), run: () => duplicate(targets()) },
@@ -1462,7 +1499,7 @@ const CMD = {
   level1: { label: '작업 페이즈까지 펼치기', key: '1', run: () => setLevel(1) },
   level2: { label: '작업 유형까지 펼치기', key: '2', run: () => setLevel(2) },
   level3: { label: '작업 항목까지 펼치기', key: '3', run: () => setLevel(3) },
-  data: { label: '산출물 표시', key: 'D', on: () => showData, run: () => { showData = !showData; render(true); } },
+  data: { label: '입출력물 표시', key: 'D', on: () => showData, run: () => { showData = !showData; render(true); } },
   marks: { label: '기준점 표시', key: 'M', on: () => showMarks, run: () => { showMarks = !showMarks; held = {}; render(true); } },
   undo: { label: '실행 취소', key: 'Ctrl+Z', why: () => lock() || (hist.undo.length ? '' : '실행 취소할 것이 없습니다.'), run: () => stepBack(hist.undo, hist.redo, '실행 취소했습니다') },
   redo: { label: '다시 실행', key: 'Ctrl+Y', why: () => lock() || (hist.redo.length ? '' : '다시 실행할 것이 없습니다.'), run: () => stepBack(hist.redo, hist.undo, '다시 실행했습니다') },
@@ -1632,8 +1669,8 @@ const onKey = e => {
   if (KEYS[combo]) { e.preventDefault(); return run(KEYS[combo]); }
   if (e.key === 'ArrowDown') moveSel(1, e.shiftKey);
   else if (e.key === 'ArrowUp') moveSel(-1, e.shiftKey);
-  else if (e.key === 'ArrowRight' && n) { if ((n.children || []).length && !expanded.has(n.id)) toggle(n.id); else if ((n.children || []).length) moveSel(1); }
-  else if (e.key === 'ArrowLeft' && n) { if ((n.children || []).length && expanded.has(n.id)) toggle(n.id); else if (ix.parent[n.id]) pick(ix.parent[n.id]); }
+  else if (e.key === 'ArrowRight' && n) { if (WP.kids(n).length && !expanded.has(n.id)) toggle(n.id); else if ((n.children || []).length) moveSel(1); }
+  else if (e.key === 'ArrowLeft' && n) { if (WP.kids(n).length && expanded.has(n.id)) toggle(n.id); else if (ix.parent[n.id]) pick(ix.parent[n.id]); }
   else if (e.key === 'Enter' && n) { if ((n.children || []).length) toggle(n.id); else if (canEdit()) run('rename'); }
   else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { const r = $('tree').querySelector('.row.current'), b = (r || $('tree')).getBoundingClientRect(); openMenu(b.left + 40, b.bottom, MENU_NODE); }
   else if (e.key === 'Escape') { if (query) { query = ''; const f = $('sidetools').querySelector('.filter'); if (f) f.value = ''; render(true); } else if (clip) { clip = null; render(true); } if (selFlow || picked.size > 1) { selFlow = null; picked = new Set([sel]); anchor = sel; render(true); } }
@@ -1731,7 +1768,7 @@ function renderTree() {
   const rows = [];
   (function walk(n, d) {
     if (want && !want.has(n.id)) return;
-    const has = (n.children || []).length > 0, open = has && (want ? true : expanded.has(n.id));
+    const has = WP.kids(n).length > 0, open = has && (want ? true : expanded.has(n.id));
     const eyeable = ['phase', 'type', 'item'].includes(n.kind), off = hidden.has(n.id), tip = off ? '그림에 표시' : '그림에서 숨기기';
     const diff = changeOf(n.id), mark = diff ? HOW[diff.how][0] : '';
     treeRows.push(n.id);
@@ -1741,6 +1778,11 @@ function renderTree() {
       mark ? el('span', { class: 'mark ' + mark, title: `${HOW[diff.how][1]}. 누르면 무엇이 바뀌었는지 보입니다` }, mark) : '',
       eyeable ? el('button', { class: 'eye' + (off ? ' off' : ''), title: tip + '. Alt를 누르고 누르면 이것만 보입니다', 'aria-label': `${n.ko} ${tip}`, html: ICON.eye(off) }) : ''));
     if (open) n.children.forEach(c => walk(c, d + 1));
+    if (!open || !(n.products || []).length) return;
+    const shelf = `${n.id}/${WP.SHELF}`, list = n.products.filter(x => !want || want.has(x.id)), wide = !!want || expanded.has(shelf) || String(sel).startsWith(shelf + '/');
+    if (!list.length) return;
+    rows.push(el('div', { class: 'row shelf', 'data-shelf': shelf, style: `padding-left:${4 + (d + 1) * 12}px`, title: '입력물과 출력물을 설명하는 문서' }, el('span', { class: 'caret' }, wide ? '\u25BE' : '\u25B8'), el('span', { class: 'dot' }), el('span', { class: 'label' }, `입출력물 ${list.length}`)));
+    if (wide) list.forEach(x => walk(x, d + 2));
   })(DATA, 0);
   tree.replaceChildren(...(rows.length ? rows : [el('p', { class: 'empty' }, '찾는 것이 없습니다.')]));
   const k = picked.size;
@@ -1752,7 +1794,7 @@ $('tree').addEventListener('click', e => {
   if (!n) return;
   $('tree').focus();
   if (e.target.closest('.eye')) { if (e.altKey) solo([n]); else setHidden([n], !hidden.has(n.id)); return; }
-  if (e.target.closest('.caret') && (n.children || []).length) return toggle(n.id);
+  if (e.target.closest('.caret') && WP.kids(n).length) return toggle(n.id);
   if (e.ctrlKey || e.metaKey) {
     if (picked.has(n.id) && picked.size > 1) { picked.delete(n.id); if (sel === n.id) return go([...picked][0]); return render(true); }
     picked.add(n.id); anchor = n.id; selFlow = null; return go(n.id);
@@ -1784,6 +1826,7 @@ $('tree').addEventListener('dragstart', e => { const n = rowOf(e); dragNode = n 
 $('tree').addEventListener('dragover', e => { dropClear(); const d = dropSpot(e); if (d) { e.preventDefault(); d.row.classList.add(d.type ? 'drop-in' : d.after ? 'drop-b' : 'drop-a'); } });
 $('tree').addEventListener('drop', e => { const d = dropSpot(e); dropClear(); dragNode = ''; if (d) { e.preventDefault(); if (d.type) moveInto(dragged(d.n), d.type); else placeAt(d.n, d.at); } });
 $('tree').addEventListener('dragend', () => { dropClear(); dragNode = ''; });
+$('tree').addEventListener('click', e => { const s = e.target.closest('[data-shelf]'); if (s) toggle(s.dataset.shelf); });
 $('tree').addEventListener('click', e => { const n = e.target.closest('.mark') && rowOf(e); if (n) showChanges(n.id); });
 $('tree').addEventListener('dblclick', e => { const n = rowOf(e); if (n && !e.target.closest('.eye, .caret, .mark')) { if ((n.children || []).length) toggle(n.id); else if (canEdit()) run('rename'); } });
 $('tree').addEventListener('contextmenu', e => {
@@ -1813,7 +1856,7 @@ function renderTools() {
   const get = el('button', { class: 'btn', title: '그림을 파일로 다운로드합니다', 'aria-haspopup': 'menu', onclick: e => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 2, ['getBpmn', 'getSvg', 'getPng']); } }, '다운로드 \u25BE');
   tools.replaceChildren(crumbs,
     stale ? el('button', { class: 'btn primary', 'data-id': 'arrange', title: '수정하는 동안 제자리에 둔 작업 항목을 순서대로 다시 놓습니다 (R)', onclick: () => run('arrange') }, '자동 정렬') : '',
-    tool('focus', '앞뒤만', '선택한 것과 그 앞뒤만 보여 줍니다'), tool('data', '산출물', '작업 항목이 만드는 것과 외부 입력을 그립니다'), tool('marks', '기준점', '○○부터, ○○까지로 적은 시점을 세로줄로 긋습니다'), tool('map', '미니맵', '전체 그림과 지금 보는 곳을 작게 보여 줍니다'),
+    tool('focus', '앞뒤만', '선택한 것과 그 앞뒤만 보여 줍니다'), tool('data', '입출력물', '작업 항목이 만드는 것과 외부 입력을 그립니다'), tool('marks', '기준점', '○○부터, ○○까지로 적은 시점을 세로줄로 긋습니다'), tool('map', '미니맵', '전체 그림과 지금 보는 곳을 작게 보여 줍니다'),
     el('span', { class: 'bar' }),
     tool('zoomOut', '\u2212', '축소'), el('span', { class: 'zoom', 'data-id': 'zoom', title: '그림 배율' }, zoomText()), tool('zoomIn', '+', '확대'), tool('fit', '맞춤', '그림 전체가 보이게 맞춥니다'),
     el('span', { class: 'bar' }), get);
@@ -1905,6 +1948,7 @@ const LISTS = [
   { key: 'when', label: '시점', add: '시점 추가', hint: 'PDR부터, CDR까지처럼 순서와 다른 때를 글로 적습니다. 순서는 입력이 정합니다.' },
   { key: 'inputs', label: '입력', add: '입력 추가' },
   { key: 'reinputs', label: '재입력', add: '재입력 추가', hint: '뒤에서 돌아와 다시 받는 것입니다. 순서를 정하지 않습니다.' },
+  { key: 'links', label: '링크', add: '링크 추가', hint: '주소를 바로 적거나, 이름을 적은 뒤 옆의 단추로 주소를 걸고 파일을 올립니다.' },
   { key: 'steps', label: '작업 스텝', add: '작업 스텝 추가', hint: '작업 항목 안에서 혼자 순서대로 하는 일입니다.' },
   { key: 'outputs', label: '출력', add: '출력 추가' }];
 let dragRow = null;
@@ -1936,14 +1980,20 @@ function renderProps() {
   const peers = linkable(n) ? ix.all.filter(x => x.kind === n.kind && x.id !== n.id && ix.processOf(x.id) === ix.processOf(n.id)) : [];
   const givers = t => peers.filter(x => (x.outputs || []).some(o => WP.inName(o) === WP.inName(t))), takers = t => peers.filter(x => [...(x.inputs || []), ...(x.reinputs || [])].some(i => WP.inName(i) === WP.inName(t)));
   const sub = (t, key) => { const xs = key === 'outputs' ? takers(t) : givers(t); return el('div', { class: 'sub' }, xs.length ? xs.map(x => link(x.id)) : el('span', { class: 'meta' + (key === 'outputs' ? '' : ' ext'), title: key === 'outputs' ? '입력으로 쓰는 작업 항목이 없습니다' : '어느 작업 항목의 출력도 아닙니다' }, key === 'inputs' ? '외부 입력' : key === 'outputs' ? '받는 곳 없음' : '주는 곳 없음')); };
-  const from = i => el('div', {}, el('span', {}, WP.withLink(i, ''), linkMark(n, i)), sub(i, 'inputs'));
-  const to = o => el('div', {}, el('span', {}, WP.inName(o), linkMark(n, o)), sub(o, 'outputs'));
+  /* 설명 문서가 있으면 그 설명을 이름 아래에 한 줄로 보인다. 누르면 문서로 간다. */
+  const about = t => { const d = ix.productOf(n.id, t), text = d && (String(d.desc || '').split('\n')[0] || (d.links || []).map(WP.inName).join(', ') || d.en); return d ? el('button', { class: 'about', title: '설명 문서를 엽니다', onclick: () => pick(d.id) }, text) : ''; };
+  const from = i => el('div', {}, el('span', {}, WP.withLink(i, ''), linkMark(n, i)), about(i), sub(i, 'inputs'));
+  const to = o => el('div', {}, el('span', {}, WP.inName(o), linkMark(n, o)), about(o), sub(o, 'outputs'));
+  /* 입출력물을 만드는 곳과 쓰는 곳 */
+  const where2 = () => { const all = usersOf(n), by = f => all.filter(x => f(x).some(t => WP.inName(t) === n.ko)).map(x => link(x.id)), row = l => el('div', { class: 'sub' }, l.length ? l : el('span', { class: 'meta' }, '없음')); add('만드는 곳', row(by(x => x.outputs || []))); add('쓰는 곳', row(by(x => [...x.inputs, ...(x.reinputs || [])]))); };
   if (!canEdit() || fixed(n)) {
     add('이름', n.ko); add('영문 이름', n.en);
     if (n.desc) add('설명', n.desc);
+    if ((n.links || []).length) add('링크', list(n.links.map(t => el('span', {}, WP.inName(t), linkMark(n, t)))));
+    if (n.kind === 'product') where2();
     if ((n.when || []).length) add('시점', list(n.when.map(w => w.text)));
     if ((n.inputs || []).length) add('입력', list(n.inputs.map(from)));
-    if ((n.reinputs || []).length) add('재입력', list(n.reinputs.map(i => el('div', {}, el('span', {}, WP.inName(i), linkMark(n, i)), sub(i, 'reinputs')))));
+    if ((n.reinputs || []).length) add('재입력', list(n.reinputs.map(i => el('div', {}, el('span', {}, WP.inName(i), linkMark(n, i)), about(i), sub(i, 'reinputs')))));
     if ((n.steps || []).length) add('작업 스텝', el('ol', {}, n.steps.map(x => el('li', {}, x))));
     if ((n.outputs || []).length) add('출력', list(n.outputs.map(to)));
     if ((n.children || []).length) add(`${KIND[n.children[0].kind]} 순서`, el('ol', { class: 'seq' }, n.children.map(c => el('li', {}, link(c.id)))));
@@ -1962,21 +2012,22 @@ function renderProps() {
   const leave = () => $('tree').focus({ preventScroll: true });
   const field = (key, label) => add(label, el('input', { value: n[key] || '', 'aria-label': label, onchange: e => later(() => setField(n, key, e.target.value)), onkeydown: e => { if (e.isComposing) return; if (e.key === 'Enter') leave(); else if (e.key === 'Escape') { e.target.value = n[key] || ''; leave(); } } }));
   field('ko', '국문 이름');
-  if (store.titled && n.kind !== 'item') add('영문 이름', el('span', { title: 'Confluence 페이지 제목이라 페이지에서 바꿉니다' }, n.en)); else field('en', '영문 이름');
+  if (store.titled && !(n.kind === 'item')) add('영문 이름', el('span', { title: 'Confluence 페이지 제목이라 페이지에서 바꿉니다' }, n.en)); else field('en', '영문 이름');
   /* 설명은 여러 줄로 적을 수 있다. 칸을 벗어나거나 Ctrl+Enter를 누르면 적힌다. */
   add('설명', el('textarea', { 'aria-label': '설명', rows: Math.min(12, Math.max(2, String(n.desc || '').split('\n').length + 1)), onchange: e => later(() => setField(n, 'desc', e.target.value)),
     onkeydown: e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) leave(); else if (e.key === 'Escape') { e.target.value = n.desc || ''; leave(); } } }, n.desc || ''));
+  if (n.kind === 'product') where2();
+  if (WP.isFile(n) && !store.titled) add('파일 이름', el('input', { value: n.name, 'aria-label': '파일 이름', onchange: async e => { const id = await moveItem(n, byId[parent[n.id]], e.target.value.trim()); if (id !== sel) { log(`${n.ko}의 파일 이름을 바꿨습니다`); go(id); } } }));
   if (n.kind === 'item') {
-    if (!store.titled) add('파일 이름', el('input', { value: n.name, 'aria-label': '파일 이름', onchange: async e => { const id = await moveItem(n, byId[parent[n.id]], e.target.value.trim()); if (id !== sel) { log(`${n.ko}의 파일 이름을 바꿨습니다`); go(id); } } }));
     const types = ix.all.filter(t => t.kind === 'type' && ix.processOf(t.id) === ix.processOf(n.id));
     add('작업 유형', el('select', { 'aria-label': '작업 유형', onchange: async e => { const t = byId[e.target.value], id = await moveItem(n, t, n.name); if (id !== sel) { log(`${n.ko}${jo(n.ko, '을', '를')} ${t.ko}${jo(t.ko, '으로', '로')} 이동했습니다`); expanded.add(t.id); go(id); } } },
       types.map(t => el('option', { value: t.id, selected: t.id === parent[n.id] && 'selected' }, `${byId[ix.phaseOf(t.id)].ko} \u203A ${t.ko}`))));
   }
   const sections = [];
-  if (linkable(n)) (n.kind === 'item' ? LISTS : LISTS.filter(l => l.key !== 'steps')).forEach(L => {
-    const io = L.key === 'inputs' || L.key === 'reinputs' || L.key === 'outputs';
+  if (linkable(n) || n.kind === 'product') LISTS.filter(l => (n.kind === 'product') === (l.key === 'links') && (n.kind === 'item' || l.key !== 'steps')).forEach(L => {
+    const flow = L.key === 'inputs' || L.key === 'reinputs' || L.key === 'outputs', io = flow || L.key === 'links';
     /* 입력과 출력은 이름만 보이고, 링크는 옆의 단추로 건다. */
-    const rows = n[L.key] || [], textOf = r => (L.key === 'when' ? r.text : io ? WP.withLink(r, '') : r), wrap = v => (L.key === 'when' ? { text: v } : v);
+    const rows = n[L.key] || [], textOf = r => (L.key === 'when' ? r.text : io ? WP.withLink(r, '') : r), wrap = v => (L.key === 'when' ? { text: v } : L.key === 'links' && /^https?:\/\/\S+$/i.test(v) ? WP.withLink(v, v.replace(/[()]/g, encodeURIComponent).replace(/\(/g, '%28').replace(/\)/g, '%29')) : v);
     const set = (next, then) => { pendingEdit = then ? Object.assign({ key: L.key }, then) : null; return listEdit(n, L.key, next, L.label); };
     const swap = (i, j) => { if (j < 0 || j >= rows.length) return; const next = rows.slice(); next.splice(j, 0, next.splice(i, 1)[0]); set(next, { i: j, mode: 'row' }); };
     const clash = (v, i) => io && rows.some((r, j) => j !== i && WP.inName(r) === WP.inName(v));
@@ -1989,7 +2040,7 @@ function renderProps() {
         if (!ok || !v || v === was) { pendingEdit = then ? Object.assign({ key: L.key }, then) : { key: L.key, i, mode: 'row' }; return renderProps(); }
         if (clash(v, i)) { toast('같은 것이 이미 있습니다.'); return renderProps(); }
         if (L.key === 'outputs') { pendingEdit = Object.assign({ key: L.key }, then || { i, mode: 'row' }); return renameOut(n, WP.inName(was), WP.inName(v)); }
-        const cutOff = io && givers(was).length && !givers(v).length;
+        const cutOff = flow && givers(was).length && !givers(v).length;
         set(rows.map((r, j) => (j === i ? (io ? WP.withLink(v, WP.linkOf(r)) : wrap(v)) : r)), then || { i, mode: 'row' });
         if (cutOff) toast(`${WP.inName(was)}의 연결이 끊겼습니다. 주는 쪽의 출력에서 이름을 바꾸면 연결이 남습니다.`, 'info');
       };
@@ -2005,10 +2056,11 @@ function renderProps() {
     const lines = rows.map((r, i) => {
       const text = textOf(r);
       const body = el('span', { class: 'txt', title: '눌러서 수정합니다' }, text);
-      const meta = io ? sub(r, L.key) : '';
+      const meta = flow ? el('div', { class: 'under' }, about(r), sub(r, L.key)) : '';
       const row = el('div', { class: 'line', tabindex: '0', 'data-list': L.key, 'data-i': i },
         el('span', { class: 'grip', draggable: 'true', title: '끌어서 순서를 바꿉니다 (Alt+↑↓)', 'aria-hidden': 'true' }, '\u283F'), L.key === 'steps' ? el('span', { class: 'num' }, `${i + 1}.`) : '', body, io ? linkMark(n, r) : '',
         io ? el('button', { class: 'lk', type: 'button', tabindex: '-1', title: '링크를 걸거나 파일을 올립니다', 'aria-label': `${L.label} ${i + 1} 링크`, onclick: () => linkRow(n, L.key, i, L.label) }, '\uD83D\uDD17') : '',
+        flow ? el('button', { class: 'lk doc' + (ix.productOf(n.id, r) ? ' has' : ''), type: 'button', tabindex: '-1', title: ix.productOf(n.id, r) ? '설명 문서를 엽니다' : '설명 문서를 만듭니다', 'aria-label': `${WP.inName(r)} 설명 문서`, onclick: () => openProduct(n, r) }, '\u2261') : '',
         el('button', { class: 'x', title: '빼기 (Del)', 'aria-label': `${L.label} ${i + 1} 빼기`, tabindex: '-1', onclick: () => set(rows.filter((_, j) => j !== i), rows.length > 1 ? { i: Math.min(i, rows.length - 2), mode: 'row' } : { mode: 'add' }) }, '\u00D7'), meta);
       if (text !== null) body.addEventListener('click', () => edit(i, row));
       row.addEventListener('keydown', e => {
@@ -2051,7 +2103,7 @@ function renderProps() {
       own ? el('button', { class: 'btn', title: '적은 순서를 삭제하고 입력과 이름으로 정한 순서를 씁니다', onclick: () => { held = {}; return listEdit(n, 'order', [], '순서'); } }, '자동 순서로 바꾸기') : el('button', { class: 'btn', title: '지금 보이는 순서를 문서에 적습니다', onclick: () => listEdit(n, 'order', n.children.map(c => c.en), '순서') }, '이 순서로 정하기')));
   }
   const foot = el('div', { class: 'p-foot' }, el('div', { class: 'path' }, where()),
-    linkable(n) ? el('p', { class: 'hint' }, 'Enter 다음 줄 · Alt+↑↓ 순서 바꾸기 · Esc 취소') : '',
+    linkable(n) || n.kind === 'product' ? el('p', { class: 'hint' }, 'Enter 다음 줄 · Alt+↑↓ 순서 바꾸기 · Esc 취소') : '',
     el('div', { class: 'gap' }, el('button', { class: 'btn', title: 'md 원본을 보고 수정합니다', onclick: () => editMd(n) }, 'md로 수정'), CHILD[n.kind] ? el('button', { class: 'btn', title: CMD.create.why() || 'A', onclick: () => run('create') }, `새 ${KIND[CHILD[n.kind]]}`) : '',
       n.kind === 'root' ? '' : el('button', { class: 'btn bad', title: 'Del', onclick: () => run('del') }, `이 ${KIND[n.kind]} 삭제`)));
   /* 다른 제목은 설명이다. 여기서는 보기만 하고, md로 고친다. */
@@ -2163,7 +2215,7 @@ function makeViewer() {
     if (linking) { const to = G.elements[e.element.id]; if (to && !String(e.element.id).startsWith('Lane_')) linkPick(to); return undefined; }
     const f = flowOf(e), oe = e.originalEvent || {};
     if (f) return pickFlow(f);
-    const own = G.data.find(d => d.id === String(e.element.id).replace(/_label$/, '')), id = G.elements[own ? own.task.id : e.element.id];
+    const own = G.data.find(d => d.id === String(e.element.id).replace(/_label$/, '')), doc = own && ix.productOf(G.elements[own.task.id], own.name), id = doc ? doc.id : G.elements[own ? own.task.id : e.element.id];
     if (!id) { if (selFlow) { selFlow = null; mark(); renderStatus(); } return undefined; }
     if (oe.ctrlKey || oe.metaKey) {
       if (picked.has(id) && picked.size > 1) { picked.delete(id); return sel === id ? go([...picked][0]) : render(true); }
