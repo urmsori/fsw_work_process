@@ -22,7 +22,6 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 편집기의 버전이 바뀌면 GitHub Actions가 Release를 만든다. Release만 받으면 모든 기능을 쓸 수 있다.
 
 - `fsw_work_process.vsix`는 [VSCode 확장](../vscode_extension/README.md)이다. 편집기, 검사, BPMN 만들기, PC의 편집기 서버, Confluence 동기화가 들어 있다. Node.js가 없어도 된다.
-- `work_process_vscode.zip`은 VSCode 설정(`.vscode`)과 그 설정이 부르는 도구(`tool`)다. 확장을 설치하지 않고 쓸 때 작업 프로세스를 둔 폴더에 푼다. Node.js가 있어야 한다.
 - `work_process_skill.zip`은 AI 스킬(`.agents`)과 형식 문서다. 작업 프로세스를 둔 폴더에 푼다.
 - `work_process_editor.js`는 편집기다. Confluence에서 편집기를 새 버전으로 바꿀 때는 이 파일 하나만 옮긴다.
 - `confluence_macro.html`은 HTML Macro에 넣는 로더다. 처음 한 번만 쓴다.

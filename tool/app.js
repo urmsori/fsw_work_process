@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.28.1';
+const VER = '0.28.2';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -801,7 +801,7 @@ async function openFolder() {
     if (await next.fresh()) {
       if (!window.WP_GUIDE) return toast('이 폴더에는 work_process 폴더가 없습니다. 저장소의 맨 위 폴더를 선택해야 합니다.');
       if (!await ask('여기서 새로 시작하기', [], '시작', `${next.label && next.label !== '폴더' ? next.label + ' 폴더' : '이 폴더'}에는 작업 프로세스가 없습니다. work_process 폴더와 형식을 적은 README.md를 만듭니다.`)) return;
-      await next.init(window.WP_GUIDE.replace(/\[도구\]\([^)]*\)가 이 형식을 확인한다\./, '편집기가 이 형식을 확인합니다.'));
+      await next.init(window.WP_GUIDE);
     }
     if (await mount(next)) { toast(`${next.label}${jo(next.label, '을', '를')} 열었습니다. 수정한 뒤 저장을 눌러야 파일에 씁니다.`); await offerDraft(); }
   } catch (e) { if (e.name !== 'AbortError') toast('폴더를 열지 못했습니다. ' + e.message); }
