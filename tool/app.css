@@ -127,47 +127,67 @@
 .wp .n.warn { background: var(--bad); color: #fff; }
 .wp .panel-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 12px 8px; }
 .wp .issues, .wp .plain { list-style: none; }
-.wp .issues li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 2px 0; }
+.wp .issues li { display: grid; grid-template-columns: minmax(110px, 200px) minmax(0, 1fr); align-items: baseline; gap: 2px 14px; padding: 5px 0; } .wp .issues li + li { border-top: 1px solid var(--line); } .wp .issues li > * { justify-self: start; } .wp .issues .sub, .wp .issues .refs { font-size: 13px; margin: 0; }
 .wp .log { padding-left: 28px; color: var(--text); }
 .wp .log li { padding: 1px 0; }
 
-.wp .props { width: 320px; flex: none; overflow: auto; padding: 10px 12px 16px; border-left: 1px solid var(--line); background: var(--side); }
-.wp .props h2 { font-size: 14px; margin-bottom: 6px; }
-.wp .p-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-.wp .p-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wp .props dt { color: var(--muted); font-size: 11px; margin-top: 8px; }
+.wp .props { width: 340px; flex: none; overflow: auto; padding: 0 14px 20px; border-left: 1px solid var(--line); background: var(--side); }
+.wp .p-head { position: sticky; top: 0; z-index: 3; margin: 0 -14px; padding: 12px 14px 10px; background: var(--side); border-bottom: 1px solid var(--line); }
+.wp .p-head .kind { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; font-size: 11px; color: var(--muted); }
+.wp .p-head .up:hover { color: var(--accent); text-decoration: underline; }
+.wp .props h2 { margin-top: 3px; font-size: 16px; line-height: 1.4; font-weight: 700; }
+.wp .p-head .en { color: var(--muted); font-size: 12px; }
+/* 한글은 낱말에서 줄을 바꾸고, 주소처럼 끊을 곳이 없는 글만 아무 데서나 바꾼다. */
+.wp .props, .wp .panel-body, .wp .chatlog, .wp dialog { word-break: keep-all; overflow-wrap: anywhere; }
+.wp .props dl { margin-top: 12px; }
+.wp .props dt, .wp .fld > span { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 3px; }
 .wp .props dt:first-child { margin-top: 0; }
-.wp .props dd { margin: 2px 0 0; overflow-wrap: anywhere; }
-.wp .props ol { padding-left: 20px; }
-.wp .props input, .wp .props select { width: 100%; }
-.wp .props dd { white-space: pre-wrap; }
-.wp .props dd > textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line2); border-radius: 3px; padding: 3px 6px; resize: vertical; box-sizing: border-box; }
-.wp .sec { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
-.wp .sec h3 { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
-.wp .sec .hint { margin-top: 4px; }
-.wp .sec select, .wp .sec .adder { margin-top: 3px; }
-.wp .sec .adder { border-style: dashed; background: transparent; }
-.wp .sec .adder:focus { border-style: solid; background: var(--bg); }
-
-.wp .line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 24px; padding: 1px 2px; border-radius: 3px; border: 1px solid transparent; }
-.wp .line:hover, .wp .line:focus { background: var(--bg); border-color: var(--line); outline: none; }
-.wp .line:focus { border-color: var(--accent); }
-.wp .line.over { border-top-color: var(--accent); box-shadow: 0 -2px 0 var(--accent); }
+.wp .props input, .wp .props select { width: 100%; min-height: 28px; }
+.wp .props dd > textarea { display: block; width: 100%; font: inherit; line-height: 1.6; color: var(--text); background: var(--bg); border: 1px solid var(--line2); border-radius: 3px; padding: 5px 7px; resize: vertical; word-break: keep-all; }
+.wp .sec { margin-top: 20px; } .wp .p-head + .sec { margin-top: 14px; }
+.wp .sec h3 { display: flex; align-items: center; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.wp .sec > .hint { margin: 0 0 6px; line-height: 1.5; }
+.wp .group + .hint, .wp .btn + .hint, .wp .gap + .hint { margin: 6px 0 0; }
+.wp .sec > .group + .hint + .btn { margin-top: 6px; }
+.wp .sec.tip { padding: 10px; border-radius: 6px; background: var(--accent-bg); } .wp .sec.tip .btn { white-space: normal; text-align: left; }
+.wp .info { width: 16px; height: 16px; margin-left: 5px; border: 1px solid var(--line2); border-radius: 50%; color: var(--muted); font-size: 10px; line-height: 1; font-weight: 400; } .wp .info:hover, .wp .info[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+/* 한 묶음은 한 테두리 안에 두고, 안의 것은 가는 줄로 나눈다. */
+.wp .group { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.wp .group > * + * { border-top: 1px solid var(--line); }
+.wp .row1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 7px 10px; } .wp .row1.io { display: block; }
+.wp .row1 .meta { margin-left: auto; } .wp .row1.io .meta, .wp .row1 > .meta:only-child { margin-left: 0; }
+.wp div.nm, .wp .nm .good, .wp .line[data-list="inputs"] .txt, .wp .line[data-list="reinputs"] .txt, .wp .line[data-list="outputs"] .txt { font-weight: 600; }
+.wp .prose { line-height: 1.7; } .wp .prose p { white-space: pre-wrap; } .wp .prose p + p { margin-top: .7em; }
+.wp .prose.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; }
+.wp .more { margin-top: 4px; color: var(--accent); font-size: 12px; } .wp .more:hover { text-decoration: underline; }
+.wp ol.steps { list-style: none; counter-reset: s; } .wp ol.steps li { position: relative; padding-left: 26px; line-height: 1.6; counter-increment: s; } .wp ol.steps li + li { margin-top: 8px; }
+.wp ol.steps li::before { content: counter(s); position: absolute; left: 0; top: .15em; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hover); color: var(--muted); font-size: 11px; line-height: 18px; text-align: center; }
+.wp .whens { display: flex; flex-wrap: wrap; gap: 4px; } .wp .whens .when { padding: 1px 7px; border: 1px solid; border-radius: 4px; font-size: 12px; font-weight: 600; }
+.wp .group.edit input.adder, .wp .group.edit > select { display: block; width: 100%; min-height: 32px; padding: 4px 8px; border-width: 1px 0 0; border-style: solid; border-color: var(--line); border-radius: 0; background: transparent; color: var(--muted); }
+.wp .group.edit > :first-child { border-top: 0; } .wp .group.edit > :last-child { border-radius: 0 0 5px 5px; } .wp .group.edit > :only-child { border-radius: 5px; }
+.wp .group.edit input.adder:focus, .wp .group.edit > select:focus { outline: 2px solid var(--accent); outline-offset: -1px; color: var(--text); background: var(--bg); }
+.wp .line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2px 4px; padding: 6px 6px 6px 4px; line-height: 1.6; }
+.wp .line:hover { background: var(--side); }
+.wp .line:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.wp .line.over { box-shadow: inset 0 2px 0 var(--accent); }
 .wp .line .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: text; }
 .wp .line .txt.ref { cursor: default; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .wp .line input { flex: 1; min-width: 0; width: auto; padding: 1px 4px; }
-.wp .grip { flex: none; width: 12px; color: var(--line2); cursor: grab; font-size: 12px; line-height: 1; user-select: none; }
+.wp .grip { flex: none; width: 12px; color: transparent; cursor: grab; font-size: 12px; line-height: 20px; user-select: none; }
 .wp .line:hover .grip, .wp .line:focus .grip { color: var(--muted); }
 .wp .num { flex: none; color: var(--muted); min-width: 16px; }
 .wp .meta { flex: none; font-size: 11px; color: var(--muted); white-space: nowrap; }
 .wp .meta.ext { color: var(--warn); }
-.wp .x { width: 20px; height: 20px; border-radius: 3px; color: var(--muted); flex: none; opacity: .5; }
+.wp .x { width: 20px; height: 20px; line-height: 18px; border-radius: 3px; color: var(--muted); flex: none; opacity: .5; }
 .wp .line:hover .x, .wp .line:focus .x { opacity: 1; }
 .wp .x:hover { background: var(--bad-bg); color: var(--bad); }
-.wp .chip { display: inline-block; max-width: 100%; padding: 0 7px; border: 1px solid var(--line2); border-radius: 9px; background: var(--bg); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
-.wp .chip:hover { border-color: var(--accent); color: var(--accent); }
-.wp .p-foot { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); }
-.wp .p-foot .path { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.wp .chip { position: relative; display: inline-block; max-width: 100%; padding: 0 0 0 13px; text-align: left; vertical-align: baseline; }
+.wp .chip::before { content: ''; position: absolute; left: 0; top: .48em; width: 7px; height: 7px; border-radius: 2px; background: var(--muted); }
+.wp .chip.k-process::before { background: var(--process); } .wp .chip.k-phase::before { background: var(--phase); } .wp .chip.k-type::before { background: var(--type); } .wp .chip.k-item::before { background: var(--item); border-radius: 50%; } .wp .chip.k-product::before { border-radius: 0; }
+.wp .chip small { margin-left: 5px; font-size: 11px; color: var(--muted); }
+.wp .chip:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.wp .p-foot { padding-top: 14px; border-top: 1px solid var(--line); }
+.wp .p-foot .path { font-size: 12px; line-height: 1.5; color: var(--muted); } .wp .fld + .path { margin-top: 8px; }
 
 .wp .status { display: flex; align-items: center; gap: 2px; height: 22px; padding: 0 6px; flex: none; background: var(--status); color: var(--status-text); font-size: 12px; white-space: nowrap; overflow: hidden; }
 .wp .status .st { padding: 0 7px; height: 22px; line-height: 22px; color: inherit; flex: none; }
@@ -229,7 +249,7 @@
 .wp .djs-connection.cut > .djs-visual > path { stroke: var(--bad) !important; stroke-width: 3.5px !important; stroke-dasharray: 7 4; }
 .wp .djs-element.pick, .wp .djs-connection { cursor: pointer; }
 .wp .bjs-powered-by { opacity: .5; }
-@media (max-width: 1100px) { .wp .props { width: 260px; } .wp .side { width: 220px; } }
+@media (max-width: 1100px) { .wp .props { width: 280px; } .wp .side { width: 220px; } }
 .wp .lanes { position: absolute; left: 0; top: 0; bottom: 0; z-index: 20; overflow: hidden; background: var(--side); border-right: 1px solid var(--line2); }
 .wp .lanes .lane { position: absolute; width: 26px; padding: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 0; border-top: 1px solid var(--line2); border-right: 1px solid var(--line); background: var(--side); font-size: 12px; cursor: pointer; }
 .wp .lanes .lane.c0 { left: 0; font-weight: 600; }
@@ -241,8 +261,8 @@
 .wp .tags { display: flex; gap: 3px; white-space: nowrap; pointer-events: none; }
 .wp .tags .tag { padding: 0 6px; border: 1px solid; border-radius: 8px; font-size: 10px; line-height: 14px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
 .wp .tags .tag.more { background: var(--bg); border-color: var(--line2); color: var(--muted); }
-@media (max-width: 1200px) { .wp .side { width: 220px; } .wp .props { width: 260px; } }
-@media (max-width: 960px) { .wp .side { width: 190px; } .wp .props { width: 220px; } }
+@media (max-width: 1200px) { .wp .side { width: 220px; } .wp .props { width: 280px; } }
+@media (max-width: 960px) { .wp .side { width: 190px; } .wp .props { width: 250px; } }
 @media (max-height: 720px) { .wp .panel { height: 110px; } }
 .wp .marks { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 19; pointer-events: none; }
 .wp .marks .ms { position: absolute; top: 4px; transform: translateX(-50%); padding: 0 8px; border: 1px solid; border-radius: 10px; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; pointer-events: auto; }
@@ -251,7 +271,7 @@
 .wp .chathead { display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .wp .chathead h2 { margin: 0; font-size: 14px; }
 .wp .chatlog { flex: 1; min-height: 0; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-.wp .chatlog .msg { padding: 5px 8px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.wp .chatlog .msg { line-height: 1.6; padding: 6px 10px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 .wp .chatlog .me { align-self: flex-end; background: var(--accent-bg); }
 .wp .chatlog .ai { background: var(--bg); border: 1px solid var(--line); }
 .wp .chatlog .step, .wp .chatlog .note { font-size: 12px; color: var(--muted); padding: 0 8px; }
@@ -294,15 +314,15 @@
 .wp .grid.own .cell { width: 16px; min-width: 16px; }
 
 .wp .lnk, .wp .lk { flex: none; border: 0; background: none; padding: 0 3px; cursor: pointer; color: var(--accent, #1a5fb4); font-size: 13px; line-height: 1; }
-.wp .lk { opacity: .35; font-size: 11px; }
+.wp .lk { opacity: .35; font-size: 11px; } .wp .line > .lnk, .wp .line > .lk { min-width: 20px; height: 20px; line-height: 20px; text-align: center; }
 .wp .line:hover .lk, .wp .line:focus-within .lk, .wp .lk:focus { opacity: 1; }
 
-.wp .sub { flex-basis: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 1px 0 3px 18px; }
-.wp dl .sub { padding-left: 10px; }
-.wp dialog textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.5; }
+.wp .sub { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; font-size: 12px; line-height: 1.6; }
+.wp .rel { flex: none; color: var(--muted); }
+.wp .refs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 1px 12px; }
+.wp dialog textarea { width: 100%; font: inherit; line-height: 1.6; } .wp dialog textarea[rows="22"] { font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.5; word-break: normal; }
 .wp dialog:has(textarea[rows="22"]) { width: min(760px, 94vw); max-width: none; }
 
-.wp .notetext { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; color: var(--ink); }
 /* 그림을 끌 때 글자가 골라지지 않게 한다. 그림 밖까지 끌어도 같다. */
 .wp .flow, .wp .flow * { -webkit-user-select: none; user-select: none; }
 .wp .flow input, .wp .flow textarea, .wp .flow [contenteditable] { -webkit-user-select: text; user-select: text; }
@@ -360,14 +380,14 @@
 .wp .dl .add { background: rgba(26, 127, 55, .13); } .wp .dl .add b { color: #1a7f37; }
 .wp .dl .cut { background: rgba(180, 35, 24, .11); } .wp .dl .cut b { color: #b42318; }
 .wp ul.log li.st { flex-wrap: wrap; } .wp ul.log li > ul { flex-basis: 100%; padding-left: 20px; }
-.wp ol.seq { list-style: decimal; margin: 0; padding-left: 22px; } .wp ol.seq li { padding: 1px 0; } .wp .sec ol.seq li::marker { color: var(--muted); }
-.wp ol.seq .mvs { float: right; } .wp ol.seq .mv { padding: 0 6px; color: var(--muted); border-radius: 3px; } .wp ol.seq .mv:hover { background: var(--hover); color: var(--text); } .wp ol.seq .mv[disabled] { opacity: .3; }
+.wp ol.seq { list-style: none; counter-reset: q; } .wp ol.seq li { display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; counter-increment: q; } .wp ol.seq li::before { content: counter(q); flex: none; min-width: 14px; color: var(--muted); font-size: 12px; text-align: right; }
+.wp ol.seq .mvs { margin-left: auto; white-space: nowrap; } .wp ol.seq .mv { padding: 0 6px; color: var(--muted); border-radius: 3px; } .wp ol.seq .mv:hover { background: var(--hover); color: var(--text); } .wp ol.seq .mv[disabled] { opacity: .3; }
 .wp .mode { display: flex; flex: none; } .wp .mode[hidden] { display: none; }
 .wp .mode button { padding: 4px 10px; border: 1px solid var(--line2); background: var(--bg); white-space: nowrap; } .wp .mode button:first-child { border-radius: 3px 0 0 3px; border-right: 0; } .wp .mode button:last-child { border-radius: 0 3px 3px 0; }
 .wp .mode button.on { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 600; border-right: 1px solid var(--accent); }
 .wp.mobile .top { gap: 4px; } .wp.mobile .top .cmd { min-width: 34px; flex: 1 1 34px; } .wp.mobile .top .grow { display: none; } .wp.mobile .top .btn, .wp.mobile .mode button { padding-left: 7px; padding-right: 7px; }
 .wp .row.shelf { color: var(--muted); } .wp .k-product .dot { background: var(--muted); border-radius: 0; }
-.wp .under { flex-basis: 100%; } .wp .about { display: block; margin-left: 18px; max-width: calc(100% - 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; text-align: left; } .wp .about:hover { text-decoration: underline; } .wp dl .about { margin-left: 10px; }
+.wp .under { flex-basis: 100%; padding-left: 16px; } .wp .about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: 100%; margin-top: 1px; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: left; } .wp .about:hover { text-decoration: underline; }
 .wp .lk.doc { font-weight: 700; } .wp .lk.doc.has { color: var(--accent); opacity: 1; }
 .wp .good { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .wp .good:hover { color: var(--accent); text-decoration: underline; } .wp .issues .good { font-weight: 700; }
 .wp .row.loose .dot { background: none; border: 1.5px solid var(--muted); }
@@ -381,3 +401,6 @@
 .wp.mobile .btn, .wp.mobile .mode button, .wp.mobile .tabs button, .wp.mobile .seg button, .wp.mobile .props .chip, .wp.mobile .vis-head .fold, .wp.mobile .side-tools select, .wp.mobile .side-tools input, .wp.mobile .props input, .wp.mobile .props select, .wp.mobile .undo1 { min-height: 36px; }
 .wp.mobile .ic, .wp.mobile .top [data-id="undo"], .wp.mobile .top [data-id="redo"] { min-width: 36px; min-height: 36px; }
 .wp.mobile .eye { opacity: .8; min-width: 36px; min-height: 34px; } .wp.mobile .line { min-height: 40px; } .wp.mobile .line .lk, .wp.mobile .line .x { opacity: 1; min-width: 34px; min-height: 36px; } .wp.mobile ol.seq li { padding: 4px 0; } .wp.mobile ol.seq .mv { min-width: 36px; min-height: 36px; } .wp.mobile .line .txt { padding: 6px 0; }
+
+.wp.mobile .chip::before { top: calc(50% - 4px); } .wp.mobile .sub { align-items: center; }
+.wp .props > .p-head + .hint { margin: 12px 0 10px; line-height: 1.5; }
