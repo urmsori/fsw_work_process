@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.33.0';
+const VER = '0.34.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -72,7 +72,7 @@ let DATA = null, store = null, editing = false, ix = WP.index(DATA);
 const expanded = new Set();
 let current = '', sel = '', seen = null, picked = new Set(), anchor = '', selFlow = null;
 /* 좁은 화면에서는 트리, 그림, 속성, AI를 하나씩 본다. */
-const MOBILE = matchMedia('(max-width: 700px)');
+const MOBILE = matchMedia('(max-width: 820px)');
 let mtab = 'flow';
 /* 넓은 화면에서는 속성과 AI를 나란히 둔다. 사용자가 고치면서 AI와 이야기할 수 있다. */
 const WIDE = matchMedia('(min-width: 1500px)');
@@ -96,15 +96,17 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 let toastTimer, lastToast = '';
 /* 알림은 그림 위 가운데에 뜬다. 된 일은 초록, 안 된 일은 빨강이고 안 된 일은 더 오래 보인다. 누르면 닫힌다. */
-function toast(msg, kind) {
+function toast(msg, kind, act) {
   const t = $('toast');
   lastToast = msg;
   const k = kind || (/못했|멈췄|수 없|아닙니다|해야 합니다|없습니다|이미 /.test(msg) ? 'bad' : /(했|였|었|았|왔|웠|꿨|겼|췄|렸|놓았|뺐)습니다\.?$/.test(msg.split(/\. /)[0]) ? 'ok' : 'info');
   t.className = 'toast on ' + k;
-  t.replaceChildren(el('b', { 'aria-hidden': 'true' }, k === 'ok' ? '\u2713' : k === 'bad' ? '!' : 'i'), el('span', {}, msg));
+  t.replaceChildren(el('b', { 'aria-hidden': 'true' }, k === 'ok' ? '\u2713' : k === 'bad' ? '!' : 'i'), el('span', {}, msg), act ? el('button', { type: 'button', tabindex: '-1', class: 'act1', onclick: e => { e.stopPropagation(); t.classList.remove('on'); act.run(); } }, act.label) : '');
   t.onclick = () => t.classList.remove('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), k === 'bad' ? 6000 : 3500);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), k === 'bad' || act ? 6000 : 3500);
 }
+/* 방금 한 일을 알림에서 바로 되돌린다. 그 뒤에 다른 것을 고쳤으면 되돌리지 않는다. */
+const undoable = () => { if (!store || store.titled || aiActing || !hist.undo.length) return undefined; const at = hist.snap; return { label: '실행 취소', run: () => (hist.snap === at ? run('undo') : toast('그 뒤에 수정한 것이 있습니다. Ctrl+Z로 하나씩 실행 취소하세요.', 'info')) }; };
 /* AI가 한 일이 아니면 사용자가 한 일이다. 다음에 AI와 주고받을 때 알려 준다. */
 let aiActing = false;
 const userDid = [];
@@ -114,16 +116,46 @@ let asking = Promise.resolve();
 /* 사용자가 편집기에서 일하고 있는지. 다시 그리다 초점을 잃어도 단축키가 이어지게 한다. */
 let inside = false;
 ['focusin', 'pointerdown'].forEach(t => addEventListener(t, e => { inside = rootEl.contains(e.target); }, true));
+/* 마지막에 자판을 썼는지, 언제 썼는지. 자판으로 누른 단추에는 다시 그린 뒤에도 초점을 남긴다. 마우스로 눌렀으면 트리로 돌아가 단축키를 바로 쓴다. */
+let byKey = false, keyAt = 0;
+addEventListener('keydown', () => { byKey = true; keyAt = Date.now(); }, true);
+addEventListener('pointerdown', () => { byKey = false; }, true);
+const CAN_FOCUS = 'button:not([disabled]), input, textarea, select, a[href], [tabindex="0"]';
+const seen1 = e => e.getClientRects().length > 0, nameOf = e => (e.getAttribute('aria-label') || e.textContent || '').replace(/[\d\u25B4\u25B8\u25BE]+/g, '').trim();
+function spotNow() {
+  const a = document.activeElement, box = byKey && a && ['act', 'sidehead', 'sidetools', 'tools', 'panel', 'props', 'mode', 'mnav'].map($).find(x => x.contains(a));
+  return box ? { box, a, at: [...box.querySelectorAll(CAN_FOCUS)].indexOf(a), name: nameOf(a), sel } : null;
+}
+/* 트리를 닫아 두었으면 그림으로 간다. */
+const home = () => (seen1($('tree')) ? $('tree') : seen1($('flow')) ? $('flow') : rootEl.querySelector('.top .cmd')).focus({ preventScroll: true });
+function spotBack(s) {
+  if (!s || rootEl.contains(document.activeElement) || !seen1(s.box)) return;
+  const all = [...s.box.querySelectorAll(CAN_FOCUS)].filter(e => e.tagName === s.a.tagName), same = all.filter(e => nameOf(e) === s.name);
+  const to = same[0] || (s.sel === sel ? [...s.box.querySelectorAll(CAN_FOCUS)][s.at] : null);
+  if (to) to.focus({ preventScroll: true });
+}
+/* 창 사이를 옮겨 다닌다. 보이는 창만 돈다. */
+function zone(step) {
+  const first = (box, css) => [...box.querySelectorAll(css)].find(seen1), a = document.activeElement;
+  const list = [[$('tree'), () => $('tree')], [$('flow'), () => $('flow')], [$('panel'), () => first($('panel'), '[role="tab"][aria-selected="true"]') || first($('panel'), 'button')], [$('props'), () => first($('props'), CAN_FOCUS)], [$('chat'), () => first($('chat'), 'textarea')], [rootEl.querySelector('.top'), () => first(rootEl.querySelector('.top'), 'button')]].filter(([box]) => seen1(box));
+  const at = list.findIndex(([box]) => box.contains(a)), to = list[(at < 0 ? (step > 0 ? 0 : list.length - 1) : at + step + list.length) % list.length];
+  const f = to && to[1]();
+  if (f) f.focus();
+}
 /* more.check는 적은 것에 잘못이 있으면 그 까닭을 돌려준다. 창은 닫히지 않고 적은 것도 남는다. more.careful이면 Enter로 바로 되지 않는다. more.no는 취소 대신 쓸 말이고, 누르면 false가 온다. */
 function ask(heading, fields, ok, text, more) {
-  const p = asking.then(() => askNow(heading, fields, ok, text, more || {}));
+  /* AI가 띄우는 창은 사용자가 적던 글을 가로채지 않게 잠시 기다린다. 글을 적다 누른 Enter나 빈칸으로 확인되지도 않는다. */
+  const ai = aiActing, p = asking.then(async () => {
+    while (ai && Date.now() - keyAt < 900) await new Promise(r => setTimeout(r, 100));
+    return askNow(ai ? 'AI 요청: ' + heading : heading, fields, ok, text, ai ? Object.assign({}, more, { careful: true }) : more || {});
+  });
   asking = p.catch(() => {});
   return p;
 }
 function askNow(heading, fields, ok, text, more) {
   return new Promise(resolve => {
     const d = $('dialog'), inputs = {};
-    const form = el('form', { method: 'dialog' }, el('h3', {}, heading), text ? el('div', { class: 'note' }, text) : '');
+    const form = el('form', { method: 'dialog' }, el('h3', { tabindex: '-1' }, heading), text ? el('div', { class: 'note' }, text) : '');
     fields.forEach((f, i) => {
       const id = 'wp-f-' + f.name;
       inputs[f.name] = f.options ? el('select', { id }, f.options.map(o => el('option', { value: o.value, selected: o.value === f.value ? 'selected' : false }, o.label)))
@@ -139,10 +171,15 @@ function askNow(heading, fields, ok, text, more) {
     /* 여러 줄을 적는 칸에서는 Ctrl+Enter가 확인이다. */
     form.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); form.requestSubmit(main); } });
     d.replaceChildren(form);
-    d.onclose = () => { if (inside && !rootEl.contains(document.activeElement)) $('tree').focus({ preventScroll: true }); resolve(d.returnValue === 'ok' ? values() : d.returnValue === 'no' ? false : null); };
+    d.onclose = () => { if (inside && !rootEl.contains(document.activeElement)) home(); resolve(d.returnValue === 'ok' ? values() : d.returnValue === 'no' ? false : null); };
     d.returnValue = '';
     d.showModal();
-    if (!fields.length && !more.careful) main.focus();
+    if (!fields.length) (more.careful ? form.querySelector('h3') : main).focus();
+    form.addEventListener('keydown', e => {
+      if (e.key !== 'Tab') return;
+      const all = [...form.querySelectorAll('button, input, select, textarea, a[href]')].filter(seen1), a = all.indexOf(document.activeElement);
+      if (e.shiftKey ? a <= 0 : a === all.length - 1) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0].focus(); }
+    });
   });
 }
 async function copyText(text) {
@@ -240,11 +277,14 @@ function tidy(list) {
 async function stepBack(from, to, done) {
   const step = from.pop(), src = JSON.parse(step.s), plan = WPModel.planTree(DATA, src, { dropAll: true });
   if (store.titled && (plan.drop.length || plan.pairs.some(p => !p.n))) { from.push(step); return toast('Confluence에서는 만들기, 삭제, 이동, 영문 이름 바꾸기를 실행 취소할 수 없습니다. 저장하기 전이라면 `새로 고침`으로 버리세요.'); }
-  const trail = ix.ancestors(sel);
+  const trail = ix.ancestors(sel), had = new Set(ix.all.map(n => n.id));
   to.push({ s: hist.snap, what: step.what, saved: step.saved }); hist.busy = true;
   try { await fit(plan, done); tidy(); } catch (e) { toast('실행 취소하다 멈췄습니다. ' + e.message); }
   hist.busy = false;
-  toast(done + '.' + (step.what.length ? ` ${step.what[0]}${step.what.length > 1 ? ` 외 ${step.what.length - 1}개` : ''}.` : ''), 'ok');
+  toast(done + '.' + (step.what.length ? ` ${from === hist.undo ? '취소한 일' : '다시 한 일'}: ${step.what[0]}${step.what.length > 1 ? ` 외 ${step.what.length - 1}개` : ''}.` : ''), 'ok');
+  /* 돌아온 것이 있으면 그것을 고른다. */
+  const came = aiActing || !had.size ? [] : ix.all.filter(n => !had.has(n.id) && had.has(ix.parent[n.id]));
+  if (came.length && came.length <= 20) { picked = new Set(came.map(n => n.id)); anchor = came[0].id; go(came[0].id); return undefined; }
   const back = (ix.byId[sel] || {}).kind === 'product' ? sel : trail.slice().reverse().find(id => ix.byId[id]);
   if (back && back !== sel) go(back); else render(true);
   return undefined;
@@ -494,7 +534,7 @@ function cut(a, b) {
   { const outs = (from.outputs || []).map(WP.inName), keep = x => !outs.includes(WP.inName(x)); n.inputs = n.inputs.filter(keep); n.reinputs = (n.reinputs || []).filter(keep); }
   selFlow = null;
   log(`${n.ko}의 입력에서 ${from.ko}의 출력을 뺐습니다`);
-  return commit([n]);
+  return commit([n]).then(() => { if (/못했/.test(lastToast) && $('toast').classList.contains('on')) return; toast(`${from.ko}와 ${n.ko}의 연결을 끊었습니다.`.replace(`${from.ko}와`, from.ko + jo(from.ko, '과', '와')), 'ok', undoable()); });
 }
 /* 문서 원본. 편집기가 쓰는 md 그대로다. */
 const mdOf = n => WP.serialize(WP.toDoc(n, parse(n.doc ? WP.serialize(n.doc) : `# ${n.en}\n${n.ko}\n`), linkable(n)));
@@ -652,7 +692,9 @@ async function removeNodes(list) {
   const v = await ask(list.length === 1 ? `${list[0].ko} 삭제` : `${list.length}개 삭제`, [], '삭제',
     `${what}를 삭제합니다.` + (inside ? ` 그 안의 ${inside}개도 함께 삭제합니다.` : '') + (used.length ? ` 삭제하는 것의 출력을 받던 ${used.length}곳의 입력은 외부 입력이 됩니다.` : '') + (store.titled ? ' 저장을 눌러야 페이지에서 삭제됩니다.' : store.deferred ? ' 저장을 눌러야 파일에서 삭제됩니다.' : ' 파일을 바로 삭제합니다. 되돌릴 수 없습니다.'));
   if (!v) return;
-  const up = ix.parent[list[0].id], ups = new Set();
+  /* 지운 자리의 다음 것을 고른다. 없으면 앞의 것, 그것도 없으면 위쪽이다. */
+  const up = ix.parent[list[0].id], ups = new Set(), kin = list[0].kind === 'product' ? [] : ix.byId[up].children, at = kin.indexOf(list[0]);
+  const next = [...kin.slice(at + 1), ...kin.slice(0, Math.max(at, 0)).reverse()].map(x => x.id).find(id => !gone.has(id)) || up;
   try {
     for (const n of list) {
       await store.remove(n);
@@ -663,10 +705,10 @@ async function removeNodes(list) {
     }
     gone.forEach(id => { hidden.delete(id); changed.delete(id); created.delete(id); });
     saveHidden();
-    picked = new Set([up]); anchor = up;
+    picked = new Set([next]); anchor = next;
     await commit([...used, ...ups], true);
-    toast(`${gone.size}개를 삭제했습니다.`);
-    go(up);
+    toast(gone.size === 1 ? `${list[0].ko}${jo(list[0].ko, '을', '를')} 삭제했습니다.` : `${gone.size}개를 삭제했습니다.`, 'ok', undoable());
+    go(next);
   } catch (e) { reindex(); render(true); toast('삭제하지 못했습니다. ' + e.message); }
 }
 async function moveItem(n, type, name, renamed) {
@@ -706,7 +748,7 @@ async function moveInto(list, type) {
   if (!k) return ids.length ? undefined : toast('이미 그 작업 유형에 있습니다.');
   expanded.add(type.id);
   picked = new Set(ids); anchor = ids[0];
-  toast(`${k}개를 ${type.ko}${jo(type.ko, '으로', '로')} 이동했습니다.` + (k < ids.length ? ` ${ids.length - k}개는 같은 이름이 있어 이동하지 못했습니다.` : ''));
+  toast(`${k}개를 ${type.ko}${jo(type.ko, '으로', '로')} 이동했습니다.` + (k < ids.length ? ` ${ids.length - k}개는 같은 이름이 있어 이동하지 못했습니다.` : ''), undefined, undoable());
   return go(ids[0]);
 }
 /* 끌 때 함께 옮길 것. 여럿을 선택하고 그 가운데 하나를 끌면 모두 옮긴다. */
@@ -1361,7 +1403,7 @@ const AI_RUN = {
   getBpmn: 'BPMN을 다운로드한다', getSvg: 'SVG를 다운로드한다', getPng: 'PNG를 다운로드한다', exportAll: '전부를 json으로 내보낸다', importAll: 'json을 가져온다', example: '예시를 연다. example에 이름을 적는다', openFolder: '폴더를 연다',
   copyApp: '편집기를 복사한다', updateApp: '편집기를 업데이트한다', side: '트리를 열고 닫는다', props: '속성을 열고 닫는다', panel: '아래 창을 열고 닫는다', full: '전체 화면을 켜고 끈다',
 };
-const AI_AS = { mode: '', describe: 'describe', rename: 'update', create: 'create', next: 'create', dup: 'duplicate', changes: 'changes', revert: 'revert', copy: 'duplicate', cut: 'move', paste: 'duplicate', goNext: 'view', goPrev: 'view', keys: '', move: 'move', link: 'connect', relink: 'disconnect', md: 'write_md', del: 'delete', filter: 'view', palette: 'view', ai: '' };
+const AI_AS = { mode: '', describe: 'describe', rename: 'update', create: 'create', next: 'create', dup: 'duplicate', changes: 'changes', revert: 'revert', copy: 'duplicate', cut: 'move', paste: 'duplicate', goNext: 'view', goPrev: 'view', keys: '', zone: '', shelf: 'view', move: 'move', link: 'connect', relink: 'disconnect', md: 'write_md', del: 'delete', filter: 'view', palette: 'view', ai: '' };
 const AI_TAP = ['importAll', 'openFolder', 'copyApp', 'updateApp'];
 {
   const c = WPAI.TOOLS.find(t => t.function.name === 'run').function.parameters.properties.command;
@@ -1373,13 +1415,39 @@ async function aiCall(name, args, signal) {
   if (!Object.prototype.hasOwnProperty.call(AI_DO, name)) throw new Error(`${name}라는 도구는 없습니다.`);
   if (AI_READ.includes(name)) return AI_DO[name](args);
   await aiWait(signal);
+  [args.id, args.of, args.from, args.to, ...(Array.isArray(args.ids) ? args.ids : [])].forEach(id => { if (ix.byId[id]) aiKo.set(id, ix.byId[id].ko); });
+  /* AI가 고쳐도 사용자가 고른 것은 그대로 둔다. */
+  const held1 = ['view', 'run'].includes(name) ? null : { at: route() || rootId(), picked: [...picked], anchor };
   /* AI가 고친 것은 AI가 이미 아는 것이다. 사용자가 고친 것만 모르는 것으로 남긴다. */
   const stale = new Set([...aiSeen.keys()].filter(id => ix.byId[id] && mdOf(ix.byId[id]) !== aiSeen.get(id)));
   aiActing = true;
-  try { return await AI_DO[name](args); } finally {
+  try {
+    const out = await AI_DO[name](args);
+    if (held1 && ix.byId[held1.at] && (route() || rootId()) !== held1.at) { picked = new Set(held1.picked.filter(id => ix.byId[id])); anchor = held1.anchor; go(held1.at); }
+    if (held1) aiFlash([out && out.id, args.to, ...((out && out.ids) || [])]);
+    return out;
+  } finally {
     aiActing = false;
     [...aiSeen.keys()].forEach(id => { const n = ix.byId[id]; if (!n) aiSeen.delete(id); else if (!stale.has(id)) sawIt(n); });
   }
+}
+const aiKo = new Map();
+/* AI가 고친 것을 트리와 그림에서 잠깐 밝힌다. 접혀 있으면 그것이 든 것을 밝힌다. */
+function aiFlash(ids) {
+  const list = [...new Set(ids.filter(id => ix.byId[id]))];
+  if (list.length) setTimeout(() => list.forEach(id => {
+    const up = ix.ancestors(id).slice().reverse(), row = up.map(a => [...$('tree').querySelectorAll('.row')].find(x => x.dataset.node === a)).find(Boolean);
+    const eid = G && viewer && up.map(a => Object.keys(G.elements).find(k => G.elements[k] === a && !k.startsWith('Lane_'))).find(Boolean), g = eid && viewer.get('elementRegistry').getGraphics(eid);
+    [row, g].filter(Boolean).forEach(x => { x.classList.add('aihit'); setTimeout(() => x.classList.remove('aihit'), 2600); });
+  }), 120);
+}
+/* `이것`이라고 말하면 무엇을 가리키는지 대화 칸 위에 보인다. */
+function aiCtx() {
+  const c = aiPane && aiPane.querySelector('.ctx');
+  if (!c) return;
+  const t = targets(), ko = id => (ix.byId[id] ? ix.byId[id].ko : '');
+  const text = selFlow ? `${ko(selFlow.a)} \u2192 ${ko(selFlow.b)} 연결` : t.length ? `${t[0].ko}${t.length > 1 ? ` 외 ${t.length - 1}개` : ` (${KIND[t[0].kind]})`}` : '';
+  c.hidden = !text; c.replaceChildren(el('b', {}, '이것'), ' ', text);
 }
 const AI_SAY = { list: '목록 보기', read: '읽기', create: '만들기', update: '수정', move: '이동', delete: '삭제', check: '문제 확인', read_url: '주소 읽기', state: '화면 보기', connect: '연결', disconnect: '연결 끊기', duplicate: '복제', rename_output: '출력 이름 바꾸기', describe: '입출력물 설명', changes: '변경 사항 보기', revert: '되돌리기', read_md: 'md 읽기', write_md: 'md 수정', read_file: '파일 읽기', write_file: '파일 올리기', view: '보기 바꾸기', run: '명령' };
 const aiSystem = () => ['너는 FSW Work Process Editor 안에서 사용자와 함께 작업 프로세스를 고친다. 사용자도 같은 문서를 동시에 고친다.',
@@ -1434,7 +1502,7 @@ function aiKeep() {
 function aiBox() {
   if (aiPane) return aiPane;
   const hint = text => el('p', { class: 'hint' }, text);
-  const logEl = el('div', { class: 'chatlog', role: 'log', 'aria-live': 'polite' }, hint('할 일을 적으면 AI가 읽고 수정합니다. AI가 일하는 동안에도 말을 걸거나 직접 수정할 수 있습니다. 삭제할 때는 먼저 묻습니다.'));
+  const logEl = el('div', { class: 'chatlog', role: 'log', tabindex: '0', 'aria-label': 'AI와 주고받은 것', 'aria-live': 'polite' }, hint('할 일을 적으면 AI가 읽고 수정합니다. AI가 일하는 동안에도 말을 걸거나 직접 수정할 수 있습니다. 삭제할 때는 먼저 묻습니다.'));
   const input = el('textarea', { rows: 3, 'aria-label': 'AI에게 시킬 일', placeholder: '예: 이 작업 항목 뒤에 코드 리뷰를 만들어 연결해 줘' });
   const go_ = el('button', { class: 'btn primary', type: 'button' }, '보내기'), stop = el('button', { class: 'btn', type: 'button', hidden: 'hidden', onclick: () => aiBusy && aiBusy.abort() }, '멈추기');
   const inbox = [];
@@ -1463,13 +1531,15 @@ function aiBox() {
     });
   };
   const what = e => {
-    const a = e.args || {}, name = id => (ix.byId[id] ? ix.byId[id].ko : id || '');
+    const a = e.args || {}, name = id => (ix.byId[id] ? ix.byId[id].ko : aiKo.get(id) || String(id || '').split('/').pop());
+    if (e.name === 'describe') return a.name || name(a.of);
+    if (e.name === 'rename_output') return `${a.from} \u2192 ${a.to}`;
     if (e.name === 'read_url') return a.url;
     if (e.name === 'read') return `${(a.ids || []).length}개`;
     if (e.name === 'create') return a.ko;
     if (e.name === 'connect' || e.name === 'disconnect') return `${name(a.from)} \u2192 ${name(a.to)}`;
     if (e.name === 'run') return CMD[a.command] ? labelOf(CMD[a.command]) : a.command;
-    if (e.name === 'delete' || e.name === 'duplicate') { const ids = a.ids || [a.id]; return ids.length === 1 ? name(ids[0]) || String(ids[0]).split('/').pop() : `${ids.length}개`; }
+    if (e.name === 'delete' || e.name === 'duplicate') { const ids = a.ids || [a.id]; return ids.length === 1 ? name(ids[0]) : `${ids.length}개`; }
     return name(a.id || a.parent);
   };
   const send = async () => {
@@ -1513,13 +1583,22 @@ function aiBox() {
     return undefined;
   };
   go_.addEventListener('click', send);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+  /* 위 화살표로 앞에서 한 말을 다시 불러온다. */
+  let back = 0;
+  input.addEventListener('input', () => { back = 0; });
+  input.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); back = 0; send(); return; }
+    const mine = aiLog.filter(m => m.kind === 'me').map(m => m.text), step = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
+    if (!step || !mine.length || (input.value && !back) || (!back && step < 0)) return;
+    e.preventDefault(); back = Math.max(0, Math.min(mine.length, back + step)); input.value = back ? mine[mine.length - back] : '';
+  });
   aiPane = el('div', { class: 'chatbox' },
     el('div', { class: 'chathead' }, el('h2', {}, 'AI'), el('span', { class: 'grow' }),
       el('button', { class: 'btn', type: 'button', title: 'LLM 주소, 모델, 추론을 정합니다', onclick: aiSetup }, '설정'),
       el('button', { class: 'btn', type: 'button', title: '주고받은 것을 삭제하고 새로 시작합니다', onclick: () => { if (aiBusy) return toast('먼저 멈추세요.'); aiMsgs.length = 0; aiLog.length = 0; aiSeen.clear(); aiKeep(); logEl.replaceChildren(hint('새 대화입니다.')); return undefined; } }, '새 대화'),
       el('button', { class: 'btn', type: 'button', title: 'AI 창을 닫습니다', onclick: () => run('ai') }, '닫기')),
-    logEl, el('div', { class: 'chatform' }, input, el('div', { class: 'chatbtns' }, go_, stop)));
+    logEl, el('div', { class: 'ctx', title: 'AI에게 `이것`이라고 말하면 이것을 가리킵니다', hidden: 'hidden' }), el('div', { class: 'chatform' }, input, el('div', { class: 'chatbtns' }, go_, stop)));
   try {
     const was = JSON.parse(sessionStorage.getItem(aiKey()) || 'null');
     if (was && Array.isArray(was.msgs) && was.msgs.length) { aiMsgs.push({ role: 'system', content: '' }, ...WPAI.mend(was.msgs)); was.log.forEach(m => { aiLog.push(m); show(m); }); }
@@ -1589,6 +1668,12 @@ const CMD = {
   zoomSel: { label: '선택한 곳 확대', key: 'Z', why: some, run: zoomSel },
   goNext: { label: '받는 쪽으로 가기', key: ']', why: () => (one() ? '' : '하나만 선택해야 합니다.'), run: () => follows(ix.succs[one().id] || [], '받는 곳이 없습니다.') },
   goPrev: { label: '주는 쪽으로 가기', key: '[', why: () => (one() ? '' : '하나만 선택해야 합니다.'), run: () => follows(ix.refs(one()), '주는 곳이 없습니다.') },
+  zone: { label: '다음 창으로 이동 (Shift+F6은 앞 창)', key: 'F6', run: () => zone(1) },
+  shelf: { label: '입출력물 목록 펼치기/접기', key: 'P', why: () => (procOf() ? '' : '작업 프로세스가 없습니다.'), run: () => {
+    const p = procOf(), id = `${p.id}/${WP.SHELF}`, list = [...(p.products || []), ...ix.loose.filter(x => ix.parent[x.id] === p.id)].sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
+    if (!list.length) return toast('입력과 출력이 아직 없습니다.', 'info');
+    if (String(sel).startsWith(id + '/')) { expanded.delete(id); return pick(p.id); }
+    sideOn = true; expanded.add(p.id); expanded.add(id); return pick(list[0].id); } },
   keys: { label: '단축키 보기', key: '?', run: showKeys },
   zoomIn: { label: '확대', key: '+', run: () => zoomBy(1) },
   zoomOut: { label: '축소', key: '-', run: () => zoomBy(-1) },
@@ -1609,7 +1694,7 @@ const CMD = {
   updateApp: { label: '편집기 업데이트', why: () => (store && store.update ? '' : 'Confluence에서만 쓸 수 있습니다.'), run: updateApp },
   full: { label: '전체 화면', run: () => { rootEl.classList.toggle('full'); $('full').textContent = rootEl.classList.contains('full') ? '전체 화면 끄기' : '전체 화면'; if (viewer) viewer.get('canvas').resized(); } },
   side: { label: '트리 열기/닫기', key: 'Ctrl+B', on: () => sideOn, run: () => { sideOn = !sideOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
-  ai: { label: 'AI 열기/닫기', key: 'I', on: () => aiOn, run: () => { if (MOBILE.matches) mtab = mtab === 'ai' ? 'flow' : 'ai'; else aiOn = !aiOn; render(true); if (viewer) viewer.get('canvas').resized(); if (aiOn && !MOBILE.matches) setTimeout(() => aiBox().querySelector('textarea').focus(), 0); } },
+  ai: { label: 'AI 열기/닫기', key: 'I', on: () => aiOn, run: () => { const shut = aiOn; if (MOBILE.matches) mtab = mtab === 'ai' ? 'flow' : 'ai'; else aiOn = !aiOn; render(true); if (viewer) viewer.get('canvas').resized(); if (aiOn && !MOBILE.matches) setTimeout(() => aiBox().querySelector('textarea').focus(), 0); else if (shut && !MOBILE.matches) home(); } },
   props: { label: '속성 열기/닫기', on: () => propsShown(), run: () => { if (aiOn && !WIDE.matches) { aiOn = false; propsOn = true; } else propsOn = !propsOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
   panel: { label: '아래 창 열기/닫기', key: 'Ctrl+J', on: () => panelOn, run: () => { panelOn = !panelOn; render(true); if (viewer) viewer.get('canvas').resized(); } },
 };
@@ -1683,7 +1768,7 @@ addEventListener('pointerdown', e => { if (!$('menu').hidden && !$('menu').conta
 function openCmd() {
   const box = $('cmdbox'), input = el('input', { placeholder: '이름을 적어 찾습니다. > 를 먼저 적으면 명령만 찾습니다.', 'aria-label': '찾기 또는 명령', autocomplete: 'off' }), list = el('div', { class: 'list', role: 'listbox' });
   let rows = [], at = 0;
-  const close = () => { box.hidden = true; box.replaceChildren(); $('tree').focus(); };
+  const close = () => { box.hidden = true; box.replaceChildren(); home(); };
   const fill = () => {
     const raw = input.value.trim().toLowerCase(), only = raw.startsWith('>'), q = raw.replace(/^>\s*/, '');
     const many = DATA && ix.all.filter(n => n.kind === 'process').length > 1;
@@ -1714,7 +1799,7 @@ function openCmd() {
 }
 
 /* 단축키. 초점이 편집기 안에 있을 때만 듣는다. 한글 입력 상태에서도 되도록 자판 위치로 읽는다. */
-const KEYS = { 'Alt+ArrowUp': 'up', 'Alt+ArrowDown': 'down', 'F2': 'rename', 'A': 'create', 'Ctrl+D': 'dup', 'Ctrl+C': 'copy', 'Ctrl+X': 'cut', 'Ctrl+V': 'paste', 'Z': 'zoomSel', ']': 'goNext', '[': 'goPrev', '?': 'keys', 'Ctrl+M': 'move', 'L': 'link', 'F': 'focus', 'C': 'changes', 'E': 'mode', 'H': 'hide', 'Alt+H': 'solo', 'Delete': 'del', 'D': 'data', 'M': 'marks', 'R': 'arrange', 'N': 'map', 'Ctrl+Z': 'undo', 'Ctrl+Y': 'redo', 'I': 'ai', '0': 'fit', '1': 'level1', '2': 'level2', '3': 'level3',
+const KEYS = { 'Alt+ArrowUp': 'up', 'Alt+ArrowDown': 'down', 'F2': 'rename', 'A': 'create', 'Ctrl+D': 'dup', 'Ctrl+C': 'copy', 'Ctrl+X': 'cut', 'Ctrl+V': 'paste', 'Z': 'zoomSel', ']': 'goNext', '[': 'goPrev', '?': 'keys', 'Ctrl+M': 'move', 'L': 'link', 'F': 'focus', 'C': 'changes', 'E': 'mode', 'H': 'hide', 'Alt+H': 'solo', 'Delete': 'del', 'D': 'data', 'M': 'marks', 'R': 'arrange', 'N': 'map', 'P': 'shelf', 'Ctrl+Z': 'undo', 'Ctrl+Y': 'redo', 'I': 'ai', '0': 'fit', '1': 'level1', '2': 'level2', '3': 'level3',
   '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', 'Ctrl+S': 'save', 'Ctrl+P': 'palette', 'Ctrl+F': 'filter', 'Ctrl+B': 'side', 'Ctrl+J': 'panel' };
 const comboOf = e => {
   const c = e.code || '';
@@ -1729,17 +1814,21 @@ function moveSel(step, extend) {
 }
 const onKey = e => {
   e.stopPropagation();
-  if ($('dialog').open || !$('cmdbox').hidden) return;
+  /* 칸이나 줄이 이미 알아들은 키는 다시 읽지 않는다. 그 사이에 다시 그려져 줄이 사라졌을 수 있으므로 누른 때의 자리로 본다. */
+  if (e.defaultPrevented || $('dialog').open || !$('cmdbox').hidden) return;
   if (!$('menu').hidden) return menuKey(e);
-  const combo = comboOf(e), typing = e.target.matches('input, textarea, select'), inProps = $('props').contains(e.target);
+  const combo = comboOf(e), typing = e.target.matches('input, textarea, select'), path = e.composedPath(), inProps = path.includes($('props')), inChat = path.includes($('chat'));
+  if (e.key === 'F6') { e.preventDefault(); return zone(e.shiftKey ? -1 : 1); }
+  if (combo === 'I' && !typing && aiOn && !MOBILE.matches && !inChat) { e.preventDefault(); return aiBox().querySelector('textarea').focus(); }
   if (typing || inProps) {
-    const same = typing && inProps && e.target.matches('input, textarea') && e.target.value === e.target.defaultValue;
+    const same = typing && (inProps || (inChat && !e.target.value)) && e.target.matches('input, textarea') && e.target.value === e.target.defaultValue;
     if (combo === 'Ctrl+S' || combo === 'Ctrl+P') { e.preventDefault(); if (typing) e.target.blur(); run(KEYS[combo]); }
     /* 글을 적는 칸에서는 브라우저가 글자를 되돌린다. */
     else if ((!typing || same) && (combo === 'Ctrl+Z' || combo === 'Ctrl+Y')) { e.preventDefault(); run(combo === 'Ctrl+Y' || e.shiftKey ? 'redo' : 'undo'); }
-    else if ((e.key === 'Enter' || e.key === 'ArrowDown') && !e.isComposing && e.target.matches('.filter')) { e.preventDefault(); const hit = treeRows.find(id => hits(ix.byId[id])); if (!hit) return; $('tree').focus(); if (!query || !hits(ix.byId[sel])) pick(hit); }
-    else if (e.key === 'Escape' && typing && e.target.closest('.side-tools')) { e.target.value = ''; query = ''; renderTree(); $('tree').focus(); }
-    else if (e.key === 'Escape' && inProps) { e.preventDefault(); $('tree').focus({ preventScroll: true }); }
+    else if ((e.key === 'Enter' || e.key === 'ArrowDown') && !e.isComposing && e.target.matches('.filter')) { e.preventDefault(); const hit = treeRows.find(id => hits(ix.byId[id])); if (!hit) return; home(); if (!query || !hits(ix.byId[sel])) pick(hit); }
+    else if (e.key === 'Escape' && typing && e.target.closest('.side-tools')) { e.target.value = ''; query = ''; renderTree(); home(); }
+    else if (e.key === 'Escape' && (inProps || inChat)) { e.preventDefault(); home(); }
+    else if (!typing && ['E', 'I', 'C', '?', ']', '[', 'Ctrl+F', 'Ctrl+B', 'Ctrl+J', 'F2'].includes(combo)) { e.preventDefault(); run(KEYS[combo]); }
     return;
   }
   if (e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
@@ -1752,15 +1841,15 @@ const onKey = e => {
   else if (e.key === 'ArrowUp') moveSel(-1, e.shiftKey);
   else if (e.key === 'ArrowRight' && n) { if (WP.kids(n).length && !expanded.has(n.id)) toggle(n.id); else if ((n.children || []).length) moveSel(1); }
   else if (e.key === 'ArrowLeft' && n) { if (WP.kids(n).length && expanded.has(n.id)) toggle(n.id); else if (ix.parent[n.id]) pick(ix.parent[n.id]); }
-  else if (e.key === 'Enter' && n) { if ((n.children || []).length) toggle(n.id); else if (canEdit()) run('rename'); }
-  else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { const r = $('tree').querySelector('.row.current'), b = (r || $('tree')).getBoundingClientRect(); openMenu(b.left + 40, b.bottom, MENU_NODE); }
+  else if (e.key === 'Enter' && n) { if ((n.children || []).length) toggle(n.id); else if (canEdit()) run('rename'); else if (propsShown()) { const f = [...$('props').querySelectorAll(CAN_FOCUS)].find(seen1); if (f) f.focus(); } }
+  else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { const r = [$('flow').contains(e.target) && $('flow').querySelector('.djs-shape.sel:not(.lane)'), $('tree').querySelector('.row.current'), $('flow').querySelector('.djs-shape.sel:not(.lane)')].find(x => x && seen1(x)), b = (r || $('flow')).getBoundingClientRect(); openMenu(b.left + 40, r ? b.bottom : b.top + 40, selFlow ? ['relink', 'del'] : n ? menuOf(n) : MENU_SPACE); }
   else if (e.key === 'Escape') { if (query) { query = ''; const f = $('sidetools').querySelector('.filter'); if (f) f.value = ''; render(true); } else if (clip) { clip = null; render(true); } if (selFlow || picked.size > 1) { selFlow = null; picked = new Set([sel]); anchor = sel; render(true); } }
   else return;
   e.preventDefault();
 };
 rootEl.addEventListener('keydown', onKey);
 /* 초점이 있던 단추가 사라지면 자판이 편집기에 닿지 않는다. 편집기에서 일하던 중이면 트리로 돌려놓고 듣는다. */
-addEventListener('keydown', e => { if (inside && e.target === document.body) { $('tree').focus({ preventScroll: true }); onKey(e); } });
+addEventListener('keydown', e => { if (inside && e.target === document.body) { home(); onKey(e); } });
 
 /* 왼쪽 띠와 탐색 */
 const icon = (html, tip, fn, on, extra) => el('button', Object.assign({ class: 'ic' + (on ? ' on' : ''), title: tip, 'aria-label': tip, 'aria-pressed': on === undefined ? false : String(!!on), html, onclick: fn }, extra || {}));
@@ -1857,7 +1946,7 @@ function renderTree() {
       'aria-selected': String(picked.has(n.id)), 'aria-expanded': has ? String(open) : false, style: `padding-left:${4 + d * 12}px`, title: n.loose ? n.ko : `${n.ko} (${n.en})` },
       el('span', { class: 'caret' }, has ? (open ? '\u25BE' : '\u25B8') : ''), el('span', { class: 'dot' }), el('span', { class: 'label' }, lit(n.ko)),
       mark ? el('span', { class: 'mark ' + mark, title: `${HOW[diff.how][1]}. 누르면 무엇이 바뀌었는지 보입니다` }, mark) : '',
-      eyeable ? el('button', { class: 'eye' + (off ? ' off' : ''), title: tip + '. Alt를 누르고 누르면 이것만 보입니다', 'aria-label': `${n.ko} ${tip}`, html: ICON.eye(off) }) : ''));
+      eyeable ? el('button', { tabindex: '-1', class: 'eye' + (off ? ' off' : ''), title: tip + '. Alt를 누르고 누르면 이것만 보입니다', 'aria-label': `${n.ko} ${tip}`, html: ICON.eye(off) }) : ''));
     if (open) n.children.forEach(c => walk(c, d + 1));
     if (!open || n.kind !== 'process') return;
     const shelf = `${n.id}/${WP.SHELF}`, list = [...(n.products || []), ...ix.loose.filter(x => ix.parent[x.id] === n.id)].filter(x => !want || want.has(x.id)).sort((a, b) => a.ko.localeCompare(b.ko, 'ko')), wide = !!want || expanded.has(shelf) || String(sel).startsWith(shelf + '/');
@@ -1873,7 +1962,7 @@ const rowOf = e => { const r = e.target.closest('.row'); return r ? ix.byId[r.da
 $('tree').addEventListener('click', e => {
   const n = rowOf(e);
   if (!n) return;
-  $('tree').focus();
+  home();
   if (e.target.closest('.eye')) { if (e.altKey) solo([n]); else setHidden([n], !hidden.has(n.id)); return; }
   if (e.target.closest('.caret') && WP.kids(n).length) return toggle(n.id);
   if (e.ctrlKey || e.metaKey) {
@@ -1914,7 +2003,7 @@ $('tree').addEventListener('contextmenu', e => {
   e.preventDefault();
   const n = rowOf(e);
   if (n && !picked.has(n.id)) { picked = new Set([n.id]); anchor = n.id; selFlow = null; sel = n.id; go(n.id); }
-  $('tree').focus();
+  home();
   openMenu(e.clientX, e.clientY, n ? menuOf(n) : MENU_SPACE);
 });
 
@@ -2098,7 +2187,7 @@ function renderProps() {
   /* Tab으로 칸을 떠나면 초점이 다음 칸으로 간 뒤에 적는다. 그래야 다시 그려도 다음 칸에 초점이 남는다. */
   const later = fn => setTimeout(fn, 0);
   /* 칸을 떠나면 단축키를 바로 쓸 수 있게 트리로 간다. */
-  const leave = () => $('tree').focus({ preventScroll: true });
+  const leave = () => home();
   const field = (key, label) => add(label, el('input', { value: n[key] || '', 'aria-label': label, onchange: e => later(() => setField(n, key, e.target.value)), onkeydown: e => { if (e.isComposing) return; if (e.key === 'Enter') leave(); else if (e.key === 'Escape') { e.target.value = n[key] || ''; leave(); } } }));
   field('ko', '국문 이름');
   if (n.loose) {
@@ -2152,13 +2241,17 @@ function renderProps() {
       const text = textOf(r);
       const body = el('span', { class: 'txt', title: '눌러서 수정합니다' }, text);
       const meta = flow ? el('div', { class: 'under' }, about(r), sub(r, L.key)) : '';
-      const row = el('div', { class: 'line', tabindex: '0', 'data-list': L.key, 'data-i': i },
+      const row = el('div', { class: 'line', tabindex: '0', role: 'group', 'aria-label': `${L.label} ${i + 1} ${text}`, 'data-list': L.key, 'data-i': i },
         el('span', { class: 'grip', draggable: 'true', title: '끌어서 순서를 바꿉니다 (Alt+↑↓)', 'aria-hidden': 'true' }, '\u283F'), L.key === 'steps' ? el('span', { class: 'num' }, `${i + 1}.`) : '', body, io ? linkMark(n, r) : '',
         io ? el('button', { class: 'lk', type: 'button', tabindex: '-1', title: '링크를 걸거나 파일을 올립니다', 'aria-label': `${L.label} ${i + 1} 링크`, onclick: () => linkRow(n, L.key, i, L.label) }, '\uD83D\uDD17') : '',
         flow ? el('button', { class: 'lk doc' + (ix.productOf(n.id, r) ? ' has' : ''), type: 'button', tabindex: '-1', title: '이 입출력물을 봅니다', 'aria-label': `${WP.inName(r)} 보기`, onclick: () => openGood(n, r) }, '\u2261') : '',
         el('button', { class: 'x', title: '빼기 (Del)', 'aria-label': `${L.label} ${i + 1} 빼기`, tabindex: '-1', onclick: () => set(rows.filter((_, j) => j !== i), rows.length > 1 ? { i: Math.min(i, rows.length - 2), mode: 'row' } : { mode: 'add' }) }, '\u00D7'), meta);
       if (text !== null) body.addEventListener('click', () => edit(i, row));
       row.addEventListener('keydown', e => {
+        /* 줄 안의 단추는 좌우 화살표로 오간다. */
+        const btns = [...row.querySelectorAll(':scope > button, :scope > a')], k = btns.indexOf(e.target);
+        if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.altKey && (e.target === row || k >= 0)) { e.preventDefault(); const to = k + (e.key === 'ArrowRight' ? 1 : -1); return (to < 0 ? row : btns[Math.min(to, btns.length - 1)]).focus(); }
+        if (k >= 0 && e.key === 'Escape') { e.preventDefault(); return row.focus(); }
         if (e.target !== row) return;
         if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) swap(i, i + (e.key === 'ArrowUp' ? -1 : 1));
         else if ((e.key === 'Enter' || e.key === 'F2') && text !== null) edit(i, row);
@@ -2198,7 +2291,7 @@ function renderProps() {
       own ? el('button', { class: 'btn', title: '적은 순서를 삭제하고 입력과 이름으로 정한 순서를 씁니다', onclick: () => { held = {}; return listEdit(n, 'order', [], '순서'); } }, '자동 순서로 바꾸기') : el('button', { class: 'btn', title: '지금 보이는 순서를 문서에 적습니다', onclick: () => listEdit(n, 'order', n.children.map(c => c.en), '순서') }, '이 순서로 정하기')));
   }
   const foot = el('div', { class: 'p-foot' }, el('div', { class: 'path' }, where()),
-    linkable(n) || n.kind === 'product' ? el('p', { class: 'hint' }, 'Enter 다음 줄 · Alt+↑↓ 순서 바꾸기 · Esc 취소') : '',
+    linkable(n) || n.kind === 'product' ? el('p', { class: 'hint' }, 'Enter 수정 · Del 빼기 · Alt+↑↓ 순서 바꾸기 · ←→ 줄의 단추 · Esc 트리로') : '',
     el('div', { class: 'gap' }, el('button', { class: 'btn', title: 'md 원본을 보고 수정합니다', onclick: () => editMd(n) }, 'md로 수정'), CHILD[n.kind] ? el('button', { class: 'btn', title: CMD.create.why() || 'A', onclick: () => run('create') }, `새 ${KIND[CHILD[n.kind]]}`) : '',
       n.kind === 'root' ? '' : el('button', { class: 'btn bad', title: 'Del', onclick: () => run('del') }, `이 ${KIND[n.kind]} 삭제`)));
   /* 다른 제목은 설명이다. 여기서는 보기만 하고, md로 고친다. */
@@ -2253,7 +2346,7 @@ function nameHere(shape, n) {
   if (CMD.rename.why() || viewer.get('canvas').zoom() < 0.5) return run('rename');
   const o = viewer.get('overlays'), input = hold(el('input', { class: 'namehere', value: n.ko, 'aria-label': '이름 바꾸기' }));
   let done = false;
-  const end = ok => { if (done) return undefined; done = true; const v = input.value.trim(); o.remove({ type: 'name' }); $('tree').focus({ preventScroll: true }); return ok && v && v !== n.ko && ix.byId[n.id] === n ? setField(n, 'ko', v) : undefined; };
+  const end = ok => { if (done) return undefined; done = true; const v = input.value.trim(); o.remove({ type: 'name' }); home(); return ok && v && v !== n.ko && ix.byId[n.id] === n ? setField(n, 'ko', v) : undefined; };
   input.addEventListener('keydown', e => { e.stopPropagation(); if (e.isComposing) return; if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } });
   input.addEventListener('blur', () => end(true));
   o.add(shape.id, 'name', { position: { top: shape.height / 2 - 17, left: 8 }, html: input });
@@ -2300,9 +2393,9 @@ function makeViewer() {
   const bus = viewer.get('eventBus');
   const flowOf = e => G.flows.find(x => x.id === e.element.id);
   const pickFlow = f => {
-    if (!f.pair) return false;
+    if (!f.pair) { toast('시작과 끝에 붙은 선은 연결이 아니라 선택할 수 없습니다.', 'info'); return false; }
     if (!isItem(f.pair[0]) || !isItem(f.pair[1])) { toast('접힌 것 사이의 순서는 펼친 뒤에 선택하세요.'); return false; }
-    selFlow = { a: f.pair[0], b: f.pair[1], id: f.id }; mark(); renderStatus();
+    selFlow = { a: f.pair[0], b: f.pair[1], id: f.id }; mark(); renderStatus(); aiCtx();
     return true;
   };
   bus.on('element.click', e => {
@@ -2311,7 +2404,7 @@ function makeViewer() {
     const f = flowOf(e), oe = e.originalEvent || {};
     if (f) return pickFlow(f);
     const id = idAt(e.element.id);
-    if (!id) { if (selFlow) { selFlow = null; mark(); renderStatus(); } return undefined; }
+    if (!id) { if (selFlow) { selFlow = null; mark(); renderStatus(); aiCtx(); } return undefined; }
     if (oe.ctrlKey || oe.metaKey) {
       if (picked.has(id) && picked.size > 1) { picked.delete(id); return sel === id ? go([...picked][0]) : render(true); }
       picked.add(id); anchor = id; selFlow = null; return go(id);
@@ -2320,6 +2413,7 @@ function makeViewer() {
   });
   bus.on('element.dblclick', e => { const id = G.elements[e.element.id]; if (!id) return; if (!isItem(id)) toggle(id); else if (canEdit()) nameHere(e.element, ix.byId[id]); });
   dragBox();
+  { const by = $('flow').querySelector('.bjs-powered-by'); if (by) by.setAttribute('aria-label', 'bpmn.io로 만들었습니다'); }
   bus.on('element.contextmenu', e => {
     const oe = e.originalEvent;
     oe.preventDefault(); oe.stopPropagation();
@@ -2408,7 +2502,7 @@ function mark() {
   G.flows.forEach(f => { if (f.loop) add(f.id, 'loop'); if (f.pair && f.pair.includes(sel)) add(f.id, 'hot'); if (selFlow && f.pair && f.pair[0] === selFlow.a && f.pair[1] === selFlow.b) add(f.id, 'cut'); });
   overlays.remove({ type: 'pad' });
   const n = ix.byId[sel];
-  if (canEdit() && n && shapeId && registry.get(shapeId) && picked.size <= 1) {
+  if (canEdit() && n && shapeId && registry.get(shapeId) && picked.size <= 1 && !selFlow) {
     const b = (text, id, tip, cls) => hold(el('button', { class: cls || '', title: tip, 'aria-label': tip, onclick: e => { e.stopPropagation(); if (typeof id === 'function') id(); else run(id); } }, text));
     const pad = el('div', { class: 'pad', role: 'toolbar', 'aria-label': '선택한 것에 하는 일' },
       n.kind === 'item' ? b('+\u2192', 'next', '받는 작업 항목 만들어 연결') : [b(expanded.has(n.id) ? '\u25BE' : '\u25B8', () => toggle(n.id), '펼치거나 접습니다'), b('+', 'create', labelOf(CMD.create) + ' (A)')],
@@ -2606,11 +2700,20 @@ rootEl.querySelectorAll('.split').forEach(h => {
     const up = () => { h.classList.remove('on'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); keep('wp-sizes', sizes); };
     h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
   });
+  /* 자판으로는 화살표로 바꾸고 Enter로 되돌린다. */
+  Object.entries({ role: 'separator', tabindex: '0', 'aria-orientation': c.dim === 'width' ? 'vertical' : 'horizontal', 'aria-label': { side: '트리 너비', right: '속성 너비', chat: 'AI 너비', panel: '아래 창 높이' }[k] }).forEach(([a, v]) => h.setAttribute(a, v));
+  h.addEventListener('keydown', e => {
+    const d = c.dim === 'width' ? { ArrowRight: 1, ArrowLeft: -1 }[e.key] : { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!d && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (d) sizes[k] = Math.round(Math.max(c.min, Math.min(c.max, rootEl.getBoundingClientRect()[c.dim] - 320, $(c.el).getBoundingClientRect()[c.dim] + d * 24 * c.sign))); else delete sizes[k];
+    keep('wp-sizes', sizes); applySizes(); if (viewer) viewer.get('canvas').resized();
+  });
   h.addEventListener('dblclick', () => { delete sizes[k]; keep('wp-sizes', sizes); applySizes(); if (viewer) viewer.get('canvas').resized(); });
 });
 function render(keepView) {
   /* 다시 그리며 포커스를 가진 단추가 사라지면 단축키가 죽는다. 편집기 안에 있던 포커스는 편집기 안에 둔다. */
-  const had = rootEl.contains(document.activeElement) || (inside && document.activeElement === document.body);
+  const had = rootEl.contains(document.activeElement) || (inside && document.activeElement === document.body), spot = spotNow();
   const id = route();
   if (id === CHECK) { panelOn = true; panelTab = 'issues'; }
   current = DATA && ix.byId[id] ? id : rootId();
@@ -2627,7 +2730,10 @@ function render(keepView) {
   renderMini();
   const r = $('tree').querySelector('.row.current');
   if (r && follow) r.scrollIntoView({ block: 'nearest' });
-  if (had && !rootEl.contains(document.activeElement) && !$('dialog').open) $('tree').focus({ preventScroll: true });
+  spotBack(spot);
+  const live = document.activeElement;
+  if (had && !(rootEl.contains(live) && seen1(live)) && !$('dialog').open) home();
+  if (aiPane) aiCtx();
 }
 /* 파일 메뉴. 여기서 쓸 수 없는 것은 빼고 보인다. */
 const fileMenu = () => {
