@@ -268,6 +268,25 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
     seen.add(from);
     return (ix.succs[from] || []).some(s => reaches(ix, s, to, seen));
   }
+  /* 주는 곳이 없는 입력이 어느 출력의 이름을 잘못 적은 것인지 본다. `주문`과 `주문서`처럼 비슷해도 다른 것이 많아 좁게 잡는다.
+     띄어쓰기나 기호나 `들`만 다르거나, 낱자 하나만 다르거나, 아무도 받지 않는 출력과 한 글자만 다를 때다. */
+  const plain = t => String(t).toLowerCase().replace(/들(?=\s|$)/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+  const letters = c => { const k = c.charCodeAt(0) - 0xAC00; return k < 0 || k > 11171 ? null : [Math.floor(k / 588), Math.floor(k % 588 / 28), k % 28]; };
+  function alike(a, b, idle) {
+    const x = [...plain(a)], y = [...plain(b)];
+    if (!x.length || !y.length) return false;
+    if (x.join('') === y.join('')) return true;
+    if (Math.min(x.length, y.length) < 3 || Math.abs(x.length - y.length) > 1) return false;
+    let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++;
+    const [p, q] = [x.slice(i), y.slice(i)], tail = (u, v) => u.join('') === v.join('');
+    if (p.length === q.length) {
+      if (!tail(p.slice(1), q.slice(1))) return false;
+      const m = letters(p[0]), n = letters(q[0]);
+      return !!m && !!n && (idle || m.filter((v, k) => v !== n[k]).length === 1);
+    }
+    const [long, short] = p.length > q.length ? [p, q] : [q, p];
+    return idle && !!letters(long[0]) && tail(long.slice(1), short);
+  }
   function issues(ix) {
     const out = [];
     const seen = {};
@@ -319,6 +338,14 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
         const a = k.from.find(x => x === b || reaches(ix, x.id, b.id));
         if (a) out.push({ id: b.id, msg: a === b ? `시점에 \`${name}부터\`와 \`${name}까지\`가 함께 있습니다` : `\`${name}까지\`인데 \`${name}부터\`인 ${a.ko}의 출력이 여기로 옵니다` });
       }));
+    });
+    /* 이름을 잘못 적으면 외부 입력이 되어 연결이 조용히 끊긴다. 설명 문서가 있는 이름은 일부러 적은 것으로 본다. */
+    ix.items.forEach(n => {
+      const proc = ix.processOf(n.id), m = ix.io(proc);
+      [...new Set([...n.inputs, ...(n.reinputs || [])].map(inName))].filter(t => !m.producer[t] && !(ix.productOf(n.id, t) || {}).doc).forEach(t => {
+        const to = Object.keys(m.producer).find(o => alike(t, o, !m.consumers[o]));
+        if (to) out.push({ id: n.id, hint: true, from: t, to, msg: `입력 \`${t}\`의 주는 곳이 없습니다. 출력 \`${to}\`의 이름을 잘못 적은 것이면 똑같이 고치세요. 서로 다른 것이면 \`${t}\`의 설명을 적으세요` });
+      });
     });
     ix.all.forEach(n => {
       if (n.kind !== 'item') return;
@@ -833,7 +860,8 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
   if (node) module.exports = api; else root.WPModel = api;
 })(this, function (WP) {
 const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
-const NAME = 'FSW Work Process Editor';
+/* 예전 편집기는 `FSW Work Process Editor`라는 글자가 있는 파일만 새 편집기로 받는다. 이 주석을 지우지 않는다. */
+const NAME = 'Work Process Editor';
 const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 const linkable = n => n.kind === 'item' || n.kind === 'phase';
 /* 입력과 출력에 링크한 파일의 이름들 */
@@ -1569,7 +1597,7 @@ return { shelve, unshelve, NAME, slug, linkable, filesOf, IO_FORMAT, exportTree,
 (function () {
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.37.2';
+const VER = '0.38.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = (window.WP_DATA || null);
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -2354,6 +2382,12 @@ function renameOut(n, was, now) {
   if (takers.length) toast(`받는 곳 ${takers.length}곳의 이름도 함께 바꿨습니다.`);
   return commit([...touched]);
 }
+/* 잘못 적은 입력의 이름을 출력의 이름에 맞춘다. */
+function matchInput(n, was, now) {
+  ['inputs', 'reinputs'].forEach(k => { n[k] = (n[k] || []).map(t => (WP.inName(t) === was ? WP.withLink(now, WP.linkOf(t)) : t)).filter((t, i, all) => all.findIndex(x => WP.inName(x) === WP.inName(t)) === i); });
+  log(`${n.ko}의 입력 ${was}${jo(was, '을', '를')} ${now}${jo(now, '으로', '로')} 바꿨습니다`);
+  return commit([n]);
+}
 /* 이름과 주는 곳은 속성 창에서 고친다. 창을 따로 띄우지 않는다. */
 function focusProp(label) {
   propsOn = true; if (!WIDE.matches) aiOn = false; if (MOBILE.matches) mtab = 'props';
@@ -2637,7 +2671,7 @@ async function syncOpen() {
   if (!s.configured) return ask('Confluence 동기화', [], '', s.error || 'tool/confluence.json과 CONFLUENCE_TOKEN을 두어야 합니다.');
   if (s.error) return ask('Confluence 동기화', [], '', s.error);
   if (!s.changes.length) return ask('Confluence 동기화', [], '', `PC와 Confluence${s.remote ? `(${s.remote})` : ''}가 같습니다. 동기화할 것이 없습니다.`);
-  const d = $('dialog'), choices = {}, WHAT = { create: '새로 만듭니다', update: '수정합니다', delete: '삭제합니다' };
+  const d = $('dialog'), choices = {}, WHAT = { create: '새로 만듭니다', update: '수정합니다', delete: '삭제합니다', rename: '영문 이름을 바꿉니다', move: '옮깁니다' };
   const part = dir => s.changes.filter(c => c.dir === dir);
   const go_ = el('button', { class: 'btn primary', value: 'ok' }, '동기화');
   const ready = () => { go_.disabled = part('conflict').some(c => !choices[c.key]); go_.title = go_.disabled ? '양쪽이 다 바뀐 것을 모두 선택해야 합니다' : ''; };
@@ -3031,7 +3065,7 @@ function aiCtx() {
   c.hidden = !text; c.replaceChildren(el('b', {}, '이것'), ' ', text);
 }
 const AI_SAY = { list: '목록 보기', read: '읽기', create: '만들기', update: '수정', move: '이동', delete: '삭제', check: '문제 확인', read_url: '주소 읽기', state: '화면 보기', connect: '연결', disconnect: '연결 끊기', duplicate: '복제', rename_output: '출력 이름 바꾸기', describe: '입출력물 설명', changes: '변경 사항 보기', revert: '되돌리기', read_md: 'md 읽기', write_md: 'md 수정', read_file: '파일 읽기', write_file: '파일 올리기', view: '보기 바꾸기', run: '명령' };
-const aiSystem = () => ['너는 FSW Work Process Editor 안에서 사용자와 함께 작업 프로세스를 고친다. 사용자도 같은 문서를 동시에 고친다.',
+const aiSystem = () => ['너는 Work Process Editor 안에서 사용자와 함께 작업 프로세스를 고친다. 사용자도 같은 문서를 동시에 고친다.',
   '아래 형식을 그대로 따른다. 지금 있는 것을 list와 read로 먼저 보고 고친다. 사용자가 주소를 주면 read_url로 읽는다.',
   '사용자가 편집기에서 하는 일은 너도 도구로 모두 할 수 있다. 화면과 쓸 수 있는 명령은 state로 본다. 할 수 없다고 말하기 전에 도구를 찾는다.',
   '`이것`, `여기`는 사용자가 지금 고른 것이다. `방금 것`은 앞의 대화나 사용자가 직접 한 일이다. 시킨 것만 고친다. 뜻이 여럿이고 결과가 크게 다르면 고치기 전에 짧게 묻는다. 사용자가 답하면 이어서 한다.',
@@ -3638,7 +3672,7 @@ function renderPanel() {
   box.classList.toggle('shut', !panelOn);
   if (!panelOn) return box.replaceChildren(head);
   let body;
-  if (panelTab === 'issues') body = found.length ? el('ul', { class: 'issues' }, [...new Set(found.map(i => i.id))].map(id => el('li', {}, ix.byId[id] ? link(id) : id, el('div', { class: 'msgs' }, found.filter(i => i.id === id).map(i => (canEdit() && FIX(i.msg) ? el('button', { class: 'fix', title: '적을 칸으로 갑니다', onclick: () => { pick(id); focusProp(FIX(i.msg)); } }, i.msg) : el('span', {}, i.msg))))))) : el('p', { class: 'empty' }, '수정할 것이 없습니다.');
+  if (panelTab === 'issues') body = found.length ? el('ul', { class: 'issues' }, [...new Set(found.map(i => i.id))].map(id => el('li', {}, ix.byId[id] ? link(id) : id, el('div', { class: 'msgs' }, found.filter(i => i.id === id).map(i => (canEdit() && FIX(i.msg) ? el('button', { class: 'fix', title: '적을 칸으로 갑니다', onclick: () => { pick(id); focusProp(FIX(i.msg)); } }, i.msg) : i.to && canEdit() ? el('span', {}, i.msg + ' ', el('button', { class: 'undo1', onclick: () => matchInput(ix.byId[id], i.from, i.to) }, `${i.to}${jo(i.to, '으로', '로')} 바꾸기`)) : el('span', {}, i.msg))))))) : el('p', { class: 'empty' }, '수정할 것이 없습니다.');
   else if (panelTab === 'when') {
     const pick = list => { picked = new Set(list.map(n => n.id)); anchor = list[0].id; go(list[0].id); };
     body = whenKeys.length ? el('ul', { class: 'issues' }, whenKeys.map(k => el('li', {},

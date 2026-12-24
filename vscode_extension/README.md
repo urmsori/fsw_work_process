@@ -5,7 +5,7 @@ Edit work processes in VSCode. The extension runs the [tools](../tool/README.md)
 
 ## Install
 
-1. Download `fsw_work_process.vsix` from the Release.
+1. Download `work_process_editor.vsix` from the Release.
 2. In the Extensions panel, open `...` and choose `Install from VSIX`.
 3. Open the folder that holds the work processes. An empty folder also works.
 

@@ -32,7 +32,7 @@ function load() {
 }
 
 const data = load(), ix = WP.index(data), found = WP.issues(ix);
-found.forEach(i => console.error(`오류: ${ix.byId[i.id].path}: ${i.msg}`));
+found.forEach(i => console.error(`${i.hint ? '확인' : '오류'}: ${ix.byId[i.id].path}: ${i.msg}`));
 ix.all.filter(n => n.kind === 'process').forEach(proc => {
   const g = WP.graph(ix, proc), base = path.join(ROOT, proc.id, proc.name);
   fs.writeFileSync(base + '.bpmn', WP.toBpmn(g));
@@ -52,7 +52,7 @@ const bundle = [
   scoped(read('vendor/bpmn-navigated-viewer.production.min.js')), scoped(read('core.js')), scoped(read('model.js')), scoped(read('ai.js')),
   `(function () {\n${read('app.js').replace('/*DATA*/null', () => '(window.WP_DATA || null)')}\n})();`,
 ].join('\n').replace(/<\/script/gi, '<\\/script') + '\n';
-const box = '<div id="wp" class="wp auto">X00 FSW Work Process Editor: script did not run.</div>';
+const box = '<div id="wp" class="wp auto">X00 Work Process Editor: script did not run.</div>';
 const loader = `(function () {
   var box = document.getElementById('wp'), A = window.AJS, base = '', id = '';
   var meta = function (n) { var e = document.querySelector('meta[name="' + n + '"]'); return e ? e.getAttribute('content') || '' : ''; };
@@ -62,15 +62,16 @@ const loader = `(function () {
   if (!id) id = meta('ajs-page-id');
   if (!id) { var q = /[?&]pageId=(\\d+)/.exec(location.search); if (q) id = q[1]; }
   var url = base + '/download/attachments/' + id + '/${FILE}';
-  box.textContent = 'FSW Work Process Editor: loading...';
+  box.textContent = 'Work Process Editor: loading...';
   fetch(url, { credentials: 'same-origin', cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error('X01 attachment ${FILE} not found (' + r.status + ')'); return r.text(); })
     .then(function (t) { try { new Function(t)(); } catch (e) { throw new Error('X02 ' + e.message); } })
-    .catch(function (e) { box.textContent = 'FSW Work Process Editor: ' + e.message; });
+    .catch(function (e) { box.textContent = 'Work Process Editor: ' + e.message; });
 })();`;
 fs.writeFileSync(path.join(ROOT, FILE), bundle);
 /* 다른 곳의 편집기가 가져올 수 있는 작업 프로세스. */
 fs.writeFileSync(path.join(ROOT, 'work_process.json'), JSON.stringify(require('./model.js').exportTree(data), null, 1) + '\n');
-fs.writeFileSync(path.join(ROOT, 'confluence_macro.html'), `<!-- FSW Work Process Editor loader -->\n${box}\n<script data-wp-src>document.getElementById('wp').textContent = 'X0A FSW Work Process Editor: loader did not run.';</script>\n<script data-wp-src>${loader}</script>\n`);
+/* 첫 주석은 예전 편집기가 매크로를 찾는 표시라 이름을 바꾸지 않는다. */
+fs.writeFileSync(path.join(ROOT, 'confluence_macro.html'), `<!-- FSW Work Process Editor loader -->\n${box}\n<script data-wp-src>document.getElementById('wp').textContent = 'X0A Work Process Editor: loader did not run.';</script>\n<script data-wp-src>${loader}</script>\n`);
 fs.writeFileSync(path.join(ROOT, 'work_process_editor.html'), read('page.html').replace('/*MACRO*/', () => `${box}\n<script>window.WP_DATA = ${json}; window.WP_GUIDE = ${JSON.stringify(fs.readFileSync(path.join(ROOT, 'work_process/README.md'), 'utf8')).replace(/</g, '\\u003c')};</script>\n<script>${bundle}</script>`));
-process.exit(found.length ? 1 : 0);
+process.exit(found.some(i => !i.hint) ? 1 : 0);

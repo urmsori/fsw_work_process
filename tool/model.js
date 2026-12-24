@@ -5,7 +5,8 @@
   if (node) module.exports = api; else root.WPModel = api;
 })(this, function (WP) {
 const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
-const NAME = 'FSW Work Process Editor';
+/* 예전 편집기는 `FSW Work Process Editor`라는 글자가 있는 파일만 새 편집기로 받는다. 이 주석을 지우지 않는다. */
+const NAME = 'Work Process Editor';
 const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 const linkable = n => n.kind === 'item' || n.kind === 'phase';
 /* 입력과 출력에 링크한 파일의 이름들 */

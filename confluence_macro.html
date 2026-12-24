@@ -1,6 +1,6 @@
 <!-- FSW Work Process Editor loader -->
-<div id="wp" class="wp auto">X00 FSW Work Process Editor: script did not run.</div>
-<script data-wp-src>document.getElementById('wp').textContent = 'X0A FSW Work Process Editor: loader did not run.';</script>
+<div id="wp" class="wp auto">X00 Work Process Editor: script did not run.</div>
+<script data-wp-src>document.getElementById('wp').textContent = 'X0A Work Process Editor: loader did not run.';</script>
 <script data-wp-src>(function () {
   var box = document.getElementById('wp'), A = window.AJS, base = '', id = '';
   var meta = function (n) { var e = document.querySelector('meta[name="' + n + '"]'); return e ? e.getAttribute('content') || '' : ''; };
@@ -10,9 +10,9 @@
   if (!id) id = meta('ajs-page-id');
   if (!id) { var q = /[?&]pageId=(\d+)/.exec(location.search); if (q) id = q[1]; }
   var url = base + '/download/attachments/' + id + '/work_process_editor.js';
-  box.textContent = 'FSW Work Process Editor: loading...';
+  box.textContent = 'Work Process Editor: loading...';
   fetch(url, { credentials: 'same-origin', cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error('X01 attachment work_process_editor.js not found (' + r.status + ')'); return r.text(); })
     .then(function (t) { try { new Function(t)(); } catch (e) { throw new Error('X02 ' + e.message); } })
-    .catch(function (e) { box.textContent = 'FSW Work Process Editor: ' + e.message; });
+    .catch(function (e) { box.textContent = 'Work Process Editor: ' + e.message; });
 })();</script>

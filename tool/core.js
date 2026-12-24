@@ -241,6 +241,25 @@
     seen.add(from);
     return (ix.succs[from] || []).some(s => reaches(ix, s, to, seen));
   }
+  /* 주는 곳이 없는 입력이 어느 출력의 이름을 잘못 적은 것인지 본다. `주문`과 `주문서`처럼 비슷해도 다른 것이 많아 좁게 잡는다.
+     띄어쓰기나 기호나 `들`만 다르거나, 낱자 하나만 다르거나, 아무도 받지 않는 출력과 한 글자만 다를 때다. */
+  const plain = t => String(t).toLowerCase().replace(/들(?=\s|$)/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+  const letters = c => { const k = c.charCodeAt(0) - 0xAC00; return k < 0 || k > 11171 ? null : [Math.floor(k / 588), Math.floor(k % 588 / 28), k % 28]; };
+  function alike(a, b, idle) {
+    const x = [...plain(a)], y = [...plain(b)];
+    if (!x.length || !y.length) return false;
+    if (x.join('') === y.join('')) return true;
+    if (Math.min(x.length, y.length) < 3 || Math.abs(x.length - y.length) > 1) return false;
+    let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++;
+    const [p, q] = [x.slice(i), y.slice(i)], tail = (u, v) => u.join('') === v.join('');
+    if (p.length === q.length) {
+      if (!tail(p.slice(1), q.slice(1))) return false;
+      const m = letters(p[0]), n = letters(q[0]);
+      return !!m && !!n && (idle || m.filter((v, k) => v !== n[k]).length === 1);
+    }
+    const [long, short] = p.length > q.length ? [p, q] : [q, p];
+    return idle && !!letters(long[0]) && tail(long.slice(1), short);
+  }
   function issues(ix) {
     const out = [];
     const seen = {};
@@ -292,6 +311,14 @@
         const a = k.from.find(x => x === b || reaches(ix, x.id, b.id));
         if (a) out.push({ id: b.id, msg: a === b ? `시점에 \`${name}부터\`와 \`${name}까지\`가 함께 있습니다` : `\`${name}까지\`인데 \`${name}부터\`인 ${a.ko}의 출력이 여기로 옵니다` });
       }));
+    });
+    /* 이름을 잘못 적으면 외부 입력이 되어 연결이 조용히 끊긴다. 설명 문서가 있는 이름은 일부러 적은 것으로 본다. */
+    ix.items.forEach(n => {
+      const proc = ix.processOf(n.id), m = ix.io(proc);
+      [...new Set([...n.inputs, ...(n.reinputs || [])].map(inName))].filter(t => !m.producer[t] && !(ix.productOf(n.id, t) || {}).doc).forEach(t => {
+        const to = Object.keys(m.producer).find(o => alike(t, o, !m.consumers[o]));
+        if (to) out.push({ id: n.id, hint: true, from: t, to, msg: `입력 \`${t}\`의 주는 곳이 없습니다. 출력 \`${to}\`의 이름을 잘못 적은 것이면 똑같이 고치세요. 서로 다른 것이면 \`${t}\`의 설명을 적으세요` });
+      });
     });
     ix.all.forEach(n => {
       if (n.kind !== 'item') return;

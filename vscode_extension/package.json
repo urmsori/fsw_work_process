@@ -1,6 +1,6 @@
 {
   "name": "fsw-work-process",
-  "displayName": "FSW Work Process",
+  "displayName": "Work Process Editor",
   "description": "Edit work processes as a diagram, check them, and sync them with Confluence.",
   "version": "0.0.0",
   "publisher": "urmsori",

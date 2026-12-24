@@ -57,11 +57,11 @@ if ($env:CI) {
   Check 'cancel changes nothing' ((End $p) -and (Text "$target\README.md") -eq 'new')
 
   $p = Open; $w = Wait-Window $title; Press $w 1
-  $w = Wait-Window 'FSW Work Process'
+  $w = Wait-Window 'Work Process Editor'
   Check 'asks before replacing' ($w -ne [IntPtr]::Zero -and (Text "$target\README.md") -eq 'new')
   Press $w 1
   for ($i = 0; $i -lt 50 -and (Text "$target\README.md") -ne 'newer'; $i++) { Start-Sleep -Milliseconds 200 }
-  Start-Sleep -Seconds 1; [void][Test.Win]::PostMessage((Wait-Window 'FSW Work Process'), 0x10, [IntPtr]::Zero, [IntPtr]::Zero)
+  Start-Sleep -Seconds 1; [void][Test.Win]::PostMessage((Wait-Window 'Work Process Editor'), 0x10, [IntPtr]::Zero, [IntPtr]::Zero)
   Check 'picked folder is replaced' ((End $p) -and (Text "$target\README.md") -eq 'newer')
 }
 Remove-Item -LiteralPath $box -Recurse -Force

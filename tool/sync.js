@@ -61,6 +61,39 @@ function flatNodes(root) {
 const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || [], v.order || [], v.links || []]) : '');
 const up = k => k.split('/').slice(0, -1).join('/');
 
+const tip = k => k.split('/').pop();
+/* PC에서 영문 이름을 바꾸거나 작업 항목을 옮긴 것을 찾는다. 마지막으로 맞춘 모습의 길을 지금의 길로 잇는다.
+   국문 이름이나 내용이 그대로이고 그런 것이 하나뿐일 때만 같은 것으로 본다. */
+const bodyOf = v => JSON.stringify([v.desc, v.when, v.inputs, v.reinputs || [], v.outputs, v.steps, v.links || [], v.notes || []]);
+const EMPTY = bodyOf({ desc: '', when: [], inputs: [], outputs: [], steps: [] });
+function follow(B, l, r) {
+  const map = {}, list = m => { const by = {}; Object.keys(m).forEach(k => (by[up(k)] = by[up(k)] || []).push(k)); return by; }, bk = list(B), lk = list(l), taken = new Set();
+  (function walk(b, now) {
+    const old = bk[b] || [], cur = (lk[now] || []).filter(k => !old.some(x => tip(x) === tip(k)));
+    const gone = old.filter(k => r[k] && !l[(now ? now + '/' : '') + tip(k)]), hit = (test, a) => { const xs = cur.filter(k => l[k].kind === B[a].kind && test(l[k], B[a])); return xs.length === 1 ? xs[0] : ''; };
+    old.forEach(k => { map[k] = (now ? now + '/' : '') + tip(k); });
+    for (const test of [(x, y) => x.ko === y.ko, (x, y) => bodyOf(x) === bodyOf(y) && bodyOf(x) !== EMPTY]) gone.forEach(k => {
+      if (taken.has(k)) return;
+      const to = hit(test, k);
+      if (to && !r[to] && ![...taken].some(t => map[t] === to) && gone.filter(g => !taken.has(g) && test(l[to], B[g])).length === 1) { map[k] = to; taken.add(k); }
+    });
+    old.forEach(k => walk(k, map[k]));
+  })('', '');
+  /* 다른 작업 유형으로 옮긴 작업 항목. 옮길 곳의 페이지가 있어야 한다. */
+  const pages = new Set(Object.keys(r).map(k => map[k] || k));
+  Object.keys(B).filter(k => B[k].kind === 'item' && r[k] && !l[map[k]]).forEach(k => {
+    const to = Object.keys(l).filter(x => l[x].kind === 'item' && !B[x] && !pages.has(x) && tip(x) === tip(k) && x.split('/')[0] === map[k].split('/')[0]);
+    if (to.length === 1 && pages.has(up(to[0]))) map[k] = to[0];
+  });
+  return map;
+}
+/* 길을 바꿔 단다. 둘이 한 길로 모이면 바꾸지 않는다. */
+function rekey(keys, map) {
+  const to = k => { if (map[k]) return map[k]; const u = up(k); return u ? to(u) + '/' + tip(k) : k; }, out = {};
+  keys.forEach(k => { out[k] = to(k); });
+  return new Set(Object.values(out)).size === keys.length ? out : null;
+}
+
 async function read(o) {
   const c = await config(o);
   if (c.error) return { error: c.error };
@@ -68,7 +101,15 @@ async function read(o) {
   const L = await local.load(), R = await remote.load();
   let B = {};
   try { B = JSON.parse(fs.readFileSync(o.baseFile, 'utf8')).map || {}; } catch (e) { B = {}; }
-  return { local, remote, L, R, l: flat(L), r: flat(R), B, title: R.en };
+  const l = flat(L), r = flat(R), map = follow(B, l.map, r.map), rk = rekey(r.order, map), bk = rekey(Object.keys(B), map);
+  const moved = {}, pages = flatNodes(R);
+  if (rk && bk) {
+    r.order.forEach(k => { if (rk[k] !== k && l.map[rk[k]] && (tip(rk[k]) !== tip(k) || rk[up(k)] !== up(rk[k]) && up(k))) moved[rk[k]] = { node: pages[k], how: tip(rk[k]) !== tip(k) ? 'rename' : 'move' }; });
+    r.map = Object.fromEntries(r.order.map(k => [rk[k], r.map[k]])); r.order = r.order.map(k => rk[k]);
+    B = Object.fromEntries(Object.keys(B).map(k => [bk[k], B[k]]));
+    Object.keys(moved).forEach(k => { moved[k].up = up(k) ? r.order.includes(up(k)) && pages[Object.keys(rk).find(x => rk[x] === up(k))] : R; });
+  }
+  return { local, remote, L, R, l, r, B, moved, title: R.en };
 }
 function compare(s) {
   const keys = [...new Set([...s.l.order, ...s.r.order, ...Object.keys(s.B)])], changes = [];
@@ -77,10 +118,11 @@ function compare(s) {
   const ko = k => k.split('/').map((_, i, a) => { const kk = a.slice(0, i + 1).join('/'), v = s.l.map[kk] || s.r.map[kk] || s.B[kk]; return v ? v.ko : a[i]; }).slice(one ? 1 : 0).join(' \u203A ') || k;
   keys.forEach(k => {
     const l = s.l.map[k], r = s.r.map[k], b = s.B[k], a = sig(l), c = sig(r), o = sig(b);
-    if (a === c) return;
-    const dir = b || (!l && !r) ? (a === o ? 'pull' : c === o ? 'push' : 'conflict') : (!l ? 'pull' : !r ? 'push' : 'conflict');
+    const was = s.moved[k];
+    if (a === c && !was) return;
+    const dir = b || (!l && !r) ? (c === o ? 'push' : a === o ? 'pull' : 'conflict') : (!l ? 'pull' : !r ? 'push' : 'conflict');
     const from = dir === 'pull' ? r : l, to = dir === 'pull' ? l : r;
-    changes.push({ key: k, path: ko(k), kind: (l || r || b).kind, dir, what: dir === 'conflict' ? (!l || !r ? 'delete' : 'update') : !to ? 'create' : !from ? 'delete' : 'update' });
+    changes.push({ key: k, path: ko(k), kind: (l || r || b).kind, dir, what: dir === 'conflict' ? (!l || !r ? 'delete' : 'update') : !to ? 'create' : !from ? 'delete' : dir === 'push' && was ? was.how : 'update' });
   });
   return changes;
 }
@@ -103,9 +145,16 @@ async function apply(choices, message, o = HERE) {
   order.forEach(k => { const v = pick[k] === 'remote' ? s.r.map[k] : pick[k] === 'local' ? s.l.map[k] : s.l.map[k]; if (v && (!up(k) || merged[up(k)])) merged[k] = v; });
   const root = { id: '', kind: 'root', children: [] }, at = { '': root };
   Object.keys(merged).forEach(k => {
-    const v = merged[k], n = Object.assign({}, v, { id: k, name: (s.l.map[k] || {}).name || k.split('/').pop().replace(/^~/, ''), children: [] });
+    const v = merged[k], n = Object.assign({}, v, { id: k, name: (pick[k] === 'remote' && s.moved[k] ? M.slug(v.en) : (s.l.map[k] || {}).name) || k.split('/').pop().replace(/^~/, ''), children: [] });
     at[k] = n; M.shelve(at[up(k)], n);
   });
+  /* 있던 페이지의 제목과 자리를 먼저 바꾼다. 그래야 새 페이지를 만들지 않고 이력이 남는다. */
+  for (const k of Object.keys(s.moved).filter(k => pick[k] === 'local' || s.moved[k].how === 'move')) {
+    const { node, up: to } = s.moved[k], from = WP.index(s.R), was = from.byId[from.parent[node.id]];
+    node.en = s.l.map[k].en;
+    if (was !== to) { M.unshelve(was, node); M.shelve(to, node); }
+    s.remote.move(node);
+  }
   const log = [];
   const run = async (store, data, save, all) => {
     const touched = await M.applyPlan(data, store, M.planTree(data, root, { dropAll: true })), ix = WP.index(data);
@@ -138,7 +187,7 @@ module.exports = { ROOT, fsDir, status, apply };
 
 if (require.main === module) {
   const args = process.argv.slice(2), opt = name => { const i = args.indexOf(name); return i < 0 ? '' : args[i + 1] || ''; };
-  const label = { pull: 'PC로 받습니다', push: 'Confluence로 올립니다', conflict: '양쪽이 다 바뀌었습니다' }, what = { create: '새로', update: '고침', delete: '지움' };
+  const label = { pull: 'PC로 받습니다', push: 'Confluence로 올립니다', conflict: '양쪽이 다 바뀌었습니다' }, what = { create: '새로', update: '고침', delete: '지움', rename: '영문 이름 바꿈', move: '옮김' };
   (async () => {
     const st = await status();
     if (!st.configured) { console.error(st.error); process.exit(1); }

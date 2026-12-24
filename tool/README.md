@@ -14,6 +14,7 @@ node tool/build.js
 - Confluence에 첨부하는 `work_process_editor.js`와 HTML Macro에 넣는 `confluence_macro.html`을 만든다.
 - 다른 곳의 편집기가 가져올 수 있는 `work_process.json`을 만든다.
 - 형식이 어긋났거나 입력, 출력이 빠진 작업 항목을 오류로 알린다. 영문 이름이 겹치거나 순서가 돌아도 알린다.
+- 주는 곳이 없는 입력의 이름이 어느 출력과 거의 같으면 잘못 적은 것인지 확인하라고 알린다. 서로 다른 것이면 그 입력에 설명을 적는다. 그러면 알리지 않는다.
 
 push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 
@@ -21,8 +22,8 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 
 편집기의 버전이 바뀌면 GitHub Actions가 Release를 만든다. Release만 받으면 모든 기능을 쓸 수 있다.
 
-- `fsw_work_process_all.zip`은 아래 파일을 모두 담은 것이다. 이미 받은 폴더를 새 버전으로 바꿀 때 쓴다.
-- `fsw_work_process.vsix`는 [VSCode 확장](../vscode_extension/README.md)이다. 편집기, 검사, BPMN 만들기, PC의 편집기 서버, Confluence 동기화가 들어 있다. Node.js가 없어도 된다.
+- `work_process_editor_all.zip`은 아래 파일을 모두 담은 것이다. 이미 받은 폴더를 새 버전으로 바꿀 때 쓴다.
+- `work_process_editor.vsix`는 [VSCode 확장](../vscode_extension/README.md)이다. 편집기, 검사, BPMN 만들기, PC의 편집기 서버, Confluence 동기화가 들어 있다. Node.js가 없어도 된다.
 - `work_process_skill.zip`은 AI 스킬이다. 형식 문서도 들어 있다. Claude에는 스킬 업로드로 zip을 그대로 올린다. VSCode와 OpenCode에서는 작업 프로세스를 둔 폴더의 `.agents/skills`에 푼다.
 - `work_process_editor.js`는 편집기다. Confluence에서 편집기를 새 버전으로 바꿀 때는 이 파일 하나만 옮긴다.
 - `confluence_macro.html`은 HTML Macro에 넣는 로더다. 처음 한 번만 쓴다.
@@ -31,7 +32,7 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 
 폴더를 새 버전으로 바꾸는 법은 아래와 같다. Windows에서 쓴다.
 
-1. `fsw_work_process_all.zip`의 압축을 모두 푼다.
+1. `work_process_editor_all.zip`의 압축을 모두 푼다.
 2. `update.cmd`를 두 번 누른다.
 3. 바꿀 폴더를 고른다. `work_process` 폴더가 들어 있는 폴더다. 다음부터는 고른 폴더가 먼저 선택되어 있다.
 4. 바꿀 파일의 목록을 보고 확인을 누른다.
@@ -94,7 +95,8 @@ Node.js가 없으면 Chrome이나 Edge로 `work_process_editor.html`을 열고 `
 
 - 한쪽만 바뀐 것은 바뀐 쪽을 따라 동기화한다. 양쪽이 다 바뀐 것은 어느 쪽을 남길지 묻는다.
 - 마지막으로 동기화한 모습을 `tool/confluence_base.json`에 적는다. 이 파일도 커밋한다.
-- 영문 이름이 같은 것을 같은 것으로 본다. 영문 이름을 바꾸면 지우고 새로 만든 것으로 본다.
+- git에 있는 것이 원본이다. 동기화하기 전에 최신 커밋을 받고, 동기화한 뒤에 커밋한다.
+- 영문 이름이 같은 것을 같은 것으로 본다. PC에서 영문 이름만 바꾸거나 작업 항목을 옮긴 것은 알아보고, 있던 페이지의 제목이나 자리를 바꾼다. 페이지 이력이 남는다. 국문 이름과 내용까지 함께 바꾸면 지우고 새로 만든 것으로 본다.
 
 PC에서 Confluence에 접속할 수 없으면 파일로 옮긴다. 편집기의 `내보내기`가 `work_process.json`을 내려받고, 다른 쪽 편집기의 `가져오기`가 그 파일에 맞춘다. 이때는 받는 쪽에서 따로 고친 것을 덮어쓴다.
 

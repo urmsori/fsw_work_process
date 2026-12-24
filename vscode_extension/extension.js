@@ -100,7 +100,7 @@ async function syncNow() {
   const st = await busy(`Comparing with "${page.name}"…`, () => sync.status(o));
   if (!st.configured) return void vscode.window.showErrorMessage(/토큰/.test(st.error) ? `"${page.name}" has no token. Run Add Confluence Page again to enter one.` : st.error);
   if (!st.changes.length) return void say(`The folder and "${page.name}" are the same.`);
-  const dir = { push: 'Upload to Confluence', pull: 'Download to this folder', conflict: 'Changed on both sides' }, what = { create: 'new', update: 'changed', delete: 'deleted' };
+  const dir = { push: 'Upload to Confluence', pull: 'Download to this folder', conflict: 'Changed on both sides' }, what = { create: 'new', update: 'changed', delete: 'deleted', rename: 'renamed', move: 'moved' };
   const n = d => st.changes.filter(c => c.dir === d).length, go = 'Sync';
   const detail = st.changes.slice(0, 30).map(c => `${dir[c.dir]}: ${c.path} (${what[c.what]})`).join('\n') + (st.changes.length > 30 ? `\n… and ${st.changes.length - 30} more` : '');
   if (await vscode.window.showInformationMessage(`Sync with "${page.name}": ${n('push')} to upload, ${n('pull')} to download, ${n('conflict')} changed on both sides.`, { modal: true, detail }, go) !== go) return;
@@ -134,7 +134,7 @@ async function check(make) {
   const root = rootOf();
   if (!root || !fs.existsSync(path.join(root, 'work_process', 'README.md'))) return null;
   const store = M.folderStore(sync.fsDir(root)), ix = WP.index(await store.load()), found = WP.issues(ix), by = {};
-  found.forEach(i => { const f = path.join(root, ix.byId[i.id].path); (by[f] = by[f] || []).push(new vscode.Diagnostic(new vscode.Range(0, 0, 0, 0), i.msg, vscode.DiagnosticSeverity.Error)); });
+  found.forEach(i => { const f = path.join(root, ix.byId[i.id].path); (by[f] = by[f] || []).push(new vscode.Diagnostic(new vscode.Range(0, 0, 0, 0), i.msg, i.hint ? vscode.DiagnosticSeverity.Warning : vscode.DiagnosticSeverity.Error)); });
   problems.clear();
   Object.keys(by).forEach(f => problems.set(vscode.Uri.file(f), by[f]));
   if (make) await store.artifacts(ix);

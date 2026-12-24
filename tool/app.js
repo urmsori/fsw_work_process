@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.37.2';
+const VER = '0.38.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -785,6 +785,12 @@ function renameOut(n, was, now) {
   if (takers.length) toast(`받는 곳 ${takers.length}곳의 이름도 함께 바꿨습니다.`);
   return commit([...touched]);
 }
+/* 잘못 적은 입력의 이름을 출력의 이름에 맞춘다. */
+function matchInput(n, was, now) {
+  ['inputs', 'reinputs'].forEach(k => { n[k] = (n[k] || []).map(t => (WP.inName(t) === was ? WP.withLink(now, WP.linkOf(t)) : t)).filter((t, i, all) => all.findIndex(x => WP.inName(x) === WP.inName(t)) === i); });
+  log(`${n.ko}의 입력 ${was}${jo(was, '을', '를')} ${now}${jo(now, '으로', '로')} 바꿨습니다`);
+  return commit([n]);
+}
 /* 이름과 주는 곳은 속성 창에서 고친다. 창을 따로 띄우지 않는다. */
 function focusProp(label) {
   propsOn = true; if (!WIDE.matches) aiOn = false; if (MOBILE.matches) mtab = 'props';
@@ -1068,7 +1074,7 @@ async function syncOpen() {
   if (!s.configured) return ask('Confluence 동기화', [], '', s.error || 'tool/confluence.json과 CONFLUENCE_TOKEN을 두어야 합니다.');
   if (s.error) return ask('Confluence 동기화', [], '', s.error);
   if (!s.changes.length) return ask('Confluence 동기화', [], '', `PC와 Confluence${s.remote ? `(${s.remote})` : ''}가 같습니다. 동기화할 것이 없습니다.`);
-  const d = $('dialog'), choices = {}, WHAT = { create: '새로 만듭니다', update: '수정합니다', delete: '삭제합니다' };
+  const d = $('dialog'), choices = {}, WHAT = { create: '새로 만듭니다', update: '수정합니다', delete: '삭제합니다', rename: '영문 이름을 바꿉니다', move: '옮깁니다' };
   const part = dir => s.changes.filter(c => c.dir === dir);
   const go_ = el('button', { class: 'btn primary', value: 'ok' }, '동기화');
   const ready = () => { go_.disabled = part('conflict').some(c => !choices[c.key]); go_.title = go_.disabled ? '양쪽이 다 바뀐 것을 모두 선택해야 합니다' : ''; };
@@ -1462,7 +1468,7 @@ function aiCtx() {
   c.hidden = !text; c.replaceChildren(el('b', {}, '이것'), ' ', text);
 }
 const AI_SAY = { list: '목록 보기', read: '읽기', create: '만들기', update: '수정', move: '이동', delete: '삭제', check: '문제 확인', read_url: '주소 읽기', state: '화면 보기', connect: '연결', disconnect: '연결 끊기', duplicate: '복제', rename_output: '출력 이름 바꾸기', describe: '입출력물 설명', changes: '변경 사항 보기', revert: '되돌리기', read_md: 'md 읽기', write_md: 'md 수정', read_file: '파일 읽기', write_file: '파일 올리기', view: '보기 바꾸기', run: '명령' };
-const aiSystem = () => ['너는 FSW Work Process Editor 안에서 사용자와 함께 작업 프로세스를 고친다. 사용자도 같은 문서를 동시에 고친다.',
+const aiSystem = () => ['너는 Work Process Editor 안에서 사용자와 함께 작업 프로세스를 고친다. 사용자도 같은 문서를 동시에 고친다.',
   '아래 형식을 그대로 따른다. 지금 있는 것을 list와 read로 먼저 보고 고친다. 사용자가 주소를 주면 read_url로 읽는다.',
   '사용자가 편집기에서 하는 일은 너도 도구로 모두 할 수 있다. 화면과 쓸 수 있는 명령은 state로 본다. 할 수 없다고 말하기 전에 도구를 찾는다.',
   '`이것`, `여기`는 사용자가 지금 고른 것이다. `방금 것`은 앞의 대화나 사용자가 직접 한 일이다. 시킨 것만 고친다. 뜻이 여럿이고 결과가 크게 다르면 고치기 전에 짧게 묻는다. 사용자가 답하면 이어서 한다.',
@@ -2069,7 +2075,7 @@ function renderPanel() {
   box.classList.toggle('shut', !panelOn);
   if (!panelOn) return box.replaceChildren(head);
   let body;
-  if (panelTab === 'issues') body = found.length ? el('ul', { class: 'issues' }, [...new Set(found.map(i => i.id))].map(id => el('li', {}, ix.byId[id] ? link(id) : id, el('div', { class: 'msgs' }, found.filter(i => i.id === id).map(i => (canEdit() && FIX(i.msg) ? el('button', { class: 'fix', title: '적을 칸으로 갑니다', onclick: () => { pick(id); focusProp(FIX(i.msg)); } }, i.msg) : el('span', {}, i.msg))))))) : el('p', { class: 'empty' }, '수정할 것이 없습니다.');
+  if (panelTab === 'issues') body = found.length ? el('ul', { class: 'issues' }, [...new Set(found.map(i => i.id))].map(id => el('li', {}, ix.byId[id] ? link(id) : id, el('div', { class: 'msgs' }, found.filter(i => i.id === id).map(i => (canEdit() && FIX(i.msg) ? el('button', { class: 'fix', title: '적을 칸으로 갑니다', onclick: () => { pick(id); focusProp(FIX(i.msg)); } }, i.msg) : i.to && canEdit() ? el('span', {}, i.msg + ' ', el('button', { class: 'undo1', onclick: () => matchInput(ix.byId[id], i.from, i.to) }, `${i.to}${jo(i.to, '으로', '로')} 바꾸기`)) : el('span', {}, i.msg))))))) : el('p', { class: 'empty' }, '수정할 것이 없습니다.');
   else if (panelTab === 'when') {
     const pick = list => { picked = new Set(list.map(n => n.id)); anchor = list[0].id; go(list[0].id); };
     body = whenKeys.length ? el('ul', { class: 'issues' }, whenKeys.map(k => el('li', {},

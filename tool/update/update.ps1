@@ -4,7 +4,7 @@ param(
   [switch]$Yes            # 묻지 않고 바꾼다
 )
 $ErrorActionPreference = 'Stop'
-$title = 'FSW Work Process'
+$title = 'Work Process Editor'
 $source = Join-Path $PSScriptRoot 'file'
 $memory = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'fsw_work_process\target.txt'
 $quiet = [bool]$Yes
@@ -152,7 +152,7 @@ try {
   if ($changed.Count) { $done += "`n`n바꾸기 전의 파일은 여기에 있습니다.`n$backup" }
 
   # VSCode 확장도 바뀌었으면 설치할지 묻는다.
-  $vsix = 'fsw_work_process.vsix'
+  $vsix = 'work_process_editor.vsix'
   $code = Get-Command code.cmd -ErrorAction SilentlyContinue
   if (-not $quiet -and $code -and (($changed + $new) -contains $vsix)) {
     if ((Say "$done`n`nVSCode 확장도 새 버전으로 설치할까요?" 'YesNo' 'Question') -eq 'Yes') {
