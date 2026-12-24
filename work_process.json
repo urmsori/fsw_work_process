@@ -9780,6 +9780,29 @@
       "links": [],
       "children": []
      }
+    ],
+    "templates": [
+     {
+      "id": "work_process/fsw_development_work_process/template/document_review",
+      "kind": "template",
+      "name": "document_review",
+      "en": "Document Review",
+      "ko": "문서 리뷰",
+      "desc": "작성자가 아닌 사람이 문서를 읽고 결함을 찾는다.",
+      "when": [],
+      "inputs": [],
+      "reinputs": [],
+      "outputs": [],
+      "steps": [
+       "문서가 입력으로 받은 것을 모두 다루는지 읽는다.",
+       "다르게 읽힐 수 있는 문장을 찾는다.",
+       "지적 사항마다 위치와 까닭을 적는다.",
+       "고친 문서에서 지적 사항이 해결됐는지 확인한다."
+      ],
+      "order": [],
+      "notes": [],
+      "children": []
+     }
     ]
    },
    {

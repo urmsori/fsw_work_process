@@ -19,7 +19,7 @@
     fn('list', '있는 것의 목록을 본다. id, 종류, 이름이 나온다.', { id: str('이 아래만 본다. 비우면 전부') }),
     fn('read', '고른 것의 내용을 모두 읽는다. 시점, 입력, 출력, 작업 스텝, 앞뒤 작업 항목이 나온다.', { ids: list('읽을 것의 id') }, ['ids']),
     fn('create', '새로 만든다. parent가 저장소이면 작업 프로세스, 작업 프로세스이면 작업 페이즈, 작업 페이즈이면 작업 유형, 작업 유형이면 작업 항목이 된다.',
-      Object.assign({ parent: str('만들 곳의 id'), name: str('작업 유형을 만들 때만 적는다. 종류를 나타내는 디렉토리 이름이다. 예: analysis') }, body), ['parent', 'en', 'ko']),
+      Object.assign({ parent: str('만들 곳의 id'), name: str('작업 유형을 만들 때만 적는다. 종류를 나타내는 디렉토리 이름이다. 예: analysis'), template: str('작업 항목을 만들 때 복사할 템플릿의 id. list에서 종류가 템플릿인 것이다. 적은 것이 템플릿보다 먼저다. 없으면 비운다') }, body), ['parent', 'en', 'ko']),
     fn('update', '있는 것을 고친다. 적은 것만 바뀐다. 목록은 통째로 바뀐다.', Object.assign({ id: str('고칠 것의 id'), file: str('작업 항목의 파일 이름을 바꿀 때만 적는다. .md는 빼고 적는다') }, body), ['id']),
     fn('move', '작업 항목을 다른 작업 유형으로 옮긴다.', { id: str('작업 항목의 id'), type: str('옮길 작업 유형의 id') }, ['id', 'type']),
     fn('delete', '지운다. 안에 든 것도 함께 지워진다. 편집기가 사용자에게 확인을 받는다. 여럿이면 한 번에 부른다.', { ids: list('지울 것의 id') }, ['ids']),

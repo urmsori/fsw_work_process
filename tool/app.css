@@ -400,7 +400,7 @@
 .wp .mode button { padding: 4px 10px; border: 1px solid var(--line2); background: var(--bg); white-space: nowrap; } .wp .mode button:first-child { border-radius: 3px 0 0 3px; border-right: 0; } .wp .mode button:last-child { border-radius: 0 3px 3px 0; }
 .wp .mode button.on { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 600; border-right: 1px solid var(--accent); }
 .wp.mobile .top { gap: 4px; } .wp.mobile .top .cmd { min-width: 34px; flex: 1 1 34px; } .wp.mobile .top .grow { display: none; } .wp.mobile .top .btn, .wp.mobile .mode button { padding-left: 7px; padding-right: 7px; }
-.wp .row.shelf { color: var(--muted); } .wp .k-product .dot { background: var(--muted); border-radius: 0; }
+.wp .row.shelf { color: var(--muted); } .wp .k-product .dot { background: var(--muted); border-radius: 0; } .wp .k-template .dot, .wp .dot.k-template { background: none; border: 1.5px dashed var(--item); }
 .wp .under { flex-basis: 100%; padding-left: 16px; } .wp .about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: 100%; margin-top: 1px; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: left; } .wp .about:hover { text-decoration: underline; }
 .wp .lk.doc { font-weight: 700; } .wp .lk.doc.has { color: var(--accent); opacity: 1; }
 .wp .good { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .wp .good:hover { color: var(--accent); text-decoration: underline; } .wp .issues .good { font-weight: 700; }

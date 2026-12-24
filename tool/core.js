@@ -6,10 +6,14 @@
   const TYPE_ORDER = ['analysis', 'design', 'authoring', 'verification'];
   /* 입출력물의 설명을 두는 디렉토리. 작업 프로세스 바로 아래에 있고, 작업 페이즈가 아니다. */
   const SHELF = 'work_product', LINKS = '링크';
-  const kids = n => [...(n.children || []), ...(n.products || [])];
+  /* 작업 페이즈와 나란히 두는 디렉토리. 템플릿은 새 작업 항목에 복사할 틀이고, 작업 항목으로 세지 않는다. */
+  const SHELVES = { product: { dir: SHELF, key: 'products' }, template: { dir: 'template', key: 'templates' } }, SHELF_DIRS = Object.values(SHELVES).map(s => s.dir);
+  const kids = n => [...(n.children || []), ...(n.products || []), ...(n.templates || [])];
   /* 파일 하나로 된 것인가. 나머지는 README.md를 둔 디렉토리다. */
-  const isFile = n => n.kind === 'item' || n.kind === 'product';
-  const idIn = (parent, kind, name) => (kind === 'product' ? `${parent.id}/${SHELF}/${name}` : `${parent.id}/${name}`);
+  const isFile = n => n.kind === 'item' || !!SHELVES[n.kind];
+  /* 작업 항목의 모양으로 적는 문서인가. */
+  const itemLike = n => n.kind === 'item' || n.kind === 'template';
+  const idIn = (parent, kind, name) => (SHELVES[kind] ? `${parent.id}/${SHELVES[kind].dir}/${name}` : `${parent.id}/${name}`);
   const ORDER = ['시점', '입력', '재입력', '출력', '작업 스텝', '순서'];
   /* 네모는 칸을 채울 만큼 크게 그린다. 칸에는 합치는 곳, 네모, 나누는 곳이 차례로 들어간다. */
   const COL_W = 320, TASK_X = 62, HEAD_W = 30, TASK_W = 196, TASK_H = 80, GW = 40, EV = 36, DATA_W = 36, DATA_H = 46;
@@ -84,16 +88,18 @@
   const ordered = n => ['process', 'phase', 'type'].includes(n.kind);
   /* 작업 항목이나 작업 페이즈에 적힌 것을 문서로 옮긴다. 없는 절은 제목도 적지 않는다. */
   /* 새 문서의 글. */
-  const blankDoc = (kind, f) => `# ${f.en}\n${f.ko}\n${f.desc ? `\n${f.desc}\n` : ''}` + (kind === 'item' ? '\n## 입력\n\n## 출력\n' : '');
+  const blankDoc = (kind, f) => `# ${f.en}\n${f.ko}\n${f.desc ? `\n${f.desc}\n` : ''}` + (itemLike({ kind }) ? '\n## 입력\n\n## 출력\n' : '') + (kind === 'template' ? '\n## 작업 스텝\n' : '');
   function toDoc(n, doc, lists) {
     doc.h1 = n.en; doc.ko = n.ko; setDesc(doc, n.desc);
     if (lists) {
       const opt = (title, list) => { if (list.length) setList(doc, title, list); else doc.sections = doc.sections.filter(x => x.title !== title); };
       opt('시점', (n.when || []).filter(w => w.text).map(w => w.text));
       /* 작업 항목은 입력과 출력이 꼭 있어야 해서 제목을 남긴다. 작업 페이즈는 적은 것만 둔다. */
-      const io = n.kind === 'item' ? (title, list) => setList(doc, title, list) : opt;
+      const io = itemLike(n) ? (title, list) => setList(doc, title, list) : opt;
       io('입력', n.inputs || []); opt('재입력', n.reinputs || []); io('출력', n.outputs || []);
-      if (n.kind === 'item') setSteps(doc, n.steps || []);
+      if (itemLike(n)) setSteps(doc, n.steps || []);
+      /* 템플릿은 작업 스텝이 없어도 제목을 남긴다. Confluence에서는 이 제목으로 작업 페이즈와 가린다. */
+      if (n.kind === 'template' && !(n.steps || []).length) setList(doc, '작업 스텝', []);
     }
     if (ordered(n)) setSteps(doc, n.order || [], '순서');
     /* 맨 위 README.md는 정의를 적는 곳이라 건드리지 않는다. */
@@ -149,7 +155,7 @@
     const ix = { byId: {}, parent: {}, succs: {}, loose: [], all: [], items: [], io: () => ({ producer: {}, consumers: {} }) };
     if (!data) return ix;
     /* 만든 차례나 읽은 차례와 상관없이 같은 문서에서 같은 그림이 나오게, 정한 차례로 센다. */
-    const base = c => (c.kind === 'product' ? 100 : c.kind === 'type' && TYPE_ORDER.includes(c.name) ? TYPE_ORDER.indexOf(c.name) : 99);
+    const base = c => (c.kind === 'template' ? 101 : c.kind === 'product' ? 100 : c.kind === 'type' && TYPE_ORDER.includes(c.name) ? TYPE_ORDER.indexOf(c.name) : 99);
     (function walk(n, p) { ix.byId[n.id] = n; if (p) ix.parent[n.id] = p.id; kids(n).slice().sort((a, b) => base(a) - base(b) || (a.id < b.id ? -1 : 1)).forEach(c => walk(c, n)); })(data, null);
     ix.all = Object.values(ix.byId);
     ix.ancestors = id => { const a = []; for (let x = id; x; x = ix.parent[x]) a.unshift(x); return a; };
@@ -157,7 +163,7 @@
     /* 같은 이름의 출력을 여럿이 내면 받는 쪽은 그 모두의 뒤다. */
     const made = {};
     ix.all.forEach(n => (n.outputs || []).forEach(o => { const k = n.kind + '|' + ix.ancestors(n.id)[1] + '|' + inName(o); (made[k] = made[k] || []).push(n.id); }));
-    const from = (n, list) => [...new Set(list.flatMap(i => made[n.kind + '|' + ix.ancestors(n.id)[1] + '|' + inName(i)] || []).filter(r => r !== n.id))];
+    const from = (n, list) => n.kind === 'template' ? [] : [...new Set(list.flatMap(i => made[n.kind + '|' + ix.ancestors(n.id)[1] + '|' + inName(i)] || []).filter(r => r !== n.id))];
     /* 재입력은 뒤에서 돌아와 다시 받는 것이다. 이어지기는 하지만 순서는 정하지 않는다. */
     ix.refs = n => from(n, n.inputs || []);
     ix.loops = n => from(n, n.reinputs || []);
@@ -834,5 +840,5 @@
     return out.join('\n');
   }
 
-  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, LINKS, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, SHELVES, SHELF_DIRS, itemLike, LINKS, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });
