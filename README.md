@@ -1,9 +1,7 @@
-# FSW Work Process
-FSW 작업 프로세스
+# Work Process
+작업 프로세스
 
-FSW 작업 프로세스를 모아 둔다.
-
-저장소 이름의 FSW는 Focus Software라는 가상의 회사다. 예시에 나오는 FSW는 비행 소프트웨어다.
+작업 프로세스를 모아 둔다.
 
 [협업 규칙](collaboration_rule.md)을 따른다.
 [한국어 쓰기](korean_writing.md)를 참고한다.
