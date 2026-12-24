@@ -16,7 +16,7 @@ Press `Ctrl+Shift+P` and type `Work Process`.
 - `Open Editor` opens the editor inside VSCode. In a folder without a work process, it offers to create the `work_process` folder and the `README.md` that defines the format.
 - `Open Editor in Browser` opens the same editor in the browser. Use it to download diagrams or files. The editor inside VSCode cannot download.
 - `Check and Build BPMN` checks the documents and writes a `.bpmn` and a `.svg` for each work process.
-- `Sync with Confluence` compares the folder with a Confluence page, shows what will be uploaded and downloaded, and makes both sides the same. For something changed on both sides, it asks which version to keep.
+- `Sync with Confluence` compares the folder with a Confluence page, shows what will be uploaded and downloaded, and makes both sides the same. For something changed on both sides, it shows both versions side by side and asks which one to keep.
 - `Add Confluence Page` asks for the page address, the page ID, a name and the token. Run it again with the same name to change a page or its token.
 - `Remove Confluence Page` removes a page from the list. The page on Confluence is not changed.
 - `Export Editor Files for Confluence` writes `work_process_editor.js`, `confluence_macro.html` and `work_process_editor.html` to a folder you choose.

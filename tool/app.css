@@ -215,6 +215,11 @@
 .wp dialog ul.sync li + li { border-top: 1px solid var(--line); }
 .wp dialog ul.sync .path { flex: 1; min-width: 0; }
 .wp dialog ul.sync .what { color: var(--muted); font-size: 12px; }
+.wp dialog:has(.clash) { width: min(900px, 94vw); max-width: none; } .wp dialog .scroll { max-height: 58vh; overflow: auto; }
+.wp dialog ul.clashes { list-style: none; padding: 0; margin: 8px 0 0; }
+.wp .clash { border: 1px solid var(--line); border-radius: 6px; } .wp .clash + .clash { margin-top: 10px; } .wp .clash > .path { display: block; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.wp .csides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1px; background: var(--line); border-radius: 0 0 6px 6px; overflow: hidden; } .wp .cside { min-width: 0; padding: 8px 12px 10px; background: var(--panel); }
+.wp .cside:has(input:checked) { box-shadow: inset 0 0 0 2px var(--accent); } .wp .cside label.opt { font-weight: 600; cursor: pointer; } .wp .cf { margin-top: 8px; } .wp .cf .dk { width: auto; margin-bottom: 2px; }
 .wp dialog label.opt { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: 400; color: var(--text); white-space: nowrap; }
 
 .wp .menu { position: absolute; z-index: 80; min-width: 230px; padding: 4px; background: var(--panel); border: 1px solid var(--line2); border-radius: 5px; box-shadow: 0 4px 16px rgba(0, 0, 0, .22); }

@@ -123,6 +123,8 @@ function compare(s) {
     const dir = b || (!l && !r) ? (c === o ? 'push' : a === o ? 'pull' : 'conflict') : (!l ? 'pull' : !r ? 'push' : 'conflict');
     const from = dir === 'pull' ? r : l, to = dir === 'pull' ? l : r;
     changes.push({ key: k, path: ko(k), kind: (l || r || b).kind, dir, what: dir === 'conflict' ? (!l || !r ? 'delete' : 'update') : !to ? 'create' : !from ? 'delete' : dir === 'push' && was ? was.how : 'update' });
+    /* 어느 쪽을 남길지 고를 때 보일 것. */
+    if (dir === 'conflict') Object.assign(changes[changes.length - 1], { base: b, local: l, remote: r });
   });
   return changes;
 }
@@ -192,7 +194,8 @@ if (require.main === module) {
     const st = await status();
     if (!st.configured) { console.error(st.error); process.exit(1); }
     if (!st.changes.length) return console.log('PC와 Confluence가 같습니다.');
-    st.changes.forEach(c => console.log(`${label[c.dir]}: ${c.path} (${what[c.what]})`));
+    const show = (who, now, was) => { console.log(`  ${who}`); if (!now) return console.log('    삭제했습니다.'); return WP.fieldDiff(was, now).forEach(f => f.lines.forEach(([sign, t]) => console.log(`    ${f.label} ${sign} ${t}`))); };
+    st.changes.forEach(c => { console.log(`${label[c.dir]}: ${c.path} (${what[c.what]})`); if (c.dir === 'conflict') { show('PC', c.local, c.base || c.remote); show('Confluence', c.remote, c.base || c.local); } });
     if (args[0] !== 'apply') return console.log('동기화하려면 node tool/sync.js apply 를 실행하세요. 양쪽이 다 바뀐 것은 --prefer local 이나 --prefer remote 로 정하세요.');
     const prefer = opt('--prefer'), choices = {};
     st.changes.filter(c => c.dir === 'conflict').forEach(c => { choices[c.key] = prefer; });

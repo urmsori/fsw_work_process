@@ -241,6 +241,19 @@
     seen.add(from);
     return (ix.succs[from] || []).some(s => reaches(ix, s, to, seen));
   }
+  /* 두 모습을 견준다. 달라진 칸과 줄만 돌려준다. */
+  const FIELDS = [['ko', '국문 이름'], ['en', '영문 이름'], ['desc', '설명'], ['when', '시점'], ['inputs', '입력'], ['reinputs', '재입력'], ['steps', '작업 스텝'], ['outputs', '출력'], ['links', '링크'], ['order', '순서'], ['notes', '다른 제목']];
+  const linesOf = (n, key) => { const v = n && n[key]; return !v || !v.length ? [] : typeof v === 'string' ? v.split('\n') : key === 'when' ? v.map(w => w.text) : key === 'order' ? [v.map((x, i) => `${i + 1}. ${x}`).join('  ')] : key === 'notes' ? v.flatMap(x => ['## ' + x.title, ...String(x.text || '').split('\n').filter(Boolean)]) : v; };
+  /* 줄마다 견준다. 달라진 줄만 돌려준다. */
+  function lineDiff(a, b) {
+    const t = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1)), out = [];
+    for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+    for (let i = 0, j = 0; i < a.length || j < b.length;) {
+      if (i < a.length && j < b.length && a[i] === b[j]) { i++; j++; } else if (j >= b.length || (i < a.length && t[i + 1][j] >= t[i][j + 1])) out.push(['-', a[i++]]); else out.push(['+', b[j++]]);
+    }
+    return out;
+  }
+  const fieldDiff = (a, b) => FIELDS.map(([key, label]) => ({ key, label, lines: lineDiff(linesOf(a, key), linesOf(b, key)) })).filter(f => f.lines.length);
   /* 주는 곳이 없는 입력이 어느 출력의 이름을 잘못 적은 것인지 본다. `주문`과 `주문서`처럼 비슷해도 다른 것이 많아 좁게 잡는다.
      띄어쓰기나 기호나 `들`만 다르거나, 낱자 하나만 다르거나, 아무도 받지 않는 출력과 한 글자만 다를 때다. */
   const plain = t => String(t).toLowerCase().replace(/들(?=\s|$)/g, '').replace(/[^\p{L}\p{N}]/gu, '');
@@ -821,5 +834,5 @@
     return out.join('\n');
   }
 
-  return { blankDoc, across, SHELF, LINKS, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, LINKS, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

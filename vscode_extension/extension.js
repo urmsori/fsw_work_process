@@ -106,6 +106,10 @@ async function syncNow() {
   if (await vscode.window.showInformationMessage(`Sync with "${page.name}": ${n('push')} to upload, ${n('pull')} to download, ${n('conflict')} changed on both sides.`, { modal: true, detail }, go) !== go) return;
   const choices = {};
   for (const c of st.changes.filter(x => x.dir === 'conflict')) {
+    /* Shows both versions side by side behind the question. */
+    const at = side => vscode.Uri.parse(`work-process-sync:/${side}/${encodeURIComponent(c.key)}.md?${Date.now()}`), left = at('Confluence'), right = at('Folder');
+    versions.set(left.path, asText(c.remote)); versions.set(right.path, asText(c.local));
+    await vscode.commands.executeCommand('vscode.diff', left, right, `${c.path}: Confluence \u2194 this folder`, { preview: true });
     const got = await vscode.window.showQuickPick([{ label: 'Keep the version in this folder', side: 'local' }, { label: 'Keep the version on Confluence', side: 'remote' }], { title: `Changed on both sides: ${c.path}`, ignoreFocusOut: true });
     if (!got) return;
     choices[c.key] = got.side;
@@ -142,7 +146,11 @@ async function check(make) {
 }
 const quiet = fn => fn().catch(e => { vscode.window.showErrorMessage('Work Process: ' + e.message); });
 
+const versions = new Map();
+const asText = v => (v ? [`# ${v.en}`, v.ko, ...WP.FIELDS.filter(([k]) => k !== 'en' && k !== 'ko').flatMap(([k, label]) => { const x = WP.linesOf(v, k); return x.length ? ['', `## ${label}`, '', ...x] : []; })].join('\n') + '\n' : '(deleted)\n');
+
 function activate(context) {
+  context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider('work-process-sync', { provideTextDocumentContent: uri => versions.get(uri.path) || '' }));
   ctx = context;
   problems = vscode.languages.createDiagnosticCollection('work_process');
   const cmd = (id, fn) => context.subscriptions.push(vscode.commands.registerCommand(id, () => quiet(fn)));

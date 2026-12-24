@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.38.0';
+const VER = '0.39.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -293,17 +293,7 @@ async function stepBack(from, to, done) {
 }
 /* 변경 사항. 두 모습을 견주어 문서마다 무엇이 달라졌는지 찾는다. 안에 든 것까지 통째로 생기거나 없어졌으면 맨 위의 것 하나로 보인다. */
 const upOf = id => id.split('/').slice(0, -1).join('/').replace(new RegExp(`/${WP.SHELF}$`), '');
-const FIELDS = [['ko', '국문 이름'], ['en', '영문 이름'], ['desc', '설명'], ['when', '시점'], ['inputs', '입력'], ['reinputs', '재입력'], ['steps', '작업 스텝'], ['outputs', '출력'], ['links', '링크'], ['order', '순서'], ['notes', '다른 제목']];
-const linesOf = (n, key) => { const v = n && n[key]; return !v || !v.length ? [] : typeof v === 'string' ? v.split('\n') : key === 'when' ? v.map(w => w.text) : key === 'order' ? [v.map((x, i) => `${i + 1}. ${x}`).join('  ')] : key === 'notes' ? v.flatMap(x => ['## ' + x.title, ...String(x.text || '').split('\n').filter(Boolean)]) : v; };
-/* 줄마다 견준다. 달라진 줄만 돌려준다. */
-function lineDiff(a, b) {
-  const t = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1)), out = [];
-  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
-  for (let i = 0, j = 0; i < a.length || j < b.length;) {
-    if (i < a.length && j < b.length && a[i] === b[j]) { i++; j++; } else if (j >= b.length || (i < a.length && t[i + 1][j] >= t[i][j + 1])) out.push(['-', a[i++]]); else out.push(['+', b[j++]]);
-  }
-  return out;
-}
+const { FIELDS, fieldDiff } = WP;
 function compare(A, B) {
   const get = (m, id) => JSON.parse(m.get(id)), out = [];
   const gone = [...A.keys()].filter(id => !B.has(id)), made = [...B.keys()].filter(id => !A.has(id)), top = (ids, id) => !ids.includes(upOf(id)), inside = (ids, id) => ids.filter(x => x.startsWith(id + '/')).length;
@@ -314,7 +304,7 @@ function compare(A, B) {
   made.filter(id => !back.has(id) && top(made, id)).forEach(id => out.push({ id, how: 'new', now: get(B, id), inside: inside(made, id) }));
   gone.filter(id => !moved.has(id) && top(gone, id)).forEach(id => out.push({ id, how: 'gone', was: get(A, id), inside: inside(gone, id) }));
   [...A.keys()].filter(id => B.has(id) && A.get(id) !== B.get(id)).forEach(id => out.push({ id, how: 'edit', was: get(A, id), now: get(B, id) }));
-  out.forEach(d => { d.name = (d.now || d.was).ko; d.kind = (d.now || d.was).kind; d.fields = FIELDS.map(([key, label]) => ({ key, label, lines: lineDiff(linesOf(d.was, key), linesOf(d.now, key)) })).filter(f => f.lines.length); });
+  out.forEach(d => { d.name = (d.now || d.was).ko; d.kind = (d.now || d.was).kind; d.fields = fieldDiff(d.was, d.now); });
   return out.filter(d => d.how !== 'edit' || d.fields.length).sort((x, y) => (x.id < y.id ? -1 : 1));
 }
 /* 저장한 때와 지금의 차이. 한 번 견준 것은 다시 견주지 않는다. */
@@ -349,12 +339,13 @@ async function revert(list, key) {
   const moved = list.length === 1 && list[0].from, to = moved && ix.byId[moved] ? moved : trail.slice().reverse().find(id => ix.byId[id]);
   return to && to !== sel ? go(to) : render(true);
 }
+const diffLines = f => el('div', { class: 'dl' }, f.lines.map(([sign, t]) => el('div', { class: sign === '+' ? 'add' : 'cut' }, el('b', {}, sign === '+' ? '+' : '\u2212'), el('span', {}, t || ' '))));
 const HOW = { new: ['U', '새로 만듦'], gone: ['D', '삭제'], edit: ['M', '수정'], move: ['R', '이동'] };
 /* 달라진 줄을 보인다. 빨강이 있던 것이고 초록이 지금 것이다. */
 const diffBody = (d, undo) => el('div', { class: 'diff' },
   d.how === 'move' ? el('div', { class: 'hint' }, `${pathOf(d.from)} \u2192 ${pathOf(d.id)}`) : '', d.inside ? el('div', { class: 'hint' }, `안에 든 ${d.inside}개도 함께 ${d.how === 'new' ? '새로 만들었습니다' : '삭제했습니다'}.`) : '',
   d.fields.map(f => el('div', { class: 'df' }, el('div', { class: 'dk' }, f.label, undo && canEdit() && d.how === 'edit' && d.fields.length > 1 ? el('button', { class: 'undo1', title: `${f.label}만 저장한 때로 되돌립니다`, 'aria-label': `${d.name} ${f.label} 되돌리기`, onclick: () => revert([d], f.key) }, '되돌리기') : ''),
-    el('div', { class: 'dl' }, f.lines.map(([sign, t]) => el('div', { class: sign === '+' ? 'add' : 'cut' }, el('b', {}, sign === '+' ? '+' : '\u2212'), el('span', {}, t || ' ')))))));
+    diffLines(f))));
 const openDiff = new Map();
 function diffRow(d, key, undo, open) {
   const on = openDiff.has(key) ? openDiff.get(key) : open, [mark, say] = HOW[d.how];
@@ -1082,13 +1073,16 @@ async function syncOpen() {
   const group = (dir, title) => (part(dir).length ? [el('h4', {}, `${title} ${part(dir).length}`), el('ul', { class: 'sync' }, part(dir).map(line))] : []);
   const clash = part('conflict').map((c, i) => {
     const radio = (v, label) => el('label', { class: 'opt' }, el('input', { type: 'radio', name: 'wp-c-' + i, value: v, onchange: () => { choices[c.key] = v; ready(); } }), label);
-    return el('li', {}, el('span', { class: 'path' }, c.path), radio('local', 'PC 것'), radio('remote', 'Confluence 것'));
+    /* 마지막으로 맞춘 모습이 없으면 고친 것을 가릴 수 없어, 상대 쪽과 다른 곳을 보인다. */
+    const side = (v, label, now, other) => el('div', { class: 'cside' }, radio(v, label),
+      !now ? el('div', { class: 'hint' }, '삭제했습니다.') : (list => (list.length ? list.map(f => el('div', { class: 'cf' }, el('div', { class: 'dk' }, f.label), diffLines(f))) : el('div', { class: 'hint' }, '내용은 그대로이고 자리나 이름만 다릅니다.')))(WP.fieldDiff(c.base || other, now)));
+    return el('li', { class: 'clash' }, el('b', { class: 'path' }, c.path), el('div', { class: 'csides' }, side('local', 'PC 것', c.local, c.remote), side('remote', 'Confluence 것', c.remote, c.local)));
   });
   const msg = el('input', { id: 'wp-f-syncmsg', autocomplete: 'off' });
   const form = el('form', { method: 'dialog', class: 'wide' }, el('h3', {}, 'Confluence 동기화'),
     el('div', { class: 'note' }, `PC의 폴더와 Confluence${s.remote ? `의 ${s.remote}` : ''}를 같게 만듭니다.`),
-    group('pull', 'PC로 받을 것'), group('push', 'Confluence로 올릴 것'),
-    clash.length ? [el('h4', {}, `양쪽이 다 바뀐 것 ${clash.length}`), el('div', { class: 'note' }, '줄마다 남길 쪽을 선택하세요.'), el('ul', { class: 'sync' }, clash)] : [],
+    el('div', { class: 'scroll' },       clash.length ? [el('h4', {}, `양쪽이 다 바뀐 것 ${clash.length}`), el('div', { class: 'note' }, '문서마다 남길 쪽을 선택하세요. 빨강은 뺀 줄이고 초록은 더한 줄입니다. 선택하지 않은 쪽에서 고친 것은 사라집니다.'), el('ul', { class: 'clashes' }, clash)] : [],
+      group('pull', 'PC로 받을 것'), group('push', 'Confluence로 올릴 것')),
     el('label', { for: 'wp-f-syncmsg' }, '변경 설명 (페이지 버전에 남습니다)'), msg,
     el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: () => d.close('') }, '취소'), go_));
   ready();
@@ -2795,6 +2789,8 @@ rootEl.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', a
 addEventListener('hashchange', () => render());
 addEventListener('beforeunload', e => { if (store && store.deferred && store.count(ix)) { e.preventDefault(); e.returnValue = ''; } });
 const env = detect();
+/* PC에서는 페이지가 모두 편집기라 연 직후부터 단축키를 받는다. Confluence에서는 편집기를 누른 뒤부터다. */
+inside = !env.inside;
 window.WPApp = { mount, folderStore, confluenceStore, appSource, saveAll, loadExample, ai: { AI_RUN, AI_AS, CMD, AI_DO }, state: () => ({ ix, G, sel, store, DATA, viewer, picked, selFlow, sync }) };
 
 if (window.WP_FOLDER_API) {
