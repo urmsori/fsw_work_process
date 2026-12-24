@@ -23,7 +23,7 @@ push하면 GitHub Actions가 대신 실행하고 결과를 커밋한다.
 
 - `fsw_work_process_all.zip`은 아래 파일을 모두 담은 것이다. 이미 받은 폴더를 새 버전으로 바꿀 때 쓴다.
 - `fsw_work_process.vsix`는 [VSCode 확장](../vscode_extension/README.md)이다. 편집기, 검사, BPMN 만들기, PC의 편집기 서버, Confluence 동기화가 들어 있다. Node.js가 없어도 된다.
-- `work_process_skill.zip`은 AI 스킬(`.agents`)과 형식 문서다. 작업 프로세스를 둔 폴더에 푼다.
+- `work_process_skill.zip`은 AI 스킬이다. 형식 문서도 들어 있다. Claude에는 스킬 업로드로 zip을 그대로 올린다. VSCode와 OpenCode에서는 작업 프로세스를 둔 폴더의 `.agents/skills`에 푼다.
 - `work_process_editor.js`는 편집기다. Confluence에서 편집기를 새 버전으로 바꿀 때는 이 파일 하나만 옮긴다.
 - `confluence_macro.html`은 HTML Macro에 넣는 로더다. 처음 한 번만 쓴다.
 - `work_process_editor.html`은 PC에서 브라우저로 여는 편집기다.

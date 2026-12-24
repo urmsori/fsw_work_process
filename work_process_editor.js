@@ -1569,7 +1569,7 @@ return { shelve, unshelve, NAME, slug, linkable, filesOf, IO_FORMAT, exportTree,
 (function () {
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.37.1';
+const VER = '0.37.2';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = (window.WP_DATA || null);
 const { parse, fromDoc, TYPE_ORDER } = WP;
