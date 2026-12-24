@@ -24,21 +24,86 @@ function Short($list) {
 }
 function Same([string]$a, [string]$b) { return (Get-FileHash -LiteralPath $a).Hash -eq (Get-FileHash -LiteralPath $b).Hash }
 
+# 파일 탐색기와 같은 창으로 폴더를 고른다. 주소를 적거나 붙여 넣을 수 있다.
+$picker = @'
+using System;
+using System.Runtime.InteropServices;
+namespace FswWorkProcess {
+  [ComImport, Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  interface IShellItem {
+    void BindToHandler(IntPtr bind, ref Guid handler, ref Guid id, out IntPtr result);
+    void GetParent(out IShellItem parent);
+    void GetDisplayName(uint kind, [MarshalAs(UnmanagedType.LPWStr)] out string name);
+  }
+  /* 메서드의 순서가 Windows의 정의와 같아야 한다. */
+  [ComImport, Guid("42f85136-db7e-439c-85f1-e4075d135fc8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  interface IFileDialog {
+    [PreserveSig] int Show(IntPtr owner);
+    void SetFileTypes(uint count, IntPtr types);
+    void SetFileTypeIndex(uint index);
+    void GetFileTypeIndex(out uint index);
+    void Advise(IntPtr events, out uint cookie);
+    void Unadvise(uint cookie);
+    void SetOptions(uint options);
+    void GetOptions(out uint options);
+    void SetDefaultFolder(IShellItem folder);
+    void SetFolder(IShellItem folder);
+    void GetFolder(out IShellItem folder);
+    void GetCurrentSelection(out IShellItem item);
+    void SetFileName([MarshalAs(UnmanagedType.LPWStr)] string name);
+    void GetFileName([MarshalAs(UnmanagedType.LPWStr)] out string name);
+    void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string title);
+    void SetOkButtonLabel([MarshalAs(UnmanagedType.LPWStr)] string text);
+    void SetFileNameLabel([MarshalAs(UnmanagedType.LPWStr)] string text);
+    void GetResult(out IShellItem item);
+  }
+  [ComImport, Guid("DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7")] class FileOpenDialog { }
+  public static class Picker {
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+    static extern void SHCreateItemFromParsingName(string path, IntPtr bind, ref Guid id, out IShellItem item);
+    public static string Show(IntPtr owner, string title, string start) {
+      var dialog = (IFileDialog)new FileOpenDialog();
+      uint options; dialog.GetOptions(out options);
+      dialog.SetOptions(options | 0x20 | 0x40 | 0x800); /* 폴더만, 디스크에 있는 것만, 있는 경로만 */
+      dialog.SetTitle(title);
+      if (!String.IsNullOrEmpty(start)) {
+        try { var id = typeof(IShellItem).GUID; IShellItem from; SHCreateItemFromParsingName(start, IntPtr.Zero, ref id, out from); dialog.SetFolder(from); } catch (Exception) { }
+      }
+      int code = dialog.Show(owner);
+      if (code == unchecked((int)0x800704C7)) return ""; /* 취소 */
+      Marshal.ThrowExceptionForHR(code);
+      IShellItem item; string path; dialog.GetResult(out item); item.GetDisplayName(0x80058000, out path);
+      return path;
+    }
+  }
+}
+'@
+function Pick([string]$start) {
+  $say = '새 파일로 바꿀 폴더를 선택하세요. work_process 폴더가 들어 있는 폴더입니다.'
+  $ready = $false
+  # 배율이 큰 화면에서 창이 흐리지 않게 한다. 창을 만들기 전에 불러야 한다.
+  try { Add-Type -TypeDefinition $picker; [void][FswWorkProcess.Picker]::SetProcessDPIAware(); $ready = $true } catch { Write-Host $_.Exception.Message }
+  $top = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
+  try {
+    if ($ready) { return [FswWorkProcess.Picker]::Show($top.Handle, $say, $start) }
+    # PC의 보안 설정이 위의 코드를 막으면 예전 창을 쓴다.
+    $dialog = New-Object System.Windows.Forms.FolderBrowserDialog -Property @{ Description = $say; SelectedPath = $start }
+    if ([string]$dialog.ShowDialog($top) -eq 'OK') { return $dialog.SelectedPath }
+    return ''
+  } finally { $top.Dispose() }
+}
+
 try {
   if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw '압축을 모두 푼 뒤에 다시 실행해야 합니다. file 폴더가 없습니다.' }
 
   if (-not $Target) {
     if ($quiet) { throw '-Yes를 쓰려면 -Target에 폴더를 적어야 합니다.' }
-    $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-    $dialog.Description = '새 파일로 바꿀 폴더를 선택하세요. work_process 폴더가 들어 있는 폴더입니다.'
-    if (Test-Path -LiteralPath $memory) {
-      $last = ([IO.File]::ReadAllText($memory)).Trim()
-      if ($last -and (Test-Path -LiteralPath $last -PathType Container)) { $dialog.SelectedPath = $last }
-    }
-    $top = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
-    $answer = $dialog.ShowDialog($top); $top.Dispose()
-    if ([string]$answer -ne 'OK') { exit 0 }
-    $Target = $dialog.SelectedPath
+    $last = ''
+    if (Test-Path -LiteralPath $memory) { $last = ([IO.File]::ReadAllText($memory)).Trim() }
+    if ($last -and -not (Test-Path -LiteralPath $last -PathType Container)) { $last = '' }
+    $Target = Pick $last
+    if (-not $Target) { exit 0 }
   }
   if (-not (Test-Path -LiteralPath $Target -PathType Container)) { throw "폴더가 없습니다. $Target" }
   $Target = (Get-Item -LiteralPath $Target -Force).FullName
