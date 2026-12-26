@@ -157,7 +157,7 @@
 .wp .group { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
 .wp .group > * + * { border-top: 1px solid var(--line); }
 .wp .row1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 7px 10px; } .wp .row1.io { display: block; }
-.wp .row1 .meta { margin-left: auto; } .wp .row1.io .meta, .wp .row1 > .meta:only-child { margin-left: 0; }
+.wp .row1 .meta { margin-left: auto; } .wp .row1.refer { flex-wrap: nowrap; } .wp .row1.refer .x { margin-left: auto; } .wp .row1.io .meta, .wp .row1 > .meta:only-child { margin-left: 0; }
 .wp div.nm, .wp .nm .good, .wp .line[data-list="inputs"] .txt, .wp .line[data-list="reinputs"] .txt, .wp .line[data-list="outputs"] .txt { font-weight: 600; }
 .wp .prose { line-height: 1.7; } .wp .prose p { white-space: pre-wrap; } .wp .prose p + p { margin-top: .7em; }
 .wp .prose.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; }

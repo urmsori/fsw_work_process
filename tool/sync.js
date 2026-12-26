@@ -47,7 +47,7 @@ function flat(root) {
     WP.kids(n).forEach(c => {
       out[key[c.id]] = { kind: c.kind, name: c.name, en: c.en, ko: c.ko || c.en, desc: c.desc || '',
         when: (c.when || []).filter(w => w.text).map(w => ({ text: w.text })),
-        inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), order: (c.order || []).slice(), links: (c.links || []).slice(), notes: (c.notes || []).map(x => ({ title: x.title, text: x.text })) };
+        inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), order: (c.order || []).slice(), links: (c.links || []).slice(), refer: (c.refer || []).slice(), notes: (c.notes || []).map(x => ({ title: x.title, text: x.text })) };
       order.push(key[c.id]); walk(c);
     });
   })(root);
@@ -58,7 +58,7 @@ function flatNodes(root) {
   (function walk(n, k) { WP.kids(n).forEach(c => { const ck = keyOf(k, c); out[ck] = c; walk(c, ck); }); })(root, '');
   return out;
 }
-const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || [], v.order || [], v.links || []]) : '');
+const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || [], v.order || [], v.links || [], v.refer || []]) : '');
 const up = k => k.split('/').slice(0, -1).join('/');
 
 const tip = k => k.split('/').pop();

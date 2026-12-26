@@ -30,6 +30,7 @@
     "steps": [],
     "order": [],
     "notes": [],
+    "refer": [],
     "children": [
      {
       "id": "work_process/checkup_work_process/reservation",
@@ -2886,6 +2887,7 @@
     "steps": [],
     "order": [],
     "notes": [],
+    "refer": [],
     "children": [
      {
       "id": "work_process/editor_development_work_process/request",
@@ -4250,6 +4252,7 @@
     "steps": [],
     "order": [],
     "notes": [],
+    "refer": [],
     "children": [
      {
       "id": "work_process/fsw_development_work_process/planning",
@@ -9796,6 +9799,7 @@
     "steps": [],
     "order": [],
     "notes": [],
+    "refer": [],
     "children": [
      {
       "id": "work_process/hiring_work_process/planning",
@@ -11773,6 +11777,7 @@
     "steps": [],
     "order": [],
     "notes": [],
+    "refer": [],
     "children": [
      {
       "id": "work_process/kitchen_work_process/planning",
@@ -13968,6 +13973,7 @@
     "steps": [],
     "order": [],
     "notes": [],
+    "refer": [],
     "children": [
      {
       "id": "work_process/satellite_ait_work_process/planning",
@@ -17623,6 +17629,7 @@
     "steps": [],
     "order": [],
     "notes": [],
+    "refer": [],
     "children": [
      {
       "id": "work_process/satellite_development_work_process/mission",
@@ -21585,6 +21592,7 @@
     "steps": [],
     "order": [],
     "notes": [],
+    "refer": [],
     "children": [
      {
       "id": "work_process/satellite_operation_work_process/operation_preparation",

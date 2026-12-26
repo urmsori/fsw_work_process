@@ -5,7 +5,9 @@
 })(this, function () {
   const TYPE_ORDER = ['analysis', 'design', 'authoring', 'verification'];
   /* 입출력물의 설명을 두는 디렉토리. 작업 프로세스 바로 아래에 있고, 작업 페이즈가 아니다. */
-  const SHELF = 'work_product', LINKS = '링크';
+  const SHELF = 'work_product', LINKS = '링크', REFER = '참고 작업 프로세스';
+  /* 종류마다 따로 읽는 제목. 다른 종류에서는 자유로운 제목이다. */
+  const OWN = { product: LINKS, process: REFER };
   const kids = n => [...(n.children || []), ...(n.products || [])];
   /* 파일 하나로 된 것인가. 나머지는 README.md를 둔 디렉토리다. */
   const isFile = n => n.kind === 'item' || n.kind === 'product';
@@ -97,8 +99,10 @@
     }
     if (ordered(n)) setSteps(doc, n.order || [], '순서');
     /* 맨 위 README.md는 정의를 적는 곳이라 건드리지 않는다. */
-    if (n.kind !== 'root') setNotes(doc, n.notes || [], n.kind === 'product' ? LINKS : '');
+    if (n.kind !== 'root') setNotes(doc, n.notes || [], OWN[n.kind] || '');
     if (n.kind === 'product') setList(doc, LINKS, n.links || []);
+    /* 참고할 것이 없으면 제목도 적지 않는다. 목록이 아닌 글이 있으면 그대로 둔다. */
+    if (n.kind === 'process') { const s = doc.sections.find(x => x.title === REFER); if ((n.refer || []).length || (s && s.lines.some(l => l.trim() && !l.startsWith('- ')))) setList(doc, REFER, n.refer || []); else doc.sections = doc.sections.filter(x => x !== s); }
     return doc;
   }
   function norm(path) {
@@ -121,7 +125,7 @@
     n.name = n.id.split('/').pop();
     /* 시점은 순서와 다른 축이다. 글로만 적는다. */
     n.when = getList(doc, '시점').map(text => ({ text }));
-    n.inputs = getList(doc, '입력'); n.reinputs = getList(doc, '재입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.order = ordered(n) ? getSteps(doc, '순서') : []; n.notes = n.kind === 'root' ? [] : getNotes(doc); if (n.kind === 'product') { n.links = getList(doc, LINKS); n.notes = n.notes.filter(x => x.title !== LINKS); } n.children = n.children || [];
+    n.inputs = getList(doc, '입력'); n.reinputs = getList(doc, '재입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.order = ordered(n) ? getSteps(doc, '순서') : []; n.notes = n.kind === 'root' ? [] : getNotes(doc); if (n.kind === 'product') { n.links = getList(doc, LINKS); n.notes = n.notes.filter(x => x.title !== LINKS); } if (n.kind === 'process') { n.refer = getList(doc, REFER); n.notes = n.notes.filter(x => x.title !== REFER); } n.children = n.children || [];
     return n;
   }
 
@@ -242,7 +246,7 @@
     return (ix.succs[from] || []).some(s => reaches(ix, s, to, seen));
   }
   /* 두 모습을 견준다. 달라진 칸과 줄만 돌려준다. */
-  const FIELDS = [['ko', '국문 이름'], ['en', '영문 이름'], ['desc', '설명'], ['when', '시점'], ['inputs', '입력'], ['reinputs', '재입력'], ['steps', '작업 스텝'], ['outputs', '출력'], ['links', '링크'], ['order', '순서'], ['notes', '다른 제목']];
+  const FIELDS = [['ko', '국문 이름'], ['en', '영문 이름'], ['desc', '설명'], ['when', '시점'], ['inputs', '입력'], ['reinputs', '재입력'], ['steps', '작업 스텝'], ['outputs', '출력'], ['links', '링크'], ['refer', REFER], ['order', '순서'], ['notes', '다른 제목']];
   const linesOf = (n, key) => { const v = n && n[key]; return !v || !v.length ? [] : typeof v === 'string' ? v.split('\n') : key === 'when' ? v.map(w => w.text) : key === 'order' ? [v.map((x, i) => `${i + 1}. ${x}`).join('  ')] : key === 'notes' ? v.flatMap(x => ['## ' + x.title, ...String(x.text || '').split('\n').filter(Boolean)]) : v; };
   /* 줄마다 견준다. 달라진 줄만 돌려준다. */
   function lineDiff(a, b) {
@@ -283,9 +287,9 @@
       const say = msg => out.push({ id: n.id, msg });
       if (n.doc.head === false) say('첫 줄이 `# 영문 이름`이 아닙니다');
       if (!String(n.ko || '').trim() || /^#/.test(n.ko)) say('둘째 줄에 국문 이름이 없습니다');
-      if (n.kind === 'product') {
-        const bad = (n.doc.sections.filter(x => x.title === LINKS).flatMap(x => x.lines)).find(l => l.trim() && !l.startsWith('- '));
-        if (bad !== undefined) say(`\`## ${LINKS}\`에 \`- \`로 시작하지 않는 줄이 있습니다 (${bad.trim().slice(0, 20)})`);
+      if (OWN[n.kind]) {
+        const bad = (n.doc.sections.filter(x => x.title === OWN[n.kind]).flatMap(x => x.lines)).find(l => l.trim() && !l.startsWith('- '));
+        if (bad !== undefined) say(`\`## ${OWN[n.kind]}\`에 \`- \`로 시작하지 않는 줄이 있습니다 (${bad.trim().slice(0, 20)})`);
       }
       (n.doc.sections || []).forEach(sec => {
         /* 다른 제목은 설명이라 보지 않는다. */
@@ -306,6 +310,9 @@
         had.add(x.ko);
       });
     });
+    /* 참고 작업 프로세스에는 다른 작업 프로세스의 국문 이름을 적는다. */
+    const procs = ix.all.filter(n => n.kind === 'process');
+    procs.forEach(n => (n.refer || []).filter(t => !procs.some(x => x !== n && x.ko === t)).forEach(t => out.push({ id: n.id, msg: `\`## ${REFER}\`에 적은 \`${t}\`가 없습니다. 다른 작업 프로세스의 국문 이름을 적으세요` })));
     /* 순서에 적은 이름은 바로 아래에 있어야 하고, 한 번만 적는다. */
     ix.all.filter(n => ordered(n)).forEach(n => {
       const had = new Set();
@@ -834,5 +841,5 @@
     return out.join('\n');
   }
 
-  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, LINKS, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, LINKS, REFER, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

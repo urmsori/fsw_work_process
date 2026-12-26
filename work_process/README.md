@@ -5,11 +5,30 @@
 
 ## 디렉토리
 
-- 작업 프로세스마다 `{name}_work_process/`를 둔다. 작업 프로세스는 다른 작업 프로세스를 기반으로 할 수 있다.
+- 작업 프로세스마다 `{name}_work_process/`를 둔다.
 - 작업 페이즈마다 `{name}_work_process/{phase}/`를 둔다.
 - 작업 유형마다 `{name}_work_process/{phase}/{type}/`을 둔다.
 - 작업 항목마다 `{name}_work_process/{phase}/{type}/{item}.md`를 둔다.
 - 설명이 필요한 [입출력물](#입출력물)마다 `{name}_work_process/work_product/{product}.md`를 둔다. 없어도 된다.
+
+## 작업 프로세스
+
+`{name}_work_process/README.md`는 아래처럼 이름과 설명을 쓴다. `## 참고 작업 프로세스`와 [순서](#순서)는 적지 않아도 된다.
+
+    # Bar Work Process
+    Bar 작업 프로세스
+
+    Bar를 만드는 일을 정한 것이다.
+
+    ## 참고 작업 프로세스
+
+    - FSW 개발 작업 프로세스
+    - 위성 개발 작업 프로세스
+
+참고 작업 프로세스(Reference Work Process)는 이 작업 프로세스를 적을 때 추천을 받을 다른 작업 프로세스다.
+
+- 국문 이름을 `- ` 목록으로 적는다. 여럿을 적을 수 있다.
+- 지킬 의무가 없다. 편집기가 이름, 입력, 출력, 시점을 추천할 때만 쓴다. 참고 작업 프로세스를 고쳐도 이 작업 프로세스는 바뀌지 않는다.
 
 ## 작업 페이즈
 
