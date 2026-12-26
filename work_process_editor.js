@@ -1619,7 +1619,7 @@ return { shelve, unshelve, NAME, slug, linkable, filesOf, IO_FORMAT, exportTree,
 (function () {
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.41.0';
+const VER = '0.41.1';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = (window.WP_DATA || null);
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -2054,7 +2054,7 @@ const openGood = (n, name) => { const x = ix.goodOf(n.id, name); return x ? pick
 async function describe(n) {
   if (lock()) return toast(lock());
   const name = n.ko;
-  const proc = ix.byId[ix.processOf(n.id)], v = await ask(`${name}의 설명과 링크`, [{ name: 'en', label: '영문 이름 (파일 이름이 됩니다)', placeholder: 'Code Review Report' }, { name: 'desc', label: '설명 (없어도 됩니다)', area: true }, { name: 'url', label: '링크 (없어도 됩니다)', placeholder: 'https://' }], '만들기',
+  const proc = ix.byId[ix.processOf(n.id)], v = await ask(`${name}의 설명과 링크`, [{ name: 'en', label: '영문 이름 (파일 이름이 됩니다)', placeholder: 'Code Review Report' }, { name: 'desc', label: '설명', area: true }, { name: 'url', label: '링크', placeholder: 'https://' }], '만들기',
     '이 작업 프로세스에서 같은 이름을 쓰는 입력과 출력이 이 문서를 함께 씁니다.', { check: f => whyNot(proc, 'product', { en: f.en, ko: name }) });
   if (!v) return undefined;
   const made = await makeNode(proc, 'product', { en: v.en, ko: name, desc: v.desc, links: v.url ? [v.url] : [] });
@@ -2272,34 +2272,18 @@ function referNames(parent, kind) {
   /* 작업 유형은 이름이 작업 페이즈마다 다르므로 같은 작업 페이즈의 것만 권한다. */
   const far = x => { const p = path(x); let k = 0; while (k < at.length && p[k] === at[k]) k++; return at.length - k; };
   refsOf(here).flatMap(proc => below(proc).filter(x => x.kind === kind && !had.has(slug(x.en))).map(x => ({ x, proc, r: far(x) }))).filter(o => kind !== 'type' || !o.r).sort((a, b) => a.r - b.r)
-    .forEach(({ x, proc }) => { if (!out.has(slug(x.en))) out.set(slug(x.en), { en: x.en, ko: x.ko, desc: x.desc || '', name: kind === 'type' ? x.name : undefined, from: kind === 'item' ? placeOf(x, proc) : undefined, proc: proc.ko }); });
+    .forEach(({ x, proc }) => { if (!out.has(slug(x.en))) out.set(slug(x.en), { en: x.en, ko: x.ko, desc: x.desc || '', name: kind === 'type' ? x.name : undefined, proc: proc.ko }); });
   return [...out.values()];
 }
-const placeOf = (x, proc) => (proc ? proc.ko + ' \u203A ' : '') + `${ix.byId[ix.phaseOf(x.id)].ko} \u203A ${x.ko}`;
-/* 새 작업 항목에 복사할 것을 고르는 목록. 가까운 것이 앞이다. 참고하는 작업 프로세스의 것은 뒤에 온다. */
-function sources(type) {
-  const proc = ix.processOf(type.id), phase = ix.phaseOf(type.id), far = x => (ix.parent[x.id] === type.id ? 0 : ix.phaseOf(x.id) === phase ? 1 : 2);
-  return [...ix.items.filter(x => ix.processOf(x.id) === proc).map((x, i) => ({ x, i, v: placeOf(x) })).sort((a, b) => far(a.x) - far(b.x) || a.i - b.i), ...refsOf(proc).flatMap(p => ix.items.filter(x => ix.processOf(x.id) === p.id).map(x => ({ x, v: placeOf(x, p), away: true })))];
-}
-/* 이름만 적어도 하나뿐이면 찾는다. */
-const sourceOf = (list, t) => { const same = f => list.filter(o => f(o) === t), full = same(o => o.v), near = list.filter(o => !o.away && o.x.ko === t), name = near.length ? near : same(o => o.x.ko); return (full[0] || (name.length === 1 && name[0]) || {}).x || null; };
-/* 복사할 것. 창에 적은 것이 먼저다. 이미 만드는 곳이 있는 출력은 비워 둔다. */
-const newOuts = (n, parent) => { const { producer } = ix.io(ix.processOf(parent.id)); return (n.outputs || []).filter(t => !producer[WP.inName(t)]); };
-const copied = (n, f, parent) => Object.assign({}, f, { outputs: newOuts(n, parent), desc: f.desc || n.desc, when: (n.when || []).map(w => ({ text: w.text })), reinputs: (n.reinputs || []).slice(), steps: (n.steps || []).slice(), notes: (n.notes || []).map(x => ({ title: x.title, text: x.text })),
-  inputs: [...(f.inputs || []), ...n.inputs.filter(t => !(f.inputs || []).some(o => WP.inName(o) === WP.inName(t)))] });
 async function createNode(parent, kind, extra) {
-  const fields = [], hint = HINT[kind], from = kind === 'item' ? sources(parent) : [], seen = new Set(), names = (kind === 'process' ? [] : [...(kind === 'type' ? typeNames(parent) : []), ...referNames(parent, kind)]).filter(x => !seen.has(slug(x.en)) && seen.add(slug(x.en)));
+  const fields = [], hint = HINT[kind], seen = new Set(), names = (kind === 'process' ? [] : [...(kind === 'type' ? typeNames(parent) : []), ...referNames(parent, kind)]).filter(x => !seen.has(slug(x.en)) && seen.add(slug(x.en)));
   if (kind === 'type' && !store.titled) fields.push({ name: 'name', label: '종류 (디렉토리 이름, 비우면 영문 이름으로 짓습니다)', placeholder: 'analysis', list: missing(parent) });
   const fill = k => Object.fromEntries(names.map(x => [x[k], x]));
-  fields.push({ name: 'en', label: '영문 이름', placeholder: hint[0], list: names.length ? names.map(x => ({ v: x.en, l: x.ko + (x.proc ? ` (${x.proc})` : '') })) : null, fill: fill('en') }, { name: 'ko', label: '국문 이름', placeholder: hint[1], list: names.length ? names.map(x => x.ko) : null, fill: fill('ko') }, { name: 'desc', label: '설명 (없어도 됩니다)', area: true, placeholder: hint[2] });
-  if (from.length) fields.push({ name: 'from', label: '복사할 작업 항목 (없어도 됩니다)', placeholder: '이름을 적어 찾습니다', list: from.map(o => o.v) });
-  const v = await ask(kind === 'process' ? `새 ${KIND[kind]}` : `${parent.ko}에 새 ${KIND[kind]}`, fields, '만들기', '', { check: f => whyNot(parent, kind, f) || (f.from && !sourceOf(from, f.from) ? '복사할 작업 항목을 찾지 못했습니다. 목록에서 고르거나 비우세요.' : '') });
+  fields.push({ name: 'en', label: '영문 이름', placeholder: hint[0], list: names.length ? names.map(x => ({ v: x.en, l: x.ko + (x.proc ? ` (${x.proc})` : '') })) : null, fill: fill('en') }, { name: 'ko', label: '국문 이름', placeholder: hint[1], list: names.length ? names.map(x => x.ko) : null, fill: fill('ko') }, { name: 'desc', label: '설명', area: true, placeholder: hint[2] });
+  const v = await ask(kind === 'process' ? `새 ${KIND[kind]}` : `${parent.ko}에 새 ${KIND[kind]}`, fields, '만들기', '', { check: f => whyNot(parent, kind, f) });
   if (!v) return null;
-  const src = v.from ? sourceOf(from, v.from) : null, left = src ? (src.outputs || []).length - newOuts(src, parent).length : 0, f = Object.assign(v, extra || {});
-  delete f.from;
-  const n = await makeNode(parent, kind, src ? copied(src, f, parent) : f);
-  if (n && src) await carry(src, n);
-  if (n) { if (src) toast(`${src.ko}${jo(src.ko, '을', '를')} 복사해 만들었습니다.` + (left ? ' 이미 만드는 곳이 있는 출력은 비워 두었습니다.' : ''), 'ok'); else if (!store.deferred) toast('만들었습니다.'); pick(n.id); }
+  const n = await makeNode(parent, kind, Object.assign(v, extra || {}));
+  if (n) { if (!store.deferred) toast('만들었습니다.'); pick(n.id); }
   return n;
 }
 /* 작업 프로세스를 통째로 복사한다. 판을 나눠 고쳐 볼 때 쓴다. */
@@ -3824,11 +3808,18 @@ const pathText = t => String(t).split('/').flatMap((x, i) => (i ? ['/', el('wbr'
 /* 칸마다 권할 것. 이미 적은 문서에서 고르고, 쓸 만한 것을 앞에 둔다. */
 function suggest(n, key) {
   const proc = ix.processOf(n.id), had = new Set((n[key] || []).map(r => (key === 'when' ? r.text : WP.inName(r)))), items = ix.items.filter(x => ix.processOf(x.id) === proc && x !== n), phase = ix.phaseOf(n.id);
+  /* 참고하는 작업 프로세스에서 영문 이름이 같은 것. 그 칸에 적은 것을 맨 앞에 권한다. */
+  const twins = refsOf(proc).flatMap(p => below(p).filter(x => x.kind === n.kind && sameEn(x.en, n.en)).map(x => ({ x, tip: `${p.ko} \u203A ${x.ko}` })));
+  if (key === 'steps') {
+    const out = new Map(), put = (x, l) => (x.steps || []).forEach(t => { if (!n.steps.includes(t) && !out.has(t)) out.set(t, l); });
+    twins.forEach(o => put(o.x, o.tip)); items.filter(x => ix.typeOf(x.id) === ix.typeOf(n.id)).forEach(x => put(x, x.ko));
+    return [...out].map(([v, l]) => ({ v, l }));
+  }
   if (key === 'when') {
     const mine = items.flatMap(x => x.when.map(w => w.text)), rest = refsOf(proc).flatMap(p => below(p).flatMap(x => (x.when || []).map(w => w.text)));
     /* `PDR부터`가 있으면 `PDR까지`도 권한다. */
     const pair = mine.map(WP.markOf).filter(Boolean).map(m => m.name + (m.from ? '까지' : '부터'));
-    return [...new Set([...often(mine), ...often(pair), ...often(rest)])].filter(t => !had.has(t));
+    return [...new Set([...twins.flatMap(o => (o.x.when || []).map(w => w.text)), ...often(mine), ...often(pair), ...often(rest)])].filter(t => !had.has(t));
   }
   if (!['inputs', 'reinputs', 'outputs'].includes(key)) return [];
   /* 같은 작업 유형, 같은 작업 페이즈, 가까운 작업 페이즈 차례다. */
@@ -3846,13 +3837,13 @@ function suggest(n, key) {
     if (key === 'inputs' ? !after : true) x.outputs.map(WP.inName).forEach(t => add(t, x, key === 'reinputs' && !after));
   });
   const mine = [...best].sort((a, b) => a[1].r - b[1].r || a[0].localeCompare(b[0], 'ko')).map(([v, b]) => ({ v, l: (key === 'outputs' ? '기다리는 곳 ' : '주는 곳 ') + where(b.x) }));
-  /* 참고하는 작업 프로세스에서 쓰는 이름. 영문 이름이 같은 것이 그 칸에 적은 것을 먼저 권한다. */
-  const made = ix.io(proc).producer, out = new Map();
-  refsOf(proc).forEach(p => {
-    const all = below(p).filter(x => x.kind === n.kind), twin = all.filter(x => sameEn(x.en, n.en)), put = (l, tip) => l.forEach(t => { const name = WP.inName(t); if (name && !had.has(name) && !best.has(name) && !out.has(name) && !made[name]) out.set(name, `${p.ko}${tip}`); });
-    twin.forEach(x => put(x[key] || [], ` \u203A ${x.ko}`)); all.forEach(x => put(x[key] || [], ''));
-  });
-  return [...mine, ...[...out].map(([v, l]) => ({ v, l }))];
+  /* 참고하는 작업 프로세스에서 쓰는 이름. 같은 이름의 것이 적은 것은 앞에, 나머지는 뒤에 둔다. */
+  const made = ix.io(proc).producer, first = new Map(), last = new Map();
+  const put = (to, l, tip) => (l || []).map(WP.inName).forEach(t => { const m = mine.find(o => o.v === t); if (t && !had.has(t) && !first.has(t) && (m ? to === first : !made[t] && !last.has(t))) to.set(t, m ? m.l : tip); });
+  twins.forEach(o => put(first, o.x[key], o.tip));
+  refsOf(proc).forEach(p => below(p).filter(x => x.kind === n.kind).forEach(x => put(last, x[key], p.ko)));
+  const list = m => [...m].map(([v, l]) => ({ v, l }));
+  return [...list(first), ...mine.filter(o => !first.has(o.v)), ...list(last)];
 }
 function renderProps() {
   const box = $('props');
@@ -4021,7 +4012,7 @@ function renderProps() {
   /* 추천을 받을 작업 프로세스들 */
   if (n.kind === 'process') {
     const now = n.refer || [], rest = ix.all.filter(x => x.kind === 'process' && x !== n && !now.includes(x.ko));
-    if (now.length || rest.length) sections.push(part('참고 작업 프로세스', { n: now.length, hint: '이름, 입력, 출력, 시점을 추천할 때 함께 나옵니다. 꼭 따라야 하는 것은 아니고, 참고한 것을 고쳐도 여기는 바뀌지 않습니다.' }, el('div', { class: 'group edit' },
+    if (now.length || rest.length) sections.push(part('참고 작업 프로세스', { n: now.length, hint: '이름, 시점, 입력, 출력, 작업 스텝을 추천할 때 함께 나옵니다. 꼭 따라야 하는 것은 아니고, 참고한 것을 고쳐도 여기는 바뀌지 않습니다.' }, el('div', { class: 'group edit' },
       now.map(t => { const r = referRow(t); r.append(el('button', { class: 'x', title: '빼기', 'aria-label': `${t} 참고 작업 프로세스에서 빼기`, onclick: () => listEdit(n, 'refer', now.filter(x => x !== t), '참고 작업 프로세스') }, '\u00D7')); return r; }),
       rest.length ? el('select', { 'aria-label': '참고 작업 프로세스 추가', onchange: e => { if (e.target.value) listEdit(n, 'refer', [...now, e.target.value], '참고 작업 프로세스'); } }, el('option', { value: '' }, '+ 참고 작업 프로세스 추가'), rest.map(x => el('option', { value: x.ko }, x.ko))) : '')));
   }
