@@ -38,8 +38,8 @@ async function config(o) {
 }
 
 /* 나무를 이름 경로로 편다. 양쪽의 ID가 달라도 영문 이름이 같으면 같은 것이다. */
-/* 입출력물은 앞에 ~를, 템플릿은 +를 붙인다. 작업 페이즈와 이름이 겹쳐도 갈린다. */
-const keyOf = (k, c) => (k ? k + '/' : '') + ({ product: '~', template: '+' }[c.kind] || '') + M.slug(c.en);
+/* 입출력물은 작업 페이즈와 이름이 겹쳐도 갈리게 앞에 ~를 붙인다. */
+const keyOf = (k, c) => (k ? k + '/' : '') + (c.kind === 'product' ? '~' : '') + M.slug(c.en);
 function flat(root) {
   const key = {}, out = {}, order = [];
   (function walk(n, k) { WP.kids(n).forEach(c => { const ck = keyOf(k, c); key[c.id] = ck; walk(c, ck); }); })(root, '');
@@ -147,7 +147,7 @@ async function apply(choices, message, o = HERE) {
   order.forEach(k => { const v = pick[k] === 'remote' ? s.r.map[k] : pick[k] === 'local' ? s.l.map[k] : s.l.map[k]; if (v && (!up(k) || merged[up(k)])) merged[k] = v; });
   const root = { id: '', kind: 'root', children: [] }, at = { '': root };
   Object.keys(merged).forEach(k => {
-    const v = merged[k], n = Object.assign({}, v, { id: k, name: (pick[k] === 'remote' && s.moved[k] ? M.slug(v.en) : (s.l.map[k] || {}).name) || k.split('/').pop().replace(/^[~+]/, ''), children: [] });
+    const v = merged[k], n = Object.assign({}, v, { id: k, name: (pick[k] === 'remote' && s.moved[k] ? M.slug(v.en) : (s.l.map[k] || {}).name) || k.split('/').pop().replace(/^~/, ''), children: [] });
     at[k] = n; M.shelve(at[up(k)], n);
   });
   /* 있던 페이지의 제목과 자리를 먼저 바꾼다. 그래야 새 페이지를 만들지 않고 이력이 남는다. */
