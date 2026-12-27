@@ -24,18 +24,20 @@ function exportTree(data) {
 /* src에 맞추려면 무엇을 만들고 지워야 하는지 찾는다. 이름이 같은 것을 같은 것으로 본다. */
 function planTree(data, src, opt) {
   const all = opt && opt.dropAll;
+  /* 되돌릴 때는 파일 이름까지 같아야 같은 것이다. 바꾼 파일 이름도 돌아온다. */
+  const alike = (x, c, file) => x.name === c.name || (!(file && opt && opt.files) && slug(x.en) === slug(c.en));
   const pairs = [], drop = [];
   (function walk(s, n, depth) {
     const used = new Set();
     (s.children || []).forEach(c => {
-      const m = n ? n.children.find(x => !used.has(x) && (x.name === c.name || slug(x.en) === slug(c.en))) : null;
+      const m = n ? n.children.find(x => !used.has(x) && alike(x, c, IO_KINDS[depth] === 'item')) : null;
       if (m) used.add(m);
       pairs.push({ s: c, n: m || null, up: s, kind: IO_KINDS[depth] });
       if (depth + 1 < IO_KINDS.length) walk(c, m, depth + 1);
     });
     /* 입출력물 */
     if (s.kind === 'process') {
-      (s.products || []).forEach(c => { const m = n ? (n.products || []).find(x => !used.has(x) && (x.name === c.name || slug(x.en) === slug(c.en))) : null; if (m) used.add(m); pairs.push({ s: c, n: m || null, up: s, kind: 'product' }); });
+      (s.products || []).forEach(c => { const m = n ? (n.products || []).find(x => !used.has(x) && alike(x, c, true)) : null; if (m) used.add(m); pairs.push({ s: c, n: m || null, up: s, kind: 'product' }); });
       if (n && all) (n.products || []).filter(x => !used.has(x)).forEach(x => drop.push(x));
     }
     if (n) n.children.filter(x => !used.has(x) && (all || x.kind === 'item')).forEach(x => drop.push(x));
@@ -140,7 +142,9 @@ function buffer(real) {
       over.forEach((s, k) => { if (up(k) !== p || k === p) return; if (s.kind === 'gone') names.delete(last(k)); else names.set(last(k), s.kind === 'dir' ? 'directory' : 'file'); });
       for (const [n, kind] of names) yield [n, kind === 'directory' ? dirAt(join(p, n)) : fileAt(join(p, n))];
     } });
-  return { root: dirAt(''), ops,
+  /* 쓰고 있는 것. 다 쓰기 전에는 저장한 것으로 세지 않는다. */
+  const now = [];
+  return { root: dirAt(''), ops, now,
     discard() { over.clear(); ops.length = 0; dirs.clear(); },
     /* 이 아래에 모아 둔 것을 버리고 폴더에 있는 그대로 둔다. 새로 만든 폴더 안이면 버리지 않는다. */
     restore(p) {
@@ -158,6 +162,7 @@ function buffer(real) {
     /* 모아 둔 차례대로 쓴다. 쓰지 못한 것은 남긴다. 쓰는 동안 새로 모인 것도 남긴다. */
     async flush() {
       const done = [], left = [], todo = ops.splice(0);
+      now.push(...todo);
       for (const o of todo) {
         try {
           if (o.op === 'mkdir') await realDir(o.path, true);
@@ -165,6 +170,7 @@ function buffer(real) {
           else { try { await (await realDir(up(o.path))).removeEntry(last(o.path), { recursive: true }); } catch (e) { if (e.name !== 'NotFoundError') throw e; } }
           done.push({ ok: true, title: o.path });
         } catch (e) { left.push(o); done.push({ ok: false, title: o.path, msg: e.message }); }
+        now.shift();
       }
       ops.unshift(...left); dirs.clear();
       if (!ops.length) over.clear();
@@ -204,11 +210,11 @@ function folderStore(handle, opt) {
     }));
     parent.children.push(...got.filter(Boolean));
   };
-  return {
+  const api = {
     label: real.name || '폴더',
     deferred: !!buf,
     /* 그림 파일은 따라 바뀌는 것이라 세지 않는다. */
-    count: () => (buf ? new Set(buf.ops.filter(o => o.op !== 'mkdir').map(o => o.path).filter(p => !/\.(bpmn|svg)$/.test(p))).size : 0),
+    count: () => (buf ? new Set([...buf.now, ...buf.ops].filter(o => o.op !== 'mkdir').map(o => o.path).filter(p => !/\.(bpmn|svg)$/.test(p))).size : 0),
     flush: () => buf.flush(),
     discard: () => buf && buf.discard(), restore: q => buf && buf.restore(q),
     /* 모아 둔 것을 빼고 지금 폴더에 있는 것을 읽는다. forget은 그 파일에 쓰려던 것을 버린다. */
@@ -264,14 +270,25 @@ function folderStore(handle, opt) {
     /* 링크한 파일은 그 문서 옆 files 폴더에 둔다. 저장을 기다리지 않고 바로 쓴다. */
     getFile: (n, name) => getFile(n.h.at, name),
     putFile: (n, name, blob) => putFile(n.h.at, name, blob),
-    async artifacts(ix) {
+    /* on은 쓰는 동안 지워지지 않았는지 본다. 지운 디렉토리가 다시 생기지 않게 한다. */
+    async artifacts(ix, on = () => true) {
       for (const proc of ix.all.filter(n => n.kind === 'process')) {
         const g = WP.graph(ix, proc);
-        await write(proc.h.dir, proc.name + '.bpmn', WP.toBpmn(g));
-        await write(proc.h.dir, proc.name + '.svg', WP.toSvg(g));
+        if (on(proc)) await write(proc.h.dir, proc.name + '.bpmn', WP.toBpmn(g));
+        if (on(proc)) await write(proc.h.dir, proc.name + '.svg', WP.toSvg(g));
       }
     },
   };
+  /* 쓰는 일은 한 줄로 세운다. 함께 쓰면 먼저 시작한 옛 내용이 나중에 써질 수 있다. */
+  let line = Promise.resolve();
+  ['save', 'create', 'remove', 'move', 'flush'].forEach(k => { const f = api[k]; api[k] = (...a) => { const r = line.then(() => f(...a)); line = r.catch(() => {}); return r; }; });
+  /* 그림 파일은 마지막 것만 있으면 된다. 뒤에 또 쓸 것이 밀려 있으면 건너뛴다. */
+  let last = 0;
+  const draw = api.artifacts;
+  api.artifacts = (ix, on) => { const mine = ++last; const r = line.then(() => (mine === last ? draw(ix, on) : undefined)); line = r.catch(() => {}); return r; };
+  /* 밀린 것이 모두 끝날 때까지 기다린다. 끝나면서 새로 맡기는 것도 기다린다. */
+  api.idle = async () => { for (let l = null; l !== line;) { l = line; await l; await new Promise(r => setTimeout(r, 0)); } };
+  return api;
 }
 
 /* Confluence 하위 페이지에 쓰기. 페이지 제목이 영문 이름이고, 깊이가 종류를 정한다. */

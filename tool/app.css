@@ -202,6 +202,9 @@
 .wp .toast.ok { background: #1a7f37; }
 .wp .toast.bad { background: #b42318; }
 .wp dialog { border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--text); padding: 20px; min-width: 340px; max-width: 560px; box-shadow: 0 8px 28px rgba(0, 0, 0, .25); }
+.wp .combo { position: fixed; z-index: 60; overflow: auto; padding: 4px; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg); color: var(--text); box-shadow: 0 6px 20px rgba(0, 0, 0, .18); font-size: 13px; line-height: 1.5; }
+.wp .combo [role="option"] { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; padding: 5px 8px; border-radius: 4px; cursor: pointer; } .wp .combo .hint { margin: 0; padding: 5px 8px; } .wp .combo small { color: var(--muted); font-size: 12px; }
+.wp .combo [role="option"]:hover { background: var(--panel); } .wp .combo [aria-selected="true"], .wp .combo [aria-selected="true"]:hover { background: var(--accent); color: #fff; } .wp .combo [aria-selected="true"] small { color: inherit; }
 .wp dialog::backdrop { background: rgba(0, 0, 0, .3); }
 .wp dialog h3 { margin: 0 0 10px; font-size: 16px; line-height: 1.4; font-weight: 700; }
 .wp dialog h4 { margin: 18px 0 6px; font-size: 13px; font-weight: 700; } .wp dialog .note { line-height: 1.6; }

@@ -208,7 +208,7 @@
     });
     ix.items = ix.all.filter(n => n.kind === 'item');
     ix.all.forEach(n => ix.refs(n).forEach(p => (ix.succs[p] = ix.succs[p] || []).push(n.id)));
-    ix.all.filter(n => ordered(n) && (n.order || []).length).forEach(n => { n.children = arrange(ix, n); });
+    ix.all.filter(n => n.kind === 'type' || (ordered(n) && (n.order || []).length)).forEach(n => { n.children = arrange(ix, n); });
     /* 그림은 정한 차례로 세고, 화면의 목록은 트리의 차례를 따른다. */
     ix.fixed = ix.items; ix.all = []; (function walk(n) { ix.all.push(n); kids(n).forEach(walk); })(data); ix.items = ix.all.filter(n => n.kind === 'item');
     /* 만드는 곳과 받는 곳은 작업 프로세스 안에서만 찾는다. */
@@ -230,9 +230,9 @@
     return { inputs, reinputs: [...get(mine, 'reinputs')].filter(x => !made.has(x) && !inputs.includes(x)), outputs: [...made].filter(x => sent.has(x) || !used.has(x)) };
   }
   /* `## 순서`에 적은 차례로 놓는다. 적지 않은 것은 적은 것 뒤에 계산한 차례로 둔다.
-     작업 항목은 입력이 정한 앞뒤가 먼저다. 앞에 와야 할 것이 남아 있으면 그것부터 놓는다. */
+     작업 항목은 적지 않았어도 입력이 정한 앞뒤를 따른다. 앞에 와야 할 것이 남아 있으면 그것부터 놓는다. */
   function arrange(ix, n) {
-    const list = n.order.map(x => x.toLowerCase()), at = c => { const i = list.indexOf(String(c.en).toLowerCase()); return i < 0 ? list.length : i; };
+    const list = (n.order || []).map(x => x.toLowerCase()), at = c => { const i = list.indexOf(String(c.en).toLowerCase()); return i < 0 ? list.length : i; };
     const left = n.children.map((c, i) => [at(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
     if (n.kind !== 'type') return left;
     const out = [], before = new Map(left.map(c => [c, left.filter(x => x !== c && reaches(ix, x.id, c.id))]));
