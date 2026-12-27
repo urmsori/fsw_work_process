@@ -21,7 +21,7 @@
     fn('read', '고른 것의 내용을 모두 읽는다. 시점, 입력, 출력, 작업 스텝, 앞뒤 작업 항목이 나온다.', { ids: list('읽을 것의 id') }, ['ids']),
     fn('create', '새로 만든다. parent가 저장소이면 작업 프로세스, 작업 프로세스이면 작업 페이즈, 작업 페이즈이면 작업 유형, 작업 유형이면 작업 항목이 된다.',
       Object.assign({ parent: str('만들 곳의 id'), name: str('작업 유형을 만들 때만 적는다. 종류를 나타내는 디렉토리 이름이다. 예: analysis') }, body), ['parent', 'en', 'ko']),
-    fn('update', '있는 것을 고친다. 적은 것만 바뀐다. 목록은 통째로 바뀐다.', Object.assign({ id: str('고칠 것의 id'), file: str('작업 항목의 파일 이름을 바꿀 때만 적는다. .md는 빼고 적는다') }, body), ['id']),
+    fn('update', '있는 것을 고친다. 적은 것만 바뀐다. 목록은 통째로 바뀐다.', Object.assign({ id: str('고칠 것의 id'), file: str('작업 항목의 파일 이름이나 나머지의 디렉토리 이름을 바꿀 때만 적는다. .md는 빼고 적는다. 디렉토리 이름을 바꾸면 안에 든 것의 id도 바뀐다') }, body), ['id']),
     fn('move', '작업 항목을 다른 작업 유형으로 옮긴다.', { id: str('작업 항목의 id'), type: str('옮길 작업 유형의 id') }, ['id', 'type']),
     fn('delete', '지운다. 안에 든 것도 함께 지워진다. 편집기가 사용자에게 확인을 받는다. 여럿이면 한 번에 부른다.', { ids: list('지울 것의 id') }, ['ids']),
     fn('connect', 'from의 출력을 to의 입력으로 적어 둘을 연결한다.', { from: str('주는 것의 id'), to: str('받는 것의 id'), output: str('넘기는 출력의 이름. from에 없는 이름이면 from의 출력에 새로 적는다. 출력이 하나뿐이면 비운다'), reinput: flag('to가 from보다 앞이라 재입력으로 연결할 때만 true') }, ['from', 'to']),

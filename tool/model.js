@@ -25,12 +25,13 @@ function exportTree(data) {
 function planTree(data, src, opt) {
   const all = opt && opt.dropAll;
   /* 되돌릴 때는 파일 이름까지 같아야 같은 것이다. 바꾼 파일 이름도 돌아온다. */
+  const file1 = (list, c, used) => (opt && opt.files && list.find(x => !used.has(x) && slug(x.en) === slug(c.en))) || null;
   const alike = (x, c, file) => x.name === c.name || (!(file && opt && opt.files) && slug(x.en) === slug(c.en));
   const pairs = [], drop = [];
   (function walk(s, n, depth) {
     const used = new Set();
     (s.children || []).forEach(c => {
-      const m = n ? n.children.find(x => !used.has(x) && alike(x, c, IO_KINDS[depth] === 'item')) : null;
+      const item = IO_KINDS[depth] === 'item', m = n ? (!item && file1(n.children, c, used)) || n.children.find(x => !used.has(x) && alike(x, c, item)) : null;
       if (m) used.add(m);
       pairs.push({ s: c, n: m || null, up: s, kind: IO_KINDS[depth] });
       if (depth + 1 < IO_KINDS.length) walk(c, m, depth + 1);
@@ -42,14 +43,30 @@ function planTree(data, src, opt) {
     }
     if (n) n.children.filter(x => !used.has(x) && (all || x.kind === 'item')).forEach(x => drop.push(x));
   })(src, data, 0);
-  return { src, pairs, drop };
+  return { src, pairs, drop, files: !!(opt && opt.files), renamed: [] };
 }
 /* 만든 것을 위쪽에 넣고 뺀다. 입출력물은 작업 페이즈와 따로 둔다. */
 const shelve = (up, n) => { if (n.kind === 'product') { up.products = [...(up.products || []), n].sort((a, b) => (a.id < b.id ? -1 : 1)); } else up.children.push(n); };
 const unshelve = (up, n) => { if (n.kind === 'product') up.products = (up.products || []).filter(x => x !== n); else up.children = up.children.filter(x => x !== n); };
+/* 디렉토리의 이름을 바꾼다. 안에 든 것의 id도 함께 바뀐다. */
+async function renameDir(store, up, n, name) {
+  const old = n.id, id = WP.idIn(up, n.kind, name), rank = x => { const i = n.kind === 'type' ? TYPE_ORDER.indexOf(x.name) : -1; return i < 0 ? 99 : i; };
+  await store.rename(up, n, name);
+  n.name = name;
+  (function walk(x) { x.id = id + x.id.slice(old.length); x.path = WP.fileOf(x); WP.kids(x).forEach(walk); })(n);
+  up.children.sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1));
+  return [old, id];
+}
 /* 계획대로 만들고 고치고 지운다. 고친 것을 돌려준다. 저장은 부르는 쪽이 한다. */
 async function applyPlan(data, store, plan) {
   const local = new Map([[plan.src, data]]), map = {}, touched = new Set(), renamed = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* 디렉토리 이름부터 되돌린다. 그 이름을 쓰고 있는 것은 잠시 다른 이름으로 비켜 둔다. */
+  if (plan.files) for (const p of plan.pairs) {
+    if (!p.n || WP.isFile(p.n) || p.n.name === p.s.name) continue;
+    const up = WP.index(data).byId[p.n.id.split('/').slice(0, -1).join('/')], held = up.children.find(x => x !== p.n && x.name === p.s.name);
+    if (held) { let free = held.name + '_'; while (up.children.some(x => x.name === free)) free += '_'; plan.renamed.push(await renameDir(store, up, held, free)); }
+    plan.renamed.push(await renameDir(store, up, p.n, p.s.name));
+  }
   for (const p of plan.pairs) {
     const up = local.get(p.up), c = p.s;
     let n = p.n;
@@ -109,8 +126,8 @@ function buffer(real) {
   };
   const inReal = async (p, kind) => { if (masked(p)) return false; try { const d = await realDir(up(p)); if (kind === 'file') await d.getFileHandle(last(p)); else await d.getDirectoryHandle(last(p)); return true; } catch (e) { return false; } };
   const fileAt = p => ({ kind: 'file', name: last(p),
-    async getFile() { const s = over.get(p); if (s && s.kind === 'file') return { text: async () => s.text }; return (await (await realDir(up(p))).getFileHandle(last(p))).getFile(); },
-    async createWritable() { let text = ''; return { write: async t => { text += t; }, close: async () => { for (let i = ops.length - 1; i >= 0; i--) if (ops[i].op === 'write' && ops[i].path === p) ops.splice(i, 1); 
+    async getFile() { const s = over.get(p); if (s && s.kind === 'file') return new Blob([s.text]); return (await (await realDir(up(p))).getFileHandle(last(p))).getFile(); },
+    async createWritable() { let text = ''; return { write: async t => { text = t instanceof Blob ? t : text + t; }, close: async () => { for (let i = ops.length - 1; i >= 0; i--) if (ops[i].op === 'write' && ops[i].path === p) ops.splice(i, 1); 
       /* 폴더에 있는 것과 같아졌으면 쓸 것이 없다. */
       const cut = ops.findIndex(o => o.op === 'remove' && o.path === p);
       if (!masked(p)) { let had = null; try { had = await (await (await (await realDir(up(p))).getFileHandle(last(p))).getFile()).text(); } catch (e) { had = null; } if (had === text) { if (cut >= 0) ops.splice(cut, 1); over.delete(p); return; } }
@@ -129,12 +146,14 @@ function buffer(real) {
       if ((s && s.kind === 'file') || (!s && await inReal(q, 'file')) || (opt && opt.create)) return fileAt(q);
       throw notFound();
     },
-    async removeEntry(name) {
+    /* after이면 앞의 것을 모두 쓴 뒤에만 지운다. 옮기다 멈춰도 원래 것이 남는다. */
+    async removeEntry(name, opt) {
       const q = join(p, name), was = await inReal(q, 'file') || await inReal(q, 'dir');
       [...over.keys()].forEach(k => { if (k === q || k.startsWith(q + '/')) over.delete(k); });
-      for (let i = ops.length - 1; i >= 0; i--) if (ops[i].path === q || ops[i].path.startsWith(q + '/')) ops.splice(i, 1);
+      let after = !!(opt && opt.after);
+      for (let i = ops.length - 1; i >= 0; i--) if (ops[i].path === q || ops[i].path.startsWith(q + '/')) after = !!ops.splice(i, 1)[0].after || after;
       over.set(q, { kind: 'gone' });
-      if (was) ops.push({ op: 'remove', path: q });
+      if (was) ops.push({ op: 'remove', path: q, after });
     },
     async* entries() {
       const names = new Map();
@@ -145,12 +164,14 @@ function buffer(real) {
   /* 쓰고 있는 것. 다 쓰기 전에는 저장한 것으로 세지 않는다. */
   const now = [];
   return { root: dirAt(''), ops, now,
+    /* 이름을 바꾸고 아직 쓰지 않은 디렉토리 안인가. */
+    move: p => { over.get(p).moved = true; },
+    moved: p => { for (let a = p; a; a = up(a)) if ((over.get(a) || {}).moved) return true; return false; },
     discard() { over.clear(); ops.length = 0; dirs.clear(); },
     /* 이 아래에 모아 둔 것을 버리고 폴더에 있는 그대로 둔다. 새로 만든 폴더 안이면 버리지 않는다. */
     restore(p) {
       if (masked(p)) return;
-      /* 올린 파일은 남긴다. 다시 실행하면 그 링크가 살아난다. */
-      const loaded = k => /\/files(\/|$)/.test(k) && (over.get(k) || {}).kind !== 'gone', under = k => (k === p || k.startsWith(p + '/')) && !keep.has(k), keep = new Set([...over.keys()].filter(loaded));
+      const under = k => k === p || k.startsWith(p + '/');
       [...over.keys()].filter(under).forEach(k => over.delete(k)); [...dirs.keys()].filter(under).forEach(k => dirs.delete(k));
       for (let i = ops.length - 1; i >= 0; i--) if (under(ops[i].path)) ops.splice(i, 1);
     },
@@ -162,9 +183,13 @@ function buffer(real) {
     /* 모아 둔 차례대로 쓴다. 쓰지 못한 것은 남긴다. 쓰는 동안 새로 모인 것도 남긴다. */
     async flush() {
       const done = [], left = [], todo = ops.splice(0);
+      /* 옮기고 지우는 것은 되도록 뒤로 미룬다. 그 자리에 다시 쓰는 것이 있으면 그 바로 앞까지만 미룬다. */
+      todo.filter(o => o.after).forEach(o => { todo.splice(todo.indexOf(o), 1); const at = todo.findIndex(x => x.path === o.path || x.path.startsWith(o.path + '/')); todo.splice(at < 0 ? todo.length : at, 0, o); });
       now.push(...todo);
       for (const o of todo) {
         try {
+          const kept = left.find(x => x.op === 'remove' && (o.path === x.path || o.path.startsWith(x.path + '/')));
+          if (kept || (o.after && left.length)) throw new Error('앞의 것을 쓰지 못해 미뤘습니다.');
           if (o.op === 'mkdir') await realDir(o.path, true);
           else if (o.op === 'write') { const w = await (await (await realDir(up(o.path), true)).getFileHandle(last(o.path), { create: true })).createWritable(); await w.write(o.text); await w.close(); }
           else { try { await (await realDir(up(o.path))).removeEntry(last(o.path), { recursive: true }); } catch (e) { if (e.name !== 'NotFoundError') throw e; } }
@@ -187,7 +212,7 @@ function folderStore(handle, opt) {
   const fileName = n => (WP.isFile(n) ? n.name + '.md' : 'README.md');
   /* 있는 폴더는 그대로 쓰고, 없는 폴더만 만든다. */
   const filesDir = async (at, create) => {
-    let d = real;
+    let d = buf && buf.moved(at) ? handle : real;
     for (const seg of at.split('/').concat('files')) { let next = null; try { next = await d.getDirectoryHandle(seg); } catch (e) { if (!create) throw e; } d = next || await d.getDirectoryHandle(seg, { create: true }); }
     return d;
   };
@@ -267,7 +292,36 @@ function folderStore(handle, opt) {
       if (n.h.at !== type.h.at) for (const f of filesOf(n)) { const b = await getFile(n.h.at, f); if (b) await putFile(type.h.at, f, b); }
       return { dir: type.h.dir, at: type.h.at };
     },
-    /* 링크한 파일은 그 문서 옆 files 폴더에 둔다. 저장을 기다리지 않고 바로 쓴다. */
+    /* 디렉토리를 통째로 새 이름으로 베끼고 이전 것을 지운다. 그림 파일은 저장할 때 새 이름으로 다시 만든다.
+       링크한 파일은 저장하기 전에도 폴더에 바로 쓰므로 폴더에 있는 것도 함께 베낀다. */
+    async rename(up, n, name) {
+      if (await child(up.h.dir, name)) throw new Error(`${name} 디렉토리가 이미 있습니다.`);
+      const pics = n.kind === 'process' ? ['.bpmn', '.svg'].map(x => n.name + x) : [];
+      const put = async (dir, x, h) => { const w = await (await dir.getFileHandle(x, { create: true })).createWritable(); await w.write(new Blob([await (await h.getFile()).arrayBuffer()])); await w.close(); };
+      const copy = async (from, to, at, top) => {
+        const got = new Set();
+        for await (const [x, h] of from.entries()) {
+          got.add(x);
+          if (h.kind === 'directory') await copy(h, await to.getDirectoryHandle(x, { create: true }), `${at}/${x}`);
+          else if (!(top && pics.includes(x))) await put(to, x, h);
+        }
+        if (!buf || got.has('files')) return;
+        let up1 = null; try { up1 = await filesDir(at); } catch (e) { return; }
+        const into = await to.getDirectoryHandle('files', { create: true });
+        for await (const [x, h] of up1.entries()) if (h.kind === 'file') await put(into, x, h);
+      };
+      const dir = await up.h.dir.getDirectoryHandle(name, { create: true });
+      try { await copy(n.h.dir, dir, n.h.at, true); } catch (e) { await up.h.dir.removeEntry(name, { recursive: true }); throw e; }
+      await up.h.dir.removeEntry(n.name, { recursive: true, after: true });
+      if (buf) buf.move(`${up.h.at}/${name}`);
+      const place = async (x, d, over, at) => {
+        x.h = { dir: d, up: over, at };
+        for (const c of x.children || []) if (c.kind === 'item') c.h = { dir: d, at }; else await place(c, await d.getDirectoryHandle(c.name), d, `${at}/${c.name}`);
+        if ((x.products || []).length) { const s = await d.getDirectoryHandle(WP.SHELF); x.products.forEach(c => { c.h = { dir: s, at: `${at}/${WP.SHELF}` }; }); }
+      };
+      await place(n, dir, up.h.dir, `${up.h.at}/${name}`);
+    },
+    /* 링크한 파일은 그 문서 옆 files 폴더에 둔다. 저장을 기다리지 않고 바로 쓴다. 이름을 바꾸고 저장하지 않은 디렉토리에는 저장할 때 쓴다. */
     getFile: (n, name) => getFile(n.h.at, name),
     putFile: (n, name, blob) => putFile(n.h.at, name, blob),
     /* on은 쓰는 동안 지워지지 않았는지 본다. 지운 디렉토리가 다시 생기지 않게 한다. */
@@ -281,7 +335,7 @@ function folderStore(handle, opt) {
   };
   /* 쓰는 일은 한 줄로 세운다. 함께 쓰면 먼저 시작한 옛 내용이 나중에 써질 수 있다. */
   let line = Promise.resolve();
-  ['save', 'create', 'remove', 'move', 'flush'].forEach(k => { const f = api[k]; api[k] = (...a) => { const r = line.then(() => f(...a)); line = r.catch(() => {}); return r; }; });
+  ['save', 'create', 'remove', 'move', 'rename', 'flush'].forEach(k => { const f = api[k]; api[k] = (...a) => { const r = line.then(() => f(...a)); line = r.catch(() => {}); return r; }; });
   /* 그림 파일은 마지막 것만 있으면 된다. 뒤에 또 쓸 것이 밀려 있으면 건너뛴다. */
   let last = 0;
   const draw = api.artifacts;
@@ -632,5 +686,5 @@ function httpDir(api, path, name, seen) {
     removeEntry: (n, o) => call('DELETE', url('entry', join(n), o && o.recursive ? '&recursive=1' : '')),
   };
 }
-return { shelve, unshelve, NAME, slug, linkable, filesOf, IO_FORMAT, exportTree, planTree, applyPlan, folderStore, confluenceStore, httpDir };
+return { shelve, unshelve, NAME, slug, linkable, filesOf, IO_FORMAT, exportTree, planTree, applyPlan, renameDir, folderStore, confluenceStore, httpDir };
 });
