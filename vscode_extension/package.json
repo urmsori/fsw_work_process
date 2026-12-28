@@ -52,6 +52,11 @@
         "title": "Remove Confluence Page"
       },
       {
+        "command": "workProcess.setUpJira",
+        "category": "Work Process",
+        "title": "Set Up Jira"
+      },
+      {
         "command": "workProcess.exportEditor",
         "category": "Work Process",
         "title": "Export Editor Files for Confluence"
@@ -86,6 +91,26 @@
               }
             }
           }
+        },
+        "workProcess.jira.base": {
+          "type": "string",
+          "default": "",
+          "description": "Jira server address, for example https://jira.example.com. Use the command \"Work Process: Set Up Jira\" to fill this in. The token is not stored here."
+        },
+        "workProcess.jira.project": {
+          "type": "string",
+          "default": "",
+          "description": "Key of the project for new issues."
+        },
+        "workProcess.jira.issueType": {
+          "type": "string",
+          "default": "",
+          "description": "Type of new issues, as Jira shows it."
+        },
+        "workProcess.jira.start": {
+          "type": "string",
+          "default": "",
+          "description": "Name of the Jira date field that holds the start date. Empty means start dates are not synced."
         }
       }
     },

@@ -109,6 +109,14 @@
   const nowTime = (d = new Date()) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes());
   /* 산출물 칸에 든 링크 */
   const outLinks = text => [...String(text || '').matchAll(MDLINK)].map(m => ({ name: m[1].trim(), url: m[2].trim(), all: m[0] }));
+  /* 이슈 칸. `BAR-12`, 이슈의 주소, `[BAR-12](주소)`를 읽는다. 하나로 읽을 수 없으면 null이다. */
+  function issueOf(text) {
+    text = String(text || '').trim();
+    const l = outLinks(text), url = l.length === 1 && l[0].all === text ? l[0].url : /^https?:\/\/\S+$/i.test(text) ? text : '', KEY = /^[A-Z][A-Z0-9_]*-\d+$/i;
+    if (!url) return KEY.test(text) ? { key: text.toUpperCase(), url: '' } : null;
+    const m = /^(https?:\/\/[^?#]*\/browse\/([A-Z][A-Z0-9_]*-\d+))\/?(?:[?#].*)?$/i.exec(url);
+    return m && (!l.length || !KEY.test(l[0].name) || l[0].name.toUpperCase() === m[2].toUpperCase()) ? { key: m[2].toUpperCase(), url: m[1] } : null;
+  }
   function setOut(text, name, url) {
     const had = outLinks(text).find(l => l.name === name), now = url ? withLink(name, url) : '';
     if (had && now) return String(text).replace(had.all, () => now);
@@ -394,8 +402,11 @@
     ix.all.filter(n => n.kind === 'schedule').forEach(n => {
       const say = msg => out.push({ id: n.id, msg }), { head } = n.doc ? tableOf(n.doc) : { head: [COLS[0][1]] };
       if (!head.includes(COLS[0][1])) return say(`\`## ${PLAN}\`에 \`${COLS[0][1]}\` 칸이 있는 표가 없습니다`);
+      const had = {};
       planOf(ix, n).rows.forEach(x => {
-        const at = `${x.i + 1}번째 줄`;
+        const at = `${x.i + 1}번째 줄`, issue = (x.r.more || {})['이슈'], got = issue && issueOf(issue);
+        if (issue && !got) say(`${at}(${x.ko})의 이슈를 읽을 수 없습니다. \`BAR-12\`처럼 하나만 적으세요`);
+        if (got && had[got.key]) say(`${at}(${x.ko})의 이슈 ${got.key}를 ${had[got.key]}번째 줄에도 적었습니다`); else if (got) had[got.key] = x.i + 1;
         if (!x.item && !x.done) say(`${at}의 \`${x.r.item}\`가 이 작업 프로세스에 없습니다. 작업 항목의 영문 이름을 적으세요`);
         if (x.bad) say(`${at}(${x.ko})의 날짜를 읽을 수 없습니다. \`2026-03-02\`나 \`2026-03-02 09:00\`처럼 적으세요`);
         else if (x.back) say(`${at}(${x.ko})의 종료가 시작보다 앞입니다`);
@@ -932,5 +943,5 @@
     return out.join('\n');
   }
 
-  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, SHELVES, HOLDS, COLS, DONE, DOING, DAY, getRows, setRows, timeOf, timeText, nowTime, outLinks, setOut, planOf, firstRows, LINKS, REFER, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, SHELVES, HOLDS, COLS, DONE, DOING, DAY, getRows, setRows, timeOf, timeText, nowTime, outLinks, issueOf, setOut, planOf, firstRows, LINKS, REFER, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

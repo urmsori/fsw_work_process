@@ -5,7 +5,7 @@ const HERE = __dirname, ROOT = path.dirname(HERE), OUT = path.join(HERE, 'out');
 const ver = /^const VER = '([^']+)'/m.exec(fs.readFileSync(path.join(ROOT, 'tool/app.js'), 'utf8'))[1];
 const put = (from, to) => { const f = path.join(OUT, to || from); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(path.join(ROOT, from), f); };
 fs.rmSync(OUT, { recursive: true, force: true });
-['core.js', 'model.js', 'sync.js', 'serve.js'].forEach(f => put('tool/' + f));
+['core.js', 'model.js', 'sync.js', 'jira.js', 'serve.js'].forEach(f => put('tool/' + f));
 ['work_process_editor.html', 'work_process_editor.js', 'confluence_macro.html', 'work_process/README.md'].forEach(f => put(f));
 put('.vscode/work_item.code-snippets', 'work_item.code-snippets');
 put('vscode_extension/extension.js', 'extension.js');

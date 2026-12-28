@@ -1,5 +1,5 @@
 /* VSCode extension. It runs the tools with the Node that ships inside VSCode, so no separate Node.js install is needed.
-   The editor server, the check, the BPMN build and the Confluence sync are the ones in tool/. */
+   The editor server, the check, the BPMN build, the Confluence sync and the Jira sync are the ones in tool/. */
 const vscode = require('vscode'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const WP = require('./tool/core.js'), M = require('./tool/model.js'), sync = require('./tool/sync.js'), { start } = require('./tool/serve.js');
 
@@ -123,8 +123,41 @@ async function syncNow() {
   else say(`Synced with "${page.name}".`);
 }
 
+/* Jira is kept in the workspace settings. The token is kept in VSCode secret storage. The sync itself runs in the editor. */
+const jiraConf = () => vscode.workspace.getConfiguration('workProcess.jira'), jiraKey = base => 'workProcess.jiraToken:' + base;
+const jiraNow = () => Object.fromEntries(['base', 'project', 'issueType', 'start'].map(k => [k, String(jiraConf().get(k) || '').trim()]));
+function jiraOf(root) {
+  const dir = (ctx.storageUri || ctx.globalStorageUri).fsPath, c = jiraNow();
+  c.base = c.base.replace(/\/+$/, '');
+  fs.mkdirSync(dir, { recursive: true });
+  return {
+    root, baseFile: path.join(dir, 'jira_base.json'), conf: () => (c.base ? c : null), token: () => (c.base ? ctx.secrets.get(jiraKey(c.base)) : ''),
+    needConf: 'VSCode 명령 `Work Process: Set Up Jira`로 Jira를 설정하세요.', needToken: 'VSCode 명령 `Work Process: Set Up Jira`를 다시 실행해 토큰을 넣으세요.',
+  };
+}
+async function setUpJira() {
+  const was = jiraNow(), got = {}, ask = o => vscode.window.showInputBox(Object.assign({ ignoreFocusOut: true }, o));
+  const steps = [
+    ['base', { prompt: 'Address of the Jira server, without the page part.', placeHolder: 'https://jira.example.com', validateInput: v => (/^https?:\/\/\S+$/i.test(v.trim()) ? '' : 'Enter an http or https address.') }],
+    ['project', { prompt: 'Key of the project for new issues. Leave empty if you only link existing issues.', placeHolder: 'BAR' }],
+    ['issueType', { prompt: 'Type of new issues, as Jira shows it. Leave empty if you only link existing issues.', placeHolder: 'Task' }],
+    ['start', { prompt: 'Name of the Jira date field that holds the start date. Leave empty to not sync start dates.', placeHolder: 'Start date' }],
+  ];
+  for (let i = 0; i < steps.length; i++) {
+    const [k, o] = steps[i], v = await ask(Object.assign({ title: `Set Up Jira (${i + 1}/5)`, value: was[k] }, o));
+    if (v === undefined) return;
+    got[k] = v.trim().replace(k === 'base' ? /\/+$/ : /$^/, '');
+  }
+  const had = await ctx.secrets.get(jiraKey(got.base));
+  const token = await ask({ title: 'Set Up Jira (5/5)', password: true, prompt: `Personal access token for ${got.base}. It stays in this VSCode only.${had ? ' Leave empty to keep the stored token.' : ''}` });
+  if (token === undefined) return;
+  if (token.trim()) await ctx.secrets.store(jiraKey(got.base), token.trim());
+  for (const k of Object.keys(got)) await jiraConf().update(k, got[k] || undefined, vscode.ConfigurationTarget.Workspace);
+  say(`Jira is set up. Open a work schedule in the editor and press Jira.${token.trim() || had ? '' : ' It has no token yet. Run Set Up Jira again to enter one.'}`);
+}
+
 async function urlOf(root) {
-  if (!servers[root]) servers[root] = await start({ root, port: 0, page: path.join(__dirname, 'work_process_editor.html'), sync: () => syncOf(root) });
+  if (!servers[root]) servers[root] = await start({ root, port: 0, page: path.join(__dirname, 'work_process_editor.html'), sync: () => syncOf(root), jira: () => jiraOf(root) });
   return `http://localhost:${servers[root].address().port}/`;
 }
 async function open(outside) {
@@ -165,6 +198,7 @@ function activate(context) {
   cmd('workProcess.addPage', addPage);
   cmd('workProcess.removePage', removePage);
   cmd('workProcess.sync', syncNow);
+  cmd('workProcess.setUpJira', setUpJira);
   cmd('workProcess.exportEditor', async () => {
     const to = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, openLabel: 'Export Here' });
     if (!to || !to[0]) return;

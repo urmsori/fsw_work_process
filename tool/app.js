@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.45.0';
+const VER = '0.46.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -1271,6 +1271,50 @@ async function syncOpen() {
   return ask('동기화하지 못한 것', [], '', el('div', {}, out.error ? el('p', {}, out.error) : '', el('ul', {}, bad.map(l => el('li', {}, `${l.title} — ${l.msg || ''}`)))));
 }
 
+/* 작업 일정의 줄과 Jira 이슈 맞추기. 로컬 서버가 있을 때만 쓴다. */
+const JIRA = window.WP_JIRA_API || '';
+async function jiraOpen() {
+  const n = schedOf(), title = 'Jira 동기화';
+  if (!n) return;
+  if (store && store.count && store.count(ix)) return toast('먼저 저장하세요. Jira와는 저장한 파일을 동기화합니다.');
+  toast('Jira를 읽는 중입니다.');
+  let s;
+  try { s = await (await fetch(`${JIRA}/status?id=${encodeURIComponent(n.id)}`)).json(); } catch (e) { s = { error: '편집기 서버에 닿지 못했습니다. ' + e.message }; }
+  if (s.error) return ask(title, [], '', s.error);
+  const d = $('dialog'), choices = {}, ways = {}, make = new Set(), say = v => v || '비어 있음', part = dir => s.changes.filter(c => c.dir === dir), id = c => `${c.key} ${c.field}`;
+  const go_ = el('button', { class: 'btn primary', value: 'ok' }, '동기화'), sideOf = c => (c.dir === 'conflict' ? choices[id(c)] : c.dir === 'push' ? 'local' : 'remote');
+  const ready = () => {
+    const lack = s.changes.some(c => !sideOf(c)) ? '양쪽이 다 바뀐 것을 모두 선택해야 합니다' : s.changes.some(c => sideOf(c) === 'local' && (c.ways || []).length > 1 && !ways[c.key]) ? '상태를 어떻게 바꿀지 선택해야 합니다' : !s.changes.length && !s.same.length && !s.links.length && !make.size ? '동기화할 것이 없습니다' : '';
+    go_.disabled = !!lack; go_.title = lack;
+  };
+  const wayOf = c => ((c.ways || []).length > 1 ? el('select', { 'aria-label': `${c.key}의 상태를 바꾸는 방법`, onchange: e => { ways[c.key] = e.target.value; ready(); } }, el('option', { value: '' }, 'Jira에서 할 일 선택'), c.ways.map(w => el('option', { value: w.id }, w.name))) : '');
+  const at = c => el('span', { class: 'path' }, `${c.ko} `, el('span', { class: 'meta' }, c.key)), from = c => (c.dir === 'push' ? [c.show, c.local] : [c.local, c.remote]);
+  const list = kids => el('ul', { class: 'sync' }, kids), group = (dir, name) => (part(dir).length ? [el('h4', {}, `${name} ${part(dir).length}`), list(part(dir).map(c => el('li', {}, at(c), el('span', { class: 'what' }, `${c.label} ${from(c).map(v => (c.field === 'state' ? v || '시작 전' : say(v))).join(' → ')}`), wayOf(c))))] : []);
+  const clash = part('conflict').map((c, i) => {
+    const radio = (v, label, off) => el('label', { class: 'opt' }, el('input', { type: 'radio', name: 'wp-j-' + i, value: v, disabled: off ? 'disabled' : false, onchange: () => { choices[id(c)] = v; ready(); } }), label), stuck = c.field === 'state' && !c.ways.length, none = c.field === 'state' ? '시작 전' : '비어 있음';
+    return el('li', {}, at(c), el('span', { class: 'what' }, c.label), radio('local', `작업 일정 것 (${c.local || none})${stuck ? ' Jira에서 바꿀 수 없음' : ''}`, stuck), radio('remote', `Jira 것 (${c.show || none})`), wayOf(c));
+  });
+  const can = s.project && s.type, fresh_ = s.free.map(x => el('li', {}, el('label', { class: 'opt path' }, el('input', { type: 'checkbox', disabled: can ? false : 'disabled', onchange: e => { if (e.target.checked) make.add(x.i); else make.delete(x.i); ready(); } }), `${x.i + 1}번째 줄 ${x.title}`)));
+  const idle = !s.changes.length && !s.free.length && !s.notes.length && !s.same.length && !s.links.length;
+  if (idle) return ask(title, [], '', n.rows.length ? '작업 일정과 Jira가 같습니다. 동기화할 것이 없습니다.' : '작업 일정에 줄이 없습니다.');
+  const form = el('form', { method: 'dialog', class: 'wide jira' }, el('h3', {}, title), el('div', { class: 'note' }, `${n.ko}의 줄과 ${s.base}의 이슈를 같게 만듭니다.`),
+    el('div', { class: 'scroll' }, clash.length ? [el('h4', {}, `양쪽이 다 바뀐 것 ${clash.length}`), list(clash)] : [], group('pull', '작업 일정에 적을 것'), group('push', 'Jira로 보낼 것'),
+      s.notes.length ? [el('h4', {}, `옮기지 않는 것 ${s.notes.length}`), list(s.notes.map(x => el('li', {}, el('span', { class: 'path' }, `${x.i + 1}번째 줄 ${x.ko}`), el('span', { class: 'what' }, x.msg))))] : [],
+      fresh_.length ? [el('h4', {}, `이슈가 없는 줄 ${fresh_.length}`), el('div', { class: 'note' }, can ? `고른 줄만 ${s.project} 프로젝트에 ${s.type}${jo(s.type, '으로', '로')} 새 이슈를 만듭니다. 이미 있는 이슈는 줄의 속성에서 번호를 적으세요.` : '설정에 프로젝트 키와 이슈 유형을 적으면 새 이슈를 만들 수 있습니다. 이미 있는 이슈는 줄의 속성에서 번호를 적으세요.'), list(fresh_)] : [],
+      s.same.length || s.links.length ? el('div', { class: 'note' }, '이미 같은 것은 같다고 기록합니다. 번호만 적은 이슈는 링크로 바꿉니다.') : ''),
+    el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: () => d.close('') }, '취소'), go_));
+  ready(); d.replaceChildren(form); d.returnValue = '';
+  if (!(await new Promise(done => { d.onclose = () => done(d.returnValue === 'ok'); d.showModal(); }))) return;
+  toast('동기화하는 중입니다.');
+  let out;
+  try { out = await (await fetch(JIRA + '/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: n.id, choices, ways, create: [...make], seen: s.seen }) })).json(); } catch (e) { out = { error: e.message, log: [] }; }
+  const sel_ = n.id; if (store) await mount(store); if (ix.byId[sel_]) pick(sel_);
+  if (out.changed) { toast(out.error, 'bad'); return jiraOpen(); }
+  const bad = (out.log || []).filter(l => !l.ok);
+  if (out.ok) return toast(out.log.length ? `${out.log.length}개를 동기화했습니다.` : '동기화했습니다.');
+  return ask('동기화하지 못한 것', [], '', el('div', {}, out.error ? el('p', {}, out.error) : '', el('ul', {}, bad.map(l => el('li', {}, `${l.title} — ${l.msg || ''}`)))));
+}
+
 /* 명령. 메뉴와 단축키와 명령 상자가 같은 것을 쓴다. */
 /* AI. LLM이 편집기의 일을 도구로 부른다. 여러 번 주고받으며 읽고, 만들고, 고치고, 지운다. */
 const AI_API = window.WP_AI_API || '';
@@ -1376,6 +1420,7 @@ function aiRow(proc, r, was) {
   if (!out.item) throw new Error('item에 작업 항목의 영문 이름이나 id를 적는다.');
   ['start', 'end'].forEach(k => { if (typeof r[k] === 'string') { const t = r[k].trim().replace('T', ' ').slice(0, 16); if (Number.isNaN(WP.timeOf(t))) throw new Error(`${r[k]}는 날짜가 아니다. 2026-03-02나 2026-03-02 09:00처럼 적는다.`); out[k] = t; } });
   if (typeof r.state === 'string') out.state = r.state.trim();
+  if (typeof r.issue === 'string') { const more = moreIssue(out, r.issue); if (!more) throw new Error(`${r.issue}는 이슈가 아니다. BAR-12 같은 번호나 이슈의 주소를 적는다.`); out.more = more; if (!Object.keys(more).length) delete out.more; }
   const a = WP.timeOf(out.start), b = WP.timeOf(out.end, true);
   if (a && b && b < a) throw new Error(`${out.item}의 종료가 시작보다 앞이다.`);
   (Array.isArray(r.outputs) ? r.outputs : []).forEach(o => { const nm = String((o || {}).name || '').trim(), url = String((o || {}).url || '').trim(); if (!nm) throw new Error('outputs에는 출력의 이름과 주소를 적는다.'); if (url && !/^https?:\/\//i.test(url)) throw new Error('산출물의 링크는 http나 https 주소다.'); out.out = WP.setOut(out.out, nm, url ? safeUrl(url) : ''); });
@@ -1625,7 +1670,7 @@ const told = ({ said }, done, n) => {
 };
 /* run으로 부르는 명령. 여기에 없는 명령은 AI_AS에 적은 도구로 한다. 명령을 더하면 둘 가운데 한 곳에 적는다. */
 const AI_RUN = {
-  up: '고른 것을 앞으로 옮긴다', down: '고른 것을 뒤로 옮긴다', undo: '마지막 변경을 실행 취소한다', redo: '다시 실행한다', save: '저장한다', reload: '문서를 새로 읽는다', sync: 'PC와 Confluence를 동기화한다. 사용자가 창에서 확인한다',
+  up: '고른 것을 앞으로 옮긴다', down: '고른 것을 뒤로 옮긴다', undo: '마지막 변경을 실행 취소한다', redo: '다시 실행한다', save: '저장한다', reload: '문서를 새로 읽는다', sync: 'PC와 Confluence를 동기화한다. 사용자가 창에서 확인한다', jira: '고른 작업 일정의 줄과 Jira의 이슈를 동기화한다. 사용자가 창에서 확인한다',
   hide: '고른 것을 숨기거나 다시 보인다', solo: '고른 것만 보인다', showAll: '숨긴 것을 모두 보인다', focus: '고른 것의 앞뒤만 보기를 켜고 끈다', level1: '작업 페이즈까지 펼친다', level2: '작업 유형까지 펼친다', level3: '작업 항목까지 펼친다',
   data: '입출력물 표시를 켜고 끈다', marks: '기준점 표시를 켜고 끈다', map: '미니맵을 켜고 끈다', arrange: '그림을 자동 정렬한다', fit: '그림을 화면에 맞춘다', zoomSel: '고른 것이 가득 차게 확대한다', zoomIn: '확대한다', zoomOut: '축소한다',
   getBpmn: 'BPMN을 다운로드한다', getSvg: 'SVG를 다운로드한다', getPng: 'PNG를 다운로드한다', exportAll: '전부를 json으로 내보낸다', importAll: 'json을 가져온다', example: '예시를 연다. example에 이름을 적는다', openFolder: '폴더를 연다',
@@ -1920,6 +1965,7 @@ const CMD = {
   reload: { label: '새로 고침', why: () => (store ? '' : NEED), run: reload },
   example: { label: '예시 열기', why: () => (examples().length ? '' : '이 편집기에는 예시가 없습니다.'), run: pickExample },
   sync: { label: 'Confluence 동기화', why: () => (SYNC ? '' : 'PC에서 편집기 서버로 열었을 때만 쓸 수 있습니다.'), run: syncOpen },
+  jira: { label: 'Jira 동기화', why: () => (!JIRA ? 'PC에서 편집기 서버로 열었을 때만 쓸 수 있습니다.' : schedOf() ? '' : '작업 일정을 선택하세요.'), run: jiraOpen },
   copyApp: { label: '편집기 복사', why: () => (store && store.titled ? '' : 'Confluence에서만 쓸 수 있습니다.'), run: async () => toast((await copyText(appSource())) ? '편집기를 복사했습니다. 다른 페이지의 HTML Macro에 붙여 넣으세요.' : '복사하지 못했습니다.') },
   updateApp: { label: '편집기 업데이트', why: () => (store && store.update ? '' : 'Confluence에서만 쓸 수 있습니다.'), run: updateApp },
   full: { label: '전체 화면', run: () => { rootEl.classList.toggle('full'); $('full').textContent = rootEl.classList.contains('full') ? '전체 화면 끄기' : '전체 화면'; if (viewer) viewer.get('canvas').resized(); } },
@@ -2405,7 +2451,13 @@ $('gantt').addEventListener('keydown', e => {
 function ganttTools(n, tools, crumbs, tool) {
   const p = WP.planOf(ix, n);
   tools.replaceChildren(crumbs, el('span', { class: 'g-sum', 'data-id': 'gsum' }, el('span', { class: 'g-rate', role: 'img', 'aria-label': `진행률 ${p.rate}%` }, el('i', { style: `width:${p.rate}%` })), el('b', {}, `${p.rate}%`), ` ${planSay(p)}`, p.late ? el('span', { class: 'late' }, ` · 늦은 것 ${p.late}`) : '', p.need ? ` · 산출물 ${p.got}/${p.need}` : ''),
-    el('span', { class: 'bar' }), tool('zoomOut', '\u2212', '축소'), tool('zoomIn', '+', '확대'), tool('fit', '맞춤', '전체 기간이 보이게 맞춥니다'));
+    el('span', { class: 'bar' }), tool('zoomOut', '\u2212', '축소'), tool('zoomIn', '+', '확대'), tool('fit', '맞춤', '전체 기간이 보이게 맞춥니다'), JIRA ? tool('jira', 'Jira', '줄과 Jira의 이슈를 동기화합니다') : '');
+}
+/* 이슈 칸을 바꾼 줄. 비우면 연결을 뺀다. 읽을 수 없으면 null이다. */
+function moreIssue(r, text) {
+  const more = Object.assign({}, r.more), got = WP.issueOf(text);
+  if (!String(text).trim()) delete more['이슈']; else if (got) more['이슈'] = got.url ? `[${got.key}](${got.url})` : got.key; else return null;
+  return more;
 }
 /* 속성. 고른 줄이 있으면 그 줄이 먼저 나온다. */
 function rowProps(n) {
@@ -2423,7 +2475,8 @@ function rowProps(n) {
     out.push(part('고른 줄', { cls: 'g-edit' }, el('div', { class: 'g-what' }, x.item ? link(x.item.id) : el('span', { class: 'meta ext' }, `${x.r.item} (없습니다)`)),
       can ? [date('start', '시작'), date('end', '종료')] : el('div', {}, spanOf(x)), el('div', { class: 'g-when' }, el('span', { class: 'rel' }, '상태'), state),
       x.early.length ? el('p', { class: 'hint warn' }, `앞의 것이 끝나기 전에 시작합니다 (${x.early.map(j => p.rows[j].ko).join(', ')}).`) : '',
-      Object.entries(x.r.more || {}).map(([k, v]) => el('div', { class: 'g-when' }, el('span', { class: 'rel' }, k), v)),
+      issueRow(n, i, x.r, can),
+      Object.entries(x.r.more || {}).filter(([k]) => k !== '이슈').map(([k, v]) => el('div', { class: 'g-when' }, el('span', { class: 'rel' }, k), v)),
       outs.length || more.length ? el('div', { class: 'group' }, el('div', { class: 'cap' }, '산출물'), outs, more) : '',
       can ? el('div', { class: 'gap' }, el('button', { class: 'btn', disabled: i ? false : 'disabled', title: '위로 옮깁니다 (Alt+↑)', 'aria-label': '줄을 위로', onclick: () => shiftRow(n, -1) }, '\u2191'), el('button', { class: 'btn', disabled: i < n.rows.length - 1 ? false : 'disabled', title: '아래로 옮깁니다 (Alt+↓)', 'aria-label': '줄을 아래로', onclick: () => shiftRow(n, 1) }, '\u2193'),
         x.item ? el('button', { class: 'btn', title: '같은 작업 항목을 아래에 한 줄 더 넣습니다', onclick: () => addRow(n, x.item, i + 1) }, '한 번 더') : '', el('button', { class: 'btn bad', title: 'Del', onclick: () => dropRow(n, i) }, '일정에서 빼기')) : ''));
@@ -2433,7 +2486,15 @@ function rowProps(n) {
     can ? el('select', { 'aria-label': '작업 항목 넣기', onchange: e => { const it = ix.byId[e.target.value]; if (it) addRow(n, it, x ? ganttRow + 1 : n.rows.length); } }, el('option', { value: '' }, '+ 작업 항목 넣기'), items.map(c => el('option', { value: c.id }, `${ix.byId[ix.phaseOf(c.id)].ko} \u203A ${c.ko}${had.has(c.id) ? ' (있음)' : ''}`))) : ''));
   return out;
 }
-const openMark = (n, url) => el('button', { class: 'lnk', title: url, 'aria-label': '산출물 열기', onclick: () => openLink(n, url) }, '\u2197');
+function issueRow(n, i, r, can) {
+  const was = (r.more || {})['이슈'] || '', got = WP.issueOf(was);
+  if (!was && !can) return '';
+  return el('div', { class: 'g-when' }, el('span', { class: 'rel' }, '이슈'), can ? el('input', { value: got ? got.key : was, placeholder: 'BAR-12나 주소', 'aria-label': 'Jira 이슈', onchange: e => {
+    const text = e.target.value.trim(); if (got && text.toUpperCase() === got.key) return render(true);
+    const more = moreIssue(r, text); if (!more) { toast('BAR-12 같은 번호나 이슈의 주소를 적어야 합니다.'); return render(true); }
+    setTimeout(() => setRow(n, i, { more }, '이슈'), 0); } }) : got ? got.key : was, got && got.url ? openMark(n, got.url, '이슈 열기') : '');
+}
+const openMark = (n, url, say = '산출물 열기') => el('button', { class: 'lnk', title: url, 'aria-label': say, onclick: () => openLink(n, url) }, '\u2197');
 /* 작업 프로세스의 속성에 나오는 작업 일정 목록 */
 function schedPart(n) {
   const l = n.schedules || [], can = !lock() && !(store && store.titled);

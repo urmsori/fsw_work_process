@@ -13,7 +13,7 @@
   };
   /* 링크는 입출력물에 건다. 작업 항목에만 거는 것은 사용자가 그렇게 말했을 때다. */
   body.link_here = { type: 'boolean', description: '사용자가 이 작업 항목의 입력이나 출력에만 링크를 걸라고 말했을 때만 true. 그때는 [이름](주소)로 적는다. 목록에 적지 않은 링크는 빠진다' };
-  const rows = description => ({ type: 'array', description, items: { type: 'object', properties: { row: { type: 'integer', description: '고치거나 뺄 줄의 번호. 1부터 센다' }, item: str('작업 항목의 영문 이름이나 id. 같은 것을 여러 줄에 적어도 된다'), start: str('시작. 2026-03-02나 2026-03-02 09:00. 비우면 날짜를 지운다'), end: str('종료. 날짜만 적으면 그날까지다'), state: { type: 'string', enum: ['', '진행', '완료'], description: '비우면 시작 전이다' },
+  const rows = description => ({ type: 'array', description, items: { type: 'object', properties: { row: { type: 'integer', description: '고치거나 뺄 줄의 번호. 1부터 센다' }, item: str('작업 항목의 영문 이름이나 id. 같은 것을 여러 줄에 적어도 된다'), start: str('시작. 2026-03-02나 2026-03-02 09:00. 비우면 날짜를 지운다'), end: str('종료. 날짜만 적으면 그날까지다'), state: { type: 'string', enum: ['', '진행', '완료'], description: '비우면 시작 전이다' }, issue: str('이 줄의 Jira 이슈 번호나 주소. 비우면 연결을 뺀다'),
     outputs: { type: 'array', description: '실제로 만든 산출물의 링크', items: { type: 'object', properties: { name: str('작업 항목의 출력의 이름'), url: str('주소. 비우면 뺀다') }, required: ['name'] } }, remove: { type: 'boolean', description: 'true면 이 줄을 뺀다' } } } });
   const flag = d => ({ type: 'boolean', description: d });
   /* LLM에게 내어 주는 도구. 사용자가 편집기에서 하는 일을 모두 할 수 있어야 한다. */

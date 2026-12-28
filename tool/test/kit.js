@@ -22,7 +22,7 @@ function folder(files = FILES) {
 }
 /* 편집기를 연다. 끝나면 스스로 닫는다. */
 async function editor(browser, o = {}) {
-  const dir = o.dir || folder(o.files), server = await start({ root: dir.root, port: 0, page: path.join(ROOT, 'work_process_editor.html'), sync: o.sync || (() => ({})) });
+  const dir = o.dir || folder(o.files), server = await start({ root: dir.root, port: 0, page: path.join(ROOT, 'work_process_editor.html'), sync: o.sync || (() => ({})), jira: o.jira || (() => ({})) });
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 1500, height: 900 } }, o.context)), p = await ctx.newPage(), errors = [];
   p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(String(e)));
   if (o.edit !== false) await ctx.addInitScript(() => { try { if (localStorage.getItem('wp-edit') === null) localStorage.setItem('wp-edit', 'true'); } catch (e) { /* 저장을 막은 곳 */ } });
@@ -56,4 +56,25 @@ async function confluence() {
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   return { pages, page: en => Object.values(pages).find(p => p.title.replace(/^\[[^\]]*\]\s*/, '') === en), edit: (en, a, b) => { const p = Object.values(pages).find(p => p.title.endsWith('] ' + en)); if (!p.body.includes(a)) throw new Error(`${en}에 ${a}가 없다`); p.body = p.body.replace(a, b); p.version++; }, options: dir => ({ root: dir.root, conf: { base: `http://127.0.0.1:${server.address().port}`, pageId: top.id }, token: 'secret-token', baseFile: path.join(dir.root, 'base.json') }), close: () => { server.closeAllConnections(); server.close(); } };
 }
-module.exports = { ROOT, P, WP, FILES, folder, editor, confluence };
+/* 이슈를 읽고 만들고 고치는 것만 흉내 낸다. 상태는 할 일, 하는 중, 검토, 끝냄, 버림이다. 끝난 이슈는 날짜를 고칠 수 없다. */
+async function jira() {
+  const S = { 1: ['할 일', 'new'], 2: ['하는 중', 'indeterminate'], 3: ['검토', 'indeterminate'], 4: ['끝냄', 'done'], 5: ['버림', 'done'] }, issues = {}, calls = [], set = { create: true, ways: [1, 2, 4, 5] };
+  const add = (key, f = {}) => (issues[key] = Object.assign({ status: 1, duedate: null, customfield_7: null }, f)), st = id => ({ id: String(id), name: S[id][0], statusCategory: { key: S[id][1] } });
+  const server = http.createServer((q, r) => { let raw = ''; q.on('data', c => { raw += c; }); q.on('end', () => {
+    const u = new URL(q.url, 'http://x'), send = (c, d) => { r.statusCode = c; r.setHeader('content-type', 'application/json'); r.end(d ? JSON.stringify(d) : ''); }, no = errors => send(400, { errorMessages: [], errors }), body = raw && JSON.parse(raw), at = u.pathname.replace(/^\/jira\/rest\/api\/2\//, ''), m = /^issue\/([^/]+)(\/transitions)?$/.exec(at), it = m && issues[m[1]];
+    if (set.away) { r.statusCode = 302; r.setHeader('location', set.away); return r.end(); }
+    if (q.headers.authorization !== 'Bearer secret-token') return send(401);
+    if (q.method !== 'GET') calls.push([q.method, at, body]);
+    if (at === 'field') return send(200, [{ id: 'duedate', name: '기한', schema: { type: 'date' } }, { id: 'customfield_7', name: '시작일', custom: true, schema: { type: 'date' } }, { id: 'customfield_8', name: '시작 시각', custom: true, schema: { type: 'datetime' } }]);
+    if (at === 'issue') { const f = body.fields; if (f.project.key !== 'BAR' || f.issuetype.name !== '작업') return no({ issuetype: '없는 유형' }); if (!set.create && (f.duedate || f.customfield_7)) return no(Object.fromEntries(['duedate', 'customfield_7'].filter(k => f[k]).map(k => [k, '화면에 없는 칸']))); const key = 'BAR-' + (100 + Object.keys(issues).length); add(key, { summary: f.summary, duedate: f.duedate || null, customfield_7: f.customfield_7 || null }); return send(201, { id: '1', key }); }
+    if (!it) return send(404, { errorMessages: ['없는 이슈'], errors: {} });
+    if (m[2] && q.method === 'GET') return send(200, { transitions: set.ways.filter(w => w !== it.status).map(w => ({ id: '9' + w, name: `${S[w][0]}으로`, to: st(w) })) });
+    if (m[2]) { it.status = +body.transition.id.slice(1); return send(204); }
+    if (q.method === 'PUT') { if (S[it.status][1] === 'done') return no({ duedate: '끝난 이슈' }); Object.assign(it, body.fields); return send(204); }
+    send(200, { key: m[1], fields: { status: st(it.status), duedate: it.duedate, customfield_7: it.customfield_7 } });
+  }); });
+  await new Promise(done => server.listen(0, '127.0.0.1', done));
+  const base = `http://127.0.0.1:${server.address().port}/jira`;
+  return { issues, calls, set, add, base, options: (dir, more) => ({ root: dir.root, conf: Object.assign({ base, project: 'BAR', issueType: '작업', start: '시작일' }, more), token: 'secret-token', baseFile: path.join(dir.root, 'jira_base.json') }), close: () => { server.closeAllConnections(); server.close(); } };
+}
+module.exports = { jira, ROOT, P, WP, FILES, folder, editor, confluence };
