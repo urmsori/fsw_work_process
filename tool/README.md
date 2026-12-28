@@ -3,6 +3,8 @@
 
 문서를 읽어 BPMN과 편집기를 만드는 도구를 둔다.
 
+도구를 고칠 때는 [편집기 개발 작업 프로세스](../work_process/editor_development_work_process/README.md)를 따른다.
+
 ## 만들기
 
 ```
