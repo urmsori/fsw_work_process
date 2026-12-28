@@ -4868,15 +4868,15 @@
         "item": "Release Packaging",
         "start": "2026-12-28",
         "end": "2026-12-28",
-        "state": "",
-        "out": ""
+        "state": "완료",
+        "out": "[배포 묶음](https://github.com/urmsori/fsw_work_process/releases/tag/v0.47.0)"
        },
        {
         "item": "Publication Check",
         "start": "2026-12-28",
         "end": "2026-12-28",
-        "state": "",
-        "out": ""
+        "state": "완료",
+        "out": "[배포한 편집기](https://github.com/urmsori/fsw_work_process/releases/tag/v0.47.0)"
        }
       ],
       "children": []
