@@ -34,7 +34,7 @@ const server = http.createServer((q, r) => {
     try {
       if (u.pathname === '/' && q.method === 'GET') return send(r, 200, page(), 'text/html; charset=utf-8');
       if (u.pathname === '/api/sync/status') return json(r, 200, await sync.status(so()));
-      if (u.pathname === '/api/sync/apply' && q.method === 'POST') { const b = raw ? JSON.parse(raw) : {}; return json(r, 200, await sync.apply(b.choices, b.message, so())); }
+      if (u.pathname === '/api/sync/apply' && q.method === 'POST') { const b = raw ? JSON.parse(raw) : {}; return json(r, 200, await sync.apply(b.choices, b.message, so(), b.seen)); }
       /* 브라우저가 다른 사이트를 막을 때 LLM과 주소를 대신 부른다. 키는 지나가기만 하고 남기지 않는다. */
       if (u.pathname === '/api/ai/chat' && q.method === 'POST') {
         const b = JSON.parse(raw), res = await fetch(b.url, { method: 'POST', headers: b.headers, body: JSON.stringify(b.body) });

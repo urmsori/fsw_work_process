@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* PC의 문서와 Confluence 하위 페이지를 맞춘다. 마지막으로 맞춘 모습을 기억해 어느 쪽이 바뀌었는지 가린다. */
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const WP = require('./core.js'), M = require('./model.js');
 const ROOT = path.dirname(__dirname), CONFIG = path.join(__dirname, 'confluence.json'), BASE = path.join(__dirname, 'confluence_base.json');
 
@@ -130,16 +130,20 @@ function compare(s) {
   });
   return changes;
 }
+/* 사용자에게 보여 준 것의 표식. 동기화할 때 다시 견주어 그사이 달라졌으면 멈춘다. */
+const seenOf = changes => crypto.createHash('sha1').update(JSON.stringify(changes)).digest('hex');
 async function status(o = HERE) {
   const s = await read(o);
   if (s.error) return { configured: false, error: s.error, changes: [] };
-  return { configured: true, remote: s.title, changes: compare(s) };
+  const changes = compare(s);
+  return { configured: true, remote: s.title, changes, seen: seenOf(changes) };
 }
 /* 양쪽을 같은 모습으로 만든다. 양쪽이 다 바뀐 것은 choices가 정한다. */
-async function apply(choices, message, o = HERE) {
+async function apply(choices, message, o = HERE, seen = '') {
   const s = await read(o);
   if (s.error) return { ok: false, error: s.error, log: [] };
   const changes = compare(s), pick = {};
+  if (seen && seen !== seenOf(changes)) return { ok: false, changed: true, error: '확인하는 사이에 PC나 Confluence에서 바뀐 것이 있습니다. 다시 확인하세요.', log: [] };
   for (const c of changes) {
     const side = c.dir === 'pull' ? 'remote' : c.dir === 'push' ? 'local' : (choices || {})[c.key];
     if (side !== 'local' && side !== 'remote') return { ok: false, error: `양쪽이 다 바뀐 것을 선택하지 않았습니다 (${c.path})`, log: [] };
@@ -203,7 +207,7 @@ if (require.main === module) {
     if (args[0] !== 'apply') return console.log('동기화하려면 node tool/sync.js apply 를 실행하세요. 양쪽이 다 바뀐 것은 --prefer local 이나 --prefer remote 로 정하세요.');
     const prefer = opt('--prefer'), choices = {};
     st.changes.filter(c => c.dir === 'conflict').forEach(c => { choices[c.key] = prefer; });
-    const r = await apply(choices, opt('-m'));
+    const r = await apply(choices, opt('-m'), HERE, st.seen);
     if (r.error) { console.error(r.error); process.exit(1); }
     r.log.filter(x => !x.ok).forEach(x => console.error(`저장하지 못했다: ${x.title} — ${x.msg}`));
     console.log(r.ok ? '동기화했습니다.' : '일부를 동기화하지 못했습니다. 다시 실행하세요.');

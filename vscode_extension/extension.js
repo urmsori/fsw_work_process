@@ -114,8 +114,9 @@ async function syncNow() {
     if (!got) return;
     choices[c.key] = got.side;
   }
-  const r = await busy(`Syncing with "${page.name}"…`, () => sync.apply(choices, 'Synced from VSCode', o));
+  const r = await busy(`Syncing with "${page.name}"…`, () => sync.apply(choices, 'Synced from VSCode', o, st.seen));
   await check(false);
+  if (r.changed) return void vscode.window.showWarningMessage('Something changed while you were checking. Run the sync again.');
   if (r.error) return void vscode.window.showErrorMessage(r.error);
   const bad = r.log.filter(x => !x.ok);
   if (bad.length) vscode.window.showErrorMessage(`Could not sync ${bad.length} of ${r.log.length}. Run the sync again. ${bad.slice(0, 3).map(x => `${x.title}: ${x.msg}`).join(' / ')}`);

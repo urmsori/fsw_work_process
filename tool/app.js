@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.44.0';
+const VER = '0.45.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -1260,10 +1260,11 @@ async function syncOpen() {
   toast('동기화하는 중입니다.');
   let out;
   try {
-    const r = await fetch(SYNC + '/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ choices, message: msg.value.trim() }) });
+    const r = await fetch(SYNC + '/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ choices, message: msg.value.trim(), seen: s.seen }) });
     out = await r.json();
   } catch (e) { out = { ok: false, error: e.message, log: [] }; }
   if (store) await mount(store);
+  if (out.changed) { toast(out.error, 'bad'); return syncOpen(); }
   await syncStatus(true);
   const bad = (out.log || []).filter(l => !l.ok);
   if (out.ok && !bad.length) return toast(`${(out.log || []).length}개를 동기화했습니다.`);
@@ -2339,7 +2340,7 @@ function drawGantt(n) {
     const a = x.a === null ? 0 : X(x.a), w = x.a === null ? 0 : Math.max(4, X(x.b) - a);
     return el('div', { class: `g-row ${cls}` + (i === ganttRow ? ' on' : ''), 'data-i': i, role: 'option', id: 'wp-g-' + i, 'aria-selected': String(i === ganttRow), 'aria-label': tip.replace(/\n/g, '. '), style: `height:${G_ROW}px` },
       el('div', { class: 'g-name', style: `width:${L}px` }, el('span', { class: 'nm' + (x.item ? '' : ' lost'), title: x.item ? `${x.ko} (${x.r.item})` : `${x.r.item}${jo(x.r.item, '이', '가')} 이 작업 프로세스에 없습니다` }, x.ko), el('span', { class: 'g-o', title: '링크를 건 산출물' }, x.outs.length ? `${got}/${x.outs.length}` : ''), MOBILE.matches ? '' : el('span', { class: 'g-s' }, el('i', { class: 'g-dot' }), say)),
-      el('div', { class: 'g-lane', style: `width:${W}px` }, x.a === null ? (can && i === ganttRow ? el('span', { class: 'g-tip' }, '여기를 끌면 기간을 정합니다') : '') : [el('div', { class: 'g-bar' + (x.open ? ' open' : ''), title: tip, style: `left:${a}px;width:${w}px` }, can ? [el('b', { 'data-edge': 'a' }), el('b', { 'data-edge': 'b' })] : ''),
+      el('div', { class: 'g-lane', style: `width:${W}px` }, x.a === null ? (can && i === ganttRow ? el('span', { class: 'g-tip' }, '여기를 끌면 기간을 정합니다') : '') : [el('div', { class: 'g-bar' + (x.open ? ' open' : '') + (w < 24 ? ' thin' : ''), title: tip, style: `left:${a}px;width:${w}px` }, can ? [el('b', { 'data-edge': 'a' }), el('b', { 'data-edge': 'b' })] : ''),
         el('span', { class: 'g-after', style: `left:${a + w + (i === ganttRow ? 8 : 6)}px` }, z >= 5 && i === ganttRow ? `${x.done ? '\u2713 ' : ''}${spanOf(x)}` : x.done ? '\u2713' : '')]));
   });
   /* 앞의 것의 끝에서 뒤의 것의 처음으로 긋는다. 앞이 끝나기 전에 시작하면 빨갛다. */
@@ -2370,7 +2371,9 @@ $('gantt').addEventListener('pointerdown', e => {
   e.preventDefault(); box.focus({ preventScroll: true });
   const { from, z, hours } = box.scale, clock = bar ? /:/.test((x.r.start || '') + (x.r.end || '')) : hours, step = clock ? 900000 : WP.DAY, x0 = e.clientX, t0 = Math.floor((from + (x0 - lane.getBoundingClientRect().left) / z * WP.DAY) / step) * step;
   let a = bar ? x.a : t0, b = bar ? x.b : t0 + step, moved = false, ghost = null;
-  const [a0, b0] = [a, b], text = () => ({ start: WP.timeText(a, clock), end: WP.timeText(b, clock, true) });
+  /* 적혀 있는 날짜만 옮긴다. 없는 날짜는 그쪽 끝을 끌 때만 적는다. 거꾸로 적은 기간도 같은 만큼 옮긴다. */
+  const has = k => { const v = WP.timeOf(x.r[k], k === 'end'); return v !== null && !Number.isNaN(v); }, e0 = bar && has('end') ? WP.timeOf(x.r.end, true) : b;
+  const [a0, b0] = [a, b], text = () => { const out = {}; if (!bar || edge === 'a' || (!edge && has('start'))) out.start = WP.timeText(a, clock); if (!bar || edge === 'b' || (!edge && has('end'))) out.end = WP.timeText(edge || !bar ? b : e0 + a - a0, clock, true); return out; };
   const move = ev => {
     if (!moved && Math.abs(ev.clientX - x0) < 4) return;
     moved = true;
@@ -2378,10 +2381,10 @@ $('gantt').addEventListener('pointerdown', e => {
     if (!bar) { a = Math.min(a0, a0 + d); b = Math.max(b0, b0 + d); } else if (edge === 'a') a = Math.min(a0 + d, b0 - step); else if (edge === 'b') b = Math.max(b0 + d, a0 + step); else { a = a0 + d; b = b0 + d; }
     const g = bar || ghost || (ghost = el('div', { class: 'g-bar' })); if (ghost && !ghost.isConnected) lane.append(ghost);
     g.style.left = (a - from) / WP.DAY * z + 'px'; g.style.width = Math.max(4, (b - a) / WP.DAY * z) + 'px';
-    let tip = lane.querySelector('.g-after'); if (!tip) lane.append(tip = el('span', { class: 'g-after' })); const s = text(); tip.textContent = s.start === s.end ? s.start : `${s.start} ~ ${s.end}`; tip.style.left = (b - from) / WP.DAY * z + 8 + 'px';
+    let tip = lane.querySelector('.g-after'); if (!tip) lane.append(tip = el('span', { class: 'g-after' })); const s = Object.assign({ start: x.r.start, end: x.r.end }, text()); tip.textContent = s.start === s.end || !s.end ? s.start : `${s.start} ~ ${s.end}`.trim(); tip.style.left = (b - from) / WP.DAY * z + 8 + 'px';
   };
   const stop = ok => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', no); removeEventListener('keydown', esc, true); if (moved) { ganttHot = true; setTimeout(() => { ganttHot = false; }, 0); ganttRow = i; if (ok && schedOf() === n) setRow(n, i, text(), '기간'); else render(true); } };
-  const up = () => stop(true), no = () => stop(false), esc = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); stop(false); } };
+  const up = () => stop(!bar || a !== a0 || b !== b0), no = () => stop(false), esc = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); stop(false); } };
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', no); addEventListener('keydown', esc, true);
 });
 $('gantt').addEventListener('click', e => { if (ganttHot) return; const at = e.target.closest('.g-row'); pickRow(at ? Number(at.dataset.i) : -1, true); });

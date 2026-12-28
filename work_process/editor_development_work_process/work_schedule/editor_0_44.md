@@ -27,7 +27,7 @@
 | Guide Writing | 2026-12-28 | 2026-12-28 | 완료 | [도구 설명](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/tool/README.md) |
 | Release Readiness Review | 2026-12-28 | 2026-12-28 | 완료 |  |
 | Version Marking | 2026-12-28 | 2026-12-28 | 완료 |  |
-| Release Packaging | 2026-12-28 | 2026-12-28 | 진행 |  |
-| Publication Check | 2026-12-28 | 2026-12-28 |  |  |
+| Release Packaging | 2026-12-28 | 2026-12-28 | 완료 | [배포 묶음](https://github.com/urmsori/fsw_work_process/releases/tag/v0.44.0) |
+| Publication Check | 2026-12-28 | 2026-12-28 | 완료 | [배포한 편집기](https://github.com/urmsori/fsw_work_process/releases/tag/v0.44.0) |
 | Internal Update |  |  |  |  |
 | Field Check |  |  |  |  |
