@@ -4269,6 +4269,194 @@
       "links": [],
       "children": []
      }
+    ],
+    "schedules": [
+     {
+      "id": "work_process/editor_development_work_process/work_schedule/editor_0_44",
+      "kind": "schedule",
+      "name": "editor_0_44",
+      "en": "Editor 0.44",
+      "ko": "편집기 0.44판",
+      "desc": "작업 일정을 만들고 간트로 보는 기능을 더한다.",
+      "when": [],
+      "inputs": [],
+      "reinputs": [],
+      "outputs": [],
+      "steps": [],
+      "order": [],
+      "notes": [],
+      "rows": [
+       {
+        "item": "Request Reading",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Concept Decision",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[개념 안](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/work_process/README.md#작업-일정)"
+       },
+       {
+        "item": "User Question",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Work Scoping",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Format Impact Analysis",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Notation Design",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[형식 설계안](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/work_process/README.md#작업-일정)"
+       },
+       {
+        "item": "Format Document Writing",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[형식 문서](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/work_process/README.md)"
+       },
+       {
+        "item": "Screen Design",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "AI Tool Design",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Core Coding",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[문서 처리 코드](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/tool/core.js)"
+       },
+       {
+        "item": "Screen Coding",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[화면 코드](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/tool/app.js)"
+       },
+       {
+        "item": "AI Tool Coding",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[AI 도구 코드](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/tool/ai.js)"
+       },
+       {
+        "item": "Check Authoring",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Editor Build",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[시험할 편집기](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/work_process_editor.html)"
+       },
+       {
+        "item": "Hands On Use",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Regression Check",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "AI Check",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Guide Writing",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[도구 설명](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/tool/README.md)"
+       },
+       {
+        "item": "Release Readiness Review",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Version Marking",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Release Packaging",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "진행",
+        "out": ""
+       },
+       {
+        "item": "Publication Check",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "",
+        "out": ""
+       },
+       {
+        "item": "Internal Update",
+        "start": "",
+        "end": "",
+        "state": "",
+        "out": ""
+       },
+       {
+        "item": "Field Check",
+        "start": "",
+        "end": "",
+        "state": "",
+        "out": ""
+       }
+      ],
+      "children": []
+     }
     ]
    },
    {

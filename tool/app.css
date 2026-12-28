@@ -424,3 +424,33 @@
 .wp .issues .msgs { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; line-height: 1.5; }
 .wp .side-head .cap, .wp .seg .cap, .wp .vis-head .fold { font-size: 12px; }
 .wp.mobile .issues li { grid-template-columns: 1fr; }
+
+/* 작업 일정의 간트 */
+.wp .gantt { flex: 1; min-width: 0; overflow: auto; position: relative; outline: none; background: var(--bg); }
+.wp .gantt:focus-visible { outline: none; } .wp .gantt:focus-visible .g-corner { box-shadow: inset 0 2px 0 var(--accent); }
+.wp .g-all { position: relative; min-height: 100%; }
+.wp .g-head { position: sticky; top: 0; z-index: 4; display: flex; background: var(--side); border-bottom: 1px solid var(--line); }
+.wp .g-corner, .wp .g-name { position: sticky; left: 0; z-index: 3; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; border-right: 1px solid var(--line2); background: var(--bg); }
+.wp .g-corner { align-items: flex-end; padding-bottom: 3px; background: var(--side); font-size: 11px; color: var(--muted); } .wp .g-corner > :first-child, .wp .g-name .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp .g-o { flex: none; width: 34px; text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; } .wp .g-s { flex: none; width: 74px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.wp .g-scale { position: relative; flex: none; overflow: hidden; } .wp .g-t { position: absolute; height: 22px; line-height: 22px; font-size: 11px; color: var(--muted); border-left: 1px solid var(--line); overflow: hidden; white-space: nowrap; }
+.wp .g-t.major { top: 0; padding-left: 5px; color: var(--text); font-weight: 600; } .wp .g-t.minor { top: 22px; text-align: center; border-top: 1px solid var(--line); } .wp .g-t.major > span { position: sticky; left: 0; }
+.wp .g-back { position: absolute; pointer-events: none; } .wp .g-back i { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); opacity: .6; } .wp .g-back i.off { background: var(--barbg); opacity: 1; } .wp .g-back i.now { border-left: 2px solid var(--accent); opacity: .7; }
+.wp .g-row { display: flex; position: relative; border-bottom: 1px solid var(--line); cursor: pointer; } .wp .g-row:hover .g-name { background: var(--hover); } .wp .g-row.on .g-name { background: var(--accent-bg); box-shadow: inset 2px 0 0 var(--accent); }
+.wp .g-row.on .g-lane { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.wp .g-name .lost { color: var(--bad); } .wp .g-lane { position: relative; flex: none; overflow: hidden; }
+.wp .g-row { --g: var(--muted); } .wp .g-row.done { --g: var(--phase); } .wp .g-row.doing { --g: var(--accent); } .wp .g-row.late { --g: var(--bad); }
+.wp .g-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--g); } .wp .g-row.todo .g-dot { background: none; border: 1px solid var(--g); }
+.wp .g-row.late .g-s { color: var(--bad); }
+.wp .g-bar { position: absolute; top: 8px; height: 13px; border-radius: 4px; background: var(--g); z-index: 1; } .wp .g-row.todo .g-bar { background: color-mix(in srgb, var(--g) 35%, var(--bg)); border: 1px solid var(--g); } .wp .g-bar.open { background: none !important; border: 1px dashed var(--g); }
+.wp .g-bar b { position: absolute; top: -4px; bottom: -4px; width: 7px; cursor: ew-resize; } .wp .g-bar b[data-edge="a"] { left: -3px; } .wp .g-bar b[data-edge="b"] { right: -3px; }
+.wp .g-after { position: absolute; top: 6px; font-size: 11px; color: var(--muted); white-space: nowrap; pointer-events: none; background: color-mix(in srgb, var(--bg) 80%, transparent); z-index: 2; } .wp .g-tip { position: absolute; top: 6px; left: 60px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.wp .g-lines { position: absolute; pointer-events: none; z-index: 1; overflow: visible; } .wp .g-lines path { fill: none; stroke: var(--muted); stroke-width: 1; opacity: .55; } .wp .g-lines path.on { stroke-width: 1.8; opacity: 1; } .wp .g-lines path.early { stroke: var(--bad); opacity: .9; }
+.wp .g-none { padding: 16px; color: var(--muted); }
+.wp .g-sum { font-size: 12px; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; } .wp .g-sum b { color: var(--text); } .wp .g-sum .late { color: var(--bad); }
+.wp .g-rate { width: 70px; height: 6px; border-radius: 3px; background: var(--line2); overflow: hidden; } .wp .g-rate i { display: block; height: 100%; background: var(--phase); }
+.wp .g-when { display: flex; align-items: center; gap: 6px; margin-top: 6px; } .wp .g-when .rel { flex: none; width: 34px; } .wp .g-when input[type="date"] { flex: 1 1 120px; min-width: 0; } .wp .g-when input[type="time"] { flex: 0 1 104px; min-width: 0; } .wp .g-when select { flex: 1; }
+.wp .g-edit > .group, .wp .g-edit + .sec > select { margin-top: 8px; } .wp .g-edit .group > .cap { padding: 6px 10px 0; } .wp .g-out .nm { display: flex; align-items: center; gap: 8px; } .wp .g-out { flex-wrap: wrap; } .wp .g-out input { width: 100%; margin-top: 3px; } .wp .hint.warn { color: var(--bad); margin-top: 6px; }
+.wp .k-schedule .dot, .wp .dot.k-schedule { background: none; border: 2px solid var(--accent); height: 6px; }
+.wp.mobile .g-sum { flex-basis: 100%; }
+.wp .sec > .group + .btn { margin-top: 8px; }

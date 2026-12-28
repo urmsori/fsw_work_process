@@ -13,6 +13,8 @@
   };
   /* 링크는 입출력물에 건다. 작업 항목에만 거는 것은 사용자가 그렇게 말했을 때다. */
   body.link_here = { type: 'boolean', description: '사용자가 이 작업 항목의 입력이나 출력에만 링크를 걸라고 말했을 때만 true. 그때는 [이름](주소)로 적는다. 목록에 적지 않은 링크는 빠진다' };
+  const rows = description => ({ type: 'array', description, items: { type: 'object', properties: { row: { type: 'integer', description: '고치거나 뺄 줄의 번호. 1부터 센다' }, item: str('작업 항목의 영문 이름이나 id. 같은 것을 여러 줄에 적어도 된다'), start: str('시작. 2026-03-02나 2026-03-02 09:00. 비우면 날짜를 지운다'), end: str('종료. 날짜만 적으면 그날까지다'), state: { type: 'string', enum: ['', '진행', '완료'], description: '비우면 시작 전이다' },
+    outputs: { type: 'array', description: '실제로 만든 산출물의 링크', items: { type: 'object', properties: { name: str('작업 항목의 출력의 이름'), url: str('주소. 비우면 뺀다') }, required: ['name'] } }, remove: { type: 'boolean', description: 'true면 이 줄을 뺀다' } } } });
   const flag = d => ({ type: 'boolean', description: d });
   /* LLM에게 내어 주는 도구. 사용자가 편집기에서 하는 일을 모두 할 수 있어야 한다. */
   const TOOLS = [
@@ -32,6 +34,8 @@
       links: { type: 'array', description: '더할 링크. 있던 링크는 남는다', items: { type: 'object', properties: { url: str('주소'), name: str('링크의 이름. 없어도 된다. 사용자가 말하지 않았으면 비운다') }, required: ['url'] } },
       remove_links: list('뺄 링크의 주소') }, ['of']),
     fn('duplicate', '복제한다. 작업 항목은 여럿도 되고, 작업 프로세스는 하나를 통째로 복제한다.', { ids: list('복제할 것의 id'), type: str('작업 항목을 넣을 작업 유형의 id. 비우면 있던 곳에 넣는다'), en: str('작업 프로세스의 새 영문 이름'), ko: str('작업 프로세스의 새 국문 이름') }, ['ids']),
+    fn('schedule', '작업 일정을 새로 만든다. 작업 프로세스대로 일을 한 번 할 때마다 하나씩 만든다. 화면에 간트로 나온다. rows를 비우면 작업 항목을 모두 넣고, start가 있으면 하나에 하루씩 잡는다.', { process: str('작업 프로세스의 id'), en: str('영문 이름. 예: Bar 1.0'), ko: str('국문 이름. 예: Bar 1.0판'), desc: str('설명. 없어도 된다'), start: str('시작하는 날. 예: 2026-03-02'), rows: rows('넣을 줄. 비우면 작업 항목을 모두 넣는다') }, ['process', 'en', 'ko']),
+    fn('schedule_rows', '작업 일정의 줄을 더하거나 고치거나 뺀다. read로 줄의 번호를 먼저 본다. row가 있으면 그 줄에서 적은 것만 바뀌고, 없으면 새 줄이다.', { id: str('작업 일정의 id'), rows: rows('더하거나 고치거나 뺄 줄') }, ['id', 'rows']),
     fn('read_md', '문서 원본인 md를 읽는다. 자유롭게 적은 다른 제목까지 나온다.', { id: str('읽을 것의 id') }, ['id']),
     fn('write_md', '문서를 md로 통째로 고친다. 자유롭게 적는 제목을 더하거나 고치거나 지울 때 쓴다. read_md로 먼저 읽는다.', { id: str('고칠 것의 id'), md: str('md 전체. 첫 줄은 # 영문 이름, 둘째 줄은 국문 이름이다'), link_here: body.link_here }, ['id', 'md']),
     fn('read_file', '입력이나 출력에 달린 파일의 글을 읽는다.', { id: str('파일이 달린 것의 id'), file: str('파일 이름') }, ['id', 'file']),

@@ -7,11 +7,13 @@
   /* 입출력물의 설명을 두는 디렉토리. 작업 프로세스 바로 아래에 있고, 작업 페이즈가 아니다. */
   const SHELF = 'work_product', LINKS = '링크', REFER = '참고 작업 프로세스';
   /* 종류마다 따로 읽는 제목. 다른 종류에서는 자유로운 제목이다. */
-  const OWN = { product: LINKS, process: REFER };
-  const kids = n => [...(n.children || []), ...(n.products || [])];
+  /* 작업 페이즈가 아니면서 작업 프로세스 바로 아래에 있는 것. 디렉토리의 이름과, 나무에서 담는 곳의 이름이다. */
+  const SHELVES = { product: SHELF, schedule: 'work_schedule' }, HOLDS = { product: 'products', schedule: 'schedules' }, PLAN = '일정';
+  const OWN = { product: LINKS, process: REFER, schedule: PLAN };
+  const kids = n => [...(n.children || []), ...(n.products || []), ...(n.schedules || [])];
   /* 파일 하나로 된 것인가. 나머지는 README.md를 둔 디렉토리다. */
-  const isFile = n => n.kind === 'item' || n.kind === 'product';
-  const idIn = (parent, kind, name) => (kind === 'product' ? `${parent.id}/${SHELF}/${name}` : `${parent.id}/${name}`);
+  const isFile = n => n.kind === 'item' || !!SHELVES[n.kind];
+  const idIn = (parent, kind, name) => (SHELVES[kind] ? `${parent.id}/${SHELVES[kind]}/${name}` : `${parent.id}/${name}`);
   const ORDER = ['시점', '입력', '재입력', '출력', '작업 스텝', '순서'];
   /* 네모는 칸을 채울 만큼 크게 그린다. 칸에는 합치는 곳, 네모, 나누는 곳이 차례로 들어간다. */
   const COL_W = 320, TASK_X = 62, HEAD_W = 30, TASK_W = 196, TASK_H = 80, GW = 40, EV = 36, DATA_W = 36, DATA_H = 46;
@@ -63,6 +65,82 @@
     const rest = s.lines.filter(l => l.trim() && !/^\d+\.\s/.test(l));
     s.lines = ['', ...list.map((v, i) => `${i + 1}. ${v}`), '', ...(rest.length ? [...rest, ''] : [])];
   }
+  /* 작업 일정의 표. 모르는 칸은 more에 담아 그대로 둔다. */
+  const COLS = [['item', '작업 항목'], ['start', '시작'], ['end', '종료'], ['state', '상태'], ['out', '산출물']], DONE = '완료', DOING = '진행';
+  const cellsOf = l => l.trim().replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1').replace(/\\\|/g, '\u0001').split('|').map(c => c.replace(/\u0001/g, '|').trim());
+  const rowText = cells => '| ' + cells.map(c => String(c || '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|').trim()).join(' | ') + ' |';
+  const tableOf = doc => { const s = doc.sections.find(x => x.title === PLAN), l = s ? s.lines.filter(x => /^\s*\|/.test(x)) : []; return { s, head: l.length ? cellsOf(l[0]) : [], body: l.slice(1).filter(x => !/^[\s|:-]+$/.test(x) || !/-/.test(x)).map(cellsOf) }; };
+  function getRows(doc) {
+    const { head, body } = tableOf(doc);
+    if (!head.includes(COLS[0][1])) return [];
+    return body.filter(c => c.some(Boolean)).map(c => {
+      const r = {}, more = {}, at = t => c[head.indexOf(t)] || '';
+      COLS.forEach(([k, t]) => { r[k] = at(t); });
+      head.forEach((t, i) => { if (t && !COLS.some(x => x[1] === t) && c[i]) more[t] = c[i]; });
+      if (Object.keys(more).length) r.more = more;
+      return r;
+    });
+  }
+  function setRows(doc, rows) {
+    const { s: had, head: was } = tableOf(doc), trim = r => JSON.stringify([COLS.map(([k]) => String(r[k] || '').trim()), r.more || {}]);
+    if (had && was.includes(COLS[0][1]) && JSON.stringify(getRows(doc).map(trim)) === JSON.stringify(rows.map(trim))) return;
+    const head = was.includes(COLS[0][1]) ? was.slice() : [];
+    [...COLS.map(c => c[1]), ...rows.flatMap(r => Object.keys(r.more || {}))].forEach(t => { if (!head.includes(t)) head.push(t); });
+    const s = had || { title: PLAN, lines: [] };
+    if (!had) { gap(doc.sections.length ? doc.sections[doc.sections.length - 1].lines : doc.pre); doc.sections.push(s); }
+    const first = s.lines.findIndex(l => /^\s*\|/.test(l)), text = l => l.join('\n').replace(/^\n+|\n+$/g, ''), rest = l => l.filter(x => !/^\s*\|/.test(x));
+    const before = text(first < 0 ? s.lines : s.lines.slice(0, first)), after = text(first < 0 ? [] : rest(s.lines.slice(first)));
+    const key = t => (COLS.find(c => c[1] === t) || [])[0];
+    s.lines = ['', ...(before ? [before, ''] : []), rowText(head), rowText(head.map(() => '---')), ...rows.map(r => rowText(head.map(t => (key(t) ? r[key(t)] : (r.more || {})[t])))), '', ...(after ? [after, ''] : [])];
+  }
+  /* 날짜를 밀리초로 바꾼다. 시간대는 따지지 않는다. 종료에 날짜만 있으면 그날의 끝이다. 읽을 수 없으면 NaN, 비었으면 null이다. */
+  const DAY = 86400000;
+  function timeOf(text, end) {
+    text = String(text || '').trim();
+    if (!text) return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?$/.exec(text);
+    if (!m) return NaN;
+    const day = Date.UTC(+m[1], m[2] - 1, +m[3]), d = new Date(day);
+    if (d.getUTCMonth() !== m[2] - 1 || d.getUTCDate() !== +m[3] || +(m[4] || 0) > 23 || +(m[5] || 0) > 59) return NaN;
+    return m[4] ? day + (+m[4] * 60 + +m[5]) * 60000 : end ? day + DAY : day;
+  }
+  const timeText = (ms, clock, end) => { const t = new Date(clock || !end ? ms : ms - DAY).toISOString(); return clock ? `${t.slice(0, 10)} ${t.slice(11, 16)}` : t.slice(0, 10); };
+  /* 지금. 시간대를 뺀 이곳의 시각이다. */
+  const nowTime = (d = new Date()) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes());
+  /* 산출물 칸에 든 링크 */
+  const outLinks = text => [...String(text || '').matchAll(MDLINK)].map(m => ({ name: m[1].trim(), url: m[2].trim(), all: m[0] }));
+  function setOut(text, name, url) {
+    const had = outLinks(text).find(l => l.name === name), now = url ? withLink(name, url) : '';
+    if (had && now) return String(text).replace(had.all, () => now);
+    if (had) return String(text).replace(had.all, '').replace(/,\s*(?=,|$)/g, '').replace(/^\s*,\s*/, '').trim();
+    return now ? [String(text || '').trim(), now].filter(Boolean).join(', ') : String(text || '');
+  }
+  /* 작업 일정을 셈한다. 작업 항목을 찾고, 기간과 앞뒤와 산출물을 붙인다. 앞의 것은 표에서 위로 가장 가까운 줄이고, 위에 없으면 아래의 첫 줄이다. */
+  function planOf(ix, n, now = nowTime()) {
+    const proc = ix.processOf(n.id), byEn = {};
+    ix.items.filter(x => ix.processOf(x.id) === proc).forEach(x => { byEn[String(x.en).toLowerCase()] = x; });
+    const rows = (n.rows || []).map((r, i) => {
+      const item = byEn[r.item.toLowerCase()] || null, s = timeOf(r.start), e = timeOf(r.end, true), ok = v => v !== null && !Number.isNaN(v), links = outLinks(r.out);
+      const a = ok(s) ? s : ok(e) ? Math.floor((e - 1) / DAY) * DAY : null, b = ok(e) ? e : ok(s) ? (Math.floor(s / DAY) + 1) * DAY : null;
+      const outs = item ? [...new Set(item.outputs.map(inName))].map(name => ({ name, url: (links.find(l => l.name === name) || {}).url || '' })) : [];
+      return { i, r, item, ko: item ? item.ko : r.item, a, b: b !== null && b < a ? a : b, open: a !== null && !(ok(s) && ok(e)), bad: Number.isNaN(s) || Number.isNaN(e), back: ok(s) && ok(e) && e < s,
+        done: r.state === DONE, late: r.state !== DONE && ok(e) && e < now, outs, links: links.filter(l => !outs.some(o => o.name === l.name)) };
+    });
+    rows.forEach(x => {
+      x.prev = !x.item ? [] : ix.refs(x.item).map(id => { const same = rows.filter(y => y.item && y.item.id === id); return same.filter(y => y.i < x.i).pop() || same[0]; }).filter(Boolean).map(y => y.i);
+      x.early = x.prev.filter(i => x.a !== null && rows[i].b !== null && rows[i].b > x.a && Math.floor((rows[i].b - 1) / DAY) > Math.floor(x.a / DAY));
+    });
+    const dated = rows.filter(x => x.a !== null), need = rows.flatMap(x => x.outs), done = rows.filter(x => x.done).length;
+    return { rows, done, total: rows.length, rate: rows.length ? Math.floor(done / rows.length * 100) : 0, late: rows.filter(x => x.late).length, need: need.length, got: need.filter(o => o.url).length,
+      a: dated.length ? Math.min(...dated.map(x => x.a)) : null, b: dated.length ? Math.max(...dated.map(x => x.b)) : null };
+  }
+  /* 새 작업 일정의 줄. 작업 항목을 입력이 정한 차례로 놓는다. 시작하는 날이 있으면 하나에 하루씩 잡고, 앞의 것이 끝난 다음 날에 시작한다. */
+  function firstRows(ix, proc, start) {
+    const list = [], depth = {}, deep = (n, seen) => (depth[n.id] !== undefined ? depth[n.id] : seen.includes(n.id) ? 0 : (depth[n.id] = Math.max(-1, ...ix.refs(n).map(r => deep(ix.byId[r], seen.concat(n.id)))) + 1));
+    proc.children.forEach(ph => ph.children.forEach(t => list.push(...t.children)));
+    const at = timeOf(start), day = n => (at === null || Number.isNaN(at) ? '' : timeText(at + deep(n, []) * DAY));
+    return list.map((n, i) => ({ n, i, d: deep(n, []) })).sort((x, y) => x.d - y.d || x.i - y.i).map(({ n }) => ({ item: n.en, start: day(n), end: day(n), state: '', out: '' }));
+  }
   /* 도구가 읽는 제목은 ORDER의 여섯이다. 다른 제목은 설명이라 그대로 둔다. */
   const noteText = s => s.lines.map(l => l.replace(/\s+$/, '')).join('\n').replace(/^\n+|\n+$/g, '');
   const getNotes = doc => doc.sections.filter(s => !ORDER.includes(s.title)).map(s => ({ title: s.title, text: noteText(s) }));
@@ -86,7 +164,7 @@
   const ordered = n => ['process', 'phase', 'type'].includes(n.kind);
   /* 작업 항목이나 작업 페이즈에 적힌 것을 문서로 옮긴다. 없는 절은 제목도 적지 않는다. */
   /* 새 문서의 글. */
-  const blankDoc = (kind, f) => `# ${f.en}\n${f.ko}\n${f.desc ? `\n${f.desc}\n` : ''}` + (kind === 'item' ? '\n## 입력\n\n## 출력\n' : '');
+  const blankDoc = (kind, f) => `# ${f.en}\n${f.ko}\n${f.desc ? `\n${f.desc}\n` : ''}` + (kind === 'item' ? '\n## 입력\n\n## 출력\n' : kind === 'schedule' ? `\n## ${PLAN}\n\n${rowText(COLS.map(c => c[1]))}\n${rowText(COLS.map(() => '---'))}\n` : '');
   function toDoc(n, doc, lists) {
     doc.h1 = n.en; doc.ko = n.ko; setDesc(doc, n.desc);
     if (lists) {
@@ -101,6 +179,7 @@
     /* 맨 위 README.md는 정의를 적는 곳이라 건드리지 않는다. */
     if (n.kind !== 'root') setNotes(doc, n.notes || [], OWN[n.kind] || '');
     if (n.kind === 'product') setList(doc, LINKS, n.links || []);
+    if (n.kind === 'schedule') setRows(doc, n.rows || []);
     /* 참고할 것이 없으면 제목도 적지 않는다. 목록이 아닌 글이 있으면 그대로 둔다. */
     if (n.kind === 'process') { const s = doc.sections.find(x => x.title === REFER); if ((n.refer || []).length || (s && s.lines.some(l => l.trim() && !l.startsWith('- ')))) setList(doc, REFER, n.refer || []); else doc.sections = doc.sections.filter(x => x !== s); }
     return doc;
@@ -126,6 +205,7 @@
     /* 시점은 순서와 다른 축이다. 글로만 적는다. */
     n.when = getList(doc, '시점').map(text => ({ text }));
     n.inputs = getList(doc, '입력'); n.reinputs = getList(doc, '재입력'); n.outputs = getList(doc, '출력'); n.steps = getSteps(doc); n.order = ordered(n) ? getSteps(doc, '순서') : []; n.notes = n.kind === 'root' ? [] : getNotes(doc); if (n.kind === 'product') { n.links = getList(doc, LINKS); n.notes = n.notes.filter(x => x.title !== LINKS); } if (n.kind === 'process') { n.refer = getList(doc, REFER); n.notes = n.notes.filter(x => x.title !== REFER); } n.children = n.children || [];
+    if (n.kind === 'schedule') { n.rows = getRows(doc); n.notes = n.notes.filter(x => x.title !== PLAN); }
     return n;
   }
 
@@ -153,7 +233,7 @@
     const ix = { byId: {}, parent: {}, succs: {}, loose: [], all: [], items: [], io: () => ({ producer: {}, consumers: {} }) };
     if (!data) return ix;
     /* 만든 차례나 읽은 차례와 상관없이 같은 문서에서 같은 그림이 나오게, 정한 차례로 센다. */
-    const base = c => (c.kind === 'product' ? 100 : c.kind === 'type' && TYPE_ORDER.includes(c.name) ? TYPE_ORDER.indexOf(c.name) : 99);
+    const base = c => (c.kind === 'schedule' ? 101 : c.kind === 'product' ? 100 : c.kind === 'type' && TYPE_ORDER.includes(c.name) ? TYPE_ORDER.indexOf(c.name) : 99);
     (function walk(n, p) { ix.byId[n.id] = n; if (p) ix.parent[n.id] = p.id; kids(n).slice().sort((a, b) => base(a) - base(b) || (a.id < b.id ? -1 : 1)).forEach(c => walk(c, n)); })(data, null);
     ix.all = Object.values(ix.byId);
     ix.ancestors = id => { const a = []; for (let x = id; x; x = ix.parent[x]) a.unshift(x); return a; };
@@ -246,8 +326,8 @@
     return (ix.succs[from] || []).some(s => reaches(ix, s, to, seen));
   }
   /* 두 모습을 견준다. 달라진 칸과 줄만 돌려준다. */
-  const FIELDS = [['ko', '국문 이름'], ['en', '영문 이름'], ['desc', '설명'], ['when', '시점'], ['inputs', '입력'], ['reinputs', '재입력'], ['steps', '작업 스텝'], ['outputs', '출력'], ['links', '링크'], ['refer', REFER], ['order', '순서'], ['notes', '다른 제목']];
-  const linesOf = (n, key) => { const v = n && n[key]; return !v || !v.length ? [] : typeof v === 'string' ? v.split('\n') : key === 'when' ? v.map(w => w.text) : key === 'order' ? [v.map((x, i) => `${i + 1}. ${x}`).join('  ')] : key === 'notes' ? v.flatMap(x => ['## ' + x.title, ...String(x.text || '').split('\n').filter(Boolean)]) : v; };
+  const FIELDS = [['ko', '국문 이름'], ['en', '영문 이름'], ['desc', '설명'], ['rows', PLAN], ['when', '시점'], ['inputs', '입력'], ['reinputs', '재입력'], ['steps', '작업 스텝'], ['outputs', '출력'], ['links', '링크'], ['refer', REFER], ['order', '순서'], ['notes', '다른 제목']];
+  const linesOf = (n, key) => { const v = n && n[key]; return !v || !v.length ? [] : typeof v === 'string' ? v.split('\n') : key === 'when' ? v.map(w => w.text) : key === 'rows' ? v.map(r => [r.item, [r.start, r.end].filter(Boolean).join(' ~ '), r.state, r.out, ...Object.entries(r.more || {}).map(x => x.join(' '))].filter(Boolean).join(' · ')) : key === 'order' ? [v.map((x, i) => `${i + 1}. ${x}`).join('  ')] : key === 'notes' ? v.flatMap(x => ['## ' + x.title, ...String(x.text || '').split('\n').filter(Boolean)]) : v; };
   /* 줄마다 견준다. 달라진 줄만 돌려준다. */
   function lineDiff(a, b) {
     const t = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1)), out = [];
@@ -287,7 +367,7 @@
       const say = msg => out.push({ id: n.id, msg });
       if (n.doc.head === false) say('첫 줄이 `# 영문 이름`이 아닙니다');
       if (!String(n.ko || '').trim() || /^#/.test(n.ko)) say('둘째 줄에 국문 이름이 없습니다');
-      if (OWN[n.kind]) {
+      if (OWN[n.kind] && n.kind !== 'schedule') {
         const bad = (n.doc.sections.filter(x => x.title === OWN[n.kind]).flatMap(x => x.lines)).find(l => l.trim() && !l.startsWith('- '));
         if (bad !== undefined) say(`\`## ${OWN[n.kind]}\`에 \`- \`로 시작하지 않는 줄이 있습니다 (${bad.trim().slice(0, 20)})`);
       }
@@ -308,6 +388,17 @@
         if (had.has(x.ko)) out.push({ id: x.id, msg: `\`${x.ko}\`를 설명하는 문서가 둘입니다` });
         else if (!used.has(x.ko)) out.push({ id: x.id, msg: '이 이름을 입력이나 출력에 적은 곳이 없습니다. 국문 이름을 입력이나 출력의 이름과 같게 적으세요' });
         had.add(x.ko);
+      });
+    });
+    /* 작업 일정의 표. 끝난 줄의 작업 항목은 나중에 없어져도 된다. */
+    ix.all.filter(n => n.kind === 'schedule').forEach(n => {
+      const say = msg => out.push({ id: n.id, msg }), { head } = n.doc ? tableOf(n.doc) : { head: [COLS[0][1]] };
+      if (!head.includes(COLS[0][1])) return say(`\`## ${PLAN}\`에 \`${COLS[0][1]}\` 칸이 있는 표가 없습니다`);
+      planOf(ix, n).rows.forEach(x => {
+        const at = `${x.i + 1}번째 줄`;
+        if (!x.item && !x.done) say(`${at}의 \`${x.r.item}\`가 이 작업 프로세스에 없습니다. 작업 항목의 영문 이름을 적으세요`);
+        if (x.bad) say(`${at}(${x.ko})의 날짜를 읽을 수 없습니다. \`2026-03-02\`나 \`2026-03-02 09:00\`처럼 적으세요`);
+        else if (x.back) say(`${at}(${x.ko})의 종료가 시작보다 앞입니다`);
       });
     });
     /* 참고 작업 프로세스에는 다른 작업 프로세스의 국문 이름을 적는다. */
@@ -841,5 +932,5 @@
     return out.join('\n');
   }
 
-  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, LINKS, REFER, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, SHELVES, HOLDS, COLS, DONE, DOING, DAY, getRows, setRows, timeOf, timeText, nowTime, outLinks, setOut, planOf, firstRows, LINKS, REFER, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });

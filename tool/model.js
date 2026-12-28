@@ -18,7 +18,8 @@ function exportTree(data) {
   const pick = n => ({ id: n.id, kind: n.kind, name: n.name, en: n.en, ko: n.ko, desc: n.desc || '',
     when: (n.when || []).filter(w => w.text).map(w => ({ text: w.text })), inputs: (n.inputs || []).slice(), reinputs: (n.reinputs || []).slice(), outputs: (n.outputs || []).slice(), steps: (n.steps || []).slice(), order: (n.order || []).slice(),
     notes: (n.notes || []).map(x => ({ title: x.title, text: x.text })), links: n.kind === 'product' ? (n.links || []).slice() : undefined, refer: n.kind === 'process' ? (n.refer || []).slice() : undefined,
-    children: (n.children || []).map(pick), products: (n.products || []).length ? n.products.map(pick) : undefined });
+    rows: n.kind === 'schedule' ? (n.rows || []).map(r => Object.assign({}, r)) : undefined,
+    children: (n.children || []).map(pick), products: (n.products || []).length ? n.products.map(pick) : undefined, schedules: (n.schedules || []).length ? n.schedules.map(pick) : undefined });
   return { format: IO_FORMAT, version: 1, root: pick(data) };
 }
 /* src에 맞추려면 무엇을 만들고 지워야 하는지 찾는다. 이름이 같은 것을 같은 것으로 본다. */
@@ -36,18 +37,18 @@ function planTree(data, src, opt) {
       pairs.push({ s: c, n: m || null, up: s, kind: IO_KINDS[depth] });
       if (depth + 1 < IO_KINDS.length) walk(c, m, depth + 1);
     });
-    /* 입출력물 */
-    if (s.kind === 'process') {
-      (s.products || []).forEach(c => { const m = n ? (n.products || []).find(x => !used.has(x) && alike(x, c, true)) : null; if (m) used.add(m); pairs.push({ s: c, n: m || null, up: s, kind: 'product' }); });
-      if (n && all) (n.products || []).filter(x => !used.has(x)).forEach(x => drop.push(x));
-    }
+    /* 입출력물과 작업 일정 */
+    if (s.kind === 'process') Object.entries(WP.HOLDS).forEach(([kind, at]) => {
+      (s[at] || []).forEach(c => { const m = n ? (n[at] || []).find(x => !used.has(x) && alike(x, c, true)) : null; if (m) used.add(m); pairs.push({ s: c, n: m || null, up: s, kind }); });
+      if (n && all) (n[at] || []).filter(x => !used.has(x)).forEach(x => drop.push(x));
+    });
     if (n) n.children.filter(x => !used.has(x) && (all || x.kind === 'item')).forEach(x => drop.push(x));
   })(src, data, 0);
   return { src, pairs, drop, files: !!(opt && opt.files), renamed: [] };
 }
-/* 만든 것을 위쪽에 넣고 뺀다. 입출력물은 작업 페이즈와 따로 둔다. */
-const shelve = (up, n) => { if (n.kind === 'product') { up.products = [...(up.products || []), n].sort((a, b) => (a.id < b.id ? -1 : 1)); } else up.children.push(n); };
-const unshelve = (up, n) => { if (n.kind === 'product') up.products = (up.products || []).filter(x => x !== n); else up.children = up.children.filter(x => x !== n); };
+/* 만든 것을 위쪽에 넣고 뺀다. 입출력물과 작업 일정은 작업 페이즈와 따로 둔다. */
+const shelve = (up, n) => { const at = WP.HOLDS[n.kind]; if (at) { up[at] = [...(up[at] || []), n].sort((a, b) => (a.id < b.id ? -1 : 1)); } else up.children.push(n); };
+const unshelve = (up, n) => { const at = WP.HOLDS[n.kind]; if (at) up[at] = (up[at] || []).filter(x => x !== n); else up.children = up.children.filter(x => x !== n); };
 /* 디렉토리의 이름을 바꾼다. 안에 든 것의 id도 함께 바뀐다. */
 async function renameDir(store, up, n, name) {
   const old = n.id, id = WP.idIn(up, n.kind, name), rank = x => { const i = n.kind === 'type' ? TYPE_ORDER.indexOf(x.name) : -1; return i < 0 ? 99 : i; };
@@ -67,7 +68,9 @@ async function applyPlan(data, store, plan) {
     if (held) { let free = held.name + '_'; while (up.children.some(x => x.name === free)) free += '_'; plan.renamed.push(await renameDir(store, up, held, free)); }
     plan.renamed.push(await renameDir(store, up, p.n, p.s.name));
   }
-  for (const p of plan.pairs) {
+  /* Confluence에는 아직 작업 일정을 두지 않는다. */
+  const pairs = plan.pairs.filter(p => !(store.titled && p.kind === 'schedule'));
+  for (const p of pairs) {
     const up = local.get(p.up), c = p.s;
     let n = p.n;
     if (!n) {
@@ -78,6 +81,7 @@ async function applyPlan(data, store, plan) {
     }
     const want = { ko: c.ko, desc: c.desc || '', inputs: c.inputs || [], reinputs: c.reinputs || [], outputs: c.outputs || [], steps: c.steps || [], notes: c.notes || [] };
     if (n.kind === 'product') want.links = c.links || [];
+    if (n.kind === 'schedule') want.rows = (c.rows || []).map(r => Object.assign({}, r));
     if (n.kind === 'process' && c.refer) want.refer = c.refer;
     if (!store.titled) want.en = c.en;
     /* 순서를 모르는 예전 파일이면 있던 순서를 그대로 둔다. */
@@ -89,7 +93,7 @@ async function applyPlan(data, store, plan) {
     });
     local.set(c, n); map[c.id] = n.id;
   }
-  for (const p of plan.pairs) {
+  for (const p of pairs) {
     const n = local.get(p.s), when = (p.s.when || []).filter(w => w.text).map(w => ({ text: w.text }));
     if (!same(n.when || [], when)) { n.when = when; touched.add(n); }
   }
@@ -223,7 +227,7 @@ function folderStore(handle, opt) {
   const fill = async (parent, kind, next) => {
     const found = [];
     for await (const [name, h] of parent.h.dir.entries()) {
-      if (kind === 'item' ? h.kind === 'file' && name.endsWith('.md') && name !== 'README.md' : h.kind === 'directory' && (kind !== 'phase' || name !== WP.SHELF)) found.push([name.replace(/\.md$/, ''), h]);
+      if (kind === 'item' ? h.kind === 'file' && name.endsWith('.md') && name !== 'README.md' : h.kind === 'directory' && (kind !== 'phase' || !Object.values(WP.SHELVES).includes(name))) found.push([name.replace(/\.md$/, ''), h]);
     }
     /* 여럿을 함께 읽는다. 하나씩 읽으면 문서가 많을 때 느리다. 순서는 이름순 그대로다. */
     const got = await Promise.all(found.sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(async ([name, h]) => {
@@ -260,19 +264,21 @@ function folderStore(handle, opt) {
           await fill(phase, 'type', type => fill(type, 'item'));
           phase.children.sort((a, b) => rank(a) - rank(b));
         });
-        const dir = await child(proc.h.dir, WP.SHELF), names = [], at = `${proc.h.at}/${WP.SHELF}`;
-        if (!dir) return;
+        for (const [kind, shelf] of Object.entries(WP.SHELVES)) {
+        const dir = await child(proc.h.dir, shelf), names = [], at = `${proc.h.at}/${shelf}`;
+        if (!dir) continue;
         for await (const [name, h] of dir.entries()) if (h.kind === 'file' && name.endsWith('.md') && name !== 'README.md') names.push(name.replace(/\.md$/, ''));
-        proc.products = await Promise.all(names.sort().map(async name => fromDoc(parse(await read(dir, name + '.md')), { id: WP.idIn(proc, 'product', name), kind: 'product', h: { dir, at } })));
+        proc[WP.HOLDS[kind]] = await Promise.all(names.sort().map(async name => fromDoc(parse(await read(dir, name + '.md')), { id: WP.idIn(proc, kind, name), kind, h: { dir, at } })));
+        }
       });
       return root;
     },
     save: (n, ix) => write(n.h.dir, fileName(n), text(n, ix)),
     async create(parent, n) {
-      if (n.kind === 'product') {
-        const dir = await parent.h.dir.getDirectoryHandle(WP.SHELF, { create: true });
+      if (WP.SHELVES[n.kind]) {
+        const shelf = WP.SHELVES[n.kind], dir = await parent.h.dir.getDirectoryHandle(shelf, { create: true });
         await write(dir, n.name + '.md', serialize(n.doc));
-        return { dir, at: `${parent.h.at}/${WP.SHELF}` };
+        return { dir, at: `${parent.h.at}/${shelf}` };
       }
       if (n.kind !== 'item') {
         const dir = await parent.h.dir.getDirectoryHandle(n.name, { create: true });
@@ -285,7 +291,7 @@ function folderStore(handle, opt) {
     /* 작업 항목은 파일을, 나머지는 디렉토리를 통째로 지운다. */
     remove: n => (WP.isFile(n) ? n.h.dir.removeEntry(n.name + '.md') : n.h.up.removeEntry(n.name, { recursive: true })),
     async move(n, type, name) {
-      if (n.kind === 'product') { await write(n.h.dir, name + '.md', serialize(n.doc)); await n.h.dir.removeEntry(n.name + '.md'); return n.h; }
+      if (WP.SHELVES[n.kind]) { await write(n.h.dir, name + '.md', serialize(n.doc)); await n.h.dir.removeEntry(n.name + '.md'); return n.h; }
       await write(type.h.dir, name + '.md', serialize(n.doc));
       await n.h.dir.removeEntry(n.name + '.md');
       /* 링크한 파일은 옮긴 곳에도 둔다. 다른 작업 항목이 같이 쓸 수 있어 원래 것은 그대로 둔다. */
@@ -317,7 +323,7 @@ function folderStore(handle, opt) {
       const place = async (x, d, over, at) => {
         x.h = { dir: d, up: over, at };
         for (const c of x.children || []) if (c.kind === 'item') c.h = { dir: d, at }; else await place(c, await d.getDirectoryHandle(c.name), d, `${at}/${c.name}`);
-        if ((x.products || []).length) { const s = await d.getDirectoryHandle(WP.SHELF); x.products.forEach(c => { c.h = { dir: s, at: `${at}/${WP.SHELF}` }; }); }
+        for (const [kind, shelf] of Object.entries(WP.SHELVES)) { const l = x[WP.HOLDS[kind]] || []; if (!l.length) continue; const s = await d.getDirectoryHandle(shelf); l.forEach(c => { c.h = { dir: s, at: `${at}/${shelf}` }; }); }
       };
       await place(n, dir, up.h.dir, `${up.h.at}/${name}`);
     },

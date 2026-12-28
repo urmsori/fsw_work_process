@@ -37,14 +37,16 @@ async function config(o) {
   return { env: { base: String(c.base).replace(/\/$/, ''), id: String(c.pageId), headers: { Authorization: 'Bearer ' + token } } };
 }
 
+/* 작업 일정은 아직 Confluence와 맞추지 않는다. 여기서 빼면 양쪽 어디에서도 건드리지 않는다. */
+const kids = n => WP.kids(n).filter(c => c.kind !== 'schedule');
 /* 나무를 이름 경로로 편다. 양쪽의 ID가 달라도 영문 이름이 같으면 같은 것이다. */
 /* 입출력물은 작업 페이즈와 이름이 겹쳐도 갈리게 앞에 ~를 붙인다. */
 const keyOf = (k, c) => (k ? k + '/' : '') + (c.kind === 'product' ? '~' : '') + M.slug(c.en);
 function flat(root) {
   const key = {}, out = {}, order = [];
-  (function walk(n, k) { WP.kids(n).forEach(c => { const ck = keyOf(k, c); key[c.id] = ck; walk(c, ck); }); })(root, '');
+  (function walk(n, k) { kids(n).forEach(c => { const ck = keyOf(k, c); key[c.id] = ck; walk(c, ck); }); })(root, '');
   (function walk(n) {
-    WP.kids(n).forEach(c => {
+    kids(n).forEach(c => {
       out[key[c.id]] = { kind: c.kind, name: c.name, en: c.en, ko: c.ko || c.en, desc: c.desc || '',
         when: (c.when || []).filter(w => w.text).map(w => ({ text: w.text })),
         inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), order: (c.order || []).slice(), links: (c.links || []).slice(), refer: (c.refer || []).slice(), notes: (c.notes || []).map(x => ({ title: x.title, text: x.text })) };
@@ -55,7 +57,7 @@ function flat(root) {
 }
 function flatNodes(root) {
   const out = {};
-  (function walk(n, k) { WP.kids(n).forEach(c => { const ck = keyOf(k, c); out[ck] = c; walk(c, ck); }); })(root, '');
+  (function walk(n, k) { kids(n).forEach(c => { const ck = keyOf(k, c); out[ck] = c; walk(c, ck); }); })(root, '');
   return out;
 }
 const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || [], v.order || [], v.links || [], v.refer || []]) : '');
@@ -159,7 +161,9 @@ async function apply(choices, message, o = HERE) {
   }
   const log = [];
   const run = async (store, data, save, all) => {
-    const touched = await M.applyPlan(data, store, M.planTree(data, root, { dropAll: true })), ix = WP.index(data);
+    const plan = M.planTree(data, root, { dropAll: true });
+    plan.drop = plan.drop.filter(n => n.kind !== 'schedule');
+    const touched = await M.applyPlan(data, store, plan), ix = WP.index(data);
     for (const n of new Set(all ? [...touched, ...ix.all.filter(M.linkable)] : touched)) await store.save(n, ix);
     return save(ix);
   };
