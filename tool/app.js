@@ -1,6 +1,6 @@
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.46.0';
+const VER = '0.47.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = /*DATA*/null;
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -1429,7 +1429,6 @@ function aiRow(proc, r, was) {
 const AI_DO = {
   schedule: async a => {
     canWrite();
-    if (store.titled) throw new Error('Confluence에는 아직 작업 일정을 둘 수 없다. PC에서 폴더를 열어 만든다.');
     const at = need(a.process), proc = ix.byId[ix.processOf(at.id)], list = Array.isArray(a.rows) ? a.rows.map(r => aiRow(proc, r || {})) : null, start = String(a.start || '').trim();
     if (!proc) throw new Error('process에는 작업 프로세스의 id를 적는다.');
     if (start && !(WP.timeOf(start) > 0)) throw new Error('start는 2026-03-02처럼 적는다.');
@@ -1908,7 +1907,7 @@ const CMD = {
   create: { label: () => { const s = spot(one()); return s && s.kind ? `여기에 새 ${KIND[s.kind]}` : '여기에 새로 만들기'; }, key: 'A',
     why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? (one() ? (one().kind === 'schedule' ? '작업 항목은 속성에서 넣습니다. 새 작업 일정은 S로 만듭니다.' : '입출력물은 그것을 적은 입력이나 출력에서 만들어야 합니다.') : '하나만 선택해야 합니다.') : ''); },
     run: () => { const s = spot(one()); return createNode(s.parent, s.kind); } },
-  newSched: { label: '새 작업 일정', key: 'S', why: () => lock() || (store.titled ? 'Confluence에는 아직 작업 일정을 둘 수 없습니다. PC에서 폴더를 열어 만드세요.' : procOf() ? '' : '작업 프로세스가 없습니다.'), run: newSchedule },
+  newSched: { label: '새 작업 일정', key: 'S', why: () => lock() || (procOf() ? '' : '작업 프로세스가 없습니다.'), run: newSchedule },
   next: { label: '받는 작업 항목 만들어 연결', why: () => lock() || (one() && one().kind === 'item' ? '' : '작업 항목 하나를 선택해야 합니다.'), run: async () => { const n = one(); if (!(n.outputs || []).length) { if (!(await newOutput(n, '새 작업 항목'))) return undefined; await commit([n]); } return createNode(ix.byId[ix.parent[n.id]], 'item', { inputs: n.outputs.map(WP.inName) }); } },
   dup: { label: () => n_('복제'), key: 'Ctrl+D', why: () => lock() || some() || (targets().length === 1 && targets()[0].kind === 'process' ? '' : targets().every(n => n.kind === 'item') ? '' : '작업 항목이나 작업 프로세스 하나에만 쓸 수 있습니다.'), run: () => duplicate(targets()) },
   copy: { label: () => n_('복사'), key: 'Ctrl+C', why: () => lock() || some() || itemsOnly(), run: () => clipSet(false) },
@@ -2497,7 +2496,7 @@ function issueRow(n, i, r, can) {
 const openMark = (n, url, say = '산출물 열기') => el('button', { class: 'lnk', title: url, 'aria-label': say, onclick: () => openLink(n, url) }, '\u2197');
 /* 작업 프로세스의 속성에 나오는 작업 일정 목록 */
 function schedPart(n) {
-  const l = n.schedules || [], can = !lock() && !(store && store.titled);
+  const l = n.schedules || [], can = !lock();
   return l.length || can ? part('작업 일정', { n: l.length, hint: '이 작업 프로세스대로 일을 할 때마다 하나씩 만듭니다. 무엇을 언제 하는지 간트로 봅니다.' }, l.length ? el('div', { class: 'group' }, l.map(s => { const p = WP.planOf(ix, s); return el('div', { class: 'row1' }, link(s.id), el('span', { class: 'meta' + (p.late ? ' ext' : '') }, `${p.rate}%${p.late ? ` · 늦은 것 ${p.late}` : ''}`)); })) : '', can ? el('button', { class: 'btn', title: 'S', onclick: () => run('newSched') }, '새 작업 일정') : '') : '';
 }
 

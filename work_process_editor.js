@@ -97,6 +97,7 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
   const cellsOf = l => l.trim().replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1').replace(/\\\|/g, '\u0001').split('|').map(c => c.replace(/\u0001/g, '|').trim());
   const rowText = cells => '| ' + cells.map(c => String(c || '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|').trim()).join(' | ') + ' |';
   const tableOf = doc => { const s = doc.sections.find(x => x.title === PLAN), l = s ? s.lines.filter(x => /^\s*\|/.test(x)) : []; return { s, head: l.length ? cellsOf(l[0]) : [], body: l.slice(1).filter(x => !/^[\s|:-]+$/.test(x) || !/-/.test(x)).map(cellsOf) }; };
+  const isPlan = doc => tableOf(doc).head.includes(COLS[0][1]);
   function getRows(doc) {
     const { head, body } = tableOf(doc);
     if (!head.includes(COLS[0][1])) return [];
@@ -108,6 +109,8 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
       return r;
     });
   }
+  /* 견줄 때 쓰는 줄. 다른 칸은 적힌 차례가 달라도 같은 것으로 본다. */
+  const plainRows = rows => (rows || []).map(r => { const v = {}; COLS.forEach(([k]) => { v[k] = String(r[k] || '').trim(); }); const more = Object.entries(r.more || {}).filter(x => x[1]).sort((a, b) => (a[0] < b[0] ? -1 : 1)); if (more.length) v.more = Object.fromEntries(more); return v; });
   function setRows(doc, rows) {
     const { s: had, head: was } = tableOf(doc), trim = r => JSON.stringify([COLS.map(([k]) => String(r[k] || '').trim()), r.more || {}]);
     if (had && was.includes(COLS[0][1]) && JSON.stringify(getRows(doc).map(trim)) === JSON.stringify(rows.map(trim))) return;
@@ -970,7 +973,7 @@ function(e){const t=Se('<a href="http://bpmn.io" target="_blank" class="bjs-powe
     return out.join('\n');
   }
 
-  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, SHELVES, HOLDS, COLS, DONE, DOING, DAY, getRows, setRows, timeOf, timeText, nowTime, outLinks, issueOf, setOut, planOf, firstRows, LINKS, REFER, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, SHELVES, HOLDS, COLS, DONE, DOING, DAY, isPlan, plainRows, getRows, setRows, timeOf, timeText, nowTime, outLinks, issueOf, setOut, planOf, firstRows, LINKS, REFER, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });
 
 }).call(window);
@@ -986,8 +989,8 @@ const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
 const NAME = 'Work Process Editor';
 const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 const linkable = n => n.kind === 'item' || n.kind === 'phase';
-/* 입력과 출력에 링크한 파일의 이름들 */
-const filesOf = n => [...new Set([...(n.links || []), ...(n.inputs || []), ...(n.reinputs || []), ...(n.outputs || [])].map(t => WP.fileOfLink(WP.linkOf(t))).filter(Boolean))];
+/* 입력과 출력과 산출물에 링크한 파일의 이름들 */
+const filesOf = n => [...new Set([...(n.links || []), ...(n.inputs || []), ...(n.reinputs || []), ...(n.outputs || [])].map(WP.linkOf).concat((n.rows || []).flatMap(r => WP.outLinks(r.out).map(l => l.url))).map(u => WP.fileOfLink(u)).filter(Boolean))];
 
 /* 내보내기와 가져오기. 폴더와 Confluence가 같은 모양을 주고받는다. */
 const IO_KINDS = ['process', 'phase', 'type', 'item'], IO_FORMAT = 'fsw_work_process';
@@ -1045,8 +1048,7 @@ async function applyPlan(data, store, plan) {
     if (held) { let free = held.name + '_'; while (up.children.some(x => x.name === free)) free += '_'; plan.renamed.push(await renameDir(store, up, held, free)); }
     plan.renamed.push(await renameDir(store, up, p.n, p.s.name));
   }
-  /* Confluence에는 아직 작업 일정을 두지 않는다. */
-  const pairs = plan.pairs.filter(p => !(store.titled && p.kind === 'schedule'));
+  const pairs = plan.pairs;
   for (const p of pairs) {
     const up = local.get(p.up), c = p.s;
     let n = p.n;
@@ -1064,7 +1066,7 @@ async function applyPlan(data, store, plan) {
     /* 순서를 모르는 예전 파일이면 있던 순서를 그대로 둔다. */
     if (c.order && WP.ordered(n)) want.order = c.order;
     Object.keys(want).forEach(k => {
-      if (same(n[k] || (Array.isArray(want[k]) ? [] : ''), want[k])) return;
+      if (k === 'rows' ? same(WP.plainRows(n.rows), WP.plainRows(want.rows)) : same(n[k] || (Array.isArray(want[k]) ? [] : ''), want[k])) return;
       n[k] = Array.isArray(want[k]) ? want[k].slice() : want[k]; touched.add(n);
       if (k === 'ko') renamed.push(n);
     });
@@ -1490,11 +1492,16 @@ function confluenceStore(env) {
     count += kids.length;
     if (count > MAX_PAGES) throw new Error(`페이지가 ${MAX_PAGES}개를 넘습니다.`);
     parent.children = await pool(kids, async k => nodeOf(await fresh(k.id), parent, KINDS[depth]));
-    /* 작업 프로세스 아래의 페이지에 `## 링크`가 있고 입력과 출력이 없으면 입출력물이다. */
+    /* 작업 프로세스 아래의 페이지에 `## 링크`가 있고 입력과 출력이 없으면 입출력물이다. `## 일정`에 작업 항목 칸이 있는 표가 있으면 작업 일정이다. */
     if (KINDS[depth] === 'phase') {
-      const has = (n, t) => !!n.doc && n.doc.sections.some(x => x.title === t), is = n => has(n, WP.LINKS) && !has(n, '입력') && !has(n, '출력');
-      const shelf = parent.children.filter(is).map(n => Object.assign(fromDoc(n.doc, { id: WP.idIn(parent, 'product', slug(n.en)), kind: 'product', h: n.h }), { en: n.en, ko: n.ko, path: n.path, url: n.url }));
-      if (shelf.length) { parent.children = parent.children.filter(n => !is(n)); parent.products = shelf.sort((a, b) => (a.id < b.id ? -1 : 1)); }
+      const has = (n, t) => !!n.doc && n.doc.sections.some(x => x.title === t), io = n => has(n, '입력') || has(n, '출력');
+      const kindOf = n => (!n.doc || io(n) ? '' : has(n, WP.LINKS) ? 'product' : WP.isPlan(n.doc) ? 'schedule' : '');
+      const all = parent.children.map(n => [n, kindOf(n)]);
+      Object.entries(WP.HOLDS).forEach(([kind, at]) => {
+        const shelf = all.filter(x => x[1] === kind).map(([n]) => Object.assign(fromDoc(n.doc, { id: WP.idIn(parent, kind, slug(n.en)), kind, h: n.h }), { en: n.en, ko: n.ko, path: n.path, url: n.url }));
+        if (shelf.length) parent[at] = shelf.sort((a, b) => (a.id < b.id ? -1 : 1));
+      });
+      parent.children = all.filter(x => !x[1]).map(x => x[0]);
     }
     if (KINDS[depth] === 'type') {
       const rank = t => { const i = TYPE_ORDER.findIndex(x => t.name === x || t.name.endsWith('_' + x)); return i < 0 ? 99 : i; };
@@ -1802,7 +1809,7 @@ return { shelve, unshelve, NAME, slug, linkable, filesOf, IO_FORMAT, exportTree,
 (function () {
 /* 작업 프로세스 편집기. 파일로 열면 폴더를, Confluence HTML Macro에 넣으면 하위 페이지를 읽고 고친다. */
 (function () {
-const VER = '0.46.0';
+const VER = '0.47.0';
 const { NAME, slug, linkable, filesOf, folderStore, confluenceStore } = WPModel;
 const EMBEDDED = (window.WP_DATA || null);
 const { parse, fromDoc, TYPE_ORDER } = WP;
@@ -3231,7 +3238,6 @@ function aiRow(proc, r, was) {
 const AI_DO = {
   schedule: async a => {
     canWrite();
-    if (store.titled) throw new Error('Confluence에는 아직 작업 일정을 둘 수 없다. PC에서 폴더를 열어 만든다.');
     const at = need(a.process), proc = ix.byId[ix.processOf(at.id)], list = Array.isArray(a.rows) ? a.rows.map(r => aiRow(proc, r || {})) : null, start = String(a.start || '').trim();
     if (!proc) throw new Error('process에는 작업 프로세스의 id를 적는다.');
     if (start && !(WP.timeOf(start) > 0)) throw new Error('start는 2026-03-02처럼 적는다.');
@@ -3710,7 +3716,7 @@ const CMD = {
   create: { label: () => { const s = spot(one()); return s && s.kind ? `여기에 새 ${KIND[s.kind]}` : '여기에 새로 만들기'; }, key: 'A',
     why: () => { const s = spot(one()); return lock() || (!s || !s.kind ? (one() ? (one().kind === 'schedule' ? '작업 항목은 속성에서 넣습니다. 새 작업 일정은 S로 만듭니다.' : '입출력물은 그것을 적은 입력이나 출력에서 만들어야 합니다.') : '하나만 선택해야 합니다.') : ''); },
     run: () => { const s = spot(one()); return createNode(s.parent, s.kind); } },
-  newSched: { label: '새 작업 일정', key: 'S', why: () => lock() || (store.titled ? 'Confluence에는 아직 작업 일정을 둘 수 없습니다. PC에서 폴더를 열어 만드세요.' : procOf() ? '' : '작업 프로세스가 없습니다.'), run: newSchedule },
+  newSched: { label: '새 작업 일정', key: 'S', why: () => lock() || (procOf() ? '' : '작업 프로세스가 없습니다.'), run: newSchedule },
   next: { label: '받는 작업 항목 만들어 연결', why: () => lock() || (one() && one().kind === 'item' ? '' : '작업 항목 하나를 선택해야 합니다.'), run: async () => { const n = one(); if (!(n.outputs || []).length) { if (!(await newOutput(n, '새 작업 항목'))) return undefined; await commit([n]); } return createNode(ix.byId[ix.parent[n.id]], 'item', { inputs: n.outputs.map(WP.inName) }); } },
   dup: { label: () => n_('복제'), key: 'Ctrl+D', why: () => lock() || some() || (targets().length === 1 && targets()[0].kind === 'process' ? '' : targets().every(n => n.kind === 'item') ? '' : '작업 항목이나 작업 프로세스 하나에만 쓸 수 있습니다.'), run: () => duplicate(targets()) },
   copy: { label: () => n_('복사'), key: 'Ctrl+C', why: () => lock() || some() || itemsOnly(), run: () => clipSet(false) },
@@ -4299,7 +4305,7 @@ function issueRow(n, i, r, can) {
 const openMark = (n, url, say = '산출물 열기') => el('button', { class: 'lnk', title: url, 'aria-label': say, onclick: () => openLink(n, url) }, '\u2197');
 /* 작업 프로세스의 속성에 나오는 작업 일정 목록 */
 function schedPart(n) {
-  const l = n.schedules || [], can = !lock() && !(store && store.titled);
+  const l = n.schedules || [], can = !lock();
   return l.length || can ? part('작업 일정', { n: l.length, hint: '이 작업 프로세스대로 일을 할 때마다 하나씩 만듭니다. 무엇을 언제 하는지 간트로 봅니다.' }, l.length ? el('div', { class: 'group' }, l.map(s => { const p = WP.planOf(ix, s); return el('div', { class: 'row1' }, link(s.id), el('span', { class: 'meta' + (p.late ? ' ext' : '') }, `${p.rate}%${p.late ? ` · 늦은 것 ${p.late}` : ''}`)); })) : '', can ? el('button', { class: 'btn', title: 'S', onclick: () => run('newSched') }, '새 작업 일정') : '') : '';
 }
 

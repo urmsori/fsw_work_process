@@ -9,8 +9,8 @@ const { parse, serialize, setDesc, setList, fromDoc, TYPE_ORDER } = WP;
 const NAME = 'Work Process Editor';
 const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 const linkable = n => n.kind === 'item' || n.kind === 'phase';
-/* 입력과 출력에 링크한 파일의 이름들 */
-const filesOf = n => [...new Set([...(n.links || []), ...(n.inputs || []), ...(n.reinputs || []), ...(n.outputs || [])].map(t => WP.fileOfLink(WP.linkOf(t))).filter(Boolean))];
+/* 입력과 출력과 산출물에 링크한 파일의 이름들 */
+const filesOf = n => [...new Set([...(n.links || []), ...(n.inputs || []), ...(n.reinputs || []), ...(n.outputs || [])].map(WP.linkOf).concat((n.rows || []).flatMap(r => WP.outLinks(r.out).map(l => l.url))).map(u => WP.fileOfLink(u)).filter(Boolean))];
 
 /* 내보내기와 가져오기. 폴더와 Confluence가 같은 모양을 주고받는다. */
 const IO_KINDS = ['process', 'phase', 'type', 'item'], IO_FORMAT = 'fsw_work_process';
@@ -68,8 +68,7 @@ async function applyPlan(data, store, plan) {
     if (held) { let free = held.name + '_'; while (up.children.some(x => x.name === free)) free += '_'; plan.renamed.push(await renameDir(store, up, held, free)); }
     plan.renamed.push(await renameDir(store, up, p.n, p.s.name));
   }
-  /* Confluence에는 아직 작업 일정을 두지 않는다. */
-  const pairs = plan.pairs.filter(p => !(store.titled && p.kind === 'schedule'));
+  const pairs = plan.pairs;
   for (const p of pairs) {
     const up = local.get(p.up), c = p.s;
     let n = p.n;
@@ -87,7 +86,7 @@ async function applyPlan(data, store, plan) {
     /* 순서를 모르는 예전 파일이면 있던 순서를 그대로 둔다. */
     if (c.order && WP.ordered(n)) want.order = c.order;
     Object.keys(want).forEach(k => {
-      if (same(n[k] || (Array.isArray(want[k]) ? [] : ''), want[k])) return;
+      if (k === 'rows' ? same(WP.plainRows(n.rows), WP.plainRows(want.rows)) : same(n[k] || (Array.isArray(want[k]) ? [] : ''), want[k])) return;
       n[k] = Array.isArray(want[k]) ? want[k].slice() : want[k]; touched.add(n);
       if (k === 'ko') renamed.push(n);
     });
@@ -513,11 +512,16 @@ function confluenceStore(env) {
     count += kids.length;
     if (count > MAX_PAGES) throw new Error(`페이지가 ${MAX_PAGES}개를 넘습니다.`);
     parent.children = await pool(kids, async k => nodeOf(await fresh(k.id), parent, KINDS[depth]));
-    /* 작업 프로세스 아래의 페이지에 `## 링크`가 있고 입력과 출력이 없으면 입출력물이다. */
+    /* 작업 프로세스 아래의 페이지에 `## 링크`가 있고 입력과 출력이 없으면 입출력물이다. `## 일정`에 작업 항목 칸이 있는 표가 있으면 작업 일정이다. */
     if (KINDS[depth] === 'phase') {
-      const has = (n, t) => !!n.doc && n.doc.sections.some(x => x.title === t), is = n => has(n, WP.LINKS) && !has(n, '입력') && !has(n, '출력');
-      const shelf = parent.children.filter(is).map(n => Object.assign(fromDoc(n.doc, { id: WP.idIn(parent, 'product', slug(n.en)), kind: 'product', h: n.h }), { en: n.en, ko: n.ko, path: n.path, url: n.url }));
-      if (shelf.length) { parent.children = parent.children.filter(n => !is(n)); parent.products = shelf.sort((a, b) => (a.id < b.id ? -1 : 1)); }
+      const has = (n, t) => !!n.doc && n.doc.sections.some(x => x.title === t), io = n => has(n, '입력') || has(n, '출력');
+      const kindOf = n => (!n.doc || io(n) ? '' : has(n, WP.LINKS) ? 'product' : WP.isPlan(n.doc) ? 'schedule' : '');
+      const all = parent.children.map(n => [n, kindOf(n)]);
+      Object.entries(WP.HOLDS).forEach(([kind, at]) => {
+        const shelf = all.filter(x => x[1] === kind).map(([n]) => Object.assign(fromDoc(n.doc, { id: WP.idIn(parent, kind, slug(n.en)), kind, h: n.h }), { en: n.en, ko: n.ko, path: n.path, url: n.url }));
+        if (shelf.length) parent[at] = shelf.sort((a, b) => (a.id < b.id ? -1 : 1));
+      });
+      parent.children = all.filter(x => !x[1]).map(x => x[0]);
     }
     if (KINDS[depth] === 'type') {
       const rank = t => { const i = TYPE_ORDER.findIndex(x => t.name === x || t.name.endsWith('_' + x)); return i < 0 ? 99 : i; };

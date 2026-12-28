@@ -44,8 +44,11 @@ async function confluence() {
   const top = add('[ABC] Work Process', null, '<p>top</p>');
   const server = http.createServer((q, r) => { let raw = ''; q.on('data', c => { raw += c; }); q.on('end', () => {
     const u = new URL(q.url, 'http://x'), send = (c, d) => { r.statusCode = c; r.setHeader('content-type', 'application/json'); r.end(d ? JSON.stringify(d) : ''); }, body = raw && /json/.test(q.headers['content-type'] || '') ? JSON.parse(raw) : null, m = /\/content\/(\d+)(\/child\/(page|attachment))?/.exec(u.pathname), p = m && pages[m[1]];
+    /* 페이지 안에서 열린 편집기 */
+    if (u.pathname === '/editor') { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(fs.readFileSync(path.join(ROOT, 'work_process_editor.html'))); }
     if (q.headers.authorization !== 'Bearer secret-token') return send(401, { message: 'token' });
     if (m && m[3] === 'page') return send(200, { results: kids(m[1]).slice(+u.searchParams.get('start') || 0).map(p => ({ id: p.id, title: p.title })), _links: {} });
+    if (m && m[3] && q.method === 'POST') { (p.files = p.files || []).push((/filename="([^"]*)"/.exec(raw) || [])[1]); return send(200, {}); }
     if (m && m[3]) return send(200, { results: [] });
     if (q.method === 'POST') return send(200, view(add(body.title, String(body.ancestors[0].id), body.body.storage.value)));
     if (!p) return send(404, { message: 'none' });
@@ -54,7 +57,7 @@ async function confluence() {
     send(200, view(p));
   }); });
   await new Promise(done => server.listen(0, '127.0.0.1', done));
-  return { pages, page: en => Object.values(pages).find(p => p.title.replace(/^\[[^\]]*\]\s*/, '') === en), edit: (en, a, b) => { const p = Object.values(pages).find(p => p.title.endsWith('] ' + en)); if (!p.body.includes(a)) throw new Error(`${en}에 ${a}가 없다`); p.body = p.body.replace(a, b); p.version++; }, options: dir => ({ root: dir.root, conf: { base: `http://127.0.0.1:${server.address().port}`, pageId: top.id }, token: 'secret-token', baseFile: path.join(dir.root, 'base.json') }), close: () => { server.closeAllConnections(); server.close(); } };
+  return { pages, add, top, base: `http://127.0.0.1:${server.address().port}`, page: en => Object.values(pages).find(p => p.title.replace(/^\[[^\]]*\]\s*/, '') === en), edit: (en, a, b) => { const p = Object.values(pages).find(p => p.title.endsWith('] ' + en)); if (!p.body.includes(a)) throw new Error(`${en}에 ${a}가 없다`); p.body = p.body.replace(a, b); p.version++; }, options: dir => ({ root: dir.root, conf: { base: `http://127.0.0.1:${server.address().port}`, pageId: top.id }, token: 'secret-token', baseFile: path.join(dir.root, 'base.json') }), close: () => { server.closeAllConnections(); server.close(); } };
 }
 /* 이슈를 읽고 만들고 고치는 것만 흉내 낸다. 상태는 할 일, 하는 중, 검토, 끝냄, 버림이다. 끝난 이슈는 날짜를 고칠 수 없다. */
 async function jira() {

@@ -37,11 +37,10 @@ async function config(o) {
   return { env: { base: String(c.base).replace(/\/$/, ''), id: String(c.pageId), headers: { Authorization: 'Bearer ' + token } } };
 }
 
-/* 작업 일정은 아직 Confluence와 맞추지 않는다. 여기서 빼면 양쪽 어디에서도 건드리지 않는다. */
-const kids = n => WP.kids(n).filter(c => c.kind !== 'schedule');
+const kids = WP.kids;
 /* 나무를 이름 경로로 편다. 양쪽의 ID가 달라도 영문 이름이 같으면 같은 것이다. */
-/* 입출력물은 작업 페이즈와 이름이 겹쳐도 갈리게 앞에 ~를 붙인다. */
-const keyOf = (k, c) => (k ? k + '/' : '') + (c.kind === 'product' ? '~' : '') + M.slug(c.en);
+/* 입출력물과 작업 일정은 작업 페이즈와 이름이 겹쳐도 갈리게 앞에 ~와 @를 붙인다. */
+const keyOf = (k, c) => (k ? k + '/' : '') + ({ product: '~', schedule: '@' }[c.kind] || '') + M.slug(c.en);
 function flat(root) {
   const key = {}, out = {}, order = [];
   (function walk(n, k) { kids(n).forEach(c => { const ck = keyOf(k, c); key[c.id] = ck; walk(c, ck); }); })(root, '');
@@ -50,6 +49,7 @@ function flat(root) {
       out[key[c.id]] = { kind: c.kind, name: c.name, en: c.en, ko: c.ko || c.en, desc: c.desc || '',
         when: (c.when || []).filter(w => w.text).map(w => ({ text: w.text })),
         inputs: (c.inputs || []).slice(), reinputs: (c.reinputs || []).slice(), outputs: (c.outputs || []).slice(), steps: (c.steps || []).slice(), order: (c.order || []).slice(), links: (c.links || []).slice(), refer: (c.refer || []).slice(), notes: (c.notes || []).map(x => ({ title: x.title, text: x.text })) };
+      if (c.kind === 'schedule') out[key[c.id]].rows = WP.plainRows(c.rows);
       order.push(key[c.id]); walk(c);
     });
   })(root);
@@ -60,13 +60,13 @@ function flatNodes(root) {
   (function walk(n, k) { kids(n).forEach(c => { const ck = keyOf(k, c); out[ck] = c; walk(c, ck); }); })(root, '');
   return out;
 }
-const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || [], v.order || [], v.links || [], v.refer || []]) : '');
+const sig = v => (v ? JSON.stringify([v.en, v.ko, v.desc, v.when, v.inputs, v.outputs, v.steps, v.reinputs || [], v.notes || [], v.order || [], v.links || [], v.refer || [], v.rows || []]) : '');
 const up = k => k.split('/').slice(0, -1).join('/');
 
 const tip = k => k.split('/').pop();
 /* PC에서 영문 이름을 바꾸거나 작업 항목을 옮긴 것을 찾는다. 마지막으로 맞춘 모습의 길을 지금의 길로 잇는다.
    국문 이름이나 내용이 그대로이고 그런 것이 하나뿐일 때만 같은 것으로 본다. */
-const bodyOf = v => JSON.stringify([v.desc, v.when, v.inputs, v.reinputs || [], v.outputs, v.steps, v.links || [], v.notes || []]);
+const bodyOf = v => JSON.stringify([v.desc, v.when, v.inputs, v.reinputs || [], v.outputs, v.steps, v.links || [], v.notes || [], v.rows || []]);
 const EMPTY = bodyOf({ desc: '', when: [], inputs: [], outputs: [], steps: [] });
 function follow(B, l, r) {
   const map = {}, list = m => { const by = {}; Object.keys(m).forEach(k => (by[up(k)] = by[up(k)] || []).push(k)); return by; }, bk = list(B), lk = list(l), taken = new Set();
@@ -153,7 +153,7 @@ async function apply(choices, message, o = HERE, seen = '') {
   order.forEach(k => { const v = pick[k] === 'remote' ? s.r.map[k] : pick[k] === 'local' ? s.l.map[k] : s.l.map[k]; if (v && (!up(k) || merged[up(k)])) merged[k] = v; });
   const root = { id: '', kind: 'root', children: [] }, at = { '': root };
   Object.keys(merged).forEach(k => {
-    const v = merged[k], n = Object.assign({}, v, { id: k, name: (pick[k] === 'remote' && s.moved[k] ? M.slug(v.en) : (s.l.map[k] || {}).name) || k.split('/').pop().replace(/^~/, ''), children: [] });
+    const v = merged[k], n = Object.assign({}, v, { id: k, name: (pick[k] === 'remote' && s.moved[k] ? M.slug(v.en) : (s.l.map[k] || {}).name) || k.split('/').pop().replace(/^[~@]/, ''), children: [] });
     at[k] = n; M.shelve(at[up(k)], n);
   });
   /* 있던 페이지의 제목과 자리를 먼저 바꾼다. 그래야 새 페이지를 만들지 않고 이력이 남는다. */
@@ -166,7 +166,6 @@ async function apply(choices, message, o = HERE, seen = '') {
   const log = [];
   const run = async (store, data, save, all) => {
     const plan = M.planTree(data, root, { dropAll: true });
-    plan.drop = plan.drop.filter(n => n.kind !== 'schedule');
     const touched = await M.applyPlan(data, store, plan), ix = WP.index(data);
     for (const n of new Set(all ? [...touched, ...ix.all.filter(M.linkable)] : touched)) await store.save(n, ix);
     return save(ix);
@@ -179,7 +178,7 @@ async function apply(choices, message, o = HERE, seen = '') {
     const lf = flatNodes(s.L), rf = flatNodes(s.R);
     for (const k of Object.keys(lf)) {
       const a = lf[k], b = rf[k];
-      if (!b || !(M.linkable(a) || a.kind === 'product')) continue;
+      if (!b || !(M.linkable(a) || WP.HOLDS[a.kind])) continue;
       for (const name of M.filesOf(a)) {
         try {
           const mine = await s.local.getFile(a, name), theirs = mine ? null : await s.remote.getFile(b, name);

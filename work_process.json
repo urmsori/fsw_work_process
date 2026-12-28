@@ -4806,6 +4806,80 @@
        }
       ],
       "children": []
+     },
+     {
+      "id": "work_process/editor_development_work_process/work_schedule/editor_0_47",
+      "kind": "schedule",
+      "name": "editor_0_47",
+      "en": "Editor 0.47",
+      "ko": "편집기 0.47판",
+      "desc": "작업 일정을 Confluence에도 둔다.",
+      "when": [],
+      "inputs": [],
+      "reinputs": [],
+      "outputs": [],
+      "steps": [],
+      "order": [],
+      "notes": [],
+      "rows": [
+       {
+        "item": "Request Reading",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Definition Tree Writing",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[정의 트리](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/definition_tree/work_process_editor/정의_트리.md)"
+       },
+       {
+        "item": "Core Coding",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[문서 처리 코드](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/tool/model.js)"
+       },
+       {
+        "item": "Check Authoring",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[검사 스크립트](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/tool/test/check.js)"
+       },
+       {
+        "item": "Guide Writing",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": "[도구 설명](https://github.com/urmsori/fsw_work_process/blob/claude/gallant-cori-r4qo3c/tool/README.md)"
+       },
+       {
+        "item": "Regression Check",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "완료",
+        "out": ""
+       },
+       {
+        "item": "Release Packaging",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "",
+        "out": ""
+       },
+       {
+        "item": "Publication Check",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "state": "",
+        "out": ""
+       }
+      ],
+      "children": []
      }
     ]
    },

@@ -70,6 +70,7 @@
   const cellsOf = l => l.trim().replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1').replace(/\\\|/g, '\u0001').split('|').map(c => c.replace(/\u0001/g, '|').trim());
   const rowText = cells => '| ' + cells.map(c => String(c || '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|').trim()).join(' | ') + ' |';
   const tableOf = doc => { const s = doc.sections.find(x => x.title === PLAN), l = s ? s.lines.filter(x => /^\s*\|/.test(x)) : []; return { s, head: l.length ? cellsOf(l[0]) : [], body: l.slice(1).filter(x => !/^[\s|:-]+$/.test(x) || !/-/.test(x)).map(cellsOf) }; };
+  const isPlan = doc => tableOf(doc).head.includes(COLS[0][1]);
   function getRows(doc) {
     const { head, body } = tableOf(doc);
     if (!head.includes(COLS[0][1])) return [];
@@ -81,6 +82,8 @@
       return r;
     });
   }
+  /* 견줄 때 쓰는 줄. 다른 칸은 적힌 차례가 달라도 같은 것으로 본다. */
+  const plainRows = rows => (rows || []).map(r => { const v = {}; COLS.forEach(([k]) => { v[k] = String(r[k] || '').trim(); }); const more = Object.entries(r.more || {}).filter(x => x[1]).sort((a, b) => (a[0] < b[0] ? -1 : 1)); if (more.length) v.more = Object.fromEntries(more); return v; });
   function setRows(doc, rows) {
     const { s: had, head: was } = tableOf(doc), trim = r => JSON.stringify([COLS.map(([k]) => String(r[k] || '').trim()), r.more || {}]);
     if (had && was.includes(COLS[0][1]) && JSON.stringify(getRows(doc).map(trim)) === JSON.stringify(rows.map(trim))) return;
@@ -943,5 +946,5 @@
     return out.join('\n');
   }
 
-  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, SHELVES, HOLDS, COLS, DONE, DOING, DAY, getRows, setRows, timeOf, timeText, nowTime, outLinks, issueOf, setOut, planOf, firstRows, LINKS, REFER, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
+  return { FIELDS, linesOf, lineDiff, fieldDiff, blankDoc, across, SHELF, SHELVES, HOLDS, COLS, DONE, DOING, DAY, isPlan, plainRows, getRows, setRows, timeOf, timeText, nowTime, outLinks, issueOf, setOut, planOf, firstRows, LINKS, REFER, kids, isFile, idIn, extOf, ordered, whenColor, markOf, ORDER, inName, getNotes, setNotes, toDoc, linkOf, bareUrl, withLink, fileLink, fileOfLink, TYPE_ORDER, parse, serialize, getDesc, setDesc, getList, setList, getSteps, setSteps, norm, rel, fileOf, href, fromDoc, index, reaches, issues, externals, graph, toBpmn, toSvg };
 });
